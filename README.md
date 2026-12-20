@@ -8,7 +8,7 @@ $$
 L(n,r)=3n-5-[n+r\equiv 0\pmod 3].
 $$
 
-**Work in progress.** The general equality is conditional. [MainTheorem.lean](KnuthConjecture/MainTheorem.lean) exposes the remaining hypothesis `KnuthNet.NetworkStep`. [Induction.lean](KnuthConjecture/Induction.lean) proves that the conjecture is equivalent to the equality case on full cubes from seven inputs onward.
+**Work in progress.** The general equality is conditional. [MainTheorem.lean](KnuthConjecture/MainTheorem.lean) derives it from either `KnuthNet.NetworkStep` or the three obligations in `KnuthNet.Remaining`. [Induction.lean](KnuthConjecture/Induction.lean) proves that the conjecture is equivalent to the equality case on full cubes from seven inputs onward.
 
 Lean verifies the following results without that hypothesis.
 
@@ -16,6 +16,20 @@ Lean verifies the following results without that hypothesis.
 - The lower bound $3n-11$ for every length and residue.
 - Exact minima for $n\le 6$ and the critical residue $r\equiv 2\pmod 3$ at $n=7$.
 - Algebraic degree $n-[n+r\equiv0\pmod3]$ for $n\ge2$.
+
+## Joint induction
+
+[JointInduction.lean](KnuthConjecture/Network/JointInduction.lean) uses the rank $f$ of the input space, the number $m$ of real directions, the potential $Q=6f-2m$ for lists without auxiliary directions, and network price $V$ (gates plus input names). `Lower` is assertion A, including its rank-four exception. `Sharp` is the triangle-free part of assertion P.
+
+Assuming these two assertions in smaller ranks, `lower_without_four` proves A for $Q\ge20$ when there is no four-term dependence. This includes independent inputs. In general, `Violation.repeated` excludes the all-private case, including $Q=20$. The proof uses [FiveParity.lean](KnuthConjecture/Network/FiveParity.lean) to avoid the rank-four exception.
+
+The open fields of `Remaining` are
+
+- `small` — prove A for $Q\in\{10,12,14,16,18\}$ and the triangle-free bound for $Q\in\{16,18\}$.
+- `repeated` — rule out a minimum network with $V=Q-7$ and an input read twice. Both uses are linear. By `Front.sections`, both restrictions have a triangle and attain equality at $Q-4$. The triangle-free induction hypothesis does not cover them.
+- `tight` — rule out a noncritical triangle-free equality $V=Q-6$ for $Q\ge20$. Each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
+
+`remaining_iff` proves that these three goals together are equivalent to the two network assertions for all admissible lists. The implication from the network assertions to the conjecture is proved. The three goals themselves remain open.
 
 ## Build
 

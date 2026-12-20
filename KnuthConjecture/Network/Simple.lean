@@ -91,10 +91,11 @@ theorem Chain.bypass {g : Box} (h : Chain U (g :: G) o) (hs : Sound D v (g :: G)
 
 #print axioms Chain.bypass
 
-/-- Equal operands up to phase force a constant or a copy. Bypass that
-gate in its suffix, then restore the preceding gates in order. -/
-theorem Chain.no_duplicate {g : Box} (h : Chain U G o) (hs : Sound D v G)
-    (ho : ¬Fixed D (wire v o)) (hg : g ∈ G) (he : Same D (wire v g.a) (wire v g.b)) :
+/-- Bypass a constant gate or a gate with equal operands in its suffix,
+    then restore the preceding gates in order. -/
+theorem Chain.shorten_at {g : Box} (h : Chain U G o) (hs : Sound D v G)
+    (ho : ¬Fixed D (wire v o)) (hg : g ∈ G)
+    (he : Fixed D (wire v g.dst) ∨ Same D (wire v g.a) (wire v g.b)) :
     ∃ H r, Chain U H r ∧ Sound D v H ∧ Same D (wire v o) (wire v r) ∧ H.length < G.length := by
   induction G generalizing U with
   | nil => cases hg
@@ -102,6 +103,8 @@ theorem Chain.no_duplicate {g : Box} (h : Chain U G o) (hs : Sound D v G)
     rcases List.mem_cons.mp hg with e | hg
     · subst b
       have hr : Fixed D (wire v g.dst) ∨ ∃ i ∈ U, Same D (wire v g.dst) (wire v i) := by
+        rcases he with hf | he
+        · exact Or.inl hf
         rcases Op.equal hs.head he with hc | hcopy
         · exact Or.inl hc
         · exact Or.inr ⟨g.a, h.1, hcopy⟩
@@ -115,6 +118,11 @@ theorem Chain.no_duplicate {g : Box} (h : Chain U G o) (hs : Sound D v G)
       exact hs.head
     · exact hd a ha
 
+theorem Chain.no_duplicate {g : Box} (h : Chain U G o) (hs : Sound D v G)
+    (ho : ¬Fixed D (wire v o)) (hg : g ∈ G) (he : Same D (wire v g.a) (wire v g.b)) :
+    ∃ H r, Chain U H r ∧ Sound D v H ∧ Same D (wire v o) (wire v r) ∧ H.length < G.length :=
+  h.shorten_at hs ho hg (.inr he)
+
 #print axioms Chain.no_duplicate
 
 end KnuthNet
@@ -123,15 +131,19 @@ namespace KnuthNet
 
 variable {D : Domain} {s : Sig} {A : Sig → Prop} {n : Net}
 
-theorem Opt.operands (h : Opt D s A n) (ho : ¬Fixed D s) :
-    ∀ g ∈ n.G, ¬Same D (n.port g.a) (n.port g.b) := by
-  intro g hg he
+theorem Opt.essential (h : Opt D s A n) (ho : ¬Fixed D s) {g : Box} (hg : g ∈ n.G) :
+    ¬(Fixed D (n.port g.dst) ∨ Same D (n.port g.a) (n.port g.b)) := by
+  intro he
   obtain ⟨H, r, hc, hs, hr, hl⟩ :=
-    h.run.chain.no_duplicate h.run.sound (fun ha => ho (h.run.result.fixed ha)) hg he
+    h.run.chain.shorten_at h.run.sound (fun ha => ho (h.run.result.fixed ha)) hg he
   apply h.no_drop
   refine ⟨{n with G := H, o := r}, ⟨h.run.lin.program_ports H r, h.run.holds,
     h.run.wide, hc, hs, h.run.result.trans hr⟩, rfl, rfl, ?_⟩
   exact Nat.add_lt_add_left hl _
+
+theorem Opt.operands (h : Opt D s A n) (ho : ¬Fixed D s) :
+    ∀ g ∈ n.G, ¬Same D (n.port g.a) (n.port g.b) :=
+  fun _ hg he => h.essential ho hg (.inr he)
 
 #print axioms Opt.operands
 

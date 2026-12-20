@@ -1,7 +1,5 @@
 import KnuthConjecture.Induction
-import KnuthConjecture.Network.Cherry
-import KnuthConjecture.Network.Descent
-import KnuthConjecture.Network.PeriodCost
+import KnuthConjecture.Network.JointInduction
 
 set_option autoImplicit false
 
@@ -20,5 +18,12 @@ theorem knuth_of_network (h : KnuthNet.NetworkStep) {n : Nat} (hn : 3 ≤ n) (r 
   rfl
 
 #print axioms knuth_of_network
+
+/-- Joint induction reduces the formula to three explicit network cases. -/
+theorem knuth_of_remaining (h : KnuthNet.Remaining) {n : Nat} (hn : 3 ≤ n) (r : Nat) :
+    complexity n r = 3 * n - 5 - (if (n + r) % 3 = 0 then 1 else 0) :=
+  knuth_of_network h.network hn r
+
+#print axioms knuth_of_remaining
 
 end KnuthConjecture

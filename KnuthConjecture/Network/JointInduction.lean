@@ -1,0 +1,231 @@
+import KnuthConjecture.Network.AllPrivate
+
+set_option autoImplicit false
+
+/-! # Joint rank induction for A and the triangle-free part of P
+
+The three fields of Remaining are open proof obligations. The reduction
+does not assume that the full equality classification has been proved.
+-/
+
+namespace KnuthNet
+
+open KnuthMatrix KnuthChart KnuthEquality
+
+variable {σ : State145} {n : Net} {a : Nat → Nat}
+
+/-- Conditions shared by the two large-potential steps. -/
+structure Front (σ : State145) (n : Net) (a : Nat → Nat) : Prop where
+  inst : Inst37 σ
+  large : 20 ≤ phi11 σ
+  triangleFree : TriangleFree σ
+  lowerIH : Below Lower σ
+  sharpIH : Below Sharp σ
+  opt : Opt σ.Dom (target σ) (Input σ) n
+  basic : Basic n
+  reads : Reads σ n a
+  minimal : ∀ t : Net, Fit σ t → t.price ≤ n.price → n.gates ≤ t.gates
+  first : ∃ g G, n.G = g :: G ∧ g.conj = true
+
+/-- All positions of a saturated primary are linear. -/
+def Saturated (σ : State145) (n : Net) (a : Nat → Nat) (q : Nat) : Prop :=
+  FourAt σ (a q) ∧ ∀ g ∈ n.G, g.a = q ∨ g.b = q → g.conj = false
+
+theorem Front.degree (h : Front σ n a) (q : Nat) (hq : q ∈ n.X) :
+    1 ≤ n.d q ∧ phi11 σ + n.d q ≤ (n.price : Int) + 9 ∧
+    ((n.price : Int) + 9 ≤ phi11 σ + n.d q → Saturated σ n a q) := by
+  obtain ⟨_, hp⟩ := h.reads.primary h.inst h.opt h.basic hq
+  exact ⟨List.count_pos_iff.mpr (h.basic.used _ hq), hp.degree h.lowerIH h.large,
+    fun he => ⟨hp.four h.sharpIH h.large h.triangleFree he, hp.no_and h.lowerIH h.large he⟩⟩
+
+/-- Both sections reach equality, both have a triangle, and the two
+    rebuilt programs read the same list of remaining names. -/
+theorem Front.sections (h : Front σ n a) {q : Nat} (hq : q ∈ n.X)
+    (hd : (n.price : Int) + 9 ≤ phi11 σ + n.d q) :
+    ∃ p ∈ σ.Fp, σ.dir p (a q) = true ∧ ∀ b : Bool, let τ := cut11 σ (input11 (a q)) p b
+      Inst37 τ ∧ τ.Fp.length + 1 = σ.Fp.length ∧ phi11 τ = phi11 σ - 4 ∧ ¬TriangleFree τ ∧
+      ∃ m f, Fit τ m ∧ Opt τ.Dom (target τ) (Input τ) m ∧ Rebuilt τ.Dom (target τ) n m f ∧
+        m.X = n.X.erase q ∧ phi11 τ = (m.price : Int) + 6 ∧ bonus f n.G n.o = 0 := by
+  obtain ⟨p, prim⟩ := h.reads.primary h.inst h.opt h.basic hq
+  have four := ((h.degree q hq).2.2 hd).1
+  refine ⟨p, prim.pivot, prim.odd, ?_⟩
+  intro b τ
+  obtain ⟨_, hz, hc⟩ := primary_forms h.inst h.triangleFree prim.real prim.pivot prim.odd b
+  have ht : Inst11 τ := cut_inst11 (inst11_of_inst37 h.inst) _ prim.pivot b
+  change phi11 τ = phi11 σ - 4 at hc
+  have hp := h.large
+  exact ⟨inst37_of_inst11 ht (ht.accepts (by omega)) hz, cut_dim11 _ prim.pivot b, hc,
+    fun hf => (primary_triangle h.inst h.triangleFree prim.real prim.pivot prim.odd b).mp hf four,
+    prim.exact_section h.lowerIH hp hd b⟩
+
+#print axioms Front.sections
+
+/-- Even a violation of A cannot have more than one unit of slack. -/
+theorem Violation.price (h : Violation σ n a) (hg : ∃ g G, n.G = g :: G ∧ g.conj = true) :
+    phi11 σ = (n.price : Int) + 7 := by
+  have hp := h.large
+  have hv := h.bad
+  obtain ⟨g, G, hg, hc⟩ := hg
+  obtain ⟨i, hi, hd⟩ := h.repeated hg hc
+  obtain ⟨_, hm⟩ := h.primary hi
+  have := hm.degree h.below hp
+  omega
+
+#print axioms Violation.price
+
+/-- The extra constraints specific to a violation of the lower bound. -/
+structure BadFront (σ : State145) (n : Net) (a : Nat → Nat) : Prop extends Front σ n a where
+  price : phi11 σ = (n.price : Int) + 7
+  span : Spans σ n a
+  index : σ.Re.length + 4 ≤ 2 * σ.Fp.length
+  aux : ∀ g G, n.G = g :: G → g.conj = true → g.a ∈ n.Y ∨ g.b ∈ n.Y
+  privateRow : ∀ r ∈ n.R, ∀ i ∈ privateInputs n.X n.R n.P r,
+    ∀ j ∈ privateInputs n.X n.R n.P r, i = j
+
+theorem BadFront.violation (h : BadFront σ n a) : Violation σ n a :=
+  ⟨h.inst, h.opt, h.basic, h.reads, h.large, Int.le_of_eq h.price.symm, h.lowerIH⟩
+
+theorem BadFront.degrees (h : BadFront σ n a) (q) (hq : q ∈ n.X) :
+    n.d q = 1 ∨ n.d q = 2 ∧ Saturated σ n a q := by
+  obtain ⟨hl, hu, hs⟩ := h.degree q hq
+  have := h.price
+  by_cases he : n.d q = 1
+  · exact .inl he
+  exact .inr ⟨by omega, hs (by omega)⟩
+
+/-- Here the equality V = Q - 6 is exact because A has already been
+    established at the current rank. -/
+structure TightFront (σ : State145) (n : Net) (a : Nat → Nat) : Prop extends Front σ n a where
+  lower : Lower σ
+  unbalanced : ¬Balanced σ
+  price : phi11 σ = (n.price : Int) + 6
+
+theorem TightFront.degrees (h : TightFront σ n a) (q) (hq : q ∈ n.X) :
+    1 ≤ n.d q ∧ n.d q ≤ 3 ∧ (n.d q = 3 → Saturated σ n a q) := by
+  obtain ⟨hl, hu, hs⟩ := h.degree q hq
+  have := h.price
+  exact ⟨hl, by omega, fun _ => hs (by omega)⟩
+
+/-- The remaining repeated primary sits on a four-term relation and
+    its two direct uses are linear. -/
+theorem BadFront.repeated (h : BadFront σ n a) :
+    ∃ q ∈ n.X, n.d q = 2 ∧ Saturated σ n a q := by
+  obtain ⟨g, G, hg, hc⟩ := h.first
+  obtain ⟨q, hq, hd⟩ := h.violation.repeated hg hc
+  exact ⟨q, hq, (h.degrees q hq).resolve_left (by omega)⟩
+
+/-- An explicit description of a possible failure of A. -/
+theorem lower_or_front (hi : Inst37 σ) (hp : 20 ≤ phi11 σ)
+    (ih : Below Lower σ) (ip : Below Sharp σ) :
+    Lower σ ∨ ∃ n a, BadFront σ n a := by
+  apply Classical.or_iff_not_imp_right.mpr
+  intro h t ht
+  left
+  apply Int.le_of_not_gt
+  intro hn
+  obtain ⟨n, ho, hb, hc, hm, hf⟩ := front_exists hi (by omega) ht
+  obtain ⟨a, ha⟩ := ho.src.reads
+  have v : Violation σ n a := ⟨hi, ho, hb, ha, hp, by omega, ih⟩
+  exact h ⟨n, a, ⟨hi, hp, v.triangleFree, ih, ip, ho, hb, ha, hm, hf⟩, v.price hf, v.span,
+    v.index, fun _ _ => v.front_aux, fun _ hr _ hs _ ht => v.no_private_row hr hs ht⟩
+
+/-- With no four-term relation the large lower-bound step is complete. -/
+theorem lower_without_four (hi : Inst37 σ) (hp : 20 ≤ phi11 σ)
+    (ih : Below Lower σ) (ip : Below Sharp σ) (hf : ∀ i ∈ σ.Re, ¬FourAt σ i) : Lower σ := by
+  rcases lower_or_front hi hp ih ip with h | ⟨n, a, h⟩
+  · exact h
+  obtain ⟨q, hq, _, hs⟩ := h.repeated
+  exact (hf _ (real_of_mem hi (h.reads q hq).1) hs.1).elim
+
+/-- On an independent cube, a four-term dependence cannot occur. -/
+theorem lower_independent (hi : Inst37 σ) (hp : 20 ≤ phi11 σ)
+    (ih : Below Lower σ) (ip : Below Sharp σ) (hl : σ.Re.length = σ.Fp.length) : Lower σ := by
+  apply lower_without_four hi hp ih ip
+  have hs : σ.S.length ≤ σ.Fp.length := by
+    have := hi.noAux
+    unfold aux145 at this
+    omega
+  have mem := mem_of_length145 _ _ hi.normal.chart.nodup hi.normal.pivotsSub hs
+  intro i hi' h
+  obtain ⟨j, hj, k, hk, t, ht, he⟩ := h
+  have hu := mem i (hi.normal.realSub i hi')
+  have vanish (u) (hm : u ∈ σ.S.erase i) : σ.dir i u = false := by
+    obtain ⟨hne, hu'⟩ := (List.Nodup.mem_erase_iff hi.normal.Snodup).mp hm
+    simp [hi.normal.chart.coordinate i hu _ (mem _ hu'), unitDir, hne]
+  have := he i hu
+  simp [vanish j hj, vanish k hk, vanish t ht, hi.normal.chart.coordinate i hu i hu, unitDir] at this
+
+#print axioms lower_independent
+#print axioms lower_or_front
+#print axioms lower_without_four
+
+/-- The base range includes the possible exception at Q = 14.
+    Sharp is vacuous below 16. -/
+structure Remaining : Prop where
+  small : ∀ σ, Inst37 σ → Below Lower σ → Below Sharp σ →
+    10 ≤ phi11 σ → phi11 σ < 20 → Lower σ ∧ Sharp σ
+  repeated : ∀ σ n a, BadFront σ n a → ∀ q ∈ n.X, n.d q = 2 → Saturated σ n a q → False
+  tight : ∀ σ n a, TightFront σ n a → False
+
+theorem Remaining.lower (h : Remaining) (hi : Inst37 σ) (hp : 20 ≤ phi11 σ)
+    (ih : Below Lower σ) (ip : Below Sharp σ) : Lower σ := by
+  rcases lower_or_front hi hp ih ip with hl | ⟨n, a, f⟩
+  · exact hl
+  obtain ⟨q, hq, hd, hs⟩ := f.repeated
+  exact (h.repeated σ n a f q hq hd hs).elim
+
+theorem Remaining.sharp (h : Remaining) (hi : Inst37 σ) (hp : 20 ≤ phi11 σ)
+    (ih : Below Lower σ) (ip : Below Sharp σ) (hl : Lower σ) : Sharp σ := by
+  intro _ ht hu t hfit
+  apply Int.le_of_not_gt
+  intro hn
+  obtain ⟨n, ho, hb, hc, hm, hf⟩ := front_exists hi (by omega) hfit
+  obtain ⟨a, ha⟩ := ho.src.reads
+  rcases hl n (ho.fit hfit.inst) with he | ⟨he, _⟩
+  · exact h.tight σ n a ⟨⟨hi, hp, ht, ih, ip, ho, hb, ha, hm, hf⟩, hl, hu, by omega⟩
+  have := he.phi hi
+  omega
+
+theorem Remaining.joint (h : Remaining) (hi : Inst37 σ) : Lower σ ∧ Sharp σ := by
+  induction d : σ.Fp.length using Nat.strongRecOn generalizing σ with
+  | ind d ih =>
+    have below (τ : State145) (ht : Inst37 τ) (hd : τ.Fp.length < σ.Fp.length) :=
+      ih τ.Fp.length (by omega) ht rfl
+    have il : Below Lower σ := fun τ ht hd => (below τ ht hd).1
+    have ip : Below Sharp σ := fun τ ht hd => (below τ ht hd).2
+    by_cases hp : phi11 σ < 10
+    · exact ⟨lower_small hi hp, fun he => False.elim (by omega)⟩
+    by_cases hs : phi11 σ < 20
+    · exact h.small σ hi il ip (by omega) hs
+    have hl := h.lower hi (by omega) il ip
+    exact ⟨hl, h.sharp hi (by omega) il ip hl⟩
+
+theorem Remaining.network (h : Remaining) : NetworkStep := by
+  intro σ hi hp ht hu n hn _
+  exact (h.joint hi).2 hp ht hu n (hn.toOpt.fit (inst11_of_inst37 hi))
+
+/-- The outstanding cases are equivalent to the two network assertions
+    together. Only the triangle-free one is used for the final transfer. -/
+theorem remaining_iff : Remaining ↔ ∀ σ, Inst37 σ → Lower σ ∧ Sharp σ := by
+  refine ⟨fun h _ hi => h.joint hi, fun h => ⟨fun σ hi _ _ _ _ => h σ hi, ?_, ?_⟩⟩
+  · intro σ n a f _ _ _ _
+    have hp := f.large
+    have hv := f.price
+    rcases (h σ f.inst).1 n f.violation.fit with hl | ⟨he, _⟩
+    · omega
+    have := he.phi f.inst
+    omega
+  intro σ n a f
+  have hp := f.large
+  have hv := f.price
+  have := (h σ f.inst).2 (by omega) f.triangleFree f.unbalanced n
+    (f.opt.fit (inst11_of_inst37 f.inst))
+  omega
+
+#print axioms remaining_iff
+#print axioms BadFront.degrees
+#print axioms TightFront.degrees
+#print axioms Remaining.joint
+#print axioms Remaining.network
+
+end KnuthNet
