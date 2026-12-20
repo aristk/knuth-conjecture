@@ -150,4 +150,84 @@ theorem period_critical {n : Nat} {c : List Bool → Int} (h : Full n c) {v : Li
 
 #print axioms period_critical
 
+/-- A translation partitions the spectrum. The ranks of the parts
+    add to at least the rank of their union. -/
+theorem split_potential (n : Nat) (c : List Bool → Int) (v : List Bool) :
+    Q37 n c ≤ Q37 n (fixPart37 v c) + Q37 n (flipPart37 v c) := by
+  let A := fixPart37 v c
+  let B := flipPart37 v c
+  have ha (w) : w ∈ freqs37 n A ↔ w ∈ freqs37 n c ∧ dotB w v = false := by
+    rw [mem_freqs37, mem_freqs37, fix_supp37]
+    simp only [and_left_comm, and_comm]
+  have hb (w) : w ∈ freqs37 n B ↔ w ∈ freqs37 n c ∧ dotB w v = true := by
+    rw [mem_freqs37, mem_freqs37, flip_supp37]
+    simp only [and_left_comm, and_comm]
+  have cnt : nc145 n A + nc145 n B ≤ nc145 n c := by
+    simp only [nc_eq_length_freqs37, ← List.length_append]
+    refine nodup_length_le_gen145 _ _ (List.nodup_append.mpr
+      ⟨nodup_freqs37 _ _,nodup_freqs37 _ _,?_⟩) ?_
+    · rintro w hw _ hu rfl
+      exact Bool.false_ne_true (((ha _).mp hw).2.symm.trans ((hb _).mp hu).2)
+    intro w hw
+    exact (List.mem_append.mp hw).elim (fun h => ((ha _).mp h).1) (fun h => ((hb _).mp h).1)
+  let basis d := greedy145 n [] (freqs37 n d)
+  let L := basis A ++ basis B
+  have hl (w) (hw : w ∈ L) : w.length = n :=
+    (List.mem_append.mp hw).elim (greedy_freqs_length37 n A w) (greedy_freqs_length37 n B w)
+  have incl (d) (hd : basis d ⊆ L) (w) (hw : w ∈ freqs37 n d) : InSpan37 n L w :=
+    inSpan_trans37 n L (basis d) hl (fun _ hm => inSpan_mem37 _ _ hl _ (hd hm)) w
+      (greedy_span145 _ _ [] (by simp) (freqs_length37 _ _) w hw)
+  have rank : rank37 n c ≤ rank37 n A + rank37 n B := by
+    change (basis c).length ≤ (basis A).length + (basis B).length
+    rw [← List.length_append]
+    apply indep_le_span37 n L _ hl (greedy_freqs_length37 _ _) (greedy_freqs_indep37 _ _)
+    intro w hw
+    have hm := greedy_freqs_mem37 n c _ hw
+    cases he : dotB w v
+    · exact incl A (fun _ h => List.mem_append_left _ h) w ((ha w).mpr ⟨hm,he⟩)
+    exact incl B (fun _ h => List.mem_append_right _ h) w ((hb w).mpr ⟨hm,he⟩)
+  change Q37 n c ≤ Q37 n A + Q37 n B
+  unfold Q37
+  omega
+
+/-- If a translation exchanges the zero set and its complement,
+    the fixed and flipped sums must both be nowhere zero. -/
+theorem anti_bound {n : Nat} {c : List Bool → Int} {v : List Bool} (hv : v ∈ allMasks n)
+    (hp : ∀ y ∈ allMasks n, spec145 n c y % 3 = 0 ↔ spec145 n c (xorM145 y v) % 3 ≠ 0) :
+    Q37 n c ≤ 20 := by
+  have both (y) (hy : y ∈ allMasks n) :
+      spec145 n (fixPart37 v c) y % 3 ≠ 0 ∧ spec145 n (flipPart37 v c) y % 3 ≠ 0 := by
+    have h := hp y hy
+    rw [spec_translate37 n c v hv y hy,spec_fix_add_flip37 n v c y] at h
+    omega
+  have := nz_spec37 n _ (show Never3_145 n (fixPart37 v c) from fun y hy => (both y hy).1)
+  have := nz_spec37 n _ (show Never3_145 n (flipPart37 v c) from fun y hy => (both y hy).2)
+  have := split_potential n c v
+  omega
+
+/-- At noncriticality the fresh sign raises the potential by at
+    least four without destroying an antiperiod. -/
+theorem anti_critical {n : Nat} {c : List Bool → Int} (h : Full n c) {v : List Bool}
+    (hv : v ∈ allMasks n)
+    (hp : ∀ y ∈ allMasks n, spec145 n c y % 3 = 0 ↔ spec145 n c (xorM145 y v) % 3 ≠ 0)
+    (hq : 16 < Q37 n c) : Critical n c := by
+  apply Classical.byContradiction
+  intro hn
+  have hv' : false :: v ∈ allMasks (n+1) :=
+    mem_allMasks_iff145.mpr (by simp [mem_allMasks_iff145.mp hv])
+  have he := anti_bound (c := signed c) hv' (by
+    intro u hu
+    rw [mem_allMasks_iff145] at hu
+    cases u with
+    | nil => simp at hu
+    | cons b y =>
+      rw [xorM_cons145, Ne, signed_zero, signed_zero]
+      exact hp y (mem_allMasks_iff145.mpr (by simpa using hu)))
+  rw [Q37, full_rank (signed_full h hn)] at he
+  rw [Q37, full_rank h] at hq
+  have := signed_nc n c
+  omega
+
+#print axioms anti_critical
+
 end KnuthSpectrum

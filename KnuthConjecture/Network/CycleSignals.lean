@@ -53,19 +53,18 @@ theorem active_part (ho : Opt D s A n) (ht : ¬Fixed D s) :
   exact fun i hi => List.mem_filter.mpr ⟨(mem_ports.mp hi).2,
     List.contains_iff_mem.mpr (mem_ports.mp hi).1⟩
 
-theorem pool (ho : Opt D s A n) (ht : ¬Fixed D s) (hg : n.G.length ≤ d)
-    (h : ∀ q ∈ n.U, ∃ y ∈ L, Shows e (n.port q) y) :
+theorem Active.pool {G : Program} {o : Nat} (hu : Active D s U G v o)
+    (hg : G.length ≤ d) (h : ∀ q ∈ U, ∃ y ∈ L, Shows e (wire v q) y) :
     anyChoice (allows t d) (d+1) L [] = true := by
-  obtain ⟨U, hu, mem⟩ := active_part ho ht
-  have ex (i) : ∃ y, i ∈ U → y ∈ L ∧ Shows e (n.port i) y := by
+  have ex (i) : ∃ y, i ∈ U → y ∈ L ∧ Shows e (wire v i) y := by
     by_cases hi : i ∈ U
-    · obtain ⟨y, hy⟩ := h _ (mem _ hi)
+    · obtain ⟨y, hy⟩ := h _ hi
       exact ⟨y, fun _ => hy⟩
     exact ⟨0, fun he => (hi he).elim⟩
   let f i := Classical.choose (ex i)
-  have he (i) (hi : i ∈ U) : f i ∈ L ∧ Shows e (n.port i) (f i) :=
+  have he (i) (hi : i ∈ U) : f i ∈ L ∧ Shows e (wire v i) (f i) :=
     Classical.choose_spec (ex i) hi
-  have hw : Displays e n.v U f := fun i hi => (he i hi).2
+  have hw : Displays e v U f := fun i hi => (he i hi).2
   apply anyChoice.sound (U := U.map f) (by rw [List.length_map]; have := hu.length; omega)
   · intro j hj
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hj
@@ -73,6 +72,12 @@ theorem pool (ho : Opt D s A n) (ht : ¬Fixed D s) (hg : n.G.length ≤ d)
   intro M hm
   rw [List.append_nil] at hm
   exact Bool.and_eq_true_iff.mpr ⟨hu.cover hw hm, adequate e d hu hw hg hm⟩
+
+theorem pool (ho : Opt D s A n) (ht : ¬Fixed D s) (hg : n.G.length ≤ d)
+    (h : ∀ q ∈ n.U, ∃ y ∈ L, Shows e (n.port q) y) :
+    anyChoice (allows t d) (d+1) L [] = true := by
+  obtain ⟨U, hu, mem⟩ := active_part ho ht
+  exact hu.pool hg (fun i hi => h _ (mem _ hi))
 
 #print axioms pool
 

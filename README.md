@@ -42,10 +42,12 @@ Assuming A and the triangle-free part of P in smaller ranks, `lower_without_four
 
 At $k=3$ and $Q\ge16$, [ThreeGroups.lean](KnuthConjecture/Network/ThreeGroups.lean) classifies the lists attaining equality under the induction hypotheses. They consist of two disjoint triangles and one independent sign, or three disjoint triangles. [ThreeDirect.lean](KnuthConjecture/Network/ThreeDirect.lean) locates the private pairs of reads in ordinary programs. [FaceBudget.lean](KnuthConjecture/Network/FaceBudget.lean) uses the changes of phase in two triangles to bound the savings on an affine restriction from index four.
 
-The open fields of `Remaining` are
+[FourthSharp.lean](KnuthConjecture/Network/FourthSharp.lean) proves that a triangle-free equality at $k=4$ and $Q\ge20$ must be critical. After unfolding the linear equations, [NoFork.lean](KnuthConjecture/Network/NoFork.lean) rules out a bottom XOR with two readers. [TwoInterior.lean](KnuthConjecture/Network/TwoInterior.lean) shows that exactly two gates have no primary input. The remaining shapes contradict the constant or linear sign sums in [Moments.lean](KnuthConjecture/Network/Moments.lean). Thus `sharp_twenty` and `lower_twenty` need only A in lower ranks.
+
+Both open fields of `Remaining` now require $Q\ge22$, $k\ge5$ and $f\ge6$.
 
 - `repeated` — rule out a minimum network with $V=Q-7$, $Q\ge22$, $k\ge5$ and an input read twice. Both uses are linear. By `Front.sections`, both restrictions have a triangle and attain equality at $Q-4$. The triangle-free induction hypothesis does not cover them.
-- `tight` — rule out a noncritical triangle-free equality $V=Q-6$ for $Q\ge20$. At $k=4$, `TightFront.four` and [Fourth.lean](KnuthConjecture/Network/Fourth.lean) reduce the problem to ordinary programs with $6\le f\le11$, a read basis and $f+2$ gates. At larger indices each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
+- `tight` — rule out a noncritical triangle-free equality $V=Q-6$. Each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
 
 `remaining_iff` proves that these two goals together are equivalent to the two network assertions for all admissible lists. The implication from the network assertions to the conjecture is proved. The two goals themselves remain open.
 

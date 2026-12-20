@@ -39,13 +39,13 @@ theorem Violation.partner (h : Violation σ n a) (hy : n.Y = []) : Partner n.X n
   obtain ⟨hl, hh⟩ := h.and_partner hy hg hc hm (.inr ⟨rfl, rfl⟩)
   exact List.mem_filter.mpr ⟨hl, decide_eq_true hh⟩
 
-private def primaryPart (X : List Nat) (a : Nat → Nat) (i : Nat) : Sig :=
+def primaryPart (X : List Nat) (a : Nat → Nat) (i : Nat) : Sig :=
   if i ∈ X then coord (a i) else fun _ => false
 
-private def contribution (X : List Nat) (a : Nat → Nat) (g : Box) : Sig :=
+def contribution (X : List Nat) (a : Nat → Nat) (g : Box) : Sig :=
   fun z => xor (primaryPart X a g.a z) (primaryPart X a g.b z)
 
-private theorem Reads.contributions (ha : Reads σ n a) (hr : Runs σ.Dom (target σ) n)
+theorem Reads.contributions (ha : Reads σ n a) (hr : Runs σ.Dom (target σ) n)
     (hy : n.Y = []) (hp : Partner n.X n.G n.o) (ho : n.o ∉ n.X) :
     Controls σ ((n.G.filter (touches n.X)).map (contribution n.X a)) := by
   have linear (i) : BoolLinearForm (primaryPart n.X a i) := by

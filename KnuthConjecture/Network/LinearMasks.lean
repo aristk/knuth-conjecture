@@ -16,16 +16,12 @@ structure Controls (σ : State145) (L : List Sig) : Prop where
   period : ∀ z, Shift σ z → (∀ l ∈ L, l z = false) →
     ∀ x, σ.Dom x → target σ x = target σ (xorDir x z)
 
-theorem Controls.rank (h : Controls σ L) (hi : Inst37 σ)
+theorem Controls.ann (h : Controls σ L) (hi : Inst37 σ)
     (hk : σ.Re.length + 3 ≤ 2 * σ.Fp.length)
     (ha : ¬Balanced σ ∨ ∃ i ∈ σ.Re, coord i ∈ L) :
-    σ.Fp.length ≤ L.length := by
+    Ann0_145 σ.Fp.length (L.map (fun l => (chartDirs σ.Fp σ.dir).map l)) := by
   let B := chartDirs σ.Fp σ.dir
   let M := L.map (fun l => B.map l)
-  have hl : ∀ w ∈ M, w.length = σ.Fp.length := by
-    intro w hw
-    obtain ⟨l, _, rfl⟩ := List.mem_map.mp hw
-    simp [B, chartDirs]
   have hr : Ann0_145 σ.Fp.length M := by
     intro v hv horth
     apply Classical.byContradiction
@@ -58,6 +54,19 @@ theorem Controls.rank (h : Controls σ L) (hi : Inst37 σ)
     have bound := period2f37 _ _ _ hv hp _ hfreq hh w hw hd
     rw [full_rank hf, nc_eq h11] at bound
     omega
+  exact hr
+
+theorem Controls.rank (h : Controls σ L) (hi : Inst37 σ)
+    (hk : σ.Re.length + 3 ≤ 2 * σ.Fp.length)
+    (ha : ¬Balanced σ ∨ ∃ i ∈ σ.Re, coord i ∈ L) :
+    σ.Fp.length ≤ L.length := by
+  let B := chartDirs σ.Fp σ.dir
+  let M := L.map (fun l => B.map l)
+  have hl : ∀ w ∈ M, w.length = σ.Fp.length := by
+    intro w hw
+    obtain ⟨l, _, rfl⟩ := List.mem_map.mp hw
+    simp [B, chartDirs]
+  have hr := h.ann hi hk ha
   have := length_ge_of_ann0_145 _ M hl hr
   simpa [M] using this
 

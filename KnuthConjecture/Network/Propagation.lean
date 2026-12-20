@@ -59,8 +59,9 @@ theorem Box.ok.extend (h : g.ok D v) (a : Same D (wire v g.a) (signal v (f g.a))
 def Forced (D : Domain) (v : Values) (f : Wiring) (G : Program) : Prop :=
   ∀ g ∈ G, (f g.a = none ∨ f g.b = none) → Fixed D (wire v g.dst) → f g.dst = none
 
-private theorem Box.ok.force (h : g.ok D v) (a : Same D (wire v g.a) (signal v (f g.a)))
-    (b : Same D (wire v g.b) (signal v (f g.b))) :
+private theorem Box.ok.force (h : g.ok D v)
+    (a : Same D (wire v g.a) (signal v (f g.a)) ∨ f g.a = none ∧ Fixed D (wire v g.dst))
+    (b : Same D (wire v g.b) (signal v (f g.b)) ∨ f g.b = none ∧ Fixed D (wire v g.dst)) :
     ∃ z, Same D (wire v g.dst) (signal v z) ∧
       (∀ t : Wiring, t g.a = f g.a → t g.b = f g.b → t g.dst = z → g.step t) ∧
       ((f g.a = none ∨ f g.b = none) → Fixed D (wire v g.dst) → z = none) := by
@@ -69,25 +70,39 @@ private theorem Box.ok.force (h : g.ok D v) (a : Same D (wire v g.a) (signal v (
     intro t ht hu hz
     rcases he.1 with h | h <;> cases ha : f g.a <;> cases hb : f g.b <;>
       simp_all [Box.step]
-  obtain ⟨z,hz,hh⟩ := h.extend a b
+  obtain ⟨z,hz,hh⟩ := h.extend
+    (a.resolve_right fun e => he ⟨.inl e.1,e.2⟩) (b.resolve_right fun e => he ⟨.inr e.1,e.2⟩)
   exact ⟨z,hz,hh,fun hf hg => (he ⟨hf,hg⟩).elim⟩
 
-theorem Chain.propagate_fixed (h : Chain U G o) (hs : Sound D v G) (hf : Faithful D v f U) :
-    ∃ t : Wiring, (∀ i ∈ U, t i = f i) ∧ Faithful D v t (U ++ ids G) ∧ Action t G ∧ Forced D v t G := by
+/-- An input chosen as a function of the other bits can also be marked
+    if all its readers have constant results. -/
+theorem Chain.propagate_ignoring (h : Chain U G o) (hs : Sound D v G) (L : List Nat)
+    (hf : ∀ i ∈ U, i ∉ L → Same D (wire v i) (signal v (f i)))
+    (hm : ∀ i ∈ L, i ∈ U ∧ f i = none)
+    (hc : ∀ g ∈ G, g.a ∈ L ∨ g.b ∈ L → Fixed D (wire v g.dst)) :
+    ∃ t : Wiring, (∀ i ∈ U, t i = f i) ∧
+      (∀ i ∈ U ++ ids G, i ∉ L → Same D (wire v i) (signal v (t i))) ∧
+      Action t G ∧ Forced D v t G := by
   induction G generalizing U f with
   | nil => exact ⟨f, fun _ _ => rfl, by simpa [ids] using hf, by simp [Action],by simp [Forced]⟩
   | cons g G ih =>
-    obtain ⟨z, hz, he, hj⟩ := hs.head.force (hf _ h.1) (hf _ h.2.1)
+    obtain ⟨z, hz, he, hj⟩ := hs.head.force
+      (Classical.or_iff_not_imp_right.mpr fun hn => hf _ h.1
+        (fun e => hn ⟨(hm _ e).2,hc _ List.mem_cons_self (.inl e)⟩))
+      (Classical.or_iff_not_imp_right.mpr fun hn => hf _ h.2.1
+        (fun e => hn ⟨(hm _ e).2,hc _ List.mem_cons_self (.inr e)⟩))
     let k : Wiring := fun i => if i = g.dst then z else f i
     have old (i : Nat) (hi : i ∈ U) : k i = f i :=
       if_neg (fun e : i = g.dst => h.2.2.1 (e ▸ hi))
-    have hk : Faithful D v k (g.dst :: U) := by
-      intro i hi
+    have hk : ∀ i ∈ g.dst :: U, i ∉ L → Same D (wire v i) (signal v (k i)) := by
+      intro i hi hn
       rcases List.mem_cons.mp hi with rfl | hi
       · simpa only [k, if_true] using hz
       rw [old i hi]
-      exact hf i hi
+      exact hf i hi hn
     obtain ⟨t, hkeep, ht, ha, hforce⟩ := ih h.2.2.2 hs.tail hk
+      (fun i hi => ⟨List.mem_cons_of_mem _ (hm i hi).1,(old _ (hm i hi).1).trans (hm i hi).2⟩)
+      (fun _ hi => hc _ (List.mem_cons_of_mem _ hi))
     have hkeep' (i : Nat) (hi : i ∈ U) : t i = f i :=
       (hkeep i (List.mem_cons_of_mem _ hi)).trans (old i hi)
     refine ⟨t, hkeep', fun i hi => ht i (List.perm_middle.mem_iff.mp hi), ?_, ?_⟩
@@ -103,6 +118,12 @@ theorem Chain.propagate_fixed (h : Chain U G o) (hs : Sound D v G) (hf : Faithfu
       exact hj
     exact hforce b hb
 
+theorem Chain.propagate_fixed (h : Chain U G o) (hs : Sound D v G) (hf : Faithful D v f U) :
+    ∃ t : Wiring, (∀ i ∈ U, t i = f i) ∧ Faithful D v t (U ++ ids G) ∧ Action t G ∧ Forced D v t G := by
+  obtain ⟨t,hu,ht,ha,he⟩ := h.propagate_ignoring hs [] (fun i hi _ => hf i hi)
+    (by simp) (by simp)
+  exact ⟨t,hu,fun i hi => ht i hi (by simp),ha,he⟩
+
 #print axioms Chain.propagate_fixed
 
 theorem Chain.propagate (h : Chain U G o) (hs : Sound D v G) (hf : Faithful D v f U) :
@@ -112,8 +133,8 @@ theorem Chain.propagate (h : Chain U G o) (hs : Sound D v G) (hf : Faithful D v 
 
 #print axioms Chain.propagate
 
-theorem Chain.rewrite_sound (h : Chain U G o) (hs : Sound D v G)
-    (hf : Faithful D v f (U ++ ids G)) : Sound D v (rewrite f G) := by
+theorem Chain.rewrite_sound_some (h : Chain U G o) (hs : Sound D v G)
+    (hf : ∀ i ∈ U ++ ids G, f i ≠ none → Same D (wire v i) (signal v (f i))) : Sound D v (rewrite f G) := by
   induction G generalizing U with
   | nil => simp [Sound, rewrite]
   | cons g G ih =>
@@ -131,10 +152,16 @@ theorem Chain.rewrite_sound (h : Chain U G o) (hs : Sound D v G)
       | some j =>
         simp only [Box.image, e, d, List.mem_cons] at hk
         rcases hk with rfl | hk
-        · rw [e] at ha
+        · specialize ha (by simp [e])
+          specialize hb (by simp [d])
+          rw [e] at ha
           rw [d] at hb
           exact Op.congr hs.head ha.symm hb.symm (Same.refl _ _)
         exact ht k hk
+
+theorem Chain.rewrite_sound (h : Chain U G o) (hs : Sound D v G)
+    (hf : Faithful D v f (U ++ ids G)) : Sound D v (rewrite f G) :=
+  h.rewrite_sound_some hs (fun i hi _ => hf i hi)
 
 #print axioms Chain.rewrite_sound
 

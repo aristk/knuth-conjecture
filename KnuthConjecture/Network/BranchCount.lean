@@ -39,27 +39,33 @@ private theorem primary_count (h : ∀ g ∈ G, primaryAnd X g = true → g.a �
     exact ((not_or.mpr ⟨mt List.contains_iff_mem.mpr hb, mt List.contains_iff_mem.mpr hc⟩)
       (hg ha)).elim
 
+def interior (X : List Nat) (G : Program) := (G.filter (fun g => !touches X g)).filter Box.conj
+
+theorem interior_le (X : List Nat) (G : Program) :
+    (interior X G).length + (G.filter (touches X)).length ≤ G.length := by
+  have := (List.filter_append_perm (touches X) G).length_eq
+  rw [List.length_append] at this
+  have := List.length_filter_le Box.conj (G.filter (fun g => !touches X g))
+  unfold interior
+  omega
+
 /-- Count a pair of forms for every gate with no primary operands.
     For the other AND gates, count each branching name only once. -/
 theorem Partner.cover (hp : Partner X G o) (hn : (ids G).Nodup) :
     ∃ W, CoversAnd G W ∧
-      (W.length + 2 * (G.filter (touches X)).length ≤ 2 * G.length ∨
-      (∃ i ∈ X, i ∈ W) ∧ W.length + 2 * (G.filter (touches X)).length ≤
-        2 * G.length + 3 * excess (refs G o) (ids G) 1) := by
-  let H := G.filter (fun g => !touches X g)
+      (W.length ≤ 2 * (interior X G).length ∨
+      (∃ i ∈ X, i ∈ W) ∧ W.length ≤ 2 * (interior X G).length + 3 * excess (refs G o) (ids G) 1) := by
+  let H := interior X G
   let A := G.filter (primaryAnd X)
   let B := branches G o
   let U := H.map Box.a ++ H.map Box.b
   let pick (g : Box) := if g.a ∈ X then g.a else g.b
-  have hh : H.length + (G.filter (touches X)).length = G.length := by
-    have := (List.filter_append_perm (touches X) G).length_eq
-    rwa [List.length_append, Nat.add_comm] at this
-  have hu : U.length = 2 * H.length := by simp [U, Nat.two_mul]
+  have hu : U.length = 2 * (interior X G).length := by simp [U, H, Nat.two_mul]
   have sub (g) (hg : g ∈ G) (hc : g.conj = true) :
       g.a ∈ U ∧ g.b ∈ U ∨ g ∈ A := by
     by_cases hm : touches X g = true
     · exact .inr (List.mem_filter.mpr ⟨hg, Bool.and_eq_true_iff.mpr ⟨hc, hm⟩⟩)
-    have h : g ∈ H := List.mem_filter.mpr ⟨hg, by simp [hm]⟩
+    have h : g ∈ H := List.mem_filter.mpr ⟨List.mem_filter.mpr ⟨hg, by simp [hm]⟩, hc⟩
     exact .inl ⟨List.mem_append_left _ (List.mem_map.mpr ⟨g, h, rfl⟩),
       List.mem_append_right _ (List.mem_map.mpr ⟨g, h, rfl⟩)⟩
   by_cases ha : A = []
@@ -124,6 +130,7 @@ theorem Reads.branch_rank (ha : Reads σ n a) (hr : Runs σ.Dom (target σ) n)
     3 * σ.Fp.length ≤ 2 * n.G.length + 3 * d ∨
     (3 * σ.Fp.length = 2 * n.G.length + 3 * d + 1 ∧ Anti σ) := by
   have ht := ha.touch_rank hr hi hq hk hy hp hd
+  have hint := interior_le n.X n.G
   obtain ⟨W, hw, he⟩ := hp.cover hr.chain.nd
   obtain ⟨b, hb, hc, hc'⟩ := ha.and_masks hr hy hw
   dsimp only

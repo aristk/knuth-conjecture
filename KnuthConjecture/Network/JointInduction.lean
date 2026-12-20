@@ -2,7 +2,7 @@ import KnuthConjecture.Network.AllPrivate
 import KnuthConjecture.Network.FiveIndependent
 import KnuthConjecture.Network.Fourteen
 import KnuthConjecture.Network.RankFive
-import KnuthConjecture.Network.Fourth
+import KnuthConjecture.Network.FourthSharp
 import KnuthConjecture.Network.SixSigns
 import KnuthConjecture.Network.Sixteen
 
@@ -114,18 +114,11 @@ theorem TightFront.spans (h : TightFront σ n a) : Spans σ n a :=
   h.reads.equality_rank h.inst (h.opt.fit (inst11_of_inst37 h.inst)) h.lower h.lowerIH
     (by have := h.large; omega) h.price
 
-theorem TightFront.index (h : TightFront σ n a) : σ.Re.length + 4 ≤ 2 * σ.Fp.length := by
-  have hp := h.large
-  have hv := h.price
-  have := h.spans.length
-  have := h.opt.run.surplus h.basic
-  have eq : phi11 σ = 6 * (σ.Fp.length : Int) - 2 * σ.Re.length := by
-    rw [phi11, h.inst.noAux]; simp
-  by_cases hk : σ.Re.length + 3 = 2 * σ.Fp.length
-  · have := strict_three h.inst h.lower h.lowerIH (by omega) hk
-      (fun _ hi => isolated_of_free h.triangleFree hi) n (h.opt.fit (inst11_of_inst37 h.inst))
-    omega
-  omega
+theorem TightFront.equality (h : TightFront σ n a) : Equality σ n a :=
+  ⟨h.inst,by have := h.large; omega,h.price,h.opt,h.basic,h.reads,h.lowerIH,h.lowerIH.fullRank⟩
+
+theorem TightFront.index (h : TightFront σ n a) : σ.Re.length + 5 ≤ 2 * σ.Fp.length :=
+  h.equality.unbalanced_index h.lower h.large h.triangleFree h.unbalanced
 
 theorem TightFront.degrees (h : TightFront σ n a) (q) (hq : q ∈ n.X) :
     1 ≤ n.d q ∧ n.d q ≤ 3 ∧ (n.d q = 3 → Saturated σ n a q) := by
@@ -292,30 +285,11 @@ theorem TightFront.six (h : TightFront σ n a) : 6 ≤ σ.Fp.length := by
     (h.opt.fit (inst11_of_inst37 h.inst))
   omega
 
-/-- At index four all auxiliary rows unfold, and the original primary
-    names are a basis. This restricts a potential counterexample to
-    six ranks, even before using the noncritical hypothesis. -/
-theorem TightFront.four (h : TightFront σ n a) (hk : σ.Re.length + 4 = 2 * σ.Fp.length) :
-    n.X.length = σ.Fp.length ∧ σ.Fp.length ≤ 11 ∧
-    ∃ m, Fourth σ m a ∧ m.X = n.X ∧ ∀ q ∈ n.X, m.d q = n.d q := by
-  have hp := h.large
-  have hv := h.price
-  have hl : n.surplus ≤ 3 := by
-    have := h.spans.length
-    have := h.opt.run.surplus h.basic
-    rw [phi11, h.inst.noAux] at hv
-    omega
-  obtain ⟨m, ho, hb, hx, hy, _, hc, hw, hd⟩ := h.opt.ordinary h.basic
-    (h.opt.no_pair (nonconstant h.inst (by omega)) h.basic.normal) hl
-  have he : Fourth σ m a := by
-    refine ⟨⟨h.inst, by omega, by omega, ho, hb, ?_, h.lowerIH, h.lowerIH.fullRank⟩,
-      hp, hk, h.triangleFree, hy⟩
-    intro q hq
-    rw [hx] at hq
-    rw [hw _ hq]
-    exact h.reads _ hq
-  obtain ⟨hi, _, _, hr⟩ := he.dimensions
-  exact ⟨hx ▸ hi, hr, _, he, hx, hd⟩
+theorem TightFront.potential (h : TightFront σ n a) : 22 ≤ phi11 σ := by
+  have := h.six
+  have := h.index
+  rw [phi11,h.inst.noAux]
+  omega
 
 /-- At potential twenty a smaller-rank lower bound suffices for A. -/
 theorem lower_twenty (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ = 20) : Lower σ := by
@@ -335,7 +309,27 @@ theorem lower_twenty (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ = 20)
   have := hv.large
   omega
 
-#print axioms TightFront.four
+/-- Both induction steps at potential twenty need only A in lower ranks. -/
+theorem sharp_twenty (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ = 20) : Sharp σ := by
+  by_cases hd : σ.Fp.length ≤ 5
+  · exact (joint_five hi hd).2
+  have hl := lower_twenty hi ih hp
+  intro _ ht hu n hn
+  apply Int.le_of_not_gt
+  intro bad
+  obtain ⟨m, ho, hb, hv⟩ := hn.best (nonconstant hi (by omega))
+  obtain ⟨a, ha⟩ := ho.src.reads
+  rcases hl m (ho.toOpt.fit hn.inst) with he | ⟨he,_⟩
+  · have eq : Equality σ m a :=
+      ⟨hi,by omega,by omega,ho.toOpt,hb,ha,ih,ih.fullRank⟩
+    have := eq.unbalanced_index hl (by omega) ht hu
+    rw [phi11,hi.noAux] at hp
+    omega
+  have := he.phi hi
+  omega
+
+#print axioms TightFront.potential
+#print axioms sharp_twenty
 #print axioms lower_twenty
 #print axioms joint_five
 #print axioms joint_four
