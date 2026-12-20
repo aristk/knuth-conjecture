@@ -23,13 +23,15 @@ Lean verifies the following results without that hypothesis.
 
 [Fourteen.lean](KnuthConjecture/Network/Fourteen.lean) proves the induction step for A at every $Q<16$. The read rank argument in [DeficitRank.lean](KnuthConjecture/Network/DeficitRank.lean) covers every $Q\ge10$. At $Q=14$ and $V\le7$, two blocking phases in a read-once formula force a relation on all five signs and a unique accepting point.
 
+[Sixteen.lean](KnuthConjecture/Network/Sixteen.lean) proves the step for A at $Q=16$ and at $Q=18$ in rank six. On a read basis, a blocking phase saves four units of price. [ShortFace.lean](KnuthConjecture/Network/ShortFace.lean) excludes a rank-five blocking phase of price seven using the parallel section. [Independent.lean](KnuthConjecture/Network/Independent.lean) transfers the four-input circuit bound to networks, including its equality case.
+
 [FullRank.lean](KnuthConjecture/Network/FullRank.lean) proves that A through the current rank implies full read rank at $V=Q-6$ for $Q\ge16$, including lists with triangles. [PlaneRank.lean](KnuthConjecture/Network/PlaneRank.lean) rules out two independent shifts fixing all reads. With only one such nonzero shift, the first two gates force a partial period by [OneExtra.lean](KnuthConjecture/Network/OneExtra.lean), contradicting [Deficiency.lean](KnuthConjecture/Network/Deficiency.lean).
 
 Assuming A and the triangle-free part of P in smaller ranks, `lower_without_four` proves A for $Q\ge20$ when there is no four-term dependence. This includes independent inputs. In general, `Violation.repeated` excludes the all-private case, including $Q=20$. The proof uses [FiveParity.lean](KnuthConjecture/Network/FiveParity.lean) to avoid the rank-four exception.
 
 The open fields of `Remaining` are
 
-- `small` — prove A and the triangle-free bound for $Q\in\{16,18\}$.
+- `small` — prove A for six signs in rank five and the triangle-free bound for $Q\in\{16,18\}$ given A.
 - `repeated` — rule out a minimum network with $V=Q-7$ and an input read twice. Both uses are linear. By `Front.sections`, both restrictions have a triangle and attain equality at $Q-4$. The triangle-free induction hypothesis does not cover them.
 - `tight` — rule out a noncritical triangle-free equality $V=Q-6$ for $Q\ge20$. Each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
 
