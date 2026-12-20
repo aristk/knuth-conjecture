@@ -1,0 +1,6 @@
+name = "knuth-conjecture"
+version = "0.1.0"
+defaultTargets = ["KnuthConjecture"]
+
+[[lean_lib]]
+name = "KnuthConjecture"
