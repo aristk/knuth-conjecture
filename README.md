@@ -1,21 +1,22 @@
 # Knuth's conjecture for MOD 3 in Lean
 
-This standalone Lean 4 project studies the minimum number of binary gates computing the predicate $|x| = r \pmod 3$ on $n$ bits. Each gate has an arbitrary two-input truth table. Constants, fan-out and output complementation are free.
-
-For $n\ge 3$ the conjectured minimum is
+How many binary gates does it take to test whether an $n$-bit word has Hamming weight congruent to $r$ modulo three? Each gate may implement any two-input truth table. Constants, fan-out and output complementation are free. The proposed minimum for $n\ge3$ is
 
 $$
-L(n,r)=3n-5-[n+r\equiv 0\pmod 3].
+L(n,r)=3n-5-[n+r\equiv0\pmod3].
 $$
 
-**Work in progress.** The general equality is conditional. [MainTheorem.lean](KnuthConjecture/MainTheorem.lean) derives it from either `KnuthNet.NetworkStep` or the two obligations in `KnuthNet.Remaining`. [Induction.lean](KnuthConjecture/Induction.lean) proves that the conjecture is equivalent to the equality case on full cubes from seven inputs onward.
+**Proof status** — The general equality remains conditional. Lean derives it from [`KnuthNet.NetworkStep`](KnuthConjecture/Network/Transfer.lean) or from the two cases in [`KnuthNet.Remaining`](KnuthConjecture/Network/JointInduction.lean). The [mathematical manuscript](paper/README.md) presents a proposed proof. The [Lean proof guide](docs/proof.md) identifies the verified steps and the outstanding hypothesis.
 
-Lean verifies the following results without that hypothesis.
+## Verified results
 
-- A matching upper construction for every length and residue, with all input indices in range.
-- The lower bound $3n-11$ for every length and residue.
-- Exact minima for $n\le 6$ and the critical residue $r\equiv 2\pmod 3$ at $n=7$.
-- Algebraic degree $n-[n+r\equiv0\pmod3]$ for $n\ge2$.
+| Scope | Lean result |
+| --- | --- |
+| All lengths and residues | [`bounds`](KnuthConjecture/MainTheorem.lean) gives $3n-11\le L(n,r)\le\mathrm{predicted}(n,r)$. [`construction`](KnuthConjecture/Complexity.lean) supplies a matching upper-bound circuit on the specified inputs. |
+| $0\le n\le 6$ | [`exact_small`](KnuthConjecture/LowerBounds.lean) proves exactness for every residue. The answers for $n=0,1,2$ are $0,0,1$. |
+| $n=7$ | [`seven_lower` and `seven_critical`](KnuthConjecture/LowerBounds.lean) give at least 15 gates for every residue and exactly 15 for $r\equiv2\pmod3$. |
+| $n\ge2$ | [`degree_finite`](KnuthConjecture/AlgebraicDegree.lean) gives algebraic degree $n-[n+r\equiv0\pmod3]$. |
+| All lengths | [`conjecture_iff_no_candidate`](KnuthConjecture/Induction.lean) reduces the conjecture to excluding a first counterexample with $n\ge7$, one representative residue and exactly $3n-6$ gates. |
 
 ## Joint induction
 
@@ -44,12 +45,33 @@ The open fields of `Remaining` are
 
 `remaining_iff` proves that these two goals together are equivalent to the two network assertions for all admissible lists. The implication from the network assertions to the conjecture is proved. The two goals themselves remain open.
 
-## Build
+## Verify locally
 
-Install the Lean toolchain specified by [lean-toolchain](lean-toolchain) and run
+With [Elan](https://github.com/leanprover/elan) and the [pinned Lean toolchain](lean-toolchain), run
 
 ```sh
 lake build --log-level=warning --wfail
+lake env lean scripts/Audit.lean
+lake env leanchecker --fresh KnuthConjecture
 ```
 
-All proofs are included. The package has no external Lake dependencies. The source library was extracted and adapted from the [circuit-complexity project](https://github.com/aristk/circuit-complexity/tree/45e80acf54d6ac1f783699b31d6fd52292986db5/formal) and includes subsequent work on reversible networks.
+Lake has no third-party package dependencies. Three finite searches in the network induction use kernel reduction and can take several minutes. The [audit](scripts/Audit.lean) checks theorem types and transitive axiom dependencies. The last command asks the Lean kernel to replay the proofs in a fresh environment.
+
+## Use the library
+
+```lean
+import KnuthConjecture
+
+open KnuthConjecture
+
+example : Minimum 7 2 15 := seven_critical 2 rfl
+#check conjecture_iff_cube
+#check knuth_of_network
+#check knuth_of_remaining
+```
+
+## Sources and citation
+
+The proof library was extracted and adapted from [circuit-complexity](https://github.com/aristk/circuit-complexity/tree/45e80acf54d6ac1f783699b31d6fd52292986db5/formal) and includes subsequent work on reversible networks. The public entry point and every source needed by Lean are in this repository.
+
+See [CITATION.cff](CITATION.cff), [Zenodo metadata](.zenodo.json), the [release checklist](docs/release.md) and [LICENSE](LICENSE).

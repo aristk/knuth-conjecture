@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite this software when using its Lean proofs."
+type: software
+title: "Knuth's conjecture for MOD 3 in Lean"
+authors:
+  - family-names: Kojevnikov
+    given-names: Arist
+  - family-names: Chukhin
+    given-names: Nikolai
+  - family-names: Kulikov
+    given-names: Alexander S.
+repository-code: "https://github.com/aristk/knuth-conjecture"
+version: "0.1.0"
+license: Apache-2.0
+abstract: "A Lean 4 formalization of exact bounds for small Boolean circuits, a general upper construction and a reduction of Knuth's gate-count conjecture to a network inequality. The general equality remains conditional."
+keywords:
+  - Lean 4
+  - Boolean circuits
+  - circuit complexity
+  - MOD 3
+  - formal verification

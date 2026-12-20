@@ -1,0 +1,31 @@
+{
+  "title": "Knuth's conjecture for MOD 3 in Lean",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Kojevnikov, Arist"
+    },
+    {
+      "name": "Chukhin, Nikolai"
+    },
+    {
+      "name": "Kulikov, Alexander S."
+    }
+  ],
+  "description": "A Lean 4 formalization of exact bounds for small Boolean circuits, a general upper construction and a reduction of Knuth's gate-count conjecture to a network inequality. The general equality remains conditional.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "Lean 4",
+    "Boolean circuits",
+    "circuit complexity",
+    "MOD 3",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/aristk/circuit-complexity/tree/45e80acf54d6ac1f783699b31d6fd52292986db5",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    }
+  ]
+}

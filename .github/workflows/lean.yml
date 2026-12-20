@@ -1,0 +1,27 @@
+name: Lean
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: "false"
+          build: "true"
+          build-args: "--log-level=warning --wfail"
+          use-github-cache: "false"
+      - name: Check declarations and theorem statements
+        run: lake env lean scripts/Audit.lean
+      - name: Replay proofs in a fresh environment
+        run: lake env leanchecker --fresh KnuthConjecture

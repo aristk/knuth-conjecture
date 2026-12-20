@@ -1,0 +1,36 @@
+# Reading the formalization
+
+The public module is `KnuthConjecture`. The table lists names in the namespace `KnuthConjecture`. Importing it also loads the auxiliary theorems in `KnuthNet`, `KnuthChart` and `KnuthEquality`.
+
+| File | Names to inspect | Meaning |
+| --- | --- | --- |
+| [BooleanFunctions](../KnuthConjecture/BooleanFunctions.lean) | `Bits`, `weight`, `mod3`, `residue` | The input is a function from `Fin n` to `Bool`. The target compares Hamming weight and $r$ modulo three. |
+| [Circuits](../KnuthConjecture/Circuits.lean) | `OnInputs`, `Realizes`, `Realizes.on_stream`, `realizes_of_stream` | An acyclic binary circuit and a free output phase. Restricting the input indices preserves the gate count. |
+| [Complexity](../KnuthConjecture/Complexity.lean) | `Minimum`, `complexity_spec`, `predicted`, `construction` | Exactness requires a lower bound against all legal circuits and a witness of the stated size. |
+| [AlgebraicDegree](../KnuthConjecture/AlgebraicDegree.lean) | `degree_finite`, `nonlinear_count` | Exact degree for $n\ge2$ and the induced bound on the number of AND gates in a normalized circuit. |
+| [LowerBounds](../KnuthConjecture/LowerBounds.lean) | `gate_bound`, `exact_small`, `seven_lower`, `seven_critical` | General and small-case lower bounds. |
+| [Complement](../KnuthConjecture/Complement.lean) | `complexity_complement` | Complementing every input interchanges the two noncritical residues. |
+| [Induction](../KnuthConjecture/Induction.lean) | `conjecture_iff_cube`, `conjecture_iff_no_candidate` | Two equivalent formulations of the full conjecture. |
+| [MainTheorem](../KnuthConjecture/MainTheorem.lean) | `bounds`, `knuth_of_network` | Unconditional bounds and a conditional exact count. |
+
+## From circuits to the equality case
+
+A gate can use any truth table on two bits. Source wires can be constants, input bits or outputs of earlier gates. A wire can feed several gates. Complementing an intermediate signal is absorbed into the truth tables of its readers. The free phase on the designated output also handles the one-bit complement without a gate.
+
+For $n\ge3$ put $\delta=[n+r\equiv0\pmod3]$. The construction uses $3n-5-\delta$ gates. The exact degree over $\mathbb F_2$ is $n-\delta$. This constrains the number of nonlinear gates, leaving the total count to be proved separately.
+
+[CubeStep](../KnuthConjecture/Small/KnuthEquality.lean) says that any normalized circuit of size exactly $3n-6$ for $n\ge7$ must compute the critical residue. The induction proves that a smallest counterexample would have precisely this size. This uses the already established small cases. The alternative `Candidate` statement uses the first length at which the conjecture fails. Complementation reduces the search to $(n+r)\bmod3=1$.
+
+## Network argument
+
+In a normalized affine chart, $f$ denotes the dimension and $m$ the number of real, distinct nonzero forms. In a chart without auxiliary forms the potential is $Q=6f-2m$. With $a$ auxiliary forms the potential decreases by $6a$. The price $V$ adds the number of primary inputs to the gate count. Linear equations of width $w$ contribute $w-2$ to the latter. The network represents a reversible system of linear equations followed by an acyclic ordinary circuit.
+
+[NetworkStep](../KnuthConjecture/Network/Transfer.lean) asks for $Q\le V+5$ on accepting, triangle-free, noncritical charts with $Q\ge16$, for networks minimized as in [Best](../KnuthConjecture/Network/Best.lean). It is sufficient for the conjecture. The statement of `knuth_of_network` takes it as an explicit argument.
+
+The proof of estimate A in chapter 6 starts from the weaker $Q\le V+6$. The [exception](../KnuthConjecture/Network/Descent.lean) allows $Q\le V+7$ when $f=4$, $m=5$, the five directions sum to zero and exactly one point is accepted.
+
+[JointInduction](../KnuthConjecture/Network/JointInduction.lean) proves that `Remaining` is equivalent to A together with the triangle-free sharpened bound `Sharp`. Its two fields concern a repeated primary in a violation and the equality case at larger potential. `joint_five` proves both network estimates through rank five. [FullRank](../KnuthConjecture/Network/FullRank.lean) proves the read-rank assertion at equality given A through the current rank.
+
+Three modules use finite calculations checked by the Lean kernel. [SixChecks](../KnuthConjecture/Network/SixChecks.lean) and [SevenTable](../KnuthConjecture/Network/SevenTable.lean) concern small lists of signs. [CycleTable](../KnuthConjecture/Network/CycleTable.lean) concerns a cyclic system in rank five. They use `decide +kernel` after reducing the problem to a finite search. These are computational steps and should be distinguished from the structural arguments elsewhere.
+
+The [manuscript](../paper/README.md) contains the proposed continuation. The status of a Lean result can be checked directly with `#check` and `#print axioms`. The [release guide](release.md) describes the automated checks.
