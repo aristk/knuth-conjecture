@@ -1,4 +1,5 @@
 import KnuthConjecture.Network.AllPrivate
+import KnuthConjecture.Network.FiveIndependent
 import KnuthConjecture.Network.Fourteen
 import KnuthConjecture.Network.RankFive
 import KnuthConjecture.Network.SevenSigns
@@ -257,6 +258,35 @@ theorem lower_five (hi : Inst37 σ) (hd : σ.Fp.length ≤ 5) : Lower σ := by
     rw [phi11, hi.noAux]; simp
   exact lower_independent hi (by omega) il ip (by omega)
 
+theorem joint_five (hi : Inst37 σ) (hd : σ.Fp.length ≤ 5) : Lower σ ∧ Sharp σ := by
+  refine ⟨lower_five hi hd, ?_⟩
+  by_cases hp : phi11 σ < 20
+  · exact sharp_short hi (fun _ h _ => lower_five h (by omega)) hp
+  have := phi_le (inst11_of_inst37 hi)
+  have eq : phi11 σ = 6 * (σ.Fp.length : Int) - 2 * σ.Re.length := by
+    rw [phi11, hi.noAux]; simp
+  exact five_independent hi (by omega) (by omega)
+
+theorem BadFront.six (h : BadFront σ n a) : 6 ≤ σ.Fp.length := by
+  apply Nat.le_of_not_gt
+  intro hd
+  have := h.price
+  have := h.large
+  rcases lower_five h.inst (by omega) n h.violation.fit with hl | ⟨he, _⟩
+  · omega
+  have := he.phi h.inst
+  omega
+
+theorem TightFront.six (h : TightFront σ n a) : 6 ≤ σ.Fp.length := by
+  apply Nat.le_of_not_gt
+  intro hd
+  have := h.price
+  have := h.large
+  have := (joint_five h.inst (by omega)).2 (by omega) h.triangleFree h.unbalanced n
+    (h.opt.fit (inst11_of_inst37 h.inst))
+  omega
+
+#print axioms joint_five
 #print axioms joint_four
 #print axioms lower_five
 

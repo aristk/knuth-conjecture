@@ -29,7 +29,9 @@ Lean verifies the following results without that hypothesis.
 
 [RankFive.lean](KnuthConjecture/Network/RankFive.lean) excludes equality at $Q=14$ in rank five. As a result, a triangle-free list with $2f-m=3$ and $Q\ge18$ satisfies the strict bound $V\ge Q-5$ under the lower-bound hypotheses.
 
-[SevenSigns.lean](KnuthConjecture/Network/SevenSigns.lean) completes the triangle-free step for $Q<20$. In rank five the two unread signs can be written as signed products on a read basis. The overlap and the sizes of their supports determine the cases in [SevenTable.lean](KnuthConjecture/Network/SevenTable.lean). In particular, `joint_four` and `lower_five` prove both assertions through rank four and A through rank five unconditionally.
+[SevenSigns.lean](KnuthConjecture/Network/SevenSigns.lean) completes the triangle-free step for $Q<20$. In rank five the two unread signs can be written as signed products on a read basis. The overlap and the sizes of their supports determine the cases in [SevenTable.lean](KnuthConjecture/Network/SevenTable.lean).
+
+[FiveIndependent.lean](KnuthConjecture/Network/FiveIndependent.lean) treats five independent signs. When the equations cannot be unfolded, [CycleBound.lean](KnuthConjecture/Network/CycleBound.lean) bounds the number of inputs they can use. [CycleTable.lean](KnuthConjecture/Network/CycleTable.lean) checks the remaining gates even with every affine form of those inputs available. Thus `joint_five` proves both assertions unconditionally through rank five.
 
 [FullRank.lean](KnuthConjecture/Network/FullRank.lean) proves that A through the current rank implies full read rank at $V=Q-6$ for $Q\ge16$, including lists with triangles. [PlaneRank.lean](KnuthConjecture/Network/PlaneRank.lean) rules out two independent shifts fixing all reads. With only one such nonzero shift, the first two gates force a partial period by [OneExtra.lean](KnuthConjecture/Network/OneExtra.lean), contradicting [Deficiency.lean](KnuthConjecture/Network/Deficiency.lean).
 

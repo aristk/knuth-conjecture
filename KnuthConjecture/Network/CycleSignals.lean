@@ -1,0 +1,140 @@
+import KnuthConjecture.Network.ChoiceTable
+import KnuthConjecture.Network.CycleBound
+
+set_option autoImplicit false
+
+/-! # A search on the ports of the ordinary part of a network -/
+
+namespace KnuthNet.TableSearch
+
+open KnuthMatrix
+
+variable {D : Domain} {s : Sig} {A : Sig → Prop} {n : Net} {v : Values}
+  {t p d : Nat} {U L X : List Nat} {f : Nat → Nat} {e : Samples D s t}
+
+theorem Displays.parity (h : Displays e v U f) :
+    Shows e (par v U) (codeXor (U.map f)) := by
+  induction U with
+  | nil => exact ⟨false, by simp [par, parityOver, codeXor]⟩
+  | cons j U ih =>
+    obtain ⟨a, ha⟩ := h j List.mem_cons_self
+    obtain ⟨b, hb⟩ := ih (fun i hi => h i (List.mem_cons_of_mem _ hi))
+    refine ⟨xor a b, fun i hi => ?_⟩
+    change xor (wire v j (e.row i)) (par v U (e.row i)) =
+      xor _ ((f j ^^^ codeXor (U.map f)).testBit i)
+    rw [ha i hi, hb i hi, Nat.testBit_xor, xor_exchange]
+
+/-- Sums of selected columns cover all internal linear signals. -/
+theorem Displays.linear (h : Displays e n.v n.X f) (hr : Runs D s n)
+    (hx : ∀ i ∈ n.X, f i ∈ X) (hm : ∀ i ∈ places n.X n.R, f i ∈ X.take p) :
+    ∀ q ∈ n.U, ∃ y ∈ X.drop p ++ sums (X.take p), Shows e (n.port q) y := by
+  intro q hq
+  rcases List.mem_append.mp hq with hq | hq
+  · have hs : f q ∈ X.take p ++ X.drop p := by simpa using hx q hq
+    refine ⟨_, ?_, h _ hq⟩
+    exact List.mem_append.mpr ((List.mem_append.mp hs).elim
+      (fun he => .inr (sums.contains he)) Or.inl)
+  obtain ⟨I, J, hp, hi⟩ := hr.lin.square.inverse_rows hq
+  have sub (j) (hj : j ∈ places n.X I) : j ∈ places n.X n.R :=
+    places.mem.mpr ⟨hp.flatten.mem_iff.mpr (by
+      rw [List.flatten_append]
+      exact List.mem_append_left _ (places.mem.mp hj).1),
+      (places.mem.mp hj).2⟩
+  have ha : Displays e n.v (places n.X I) f := fun j hj => h j (places.mem.mp hj).2
+  exact ⟨_, List.mem_append_right _ (sums.code fun j hj => hm _ (sub j hj)),
+    ha.parity.same (hr.lin.isolate hr.holds hq hp hi)⟩
+
+theorem active_part (ho : Opt D s A n) (ht : ¬Fixed D s) :
+    ∃ U : List Nat, Active D s U n.G n.v n.o ∧ ∀ i ∈ U, i ∈ n.U := by
+  let U := n.U.filter (refs n.G n.o).contains
+  refine ⟨U, ⟨ho.run.chain.narrow List.filter_sublist ?_, ho.run.sound,
+    ho.run.result, ho.live, fun i hi => List.contains_iff_mem.mp (List.mem_filter.mp hi).2,
+    ho.run.lin.names.filter _, ho.different ht⟩, fun _ hi => (List.mem_filter.mp hi).1⟩
+  exact fun i hi => List.mem_filter.mpr ⟨(mem_ports.mp hi).2,
+    List.contains_iff_mem.mpr (mem_ports.mp hi).1⟩
+
+theorem pool (ho : Opt D s A n) (ht : ¬Fixed D s) (hg : n.G.length ≤ d)
+    (h : ∀ q ∈ n.U, ∃ y ∈ L, Shows e (n.port q) y) :
+    anyChoice (allows t d) (d+1) L [] = true := by
+  obtain ⟨U, hu, mem⟩ := active_part ho ht
+  have ex (i) : ∃ y, i ∈ U → y ∈ L ∧ Shows e (n.port i) y := by
+    by_cases hi : i ∈ U
+    · obtain ⟨y, hy⟩ := h _ (mem _ hi)
+      exact ⟨y, fun _ => hy⟩
+    exact ⟨0, fun he => (hi he).elim⟩
+  let f i := Classical.choose (ex i)
+  have he (i) (hi : i ∈ U) : f i ∈ L ∧ Shows e (n.port i) (f i) :=
+    Classical.choose_spec (ex i) hi
+  have hw : Displays e n.v U f := fun i hi => (he i hi).2
+  apply anyChoice.sound (U := U.map f) (by rw [List.length_map]; have := hu.length; omega)
+  · intro j hj
+    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hj
+    exact (he _ hi).1
+  intro M hm
+  rw [List.append_nil] at hm
+  exact Bool.and_eq_true_iff.mpr ⟨hu.cover hw hm, adequate e d hu hw hg hm⟩
+
+#print axioms pool
+
+private theorem eval_linear {l : Sig} (hl : BoolLinearForm l) (B : List Bits) (v : List Bool) :
+    l (spanShift B v) = dotB (B.map l) v := by
+  induction B generalizing v with
+  | nil => exact hl.zero
+  | cons u B ih =>
+    cases v with
+    | nil => exact hl.zero
+    | cons b v =>
+      cases b
+      · exact ih v
+      exact (hl.map_xor u (spanShift B v)).trans (congrArg (xor (l u)) (ih v))
+
+open KnuthChart KnuthSpectrum KnuthEquality
+
+/-- If the test has no nonzero period, the input forms of the ordinary
+    program span the entire chart. -/
+theorem Active.rank {σ : State145} {G : Program} {o : Nat}
+    (h : Active σ.Dom (target σ) U G v o) (hi : Inst37 σ) (hu : ¬Balanced σ)
+    (hk : σ.Re.length + 2 ≤ 2 * σ.Fp.length)
+    (ha : ∀ i ∈ U, Affine σ.Dom (wire v i)) : σ.Fp.length ≤ G.length + 1 := by
+  let B := chartDirs σ.Fp σ.dir
+  have ex (i) : ∃ l, i ∈ U → BoolLinearForm l ∧ Same σ.Dom (wire v i) l := by
+    by_cases h : i ∈ U
+    · obtain ⟨l, hl⟩ := ha _ h
+      exact ⟨l, fun _ => hl⟩
+    exact ⟨fun _ => false, fun e => (h e).elim⟩
+  let l i := Classical.choose (ex i)
+  have he (i) (hi : i ∈ U) : BoolLinearForm (l i) ∧ Same σ.Dom (wire v i) (l i) :=
+    Classical.choose_spec (ex i) hi
+  let L := U.map (fun i => B.map (l i))
+  have hl : ∀ w ∈ L, w.length = σ.Fp.length := by
+    intro w hw
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp hw
+    simp [B, chartDirs]
+  have hr : Ann0_145 σ.Fp.length L := by
+    intro z hz horth
+    apply Classical.byContradiction
+    intro hn
+    apply hu (critical_of_period hi hk hz hn ?_)
+    intro y hy
+    rw [← point_spec, ← point_spec]
+    have hx : σ.Dom (σ.point (xorM145 y z)) := ⟨_, rfl⟩
+    have hx' : σ.Dom (σ.point y) := ⟨_, rfl⟩
+    have eq : target σ (σ.point (xorM145 y z)) = target σ (σ.point y) := by
+      apply h.result.agree hx hx'
+      apply h.chain.agree h.sound hx hx'
+      intro i hi'
+      obtain ⟨hl, hs⟩ := he i hi'
+      apply hs.agree hx hx'
+      change l i (xorDir σ.x0 (spanShift B (xorM145 y z))) = l i (xorDir σ.x0 (spanShift B y))
+      rw [hl.map_xor, hl.map_xor, eval_linear hl, eval_linear hl,
+        dotB_xorM_right145 _ _ _ ((mem_allMasks_iff145.mp hy).trans (mem_allMasks_iff145.mp hz).symm)
+          (by simp [B, chartDirs, mem_allMasks_iff145.mp hy]),
+        horth _ (List.mem_map.mpr ⟨i, hi', rfl⟩), Bool.xor_false]
+    rw [eq]
+  have hr' := length_ge_of_ann0_145 _ L hl hr
+  rw [show L.length = U.length by simp [L]] at hr'
+  exact Nat.le_trans hr' h.length
+
+#print axioms Active.rank
+
+end KnuthNet.TableSearch
