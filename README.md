@@ -70,8 +70,6 @@ example : Minimum 7 2 15 := seven_critical 2 rfl
 #check knuth_of_remaining
 ```
 
-## Sources and citation
-
-The proof library was extracted and adapted from [circuit-complexity](https://github.com/aristk/circuit-complexity/tree/45e80acf54d6ac1f783699b31d6fd52292986db5/formal) and includes subsequent work on reversible networks. The public entry point and every source needed by Lean are in this repository.
+## Citation and release
 
 See [CITATION.cff](CITATION.cff), [Zenodo metadata](.zenodo.json), the [release checklist](docs/release.md) and [LICENSE](LICENSE).
