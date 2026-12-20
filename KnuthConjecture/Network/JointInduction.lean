@@ -1,6 +1,7 @@
 import KnuthConjecture.Network.AllPrivate
 import KnuthConjecture.Network.Fourteen
-import KnuthConjecture.Network.FullRank
+import KnuthConjecture.Network.RankFive
+import KnuthConjecture.Network.SixSigns
 import KnuthConjecture.Network.Sixteen
 
 set_option autoImplicit false
@@ -170,9 +171,9 @@ theorem lower_independent (hi : Inst37 σ) (hp : 20 ≤ phi11 σ)
 #print axioms lower_or_front
 #print axioms lower_without_four
 
-/-- Below twenty the only remaining case of A has six signs in rank five. -/
-theorem lower_short (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ < 20)
-    (six : phi11 σ = 18 → σ.Fp.length = 5 → Lower σ) : Lower σ := by
+/-- The full induction step for A below potential twenty. -/
+theorem lower_short (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ < 20) :
+    Lower σ := by
   by_cases h : phi11 σ < 16
   · exact lower_below_sixteen hi ih h
   have eq : phi11 σ = 6 * (σ.Fp.length : Int) - 2 * σ.Re.length := by
@@ -182,7 +183,7 @@ theorem lower_short (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ < 20)
   have h18 : phi11 σ = 18 := by omega
   have := phi_le (inst11_of_inst37 hi)
   by_cases hf : σ.Fp.length = 5
-  · exact six h18 hf
+  · exact (six_signs hi hf (by omega)).1
   by_cases hg : σ.Fp.length = 6
   · exact lower_short_three hi ih (.inr h18) (by omega)
   intro n hn
@@ -192,11 +193,41 @@ theorem lower_short (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ < 20)
   obtain ⟨_, _, _, _, _, _, _, _⟩ := hn.deficit_rank hi ih (by omega) (by omega)
   omega
 
+theorem sharp_short (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ < 20)
+    (seven : σ.Fp.length = 5 → σ.Re.length = 7 → Sharp σ) : Sharp σ := by
+  intro h16 ht hu n hn
+  have eq : phi11 σ = 6 * (σ.Fp.length : Int) - 2 * σ.Re.length := by
+    rw [phi11, hi.noAux]; simp
+  have := phi_le hn.inst
+  by_cases hf : σ.Fp.length = 4
+  · exact (four_independent hi hf (by omega)).2 h16 ht hu n hn
+  by_cases hg : σ.Fp.length = 5
+  · by_cases hm : σ.Re.length = 6
+    · exact (six_signs hi hg hm).2 h16 ht hu n hn
+    exact seven hg (by omega) h16 ht hu n hn
+  have hl := lower_short hi ih hp
+  by_cases h : σ.Fp.length = 6 ∧ phi11 σ = 18
+  · exact strict_three hi hl ih (by omega) (by omega)
+      (fun _ hi' => isolated_of_free ht hi') n hn
+  apply Int.le_of_not_gt
+  intro bad
+  obtain ⟨m, ho, hb, hv⟩ := hn.best (nonconstant hi (by omega))
+  obtain ⟨a, ha⟩ := ho.src.reads
+  have hm := ho.toOpt.fit hn.inst
+  have he : phi11 σ = (m.price : Int) + 6 := by
+    rcases hl _ hm with hlow | ⟨e, _⟩
+    · omega
+    have := e.phi hi
+    omega
+  have := (ha.equality_rank hi hm hl ih h16 he).length
+  have := ho.run.surplus hb
+  omega
+
 #print axioms lower_short
+#print axioms sharp_short
+
 structure Remaining : Prop where
-  small : ∀ σ, Inst37 σ → Below Lower σ → Below Sharp σ →
-    16 ≤ phi11 σ → phi11 σ < 20 →
-    (phi11 σ = 18 → σ.Fp.length = 5 → Lower σ) ∧ (Lower σ → Sharp σ)
+  small : ∀ σ, Inst37 σ → σ.Fp.length = 5 → σ.Re.length = 7 → Sharp σ
   repeated : ∀ σ n a, BadFront σ n a → ∀ q ∈ n.X, n.d q = 2 → Saturated σ n a q → False
   tight : ∀ σ n a, TightFront σ n a → False
 
@@ -226,12 +257,8 @@ theorem Remaining.joint (h : Remaining) (hi : Inst37 σ) : Lower σ ∧ Sharp σ
       ih τ.Fp.length (by omega) ht rfl
     have il : Below Lower σ := fun τ ht hd => (below τ ht hd).1
     have ip : Below Sharp σ := fun τ ht hd => (below τ ht hd).2
-    by_cases hp : phi11 σ < 16
-    · exact ⟨lower_below_sixteen hi il hp, fun he => False.elim (by omega)⟩
     by_cases hs : phi11 σ < 20
-    · obtain ⟨six, sharp⟩ := h.small σ hi il ip (by omega) hs
-      have hl := lower_short hi il hs six
-      exact ⟨hl, sharp hl⟩
+    · exact ⟨lower_short hi il hs, sharp_short hi il hs (h.small σ hi)⟩
     have hl := h.lower hi (by omega) il ip
     exact ⟨hl, h.sharp hi (by omega) il ip hl⟩
 
@@ -242,8 +269,7 @@ theorem Remaining.network (h : Remaining) : NetworkStep := by
 /-- The outstanding cases are equivalent to the two network assertions
     together. Only the triangle-free one is used for the final transfer. -/
 theorem remaining_iff : Remaining ↔ ∀ σ, Inst37 σ → Lower σ ∧ Sharp σ := by
-  refine ⟨fun h _ hi => h.joint hi, fun h => ⟨fun σ hi _ _ _ _ =>
-    ⟨fun _ _ => (h σ hi).1, fun _ => (h σ hi).2⟩, ?_, ?_⟩⟩
+  refine ⟨fun h _ hi => h.joint hi, fun h => ⟨fun σ hi _ _ => (h σ hi).2, ?_, ?_⟩⟩
   · intro σ n a f _ _ _ _
     have hp := f.large
     have hv := f.price

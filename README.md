@@ -25,13 +25,17 @@ Lean verifies the following results without that hypothesis.
 
 [Sixteen.lean](KnuthConjecture/Network/Sixteen.lean) proves the step for A at $Q=16$ and at $Q=18$ in rank six. On a read basis, a blocking phase saves four units of price. [ShortFace.lean](KnuthConjecture/Network/ShortFace.lean) excludes a rank-five blocking phase of price seven using the parallel section. [Independent.lean](KnuthConjecture/Network/Independent.lean) transfers the four-input circuit bound to networks, including its equality case.
 
+[SixSigns.lean](KnuthConjecture/Network/SixSigns.lean) proves both assertions for six signs in rank five, completing the induction step for A at every $Q<20$. [TableSearch.lean](KnuthConjecture/Network/TableSearch.lean) proves that a live program must pass a finite search over pairs of rows with different answers. [SixChecks.lean](KnuthConjecture/Network/SixChecks.lean) checks the finite cases with `decide +kernel`. This part can take several minutes on a clean build.
+
+[RankFive.lean](KnuthConjecture/Network/RankFive.lean) excludes equality at $Q=14$ in rank five. As a result, a triangle-free list with $2f-m=3$ and $Q\ge18$ satisfies the strict bound $V\ge Q-5$ under the lower-bound hypotheses.
+
 [FullRank.lean](KnuthConjecture/Network/FullRank.lean) proves that A through the current rank implies full read rank at $V=Q-6$ for $Q\ge16$, including lists with triangles. [PlaneRank.lean](KnuthConjecture/Network/PlaneRank.lean) rules out two independent shifts fixing all reads. With only one such nonzero shift, the first two gates force a partial period by [OneExtra.lean](KnuthConjecture/Network/OneExtra.lean), contradicting [Deficiency.lean](KnuthConjecture/Network/Deficiency.lean).
 
 Assuming A and the triangle-free part of P in smaller ranks, `lower_without_four` proves A for $Q\ge20$ when there is no four-term dependence. This includes independent inputs. In general, `Violation.repeated` excludes the all-private case, including $Q=20$. The proof uses [FiveParity.lean](KnuthConjecture/Network/FiveParity.lean) to avoid the rank-four exception.
 
 The open fields of `Remaining` are
 
-- `small` — prove A for six signs in rank five and the triangle-free bound for $Q\in\{16,18\}$ given A.
+- `small` — prove the triangle-free bound for seven signs in rank five.
 - `repeated` — rule out a minimum network with $V=Q-7$ and an input read twice. Both uses are linear. By `Front.sections`, both restrictions have a triangle and attain equality at $Q-4$. The triangle-free induction hypothesis does not cover them.
 - `tight` — rule out a noncritical triangle-free equality $V=Q-6$ for $Q\ge20$. Each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
 
