@@ -19,7 +19,7 @@ theorem knuth_of_network (h : KnuthNet.NetworkStep) {n : Nat} (hn : 3 ≤ n) (r 
 
 #print axioms knuth_of_network
 
-/-- Joint induction reduces the formula to three explicit network cases. -/
+/-- Joint induction reduces the formula to two explicit network cases. -/
 theorem knuth_of_remaining (h : KnuthNet.Remaining) {n : Nat} (hn : 3 ≤ n) (r : Nat) :
     complexity n r = 3 * n - 5 - (if (n + r) % 3 = 0 then 1 else 0) :=
   knuth_of_network h.network hn r

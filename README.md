@@ -8,7 +8,7 @@ $$
 L(n,r)=3n-5-[n+r\equiv 0\pmod 3].
 $$
 
-**Work in progress.** The general equality is conditional. [MainTheorem.lean](KnuthConjecture/MainTheorem.lean) derives it from either `KnuthNet.NetworkStep` or the three obligations in `KnuthNet.Remaining`. [Induction.lean](KnuthConjecture/Induction.lean) proves that the conjecture is equivalent to the equality case on full cubes from seven inputs onward.
+**Work in progress.** The general equality is conditional. [MainTheorem.lean](KnuthConjecture/MainTheorem.lean) derives it from either `KnuthNet.NetworkStep` or the two obligations in `KnuthNet.Remaining`. [Induction.lean](KnuthConjecture/Induction.lean) proves that the conjecture is equivalent to the equality case on full cubes from seven inputs onward.
 
 Lean verifies the following results without that hypothesis.
 
@@ -29,17 +29,18 @@ Lean verifies the following results without that hypothesis.
 
 [RankFive.lean](KnuthConjecture/Network/RankFive.lean) excludes equality at $Q=14$ in rank five. As a result, a triangle-free list with $2f-m=3$ and $Q\ge18$ satisfies the strict bound $V\ge Q-5$ under the lower-bound hypotheses.
 
+[SevenSigns.lean](KnuthConjecture/Network/SevenSigns.lean) completes the triangle-free step for $Q<20$. In rank five the two unread signs can be written as signed products on a read basis. The overlap and the sizes of their supports determine the cases in [SevenTable.lean](KnuthConjecture/Network/SevenTable.lean). In particular, `joint_four` and `lower_five` prove both assertions through rank four and A through rank five unconditionally.
+
 [FullRank.lean](KnuthConjecture/Network/FullRank.lean) proves that A through the current rank implies full read rank at $V=Q-6$ for $Q\ge16$, including lists with triangles. [PlaneRank.lean](KnuthConjecture/Network/PlaneRank.lean) rules out two independent shifts fixing all reads. With only one such nonzero shift, the first two gates force a partial period by [OneExtra.lean](KnuthConjecture/Network/OneExtra.lean), contradicting [Deficiency.lean](KnuthConjecture/Network/Deficiency.lean).
 
 Assuming A and the triangle-free part of P in smaller ranks, `lower_without_four` proves A for $Q\ge20$ when there is no four-term dependence. This includes independent inputs. In general, `Violation.repeated` excludes the all-private case, including $Q=20$. The proof uses [FiveParity.lean](KnuthConjecture/Network/FiveParity.lean) to avoid the rank-four exception.
 
 The open fields of `Remaining` are
 
-- `small` — prove the triangle-free bound for seven signs in rank five.
 - `repeated` — rule out a minimum network with $V=Q-7$ and an input read twice. Both uses are linear. By `Front.sections`, both restrictions have a triangle and attain equality at $Q-4$. The triangle-free induction hypothesis does not cover them.
 - `tight` — rule out a noncritical triangle-free equality $V=Q-6$ for $Q\ge20$. Each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
 
-`remaining_iff` proves that these three goals together are equivalent to the two network assertions for all admissible lists. The implication from the network assertions to the conjecture is proved. The three goals themselves remain open.
+`remaining_iff` proves that these two goals together are equivalent to the two network assertions for all admissible lists. The implication from the network assertions to the conjecture is proved. The two goals themselves remain open.
 
 ## Build
 
