@@ -23,7 +23,9 @@ Lean verifies the following results without that hypothesis.
 
 [Fourteen.lean](KnuthConjecture/Network/Fourteen.lean) proves the induction step for A at every $Q<16$. The read rank argument in [DeficitRank.lean](KnuthConjecture/Network/DeficitRank.lean) covers every $Q\ge10$. At $Q=14$ and $V\le7$, two blocking phases in a read-once formula force a relation on all five signs and a unique accepting point.
 
-Assuming these two assertions in smaller ranks, `lower_without_four` proves A for $Q\ge20$ when there is no four-term dependence. This includes independent inputs. In general, `Violation.repeated` excludes the all-private case, including $Q=20$. The proof uses [FiveParity.lean](KnuthConjecture/Network/FiveParity.lean) to avoid the rank-four exception.
+[FullRank.lean](KnuthConjecture/Network/FullRank.lean) proves that A through the current rank implies full read rank at $V=Q-6$ for $Q\ge16$, including lists with triangles. [PlaneRank.lean](KnuthConjecture/Network/PlaneRank.lean) rules out two independent shifts fixing all reads. With only one such nonzero shift, the first two gates force a partial period by [OneExtra.lean](KnuthConjecture/Network/OneExtra.lean), contradicting [Deficiency.lean](KnuthConjecture/Network/Deficiency.lean).
+
+Assuming A and the triangle-free part of P in smaller ranks, `lower_without_four` proves A for $Q\ge20$ when there is no four-term dependence. This includes independent inputs. In general, `Violation.repeated` excludes the all-private case, including $Q=20$. The proof uses [FiveParity.lean](KnuthConjecture/Network/FiveParity.lean) to avoid the rank-four exception.
 
 The open fields of `Remaining` are
 

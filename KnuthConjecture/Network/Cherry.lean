@@ -16,18 +16,15 @@ theorem Box.table {D : Domain} {v : Values} {g : Box} (h : g.ok D v) :
 
 #print axioms Box.table
 
-/-- In a read-once computation two distinct leaves enter a single
-    binary function. Once its value is given, neither leaf is needed. -/
-theorem Runs.cherry {A : Sig → Prop} {D : Domain} {s : Sig} {n : Net} (h : Runs D s n) (hb : Basic n)
-    (hp : NoPair n.R) (ho : Opt D s A n)
-    (ht : ¬Fixed D s) (hx : 2 ≤ n.X.length) (hz : n.surplus = 0) :
-    ∃ i ∈ n.X, ∃ j ∈ n.X, i ≠ j ∧ ∃ f : Bool → Bool → Bool,
-      ∀ x, D x → ∀ y, D y → (∀ k ∈ n.X, k ≠ i → k ≠ j → n.v x k = n.v y k) →
-        f (n.v x i) (n.v x j) = f (n.v y i) (n.v y j) → s x = s y := by
+theorem Opt.ordinary {D : Domain} {s : Sig} {A : Sig → Prop} {n : Net}
+    (ho : Opt D s A n) (hb : Basic n) (hp : NoPair n.R)
+    (he : n.surplus ≤ 3) :
+    ∃ m : Net, Opt D s A m ∧ Basic m ∧ m.X = n.X ∧ m.Y = [] ∧ m.R = [] ∧ m.price = n.price ∧
+      (∀ i ∈ n.X, m.port i = n.port i) ∧ (∀ i ∈ n.X, m.d i = n.d i) := by
   obtain ⟨m, hm, hX, hY, hR, hprice, hv, hd⟩ :=
-    h.expose hb.normal hp (by
-      have := h.beta hb
-      unfold Net.surplus at hz
+    ho.run.expose hb.normal hp (by
+      have := ho.run.beta hb
+      unfold Net.surplus at he
       omega)
   have hop : Opt D s A m := by
     refine ⟨hm, ⟨?_⟩, fun t hr hs => Nat.le_trans (Nat.le_of_eq hprice) (ho.low t hr hs)⟩
@@ -36,6 +33,23 @@ theorem Runs.cherry {A : Sig → Prop} {D : Domain} {s : Sig} {n : Net} (h : Run
     change ∃ t, A t ∧ Same D (m.port i) t
     rw [hv i hi']
     exact ho.src.input i hi'
+  have hn : Normal m.Y m.R m.P := by
+    rw [hY, hR]
+    exact ⟨by simp, by simp, by simp [Solvent], by simp⟩
+  exact ⟨m, hop, ⟨hn, hop.used, hop.live⟩, hX, hY, hR, hprice, hv, hd⟩
+
+#print axioms Opt.ordinary
+
+/-- In a read-once computation two distinct leaves enter a single
+    binary function. Once its value is given, neither leaf is needed. -/
+theorem Runs.cherry {A : Sig → Prop} {D : Domain} {s : Sig} {n : Net} (h : Runs D s n) (hb : Basic n)
+    (hp : NoPair n.R) (ho : Opt D s A n)
+    (ht : ¬Fixed D s) (hx : 2 ≤ n.X.length) (hz : n.surplus = 0) :
+    ∃ i ∈ n.X, ∃ j ∈ n.X, i ≠ j ∧ ∃ f : Bool → Bool → Bool,
+      ∀ x, D x → ∀ y, D y → (∀ k ∈ n.X, k ≠ i → k ≠ j → n.v x k = n.v y k) →
+        f (n.v x i) (n.v x j) = f (n.v y i) (n.v y j) → s x = s y := by
+  obtain ⟨m, hop, _, hX, hY, hR, hprice, hv, hd⟩ := ho.ordinary hb hp (by omega)
+  have hm := hop.run
   have hu : m.U = n.X := by rw [Net.U, hY, List.append_nil, hX]
   obtain ⟨g, G, hg⟩ : ∃ g G, m.G = g :: G := by
     cases he : m.G with

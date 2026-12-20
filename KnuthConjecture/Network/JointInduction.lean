@@ -1,5 +1,6 @@
 import KnuthConjecture.Network.AllPrivate
 import KnuthConjecture.Network.Fourteen
+import KnuthConjecture.Network.FullRank
 
 set_option autoImplicit false
 
@@ -40,13 +41,14 @@ theorem Front.degree (h : Front σ n a) (q : Nat) (hq : q ∈ n.X) :
     fun he => ⟨hp.four h.sharpIH h.large h.triangleFree he, hp.no_and h.lowerIH h.large he⟩⟩
 
 /-- Both sections reach equality, both have a triangle, and the two
-    rebuilt programs read the same list of remaining names. -/
+    rebuilt programs separate points with the same remaining names. -/
 theorem Front.sections (h : Front σ n a) {q : Nat} (hq : q ∈ n.X)
     (hd : (n.price : Int) + 9 ≤ phi11 σ + n.d q) :
     ∃ p ∈ σ.Fp, σ.dir p (a q) = true ∧ ∀ b : Bool, let τ := cut11 σ (input11 (a q)) p b
       Inst37 τ ∧ τ.Fp.length + 1 = σ.Fp.length ∧ phi11 τ = phi11 σ - 4 ∧ ¬TriangleFree τ ∧
       ∃ m f, Fit τ m ∧ Opt τ.Dom (target τ) (Input τ) m ∧ Rebuilt τ.Dom (target τ) n m f ∧
-        m.X = n.X.erase q ∧ phi11 τ = (m.price : Int) + 6 ∧ bonus f n.G n.o = 0 := by
+        m.X = n.X.erase q ∧ phi11 τ = (m.price : Int) + 6 ∧ bonus f n.G n.o = 0 ∧
+        Separates τ.Dom m := by
   obtain ⟨p, prim⟩ := h.reads.primary h.inst h.opt h.basic hq
   have four := ((h.degree q hq).2.2 hd).1
   refine ⟨p, prim.pivot, prim.odd, ?_⟩
@@ -55,9 +57,12 @@ theorem Front.sections (h : Front σ n a) {q : Nat} (hq : q ∈ n.X)
   have ht : Inst11 τ := cut_inst11 (inst11_of_inst37 h.inst) _ prim.pivot b
   change phi11 τ = phi11 σ - 4 at hc
   have hp := h.large
-  exact ⟨inst37_of_inst11 ht (ht.accepts (by omega)) hz, cut_dim11 _ prim.pivot b, hc,
+  have hi := inst37_of_inst11 ht (ht.accepts (by omega)) hz
+  have hr : τ.Fp.length + 1 = σ.Fp.length := cut_dim11 _ prim.pivot b
+  obtain ⟨m, f, hm, ho, hb, hx, he, hl⟩ := prim.exact_section h.lowerIH hp hd b
+  exact ⟨hi, hr, hc,
     fun hf => (primary_triangle h.inst h.triangleFree prim.real prim.pivot prim.odd b).mp hf four,
-    prim.exact_section h.lowerIH hp hd b⟩
+    m, f, hm, ho, hb, hx, he, hl, h.lowerIH.fullRank τ hi (by omega) m hm (by omega) he⟩
 
 #print axioms Front.sections
 
@@ -100,6 +105,10 @@ structure TightFront (σ : State145) (n : Net) (a : Nat → Nat) : Prop extends 
   lower : Lower σ
   unbalanced : ¬Balanced σ
   price : phi11 σ = (n.price : Int) + 6
+
+theorem TightFront.spans (h : TightFront σ n a) : Spans σ n a :=
+  h.reads.equality_rank h.inst (h.opt.fit (inst11_of_inst37 h.inst)) h.lower h.lowerIH
+    (by have := h.large; omega) h.price
 
 theorem TightFront.degrees (h : TightFront σ n a) (q) (hq : q ∈ n.X) :
     1 ≤ n.d q ∧ n.d q ≤ 3 ∧ (n.d q = 3 → Saturated σ n a q) := by

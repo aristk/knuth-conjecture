@@ -104,14 +104,26 @@ theorem accepts_parallel (hi : Inst37 σ) {l : Signal11} (hl : BoolLinearForm l)
   have h := (cut_dom11 hc hl hp ho b y).mpr ⟨hy, hb⟩
   exact (accepts_point hs.inst).mpr ⟨y, h, (restriction_of_sub hc hs y h).2.trans hv⟩
 
-/-- If no proper accepting restriction can keep the potential, any two
-    unread names must agree on every period. -/
-theorem Reads.uniform_of_descent (ha : Reads σ n a) (hi' : Inst37 σ) (h : Fit σ n)
-    (dec : ∀ τ, Fit τ n → τ.Accepting → τ.Fp.length < σ.Fp.length →
-      Restriction σ τ → phi11 τ < phi11 σ) : Uniform σ n a := by
-  intro z hz hr i j hi hj hui huj
-  apply Classical.byContradiction
-  intro hn
+/-- A parallel section, with at most the group of the chosen pair
+    forgotten. Its potential is at least the original potential. -/
+structure Neutral (σ : State145) (n : Net) (i j p : Nat) (b : Bool) (ρ : State145) : Prop where
+  pivot : p ∈ σ.Fp
+  odd : σ.dir p i ≠ σ.dir p j
+  fit : Fit ρ n
+  accepts : ρ.Accepting
+  opposite : (cut11 σ (xor11 i j) p (!b)).Accepting
+  restriction : Restriction σ ρ
+  dim : ρ.Fp.length + 1 = σ.Fp.length
+  potential : phi11 σ ≤ phi11 ρ
+  domain : ρ.Dom = (cut11 σ (xor11 i j) p b).Dom
+  real : ρ.Re = (cut11 σ (xor11 i j) p b).Re
+  kept : ∀ t ∈ (cut11 σ (xor11 i j) p b).S, t ≠ rep145 (sc11 σ i j p b) i → t ∈ ρ.S
+
+theorem Reads.neutral (ha : Reads σ n a) (hi' : Inst37 σ) (h : Fit σ n)
+    {z : Bits} (hz : CosetPts (fun _ => false) (chartDirs σ.Fp σ.dir) z)
+    (hr : ∀ x, σ.Dom x → target σ x = target σ (xorDir x z))
+    (hi : i ∈ σ.Re) (hj : j ∈ σ.Re) (hui : i ∉ n.X.map a) (huj : j ∉ n.X.map a)
+    (hn : z i ≠ z j) : ∃ p b ρ, Neutral σ n i j p b ρ := by
   have hne : i ≠ j := fun e => hn (congrArg z e)
   have hc := h.inst
   obtain ⟨p, hp, hu⟩ := hc.distinct i (hc.pre.realSub i hi) j (hc.pre.realSub j hj) hne
@@ -120,10 +132,13 @@ theorem Reads.uniform_of_descent (ha : Reads σ n a) (hi' : Inst37 σ) (h : Fit 
   have ho : l (σ.dir p) = true := bne_iff_ne.mpr hu
   have sub (b) : Sub σ (cut11 σ l p b) := X11.netCutSub hc hl hp ho b
   have acc (b) := accepts_parallel hi' hl hp ho hz (bne_iff_ne.mpr hn) hr b
+  by_cases low : ∃ b, phi11 σ ≤ phi11 (cut11 σ l p b)
+  · obtain ⟨b, hb⟩ := low
+    exact ⟨p, b, _, hp, hu, h.sub (sub b), acc b, acc (!b), restriction_of_sub hc (sub b),
+      cut_dim11 _ hp b, hb, rfl, rfl, fun _ ht _ => ht⟩
   have price (b) : cost11 σ l p b ≤ 6 := by
     apply period_price hc hl hp ho hz (bne_iff_ne.mpr hn) hr b
-    exact Int.sub_pos_of_lt (dec _ (h.sub (sub (!b))) (acc (!b))
-      (Nat.le_of_eq (cut_dim11 _ hp _)) (restriction_of_sub hc (sub (!b))))
+    exact Int.sub_pos_of_lt (Int.lt_of_not_ge (fun e => low ⟨!b, e⟩))
   obtain ⟨b, hk, hnr, _, hclass⟩ := cancelling_phase hi' hp hi hj hne
     (pair_survives hi' hi hj hu) (xor11_colEq hu false)
   let k := rep145 (sect145 σ l p false) i
@@ -141,19 +156,35 @@ theorem Reads.uniform_of_descent (ha : Reads σ n a) (hi' : Inst37 σ) (h : Fit 
     · exact huj (e ▸ hm')
   have hp1 : phi11 σ - phi11 τ ≤ 6 := price b
   have hkr : k ∈ ρ.Re := opposite_real hi' hp hk hnr
-  have hd : τ.Fp.length < σ.Fp.length := Nat.le_of_eq (cut_dim11 _ hp b)
-  obtain ⟨u, hm, he, _, _, ed, et, hu'⟩ := (h.sub (sub b)).refund hk hnr unread
+  have hd : τ.Fp.length + 1 = σ.Fp.length := cut_dim11 _ hp b
+  obtain ⟨u, hm, he, hR, hS, ed, et, hu'⟩ := (h.sub (sub b)).refund hk hnr unread
     (h.parallel_dependent (sub b) (sub (!b)) rfl rfl (.inl (acc (!b))) hkr unread)
   change u.Fp.length = τ.Fp.length at he
   change phi11 u = phi11 τ + 6 at hu'
   have hac : u.Accepting := by
     rw [accepts_point hm.inst, ed, et]
     exact (accepts_point (sub b).inst).mp (acc b)
-  have := dec u hm hac (by omega) (by
-    unfold Restriction
+  refine ⟨p, b, u, hp, hu, hm, hac, acc (!b), ?_, by omega, by omega, ed, hR, ?_⟩
+  · unfold Restriction
     rw [ed, et]
-    exact restriction_of_sub hc (sub b))
-  omega
+    exact restriction_of_sub hc (sub b)
+  intro t ht hn'
+  rw [hS]
+  exact (List.mem_erase_of_ne hn').mpr ht
+
+#print axioms Reads.neutral
+
+/-- If no proper accepting restriction can keep the potential, any two
+    unread names must agree on every period. -/
+theorem Reads.uniform_of_descent (ha : Reads σ n a) (hi' : Inst37 σ) (h : Fit σ n)
+    (dec : ∀ τ, Fit τ n → τ.Accepting → τ.Fp.length < σ.Fp.length →
+      Restriction σ τ → phi11 τ < phi11 σ) : Uniform σ n a := by
+  intro z hz hr i j hi hj hui huj
+  apply Classical.byContradiction
+  intro hn
+  obtain ⟨_, _, _, e⟩ := ha.neutral hi' h hz hr hi hj hui huj hn
+  exact Int.not_lt_of_ge e.potential
+    (dec _ e.fit e.accepts (Nat.le_of_eq e.dim) e.restriction)
 
 #print axioms Reads.uniform_of_descent
 

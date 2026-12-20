@@ -42,9 +42,9 @@ theorem Fit.parallel_dependent (h : Fit σ n) (ht : Sub σ τ) (hu : Sub σ ρ)
   exact ha.agree (hu.dom _ hx) (hu.dom _ hx') (by simp [coord, xorDir, he'])
 
 /-- A cancelling representative comes from exactly two real terms. -/
-theorem opposite_real (h : Inst37 σ) {l : Signal11} (hp : p ∈ σ.Fp)
+theorem cancelled_length (h : Inst37 σ) {l : Signal11} (hp : p ∈ σ.Fp)
     (hj : j ∈ (cut11 σ l p b).S) (hz : j ∉ (cut11 σ l p b).Re) :
-    j ∈ (cut11 σ l p (!b)).Re := by
+    (mem145 (sect145 σ l p b) j).length = 2 := by
   let P := sect145 σ l p b
   have hk : j ∈ reps145 P := hj
   have he : mcoef145 P j % 3 = 0 := by
@@ -57,14 +57,20 @@ theorem opposite_real (h : Inst37 σ) {l : Signal11} (hp : p ∈ σ.Fp)
   have hjm : j ∈ mem145 P j := by
     have hm := mem_mem145 P (i := j) (real_of_mem h hjS) hne
     rwa [hr] at hm
-  have h2 : (mem145 P j).length = 2 := by
-    have := List.length_pos_of_mem hjm
-    have ha : (mem145 P j).length ≠ 1 := fun e => h1 e he
-    change (mem145 P j).length ≤ (cls145 P j).length at hm
-    change (cls145 P j).length ≤ 2 at hl
-    omega
-  have hs := phase_swap_distinct145 hi.pre hi.distinct hp b hk h2
-  exact List.mem_filter.mpr ⟨hk, decide_eq_true (fun hh => hs.mp hh he)⟩
+  have := List.length_pos_of_mem hjm
+  have ha : (mem145 P j).length ≠ 1 := fun e => h1 e he
+  change (mem145 P j).length ≤ (cls145 P j).length at hm
+  change (cls145 P j).length ≤ 2 at hl
+  change (mem145 P j).length = 2
+  omega
+
+theorem opposite_real (h : Inst37 σ) {l : Signal11} (hp : p ∈ σ.Fp)
+    (hj : j ∈ (cut11 σ l p b).S) (hz : j ∉ (cut11 σ l p b).Re) :
+    j ∈ (cut11 σ l p (!b)).Re := by
+  have hi := inst11_of_inst37 h
+  have hs := phase_swap_distinct145 hi.pre hi.distinct hp b hj (cancelled_length h hp hj hz)
+  exact List.mem_filter.mpr ⟨hj, decide_eq_true (fun hh =>
+    hz (List.mem_filter.mpr ⟨hj, decide_eq_true (hs.mp hh)⟩))⟩
 
 theorem coord_varies {s : Nat} (h : Inst11 σ) (hi : s ∈ σ.S) : ¬Fixed σ.Dom (coord s) := by
   intro he
