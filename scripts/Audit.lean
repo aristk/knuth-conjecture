@@ -30,6 +30,14 @@ example {σ : State145} (h : Inst37 σ) (hd : σ.Fp.length ≤ 5) :
     KnuthNet.Lower σ ∧ KnuthNet.Sharp σ :=
   KnuthNet.joint_five h hd
 
+example {σ : State145} (h : Inst37 σ) (hd : σ.Fp.length ≤ 6) :
+    KnuthNet.Lower σ ∧ KnuthNet.HitStep σ :=
+  ⟨KnuthNet.lower_six h hd, KnuthNet.hit_six h hd⟩
+
+example {σ : State145} (h : Inst37 σ) (ih : KnuthNet.Below KnuthNet.Lower σ)
+    (hp : phi11 σ ≤ 24) : KnuthNet.Lower σ :=
+  KnuthNet.lower_short_step h ih hp
+
 open Lean Elab Command
 
 run_cmd do

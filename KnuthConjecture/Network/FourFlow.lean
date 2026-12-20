@@ -1,4 +1,5 @@
 import KnuthConjecture.Network.NoFork
+import KnuthConjecture.Network.Labels
 
 set_option autoImplicit false
 
@@ -47,7 +48,7 @@ theorem primary_total (X : List Nat) (G : Program) (ho : o ∉ X) :
         Bool.false_eq_true,if_false,if_true,List.length_cons] <;> omega
 
 structure FourBad (σ : State145) (n : Net) (a : Nat → Nat) : Prop extends Fourth σ n a where
-  unbalanced : ¬Balanced σ
+  rigid : ¬Symmetry σ n a
 
 namespace FourBad
 
@@ -60,17 +61,12 @@ theorem six : 6 ≤ σ.Fp.length := by
   have := h.index
   omega
 
-theorem anti : ¬Anti σ :=
-  fun he => h.unbalanced (he.balanced h.inst (by have := h.big; omega))
-
 theorem not_input : n.o ∉ n.X := h.reads.no_output h.fit.run h.inst (by have := h.big; omega)
 
 theorem and_rank :
     σ.Fp.length ≤ 2 * (interior n.X n.G).length + 3 * excess (refs n.G n.o) (ids n.G) 1 := by
   obtain ⟨W,hw,he⟩ := h.partner.cover h.chain.nd
-  obtain ⟨_,_,_,hc⟩ := h.reads.and_masks h.fit.run h.ordinary hw
-  have hr := (hc h.anti).rank h.inst (by have := h.index; omega) (.inl h.unbalanced)
-  rw [List.length_map] at hr
+  have hr := hw.rank h.inst h.fit.run h.ordinary h.rigid
   rcases he with he | ⟨_,he⟩ <;> omega
 
 theorem totals :
@@ -93,19 +89,6 @@ theorem totals :
   have := h.and_rank
   omega
 
-theorem period {z : Bits} (hz : Shift σ z)
-    (he : ∀ x, σ.Dom x → target σ x = target σ (xorDir x z)) : z = fun _ => false := by
-  obtain ⟨v,hv,hf,hm⟩ := chart_shift hz
-  have h0 : v = zerosM145 σ.Fp.length := by
-    apply Classical.byContradiction
-    intro hn
-    apply h.unbalanced
-    apply critical_of_period h.inst (by have := h.index; omega) hv hn
-    intro y hy
-    rw [← point_spec,← point_spec,hm y hy,← he (σ.point y) ⟨y,rfl⟩]
-  rw [h0] at hf
-  exact funext fun i => (hf i).symm.trans (dotB_zerosM_right145 _ _)
-
 /-- We may prescribe independently the change at each gate due to
     its primary arguments alone. -/
 theorem prescribe (w : Box → Bool) :
@@ -115,7 +98,34 @@ theorem prescribe (w : Box → Bool) :
   let B := chartDirs σ.Fp σ.dir
   let M := L.map (fun l => B.map l)
   have hc : Controls σ L := h.reads.contributions h.fit.run h.ordinary h.partner h.not_input
-  have ha := hc.ann h.inst (by have := h.index; omega) (.inl h.unbalanced)
+  have single : ∃ i ∈ σ.Re, coord i ∈ L := by
+    apply Classical.byContradiction
+    intro hn
+    have eq : n.G.filter (touches n.X) = n.G.filter (bottom n.X) := by
+      apply List.filter_congr
+      intro g hg
+      by_cases hl : g.a ∈ n.X
+      · by_cases hr : g.b ∈ n.X
+        · simp [touches,bottom,hl,hr]
+        apply False.elim
+        apply hn
+        refine ⟨_,real_of_mem h.inst (h.reads _ hl).1,List.mem_map.mpr
+          ⟨g,List.mem_filter.mpr ⟨hg,touches_iff.mpr (.inl hl)⟩,?_⟩⟩
+        funext; simp [contribution,primaryPart,hl,hr]
+      by_cases hr : g.b ∈ n.X
+      · apply False.elim
+        apply hn
+        refine ⟨_,real_of_mem h.inst (h.reads _ hr).1,List.mem_map.mpr
+          ⟨g,List.mem_filter.mpr ⟨hg,touches_iff.mpr (.inr hr)⟩,?_⟩⟩
+        funext; simp [contribution,primaryPart,hl,hr]
+      simp [touches,bottom,hl,hr]
+    have := congrArg List.length eq
+    have := h.six
+    have := h.totals.1
+    have := h.totals.2.1
+    have := h.dimensions.2.2.1
+    omega
+  have ha := hc.ann h.inst (by have := h.index; omega) (.inr single)
   have hl : T.length = σ.Fp.length := h.totals.1
   have hw : ∀ v ∈ M, v.length = σ.Fp.length := by
     intro v hv
@@ -176,10 +186,8 @@ theorem reader (hg : g ∈ n.G) (hl : g.conj = false) (ht : touches n.X g = true
         rw [he];simp [d,hb,hb',primaryPart]
       simp [d,ha,hm,primaryPart]
     exact ⟨ea,he.symm.trans ea⟩
-  have hh (x) (hx : σ.Dom x) := h.reads.output_diff h.fit.run h.ordinary hz hx d old flow
-  have hv : d n.o = false := Bool.eq_false_iff.mpr fun e =>
-    h.anti ⟨z,hz,fun x hx => (hh x hx).trans e⟩
-  have hx := h.period hz (fun x hx => bxor_false145 ((hh x hx).trans hv))
+  have hx : z = fun _ => false := Classical.byContradiction fun hn =>
+    h.rigid ⟨z,hz,hn,d,⟨by simp [h.rows],flow⟩,old⟩
   obtain ⟨ha,hb⟩ := not_or.mp (h.chain.no_loop hg)
   have := hz' g hg ht
   rw [hx] at this

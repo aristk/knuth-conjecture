@@ -6,6 +6,24 @@ namespace KnuthNet
 
 open KnuthMatrix
 
+/-- Unfolding changes neither the AND gates nor their input signals. -/
+structure SameAnd (n m : Net) : Prop where
+  gates : m.G.filter Box.conj = n.G.filter Box.conj
+  signals : ∀ g ∈ n.G, g.conj = true →
+    m.port g.a = n.port g.a ∧ m.port g.b = n.port g.b
+
+theorem SameAnd.mem {n m : Net} (h : SameAnd n m) {g : Box} (hc : g.conj = true) :
+    g ∈ m.G ↔ g ∈ n.G := by
+  have he : g ∈ m.G.filter Box.conj ↔ g ∈ n.G.filter Box.conj := by rw [h.gates]
+  simpa [hc] using he
+
+theorem SameAnd.trans {n m t : Net} (h : SameAnd n m) (k : SameAnd m t) : SameAnd n t := by
+  refine ⟨k.gates.trans h.gates,?_⟩
+  intro g hg hc
+  obtain ⟨ha,hb⟩ := h.signals g hg hc
+  obtain ⟨ha',hb'⟩ := k.signals g ((h.mem hc).mpr hg) hc
+  exact ⟨ha'.trans ha,hb'.trans hb⟩
+
 /-- A column occurring in just one equation can be computed immediately
     before the ordinary program. The other columns keep their total degrees,
     since each operand removed from the equation becomes a program operand. -/
@@ -14,7 +32,8 @@ theorem Runs.expose_column {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
     (hq : q ∈ n.Y) (h1 : n.R.flatten.count q = 1) :
     ∃ m : Net, Runs D s m ∧ Normal m.Y m.R m.P ∧ NoPair m.R ∧
       m.X = n.X ∧ m.Y = n.Y.erase q ∧ m.price = n.price ∧
-      (∀ i ∈ n.U, m.port i = n.port i) ∧ (∀ i ∈ m.U, m.d i = n.d i) := by
+      (∀ i ∈ n.U, m.port i = n.port i) ∧ (∀ i ∈ m.U, m.d i = n.d i) ∧
+      SameAnd n m := by
   obtain ⟨r, S, a, hr, ha, hqa, hqS⟩ := places_one h1
   have hr' : r ∈ n.R := hr.mem_iff.mpr List.mem_cons_self
   have sub (b) (hb : b ∈ S) : b ∈ n.R := hr.mem_iff.mpr (List.mem_cons_of_mem _ hb)
@@ -40,7 +59,7 @@ theorem Runs.expose_column {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
     h.chain.change (fun i _ hi => hu.mem_iff.mp hi) (fun _ hi => h.chain.sep (hu.mem_iff.mpr hi))
   have hf : Holds D n.v (r :: S) := h.holds.subset (fun _ hi => hr.mem_iff.mpr hi)
   have he : Same D (wire n.v q) (par n.v a) := hf.perm_row ha _ List.mem_cons_self
-  obtain ⟨G, v, hc', hs, hl, hv, hd⟩ := hc.prepend_parity h.sound hqu operands hw he
+  obtain ⟨G, v, hc', hs, hl, hv, hd, hg⟩ := hc.prepend_parity h.sound hqu operands hw he
   let m : Net := ⟨n.X, n.Y.erase q, S, G, n.o, v⟩
   have keep (i) (hi : i ∈ n.U ++ ids n.G) : m.port i = n.port i :=
     funext (fun x => hv x i ((hu.append_right _).mem_iff.mp hi))
@@ -77,7 +96,12 @@ theorem Runs.expose_column {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
     change 2 ≤ S.flatten.count i at hi'
     rw [hr.flatten.count_eq, List.flatten_cons, List.count_append]
     omega
-  refine ⟨m, hm, norm, fun b hb c hc => hp b (sub b hb) c (sub c hc), rfl, rfl, ?_, keepU, deg⟩
+  have hand : SameAnd n m := by
+    refine ⟨hg,?_⟩
+    intro g he _
+    obtain ⟨ha,hb⟩ := box_refs he n.o
+    exact ⟨keep _ (h.chain.cover _ ha),keep _ (h.chain.cover _ hb)⟩
+  refine ⟨m, hm, norm, fun b hb c hc => hp b (sub b hb) c (sub c hc), rfl, rfl, ?_, keepU, deg, hand⟩
   have hprice := h.price
   rw [hr.length_eq, hr.flatten.length_eq, List.flatten_cons, List.length_append, ha.length_eq,
     List.length_cons, List.length_cons] at hprice
@@ -88,32 +112,44 @@ theorem Runs.expose_column {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
 
 /-- With at most three excess auxiliary occurrences the linear system
     unfolds entirely without changing the multiplicity of any primary. -/
-theorem Runs.expose {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
+theorem Runs.expose_and {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
     (hn : Normal n.Y n.R n.P) (hp : NoPair n.R) (he : excess n.L n.Y 2 ≤ 3) :
     ∃ m : Net, Runs D s m ∧ m.X = n.X ∧ m.Y = [] ∧ m.R = [] ∧ m.price = n.price ∧
-      (∀ i ∈ n.X, m.port i = n.port i) ∧ (∀ i ∈ n.X, m.d i = n.d i) := by
+      (∀ i ∈ n.X, m.port i = n.port i) ∧ (∀ i ∈ n.X, m.d i = n.d i) ∧
+      SameAnd n m := by
   by_cases hy : n.Y = []
   · have hr := h.lin.square.size
     rw [hy, List.length_nil] at hr
-    exact ⟨n, h, rfl, hy, List.eq_nil_of_length_eq_zero hr, rfl, fun _ _ => rfl, fun _ _ => rfl⟩
+    exact ⟨n, h, rfl, hy, List.eq_nil_of_length_eq_zero hr, rfl, fun _ _ => rfl, fun _ _ => rfl,
+      ⟨rfl,fun _ _ _ => ⟨rfl,rfl⟩⟩⟩
   obtain ⟨q, hq, h1⟩ := single_column h.lin.square hn hp he hy
-  obtain ⟨m, hm, hn', hp', hx, hy', hc, hv, hd⟩ := h.expose_column hn hp hq h1
+  obtain ⟨m, hm, hn', hp', hx, hy', hc, hv, hd, hg⟩ := h.expose_column hn hp hq h1
   have he' : excess m.L m.Y 2 ≤ 3 := by
     have le : excess m.L m.Y 2 ≤ excess n.L m.Y 2 :=
       excess_mono (fun i hi => Nat.le_of_eq (hd i (List.mem_append_right _ hi)))
     rw [hy'] at le ⊢
     rw [excess_erase _ _ hq] at he
     omega
-  obtain ⟨u, hu, hx', hy'', hr, hc', hv', hd'⟩ := hm.expose hn' hp' he'
+  obtain ⟨u, hu, hx', hy'', hr, hc', hv', hd', hg'⟩ := hm.expose_and hn' hp' he'
   have mem (i) (hi : i ∈ n.X) : i ∈ m.X := hx.symm ▸ hi
   exact ⟨u, hu, hx'.trans hx, hy'', hr, hc'.trans hc,
     fun i hi => (hv' i (mem i hi)).trans (hv i (List.mem_append_left _ hi)),
-    fun i hi => (hd' i (mem i hi)).trans (hd i (List.mem_append_left _ (mem i hi)))⟩
+    fun i hi => (hd' i (mem i hi)).trans (hd i (List.mem_append_left _ (mem i hi))),
+    hg.trans hg'⟩
 termination_by n.Y.length
 decreasing_by
   rw [hy', List.length_erase_of_mem hq]
   have := List.length_pos_of_mem hq
   omega
+
+#print axioms Runs.expose_and
+
+theorem Runs.expose {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
+    (hn : Normal n.Y n.R n.P) (hp : NoPair n.R) (he : excess n.L n.Y 2 ≤ 3) :
+    ∃ m : Net, Runs D s m ∧ m.X = n.X ∧ m.Y = [] ∧ m.R = [] ∧ m.price = n.price ∧
+      (∀ i ∈ n.X, m.port i = n.port i) ∧ (∀ i ∈ n.X, m.d i = n.d i) := by
+  obtain ⟨m,hm,hx,hy,hr,hc,hv,hd,_⟩ := h.expose_and hn hp he
+  exact ⟨m,hm,hx,hy,hr,hc,hv,hd⟩
 
 #print axioms Runs.expose
 

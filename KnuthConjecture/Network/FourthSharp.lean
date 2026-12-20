@@ -99,31 +99,63 @@ theorem impossible : False := by
 
 end Fan
 
-theorem Fourth.balanced (h : Fourth σ n a) : Balanced σ := by
+theorem Fourth.symmetry (h : Fourth σ n a) : Symmetry σ n a := by
   apply Classical.byContradiction
   intro hn
   obtain ⟨_,_,_,_,_,ht⟩ := FourBad.shape ⟨h,hn⟩
   obtain ⟨_,hf⟩ := ht.fan
   exact hf.impossible
 
-/-- The gate surplus is at most three, so the invertible subsystem
-    unfolds without increasing the price. -/
-theorem Equality.balanced_four (h : Equality σ n a) (hp : 20 ≤ phi11 σ)
-    (ht : TriangleFree σ) (hk : σ.Re.length + 4 = 2 * σ.Fp.length) : Balanced σ := by
+theorem Equality.balanced_of_symmetry (h : Equality σ n a) (hp : 16 < phi11 σ)
+    (hk : σ.Re.length + 3 ≤ 2 * σ.Fp.length) (hs : Symmetry σ n a) : Balanced σ :=
+  (hs.classify h.fit.run h.reads h.inst hk).elim (fun ha => ha.balanced h.inst hp) And.left
+
+theorem Fourth.balanced (h : Fourth σ n a) : Balanced σ :=
+  h.balanced_of_symmetry (by have := h.big; omega) (by have := h.index; omega) h.symmetry
+
+/-- The gate surplus is at most three. Unfolding preserves the input
+    signals of all AND gates, so their symmetry transfers back. -/
+theorem Equality.symmetry_four (h : Equality σ n a) (hp : 20 ≤ phi11 σ)
+    (ht : TriangleFree σ) (hk : σ.Re.length + 4 = 2 * σ.Fp.length) : Symmetry σ n a := by
   have hv := h.price
   have hl : n.surplus ≤ 3 := by
     have := h.span.length
     have := h.opt.run.surplus h.basic
     rw [phi11, h.inst.noAux] at hv
     omega
-  obtain ⟨m, ho, hb, hx, hy, _, hc, hw, _⟩ := h.opt.ordinary h.basic
-    (h.opt.no_pair (nonconstant h.inst (by omega)) h.basic.normal) hl
-  apply Fourth.balanced (n := m) (a := a)
-  refine ⟨⟨h.inst, by omega, by omega, ho, hb, ?_, h.lowerIH, h.rankIH⟩,hp,hk,ht,hy⟩
-  intro q hq
-  rw [hx] at hq
-  rw [hw _ hq]
-  exact h.reads _ hq
+  obtain ⟨m,hm,hx,hy,hr,hc,hw,_,hg⟩ := h.fit.run.expose_and h.basic.normal
+    (h.opt.no_pair (nonconstant h.inst (by omega)) h.basic.normal) (by
+      have := h.fit.run.beta h.basic; unfold Net.surplus at hl; omega)
+  have read : Reads σ m a := by
+    intro q hq
+    rw [hx] at hq
+    rw [hw _ hq]
+    exact h.reads _ hq
+  have ho : Opt σ.Dom (target σ) (Input σ) m := by
+    refine ⟨hm,⟨?_⟩,fun t ht hs => Nat.le_trans (Nat.le_of_eq hc) (h.opt.low t ht hs)⟩
+    intro q hq
+    exact ⟨_,⟨_,(read q hq).1,rfl⟩,(read q hq).2⟩
+  have hn : Normal m.Y m.R m.P := by
+    rw [hy,hr]
+    exact ⟨by simp, by simp, by simp [Solvent], by simp⟩
+  have H : Fourth σ m a := ⟨⟨h.inst,by omega,by omega,ho,⟨hn,ho.used,ho.live⟩,read,
+    h.lowerIH,h.rankIH⟩,hp,hk,ht,hy⟩
+  exact H.symmetry.transfer h.fit.run hm h.reads read hg
+
+theorem Equality.balanced_four (h : Equality σ n a) (hp : 20 ≤ phi11 σ)
+    (ht : TriangleFree σ) (hk : σ.Re.length + 4 = 2 * σ.Fp.length) : Balanced σ :=
+  h.balanced_of_symmetry (by omega) (by omega) (h.symmetry_four hp ht hk)
+
+theorem Equality.la_four (h : Equality σ n a) (hp : 20 < phi11 σ)
+    (ht : TriangleFree σ) (hk : σ.Re.length + 4 = 2 * σ.Fp.length) : LA n := by
+  rcases (h.symmetry_four (by omega) ht hk).classify h.fit.run h.reads h.inst (by omega) with
+    ha | ⟨_,hl⟩
+  · have := ha.limit h.inst
+    omega
+  exact hl
+
+#print axioms Equality.symmetry_four
+#print axioms Equality.la_four
 
 theorem Equality.unbalanced_index (h : Equality σ n a) (hl : Lower σ)
     (hp : 20 ≤ phi11 σ) (ht : TriangleFree σ) (hu : ¬Balanced σ) :

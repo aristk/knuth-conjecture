@@ -11,12 +11,11 @@ open KnuthMatrix KnuthChart TableSearch
 
 /-- An ordinary program may lose gates or ports after a restriction.
     Minimize just the gate list before invoking the finite search. -/
-theorem Chain.pool {D : Domain} {s : Sig} {U L : List Nat} {G : Program}
-    {v : Values} {o t d : Nat} {e : Samples D s t} (hc : Chain U G o)
+theorem Chain.active_subset {D : Domain} {s : Sig} {U : List Nat} {G : Program}
+    {v : Values} {o : Nat} (hc : Chain U G o)
     (hs : Sound D v G) (hr : Same D s (wire v o)) (ht : ¬Fixed D s)
-    (hn : U.Nodup) (hg : G.length ≤ d)
-    (h : ∀ q ∈ U, ∃ y ∈ L, Shows e (wire v q) y) :
-    anyChoice (allows t d) (d+1) L [] = true := by
+    (hn : U.Nodup) :
+    ∃ V H r, Active D s V H v r ∧ V.Sublist U ∧ H.length ≤ G.length := by
   let P (H : Program) := ∃ r, Chain U H r ∧ Sound D v H ∧ Same D s (wire v r)
   have ex : P G := ⟨o,hc,hs,hr⟩
   obtain ⟨H,⟨r,hc',hs',hr'⟩,hm⟩ := minimize P List.length G ex
@@ -36,7 +35,16 @@ theorem Chain.pool {D : Domain} {s : Sig} {U L : List Nat} {G : Program}
       fun i hi => List.contains_iff_mem.mp (List.mem_filter.mp hi).2,hn.filter _,hd⟩
     exact fun i hi => List.mem_filter.mpr ⟨(mem_ports.mp hi).2,
       List.contains_iff_mem.mpr (mem_ports.mp hi).1⟩
-  exact act.pool (Nat.le_trans (hm G ex) hg) (fun _ hi => h _ (List.mem_filter.mp hi).1)
+  exact ⟨_,_,_,act,List.filter_sublist,hm G ex⟩
+
+theorem Chain.pool {D : Domain} {s : Sig} {U L : List Nat} {G : Program}
+    {v : Values} {o t d : Nat} {e : Samples D s t} (hc : Chain U G o)
+    (hs : Sound D v G) (hr : Same D s (wire v o)) (ht : ¬Fixed D s)
+    (hn : U.Nodup) (hg : G.length ≤ d)
+    (h : ∀ q ∈ U, ∃ y ∈ L, Shows e (wire v q) y) :
+    anyChoice (allows t d) (d+1) L [] = true := by
+  obtain ⟨_,_,_,act,sub,le⟩ := hc.active_subset hs hr ht hn
+  exact act.pool (Nat.le_trans le hg) (fun _ hi => h _ (sub.subset hi))
 
 namespace Narrow
 

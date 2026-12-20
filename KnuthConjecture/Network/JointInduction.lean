@@ -3,8 +3,10 @@ import KnuthConjecture.Network.FiveIndependent
 import KnuthConjecture.Network.Fourteen
 import KnuthConjecture.Network.RankFive
 import KnuthConjecture.Network.FourthSharp
+import KnuthConjecture.Network.IndexFourPorts
 import KnuthConjecture.Network.SixSigns
 import KnuthConjecture.Network.Sixteen
+import KnuthConjecture.Network.ThreeBalance
 
 set_option autoImplicit false
 
@@ -334,6 +336,222 @@ theorem sharp_twenty (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ = 20)
 #print axioms joint_five
 #print axioms joint_four
 #print axioms lower_five
+
+theorem Equality.free_case (h : Equality σ n a) (hs : Sharp σ) (ht : TriangleFree σ) :
+    Aligned σ ∧ Ports σ n a := by
+  refine ⟨aligned_of_balanced h.inst ?_,fun _ hm hn => (hn (isolated_of_free ht hm)).elim⟩
+  apply Classical.byContradiction
+  intro hn
+  have := hs h.large ht hn n h.fit
+  have := h.price
+  omega
+
+theorem Equality.index (h : Equality σ n a) : σ.Re.length + 3 ≤ 2 * σ.Fp.length := by
+  have := h.span.length
+  have := h.price
+  have := h.fit.run.surplus h.basic
+  rw [phi11,h.inst.noAux] at *
+  omega
+
+theorem Equality.triangle_cases (h : Equality σ n a) (ht : ¬TriangleFree σ)
+    (ih : Below BalanceStep σ) :
+    Aligned σ ∧ Ports σ n a ∨
+      20 ≤ phi11 σ ∧ σ.Re.length + 4 ≤ 2 * σ.Fp.length ∧ σ.Fp.length + 2 ≤ σ.Re.length := by
+  have hv := h.index
+  by_cases hk : σ.Re.length + 3 = 2 * σ.Fp.length
+  · exact .inl (h.three_balance hk)
+  have he : phi11 σ = 6 * (σ.Fp.length : Int) - 2 * σ.Re.length := by
+    rw [phi11,h.inst.noAux]; simp
+  have := phi_le h.fit.inst
+  have := h.large
+  have ne : σ.Re.length ≠ σ.Fp.length := fun e => ht (independent_free h.inst e)
+  by_cases hd : σ.Re.length = σ.Fp.length + 1
+  · exact .inl (h.one_relation ih (by omega) (by omega) hd ht)
+  exact .inr ⟨by omega,by omega,by omega⟩
+
+/-- All equality cases in ranks at most five, including the port information. -/
+theorem classify_five (hi : Inst37 σ) (hd : σ.Fp.length ≤ 5) : BalanceStep σ ∧ PortStep σ := by
+  induction d : σ.Fp.length using Nat.strongRecOn generalizing σ with
+  | ind d ih =>
+    have step (n a) (h : Equality σ n a) : Aligned σ ∧ Ports σ n a := by
+      by_cases ht : TriangleFree σ
+      · exact h.free_case (joint_five hi hd).2 ht
+      rcases h.triangle_cases ht (fun τ h e => (ih τ.Fp.length (by omega) h (by omega) rfl).1)
+        with hh | ⟨hp,hk,hm⟩
+      · exact hh
+      rw [phi11,hi.noAux] at hp
+      omega
+    exact ⟨fun n a h => (step n a h).1,fun n a h => (step n a h).2⟩
+
+theorem Equality.triangles_six (h : Equality σ n a) (ht : ¬TriangleFree σ)
+    (hd : σ.Fp.length ≤ 6) : Aligned σ ∧ Ports σ n a := by
+  have ib : Below BalanceStep σ := fun _ hi _ => (classify_five hi (by omega)).1
+  have ip : Below PortStep σ := fun _ hi _ => (classify_five hi (by omega)).2
+  rcases h.triangle_cases ht ib with r | ⟨hp,hk,hm⟩
+  · exact r
+  have eq : phi11 σ = 20 := by
+    rw [phi11,h.inst.noAux] at hp ⊢
+    omega
+  exact h.of_direct hp hk ib ip (h.direct_twenty ht eq hk ib ip)
+
+theorem hit_six (hi : Inst37 σ) (hd : σ.Fp.length ≤ 6) : HitStep σ := by
+  apply hitStep_of_basic hi (fun _ h _ => lower_five h (by omega))
+  intro _ _ ht n a h
+  exact (h.triangles_six ht hd).2.hit hi ht
+
+theorem classify_short (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ ≤ 20) :
+    BalanceStep σ ∧ PortStep σ := by
+  have step (n a) (h : Equality σ n a) : Aligned σ ∧ Ports σ n a := by
+    by_cases ht : TriangleFree σ
+    · by_cases eq : phi11 σ = 20
+      · exact h.free_case (sharp_twenty hi ih eq) ht
+      exact h.free_case (sharp_short hi ih (by omega)) ht
+    by_cases hd : σ.Fp.length ≤ 6
+    · exact h.triangles_six ht hd
+    have := h.index
+    rw [phi11,hi.noAux] at hp
+    exact h.three_balance (by omega)
+  exact ⟨fun n a h => (step n a h).1,fun n a h => (step n a h).2⟩
+
+#print axioms classify_short
+#print axioms classify_five
+#print axioms hit_six
+
+/-- Each restriction of a repeated name reaches equality. A direct triangle
+    with both reads on AND gates would allow an extra deletion. -/
+theorem Violation.sections (h : Violation σ n a) (hp : 22 ≤ phi11 σ) {q : Nat}
+    (hq : q ∈ n.X) (hd : n.d q = 2) :
+    ∃ p ∈ σ.Fp, σ.dir p (a q) = true ∧ ∀ b : Bool, let τ := cut11 σ (input11 (a q)) p b
+      Inst37 τ ∧ τ.Fp.length + 1 = σ.Fp.length ∧ phi11 τ = phi11 σ - 4 ∧
+        (¬TriangleFree τ → ¬HitStep τ) ∧ (TriangleFree τ → Sharp τ → Balanced τ) := by
+  obtain ⟨p,pr⟩ := h.primary hq
+  refine ⟨p,pr.pivot,pr.odd,?_⟩
+  intro b τ
+  obtain ⟨hs,hz,hc⟩ := primary_forms h.inst h.triangleFree pr.real pr.pivot pr.odd b
+  change phi11 τ = phi11 σ - 4 at hc
+  have ht : Inst11 τ := cut_inst11 h.fit.inst _ pr.pivot b
+  have hi := inst37_of_inst11 ht (ht.accepts (by omega)) hz
+  have hr : τ.Fp.length + 1 = σ.Fp.length := cut_dim11 _ pr.pivot b
+  refine ⟨hi,hr,hc,?_⟩
+  have hf : Face σ τ (input11 (a q)) b := Face.cut h.inst h.triangleFree
+    (coordinateEvaluation_boolLinear _) pr.pivot pr.odd hi
+  have hu := h.fit.sub hf.sub
+  have fix : Fixed τ.Dom (n.port q) := (pr.same.restrict hf.sub.dom).fixed
+    ⟨b,fun _ hx => ((hf.dom _).mp hx).2⟩
+  obtain ⟨m,f,proj⟩ := hu.run.trace_inputs h.basic.live (varies_large ht (by omega))
+    (M := [q]) (by simp [hq]) (by simp) (by simpa) (fun _ hw => (single_width h.basic q _ hw).1)
+  have hm := proj.fit hu
+  have := h.below.large hm (by omega) (by omega)
+  have := h.bad
+  have cost := proj.price
+  simp [hd] at cost
+  have he : phi11 τ = (m.price : Int) + 6 := by omega
+  have ho := h.below.same hm (by omega) (by omega) he
+  have ha : Reads τ m a := by
+    intro i hi'
+    rw [proj.inputs] at hi'
+    obtain ⟨hm,ne⟩ := mem_omit.mp hi'
+    have hne : a i ≠ a q := fun eq => ne (List.mem_singleton.mpr
+      (h.reads.injective h.opt (nonconstant h.inst (by omega)) hm hq eq))
+    refine ⟨hi.normal.realSub _ ((hs _).mpr ((List.mem_erase_of_ne hne).mpr
+      (h.reads _ hm).1)),?_⟩
+    unfold Net.port
+    rw [proj.val]
+    exact (h.reads _ hm).2.restrict hf.sub.dom
+  have index : τ.Re.length + 4 ≤ 2 * τ.Fp.length := by
+    have := h.index_five
+    rw [phi11,phi11,hi.noAux,h.inst.noAux] at hc
+    omega
+  constructor
+  · intro hn hit
+    exact h.no_hit hp hq hd hf proj (by omega) (hit (by omega) index hn m a ho ha he)
+  intro ht sharp
+  apply Classical.byContradiction
+  intro hn
+  have := sharp (by omega) ht hn m hm
+  omega
+
+theorem BadFront.missing_hit (h : BadFront σ n a) {q : Nat} (hq : q ∈ n.X)
+    (hd : n.d q = 2) :
+    ∃ p ∈ σ.Fp, σ.dir p (a q) = true ∧ ∀ b : Bool, let τ := cut11 σ (input11 (a q)) p b
+      Inst37 τ ∧ τ.Fp.length + 1 = σ.Fp.length ∧ phi11 τ = phi11 σ - 4 ∧ ¬HitStep τ := by
+  obtain ⟨p,hp,ho,cut⟩ := h.violation.sections h.potential hq hd
+  have four := ((h.degrees q hq).resolve_left (by omega)).2.1
+  refine ⟨p,hp,ho,fun b => ?_⟩
+  obtain ⟨hi,hr,hc,miss,_⟩ := cut b
+  exact ⟨hi,hr,hc,miss fun ht => (primary_triangle h.inst h.triangleFree
+    (real_of_mem h.inst (h.reads _ hq).1) hp ho b).mp ht four⟩
+
+theorem lower_of_hit (hi : Inst37 σ) (ih : Below Lower σ) (ip : Below Sharp σ)
+    (it : Below HitStep σ) : Lower σ := by
+  by_cases hp : phi11 σ < 20
+  · exact lower_short hi ih hp
+  rcases lower_or_front hi (by omega) ih ip with hl | ⟨n,a,h⟩
+  · exact hl
+  obtain ⟨_,hq,hd,_⟩ := h.repeated
+  obtain ⟨_,_,_,hf⟩ := h.missing_hit hq hd
+  obtain ⟨ht,hr,_,hn⟩ := hf false
+  exact (hn (it _ ht (by omega))).elim
+
+#print axioms lower_of_hit
+
+theorem BadFront.eight (h : BadFront σ n a) : 8 ≤ σ.Fp.length := by
+  apply Nat.le_of_not_gt
+  intro hd
+  obtain ⟨_,hq,hd',_⟩ := h.repeated
+  obtain ⟨_,_,_,hf⟩ := h.missing_hit hq hd'
+  obtain ⟨ht,hr,_,miss⟩ := hf false
+  exact miss (hit_six ht (by omega))
+
+theorem BadFront.twenty_six (h : BadFront σ n a) : 26 ≤ phi11 σ := by
+  have := h.eight
+  have := h.index
+  rw [phi11,h.inst.noAux]
+  omega
+
+theorem lower_six (hi : Inst37 σ) (hd : σ.Fp.length ≤ 6) : Lower σ := by
+  have ih : Below Lower σ := fun _ h _ => lower_five h (by omega)
+  by_cases hp : phi11 σ < 20
+  · exact lower_short hi ih hp
+  rcases lower_or_front hi (by omega) ih (fun _ h _ => (joint_five h (by omega)).2) with
+    hl | ⟨n,a,h⟩
+  · exact hl
+  have := h.eight
+  omega
+
+theorem lower_short_step (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ ≤ 24) :
+    Lower σ := by
+  by_cases h : phi11 σ < 20
+  · exact lower_short hi ih h
+  by_cases h20 : phi11 σ = 20
+  · exact lower_twenty hi ih h20
+  have hp' : 22 ≤ phi11 σ := by have := phi_even11 σ; omega
+  by_cases hd : σ.Fp.length ≤ 6
+  · exact lower_six hi hd
+  intro t ht
+  left
+  apply Int.le_of_not_gt
+  intro hn
+  obtain ⟨n,ho,hb,hc,_,first⟩ := front_exists hi (by omega) ht
+  obtain ⟨a,ha⟩ := ho.src.reads
+  have hv : Violation σ n a := ⟨hi,ho,hb,ha,by omega,by omega,ih⟩
+  have := hv.index_five
+  have := hv.price first
+  have eq : phi11 σ = 6 * (σ.Fp.length : Int) - 2 * σ.Re.length := by
+    rw [phi11,hi.noAux]; simp
+  obtain ⟨g,G,hg,hg'⟩ := first
+  obtain ⟨q,hq,hq'⟩ := hv.repeated hg hg'
+  obtain ⟨_,prim⟩ := hv.primary hq
+  have := prim.degree ih (by omega)
+  obtain ⟨p,hp,he,cut⟩ := hv.sections hp' hq (by omega)
+  obtain ⟨b,unbal⟩ := primary_unbalanced ht.inst prim.real hp he
+  obtain ⟨ht',hr,hc',miss,bal⟩ := cut b
+  apply unbal
+  exact bal (Classical.byContradiction fun e => miss e (hit_six ht' (by omega)))
+    (sharp_twenty ht' (fun _ h _ => ih _ h (by omega)) (by omega))
+
+#print axioms lower_six
+#print axioms lower_short_step
 
 structure Remaining : Prop where
   repeated : ∀ σ n a, BadFront σ n a → ∀ q ∈ n.X, n.d q = 2 → Saturated σ n a q → False

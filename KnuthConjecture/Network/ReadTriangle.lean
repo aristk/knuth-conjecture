@@ -1,0 +1,129 @@
+import KnuthConjecture.Network.SingleContact
+
+set_option autoImplicit false
+
+/-! # A triangle containing a primary name -/
+
+namespace KnuthNet
+
+open KnuthMatrix KnuthChart KnuthEquality
+
+variable {σ τ : State145} {n m k : Net} {a : Nat → Nat} {W : List Nat} {u q s i j : Nat}
+  {f : Wiring}
+
+structure ReadTriangle (σ : State145) (n : Net) (a : Nat → Nat) (W : List Nat) (u q s : Nat) :
+    Prop extends Equality σ n a where
+  big : 20 ≤ phi11 σ
+  index4 : σ.Re.length + 4 ≤ 2 * σ.Fp.length
+  left : q ∈ n.X
+  right : s ∈ n.X
+  sep : SeparateTriangle σ (a q) (a s) u
+  perm : σ.Re.Perm (u::a q::a s::W)
+
+theorem Equality.read_triangle (h : Equality σ n a) (hp : 20 ≤ phi11 σ)
+    (hk : σ.Re.length + 4 ≤ 2 * σ.Fp.length) (hq : q ∈ n.X) (hr : Relates σ [a q,i,j]) :
+    ∃ W u s, ReadTriangle σ n a W u q s := by
+  obtain ⟨_,prim⟩ := h.reads.primary h.inst h.opt h.basic hq
+  obtain ⟨_,_,_,hh⟩ := h.one_pair prim (by omega) (.inl hp) hr.pair
+  obtain ⟨s,hs,u,hp'⟩ : ∃ s ∈ n.X, ∃ u, PairAt σ (input11 (a q)) (a s) u := by
+    rcases hh with ⟨hi,_⟩ | ⟨hj,_⟩
+    · obtain ⟨_,hs,rfl⟩ := List.mem_map.mp hi
+      exact ⟨_,hs,_,hr.pair⟩
+    obtain ⟨_,hs,rfl⟩ := List.mem_map.mp hj
+    exact ⟨_,hs,_,hr.pair.swap⟩
+  have sep := (h.separate (by omega) (.inl hp) (List.mem_map_of_mem hq)
+    (List.mem_map_of_mem hs) hp').2
+  obtain ⟨W,hw⟩ := (sep.reverse.swap.pair.relates h.inst sep.pair.right).remainder
+  exact ⟨_,_,_,h,hp,hk,hq,hs,sep,hw⟩
+
+/-- The trace before and the equality after tidying the rows. -/
+structure Projected (τ : State145) (n m k : Net) (a : Nat → Nat) (q : Nat) (f : Wiring) : Prop where
+  trace : InputTrace τ.Dom (target τ) n m [q] f
+  zero : bonus f n.G n.o = 0
+  opt : Opt τ.Dom (target τ) (Input τ) m
+  eq : Equality τ k a
+  inputs : k.X = m.X
+  value : k.v = m.v
+  gates : k.G = m.G
+  output : k.o = m.o
+  degree : ∀ i ∈ k.X, k.d i = m.d i
+
+namespace ReadTriangle
+
+variable (h : ReadTriangle σ n a W u q s)
+include h
+
+theorem swap : ReadTriangle σ n a W u s q :=
+  ⟨h.toEquality,h.big,h.index4,h.right,h.left,h.sep.swap,
+    h.perm.trans ((List.Perm.swap _ _ _).cons _)⟩
+
+theorem ne : s ≠ q := fun e => h.sep.pair.primary_ne h.inst (congrArg a e)
+
+theorem once : n.d q = 1 := by
+  obtain ⟨_,prim⟩ := h.reads.primary h.inst h.opt h.basic h.left
+  obtain ⟨_,he,_⟩ := h.one_pair prim (by have := h.big; omega) (.inl h.big) h.sep.pair
+  exact he.once
+
+theorem unread : u ∉ n.X.map a :=
+  (h.separate (by have := h.big; omega) (.inl h.big) (List.mem_map_of_mem h.left)
+    (List.mem_map_of_mem h.right) h.sep.pair).1
+
+theorem merge : ∃ τ, Merged σ τ W u (a q) (a s) :=
+  h.sep.merge h.inst (by have := h.big; omega) h.perm
+
+theorem rest (i) (hi : i ∈ n.X) (hn : i ≠ q) : a i ∈ a s :: W := by
+  have hm := h.perm.mem_iff.mp (h.read_real (List.mem_map_of_mem hi))
+  have ne : a i ≠ a q := fun e =>
+    hn (h.reads.injective h.opt (nonconstant h.inst (by have := h.big; omega)) hi h.left e)
+  exact (List.mem_cons.mp ((List.mem_cons.mp hm).resolve_left (fun e => h.unread
+    (List.mem_map.mpr ⟨_,hi,e⟩)))).resolve_left ne
+
+theorem project (hs : Merged σ τ W u (a q) (a s)) :
+    ∃ m k f, Projected τ n m k a q f := by
+  have hp := h.big
+  have ht := hs.price
+  have hr := hs.rank
+  have run := (h.opt.run.restrict hs.cut.sub).target (Same.of_eq (fun _ hx => hs.answer hx))
+  have fixed : Fixed τ.Dom (n.port q) := by
+    apply ((h.reads q h.left).2.restrict hs.cut.sub).fixed
+    refine ⟨τ.x0 (a q),fun x hx => (signBit_eq σ (a q)).mp ?_⟩
+    exact ((hs.cut _).mp hx).2.trans ((hs.cut _).mp (base τ)).2.symm
+  have nc := nonconstant hs.clean (by omega)
+  obtain ⟨m,f,proj⟩ := run.trace_inputs h.basic.live nc (M := [q]) (by simp [h.left])
+    (by simp) (by simpa) (fun _ hm => (single_width h.basic q _ hm).1)
+  have read : Reads τ m a := by
+    intro i hi
+    rw [proj.inputs] at hi
+    obtain ⟨hi,hn⟩ := mem_omit.mp hi
+    refine ⟨hs.clean.normal.realSub _ (by rw [hs.real]; exact h.rest _ hi (by simpa using hn)),?_⟩
+    rw [Net.port,proj.val]
+    exact (h.reads _ hi).2.restrict hs.cut.sub
+  have hp' := proj.price
+  simp [h.once] at hp'
+  have fit := read.fit (inst11_of_inst37 hs.clean) proj.run
+  have := h.lowerIH.large fit (by omega) (by omega)
+  have := h.price
+  have ho := h.lowerIH.same fit (by omega) (by omega) (by omega)
+  obtain ⟨k,hk,hb,pk,hx,hv,hg,he,_,hc⟩ := ho.tidy_with nc proj.run.holds
+  refine ⟨m,k,f,proj,by omega,ho,⟨hs.clean,by omega,by omega,hk,hb,?_,
+    fun _ hi hl => h.lowerIH _ hi (by omega),fun _ hi hl => h.rankIH _ hi (by omega)⟩,hx,hv,hg,he,?_⟩
+  · intro i hi
+    rw [Net.port,hv]
+    exact read _ (hx ▸ hi)
+  intro i hi
+  have hm : i ∈ m.X := hx ▸ hi
+  rw [k.degree (List.mem_append_left _ hi),m.degree (List.mem_append_left _ hm),hc i hm,hg,he]
+
+theorem smaller_index (hs : Merged σ τ W u (a q) (a s)) : τ.Re.length + 4 ≤ 2 * τ.Fp.length := by
+  have hh := h.index4
+  rw [h.perm.length_eq] at hh
+  rw [hs.real]
+  have := hs.rank
+  simp only [List.length_cons] at *
+  omega
+
+end ReadTriangle
+
+#print axioms ReadTriangle.project
+
+end KnuthNet

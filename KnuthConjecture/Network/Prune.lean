@@ -34,8 +34,8 @@ theorem Runs.dead (h : Runs D s n) (hd : ¬ Live n.G n.o) :
 #print axioms Runs.dead
 
 /-- An input absent from the rows and all ports can be forgotten at no gate cost. -/
-theorem Runs.unused (h : Runs D s n) {i : Nat} (hi : i ∈ n.X) (hu : i ∉ n.L) :
-    ∃ m : Net, Runs D s m ∧ m.X = n.X.erase i ∧ m.v = n.v ∧ m.gates = n.gates := by
+theorem Runs.erase_input (h : Runs D s n) {i : Nat} (hi : i ∈ n.X) (hu : i ∉ n.L) :
+    Runs D s {n with X := n.X.erase i} := by
   let m := { n with X := n.X.erase i }
   have hp : n.U.Perm (i :: m.U) := (List.perm_cons_erase hi).append_right n.Y
   have keep (j : Nat) (hj : j ∈ n.L) : j ∈ m.U :=
@@ -45,8 +45,12 @@ theorem Runs.unused (h : Runs D s n) {i : Nat} (hi : i ∈ n.X) (hu : i ∉ n.L)
       fun i hi => keep i (List.mem_append_left _ hi),
       fun i hi => keep i (List.mem_append_right _ hi), h.lin.square⟩
   have sub : m.U.Sublist n.U := List.erase_sublist.append_right n.Y
-  exact ⟨m, ⟨hl.program_ports n.G n.o, h.holds, h.wide, h.chain.narrow sub hl.ports,
-    h.sound, h.result⟩, rfl, rfl, rfl⟩
+  exact ⟨hl.program_ports n.G n.o, h.holds, h.wide, h.chain.narrow sub hl.ports,
+    h.sound, h.result⟩
+
+theorem Runs.unused (h : Runs D s n) {i : Nat} (hi : i ∈ n.X) (hu : i ∉ n.L) :
+    ∃ m : Net, Runs D s m ∧ m.X = n.X.erase i ∧ m.v = n.v ∧ m.gates = n.gates :=
+  ⟨_,h.erase_input hi hu,rfl,rfl,rfl⟩
 
 #print axioms Runs.unused
 

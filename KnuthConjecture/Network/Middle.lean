@@ -131,8 +131,7 @@ theorem direct : ∃ g ∈ J, g.conj = true := by
     · simp
     · exact (hn ⟨_,hg,he⟩).elim
     simp
-  obtain ⟨_,_,_,hh⟩ := h.reads.and_masks h.fit.run h.ordinary hc
-  have := (hh h.anti).rank h.inst (by have := h.index; omega) (.inl h.unbalanced)
+  have := hc.rank h.inst h.fit.run h.ordinary h.rigid
   simp at this
   have := h.six
   omega

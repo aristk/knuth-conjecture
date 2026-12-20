@@ -120,7 +120,8 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
     (hl : ∀ i ∈ L, i ∈ U) (hw : 2 ≤ L.length) (he : Same D (wire v q) (par v L)) :
     ∃ H w, Chain U H o ∧ Sound D w H ∧ H.length + 1 = G.length + L.length ∧
       (∀ x i, i ∈ (q :: U) ++ ids G → w x i = v x i) ∧
-      (∀ i ∈ U, (refs H o).count i = (refs G o).count i + L.count i) := by
+      (∀ i ∈ U, (refs H o).count i = (refs G o).count i + L.count i) ∧
+      H.filter Box.conj = G.filter Box.conj := by
   match L with
   | [] | [_] => simp at hw
   | a :: b :: L =>
@@ -129,7 +130,7 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
     by_cases hL : L = []
     · subst L
       refine ⟨⟨q, a, b, false⟩ :: G, v, ⟨ha, hb, hq, hc⟩, prepend_xor hs ?_, rfl,
-        fun _ _ _ => rfl, ?_⟩
+        fun _ _ _ => rfl, ?_, rfl⟩
       · exact he.trans (Same.of_eq (fun x _ => by simp [par, parityOver]))
       intro i _
       simp only [refs, List.count_cons, List.count_nil]
@@ -179,7 +180,7 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
       exact congrArg _ (par_congr (fun i hi =>
         (congrFun (keep i (List.mem_append_left _ (List.mem_cons_of_mem _ (hsub i hi)))) x).symm))
     have hw' : 2 ≤ (t :: L).length := by simp; exact List.length_pos_iff.mpr hL
-    obtain ⟨H, w, hchain, hsound, hlen, hkeep, hcount⟩ :=
+    obtain ⟨H, w, hchain, hsound, hlen, hkeep, hcount, hgate⟩ :=
       hc'.prepend_parity hs' (by simp [tq, hq]) hl' hw' he'
     have old (x i) (hi : i ∈ (q :: U) ++ ids G) : w x i = v x i := by
       refine (hkeep x i ?_).trans (congrFun (keep i hi) x)
@@ -187,7 +188,7 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
       · exact List.mem_append_left _ (emb i hi)
       exact List.mem_append_right _ hi
     refine ⟨⟨t, a, b, false⟩ :: H, w, ⟨ha, hb, tu, hchain⟩, prepend_xor hsound ?_,
-      by simp only [List.length_cons] at hlen ⊢; omega, old, ?_⟩
+      by simp only [List.length_cons] at hlen ⊢; omega, old, ?_, hgate⟩
     · apply Same.of_eq
       intro x _
       unfold wire

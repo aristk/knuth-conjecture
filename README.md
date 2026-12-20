@@ -44,10 +44,14 @@ At $k=3$ and $Q\ge16$, [ThreeGroups.lean](KnuthConjecture/Network/ThreeGroups.le
 
 [FourthSharp.lean](KnuthConjecture/Network/FourthSharp.lean) proves that a triangle-free equality at $k=4$ and $Q\ge20$ must be critical. After unfolding the linear equations, [NoFork.lean](KnuthConjecture/Network/NoFork.lean) rules out a bottom XOR with two readers. [TwoInterior.lean](KnuthConjecture/Network/TwoInterior.lean) shows that exactly two gates have no primary input. The remaining shapes contradict the constant or linear sign sums in [Moments.lean](KnuthConjecture/Network/Moments.lean). Thus `sharp_twenty` and `lower_twenty` need only A in lower ranks.
 
-Both open fields of `Remaining` now require $Q\ge22$, $k\ge5$ and $f\ge6$.
+[TrianglePorts.lean](KnuthConjecture/Network/TrianglePorts.lean) proves that the two private reads of a direct triangle feed the same AND gate, given balance in lower ranks and $Q\ge20$. [DirectLift.lean](KnuthConjecture/Network/DirectLift.lean) reduces the triangle case to lists with no direct triangle. At index four, [SharedShift.lean](KnuthConjecture/Network/SharedShift.lean) compares symmetries on the two restrictions and [IndexFourPorts.lean](KnuthConjecture/Network/IndexFourPorts.lean) closes the case $Q=20$ by a five-bit search.
 
-- `repeated` — rule out a minimum network with $V=Q-7$, $Q\ge22$, $k\ge5$ and an input read twice. Both uses are linear. By `Front.sections`, both restrictions have a triangle and attain equality at $Q-4$. The triangle-free induction hypothesis does not cover them.
-- `tight` — rule out a noncritical triangle-free equality $V=Q-6$. Each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
+`classify_short` gives balance and the locations of the triangle ports for $Q\le20$ assuming A in lower ranks. `lower_short_step` proves A for $Q\le24$ under the same hypothesis. `lower_six` and `hit_six` prove A and the triangle property needed for A unconditionally through rank six.
+
+The two open fields of `Remaining` both require $k\ge5$.
+
+- `repeated` — rule out a minimum network with $V=Q-7$, $Q\ge26$, $f\ge8$ and an input read twice. Both uses are linear. By `BadFront.missing_hit`, neither restriction can satisfy the triangle property at $Q-4$.
+- `tight` — rule out a noncritical triangle-free equality $V=Q-6$ at $Q\ge22$ and $f\ge6$. Each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
 
 `remaining_iff` proves that these two goals together are equivalent to the two network assertions for all admissible lists. The implication from the network assertions to the conjecture is proved. The two goals themselves remain open.
 
