@@ -18,7 +18,7 @@ private theorem stepThree {t x y bgt : Nat} {R : List Nat} {k : List Nat → Boo
     (c : tryGate t x y k (y :: R) = false)
     (d : gates x y (fun z => k (z :: x :: y :: R)) = false) : step t bgt k x y R = false := by
   subst bgt
-  simp [step, a, b, c, d]
+  simp [step, trial, a, b, c, d]
 
 private theorem five {x y : Nat} {k : Nat → Bool}
     (a : k (Nat.xor x y) = false) (b : k (Nat.land x y) = false)

@@ -33,25 +33,26 @@ theorem Net.freeze_eq (n : Net) {k : Nat} (hs : k ≠ s) (ht : k ≠ t) :
 
 /-- On either parity section the two primary values may be replaced
     by constants. At least one of the resulting computations is too cheap. -/
-theorem Violation.no_private_sum (h : Violation σ n a) (hs : s ∈ n.X) (ht : t ∈ n.X)
+theorem Opt.no_private_sum (opt : Opt σ.Dom (target σ) (Input σ) n)
+    (basic : Basic n) (inst : Inst37 σ) (reads : Reads σ n a) (below : Below Lower σ)
+    (hp : 20 ≤ phi11 σ) (hv : (n.price : Int) + 6 ≤ phi11 σ) (hs : s ∈ n.X) (ht : t ∈ n.X)
     (hne : s ≠ t)
     (hr : ∀ τ, Sub σ τ → Same τ.Dom (n.port s) (n.port t) →
       Runs τ.Dom (target τ) (n.freeze s t)) : False := by
-  have hp := h.large
-  have hv := h.bad
+  have fit₀ := opt.fit (inst11_of_inst37 inst)
   let i := a s
   let j := a t
-  have hi := real_of_mem h.inst (h.reads s hs).1
-  have hj := real_of_mem h.inst (h.reads t ht).1
+  have hi := real_of_mem inst (reads s hs).1
+  have hj := real_of_mem inst (reads t ht).1
   have ne : i ≠ j := by
     intro e
-    have ha := (h.reads s hs).2
+    have ha := (reads s hs).2
     change a s = a t at e
     rw [e] at ha
-    exact hne (h.opt.distinct (nonconstant h.inst (by omega)) s hs t ht
-      (ha.trans (h.reads t ht).2.symm))
-  have hc := h.fit.inst
-  obtain ⟨p, hm, hd⟩ := hc.distinct i (h.reads s hs).1 j (h.reads t ht).1 ne
+    exact hne (opt.distinct (KnuthNet.nonconstant inst (by omega)) s hs t ht
+      (ha.trans (reads t ht).2.symm))
+  have hc := fit₀.inst
+  obtain ⟨p, hm, hd⟩ := hc.distinct i (reads s hs).1 j (reads t ht).1 ne
   let l := xor11 i j
   have hl : BoolLinearForm l := boolLinear_pair114 i j
   have ho : l (σ.dir p) = true := bne_iff_ne.mpr hd
@@ -63,8 +64,8 @@ theorem Violation.no_private_sum (h : Violation σ n a) (hs : s ∈ n.X) (ht : t
   have fit (b) : Fit (C b) m := by
     have eq : Same (C b).Dom (coord i) (coord j) :=
       ⟨b, fun x hx => ((cut_dom11 hc hl hm ho b x).mp hx).2⟩
-    refine ⟨(sub b).inst, hr _ (sub b) (((h.reads s hs).2.restrict (sub b).dom).trans
-      (eq.trans ((h.reads t ht).2.restrict (sub b).dom).symm)), ?_⟩
+    refine ⟨(sub b).inst, hr _ (sub b) (((reads s hs).2.restrict (sub b).dom).trans
+      (eq.trans ((reads t ht).2.restrict (sub b).dom).symm)), ?_⟩
     intro k hk
     change Atom _ ((n.freeze s t).port k)
     by_cases hks : k = s
@@ -72,18 +73,18 @@ theorem Violation.no_private_sum (h : Violation σ n a) (hs : s ∈ n.X) (ht : t
     by_cases hkt : k = t
     · subst k; exact atom_iff.mpr (.inl (ft _))
     rw [n.freeze_eq hks hkt]
-    exact (h.fit.sub (sub b)).atoms k hk
+    exact (fit₀.sub (sub b)).atoms k hk
   have too_cheap {τ} (hu : Fit τ m) (hdim : τ.Fp.length < σ.Fp.length)
-      (hq : phi11 σ - phi11 τ ≤ 4) : False := by
-    obtain ⟨u, hh, he⟩ := hu.two_fixed ⟨h.basic.normal, h.basic.used, h.basic.live⟩
+      (hq : phi11 σ - phi11 τ < 4) : False := by
+    obtain ⟨u, hh, he⟩ := hu.two_fixed ⟨basic.normal, basic.used, basic.live⟩
       (by omega) hs ht hne (fs _) (ft _)
     change u.price + 4 ≤ n.price at he
-    have := h.below.large hh (by omega) hdim
+    have := below.large hh (by omega) hdim
     omega
-  have cost (b) : 4 < cost11 σ l p b :=
-    Int.lt_of_not_ge (too_cheap (fit b) (Nat.le_of_eq (cut_dim11 _ hm b)))
-  obtain ⟨b, hk, hnr, _, hclass⟩ := cancelling_phase h.inst hm hi hj ne
-    (pair_survives h.inst hi hj hd) (xor11_colEq hd false)
+  have cost (b) : 4 ≤ cost11 σ l p b :=
+    Int.le_of_not_gt (too_cheap (fit b) (Nat.le_of_eq (cut_dim11 _ hm b)))
+  obtain ⟨b, hk, hnr, _, hclass⟩ := cancelling_phase inst hm hi hj ne
+    (pair_survives inst hi hj hd) (xor11_colEq hd false)
   let k := rep145 (sect145 σ l p false) i
   have unread (d : Bool) (q) (hq : q ∈ m.X) : ¬Same (C d).Dom (m.port q) (coord k) := by
     intro he
@@ -93,22 +94,28 @@ theorem Violation.no_private_sum (h : Violation σ n a) (hs : s ∈ n.X) (ht : t
     by_cases hqt : q = t
     · subst q; exact hvary (he.symm.fixed (ft _))
     rw [show m.port q = n.port q from n.freeze_eq hqs hqt] at he
-    have eq := coord_equal (sub d).inst (he.symm.trans ((h.reads q hq).2.restrict (sub d).dom))
+    have eq := coord_equal (sub d).inst (he.symm.trans ((reads q hq).2.restrict (sub d).dom))
     have inj (u) (hu : u ∈ n.X) (e : a q = a u) : q = u := by
-      have hh := (h.reads q hq).2
+      have hh := (reads q hq).2
       rw [e] at hh
-      exact h.opt.distinct (nonconstant h.inst (by omega)) _ hq _ hu (hh.trans (h.reads u hu).2.symm)
-    exact (hclass (a q) ((mem_cls145 _ _ _).mpr ⟨(h.reads q hq).1, eq⟩)).elim
+      exact opt.distinct (KnuthNet.nonconstant inst (by omega)) _ hq _ hu (hh.trans (reads u hu).2.symm)
+    exact (hclass (a q) ((mem_cls145 _ _ _).mpr ⟨(reads q hq).1, eq⟩)).elim
       (fun e => hqs (inj s hs e)) (fun e => hqt (inj t ht e))
   have hsum := cost_pair11 hc l hm b
   dsimp only at hsum
-  have h0 : 4 < phi11 σ - phi11 (C b) := cost b
-  have h1 : 4 < phi11 σ - phi11 (C (!b)) := cost (!b)
+  have h0 : 4 ≤ phi11 σ - phi11 (C b) := cost b
+  have h1 : 4 ≤ phi11 σ - phi11 (C (!b)) := cost (!b)
   change phi11 σ - phi11 (C b) + (phi11 σ - phi11 (C (!b))) = _ at hsum
   obtain ⟨ρ, hh, hd', _, _, _, _, hphi⟩ := (fit b).refund hk hnr (unread b)
-    ((fit (!b)).dependent (by omega) (opposite_real h.inst hm hk hnr) (unread (!b)))
+    ((fit (!b)).dependent (by omega) (opposite_real inst hm hk hnr) (unread (!b)))
   have : (C b).Fp.length + 1 = σ.Fp.length := cut_dim11 _ hm _
   exact too_cheap hh (by omega) (by omega)
+
+theorem Violation.no_private_sum (h : Violation σ n a) (hs : s ∈ n.X) (ht : t ∈ n.X)
+    (hne : s ≠ t)
+    (hr : ∀ τ, Sub σ τ → Same τ.Dom (n.port s) (n.port t) →
+      Runs τ.Dom (target τ) (n.freeze s t)) : False :=
+  h.opt.no_private_sum h.basic h.inst h.reads h.below h.large (by have := h.bad; omega) hs ht hne hr
 
 #print axioms Violation.no_private_sum
 
@@ -177,18 +184,15 @@ theorem Violation.no_private_row (h : Violation σ n a) {r : Row} (hr : r ∈ n.
 
 #print axioms Violation.no_private_row
 
-theorem Violation.front_repeat (h : Violation σ n a) {g : Box} {G : Program}
-    (hg : n.G = g :: G) (ha : g.a ∈ n.X) (hb : g.b ∈ n.X) :
+theorem Opt.front_repeat (opt : Opt σ.Dom (target σ) (Input σ) n)
+    (basic : Basic n) (inst : Inst37 σ) (reads : Reads σ n a) (below : Below Lower σ)
+    (hp : 20 ≤ phi11 σ) (hv : (n.price : Int) + 6 ≤ phi11 σ) {g : Box} {G : Program}
+    (hg : n.G = g :: G) (hc : g.conj = false)
+    (ha : g.a ∈ n.X) (hb : g.b ∈ n.X) :
     2 ≤ n.d g.a ∨ 2 ≤ n.d g.b := by
   apply Classical.byContradiction
   intro hn
-  have hp := h.large
-  have ne := h.opt.different (nonconstant h.inst (by omega)) g (by rw [hg]; exact List.mem_cons_self)
-  have hc : g.conj = false := by
-    apply Bool.eq_false_iff.mpr
-    intro he
-    have hu := (List.nodup_append.mp h.opt.run.lin.names).2.2
-    exact (h.front_aux hg he).elim (fun e => hu _ ha _ e rfl) (fun e => hu _ hb _ e rfl)
+  have ne := opt.different (KnuthNet.nonconstant inst (by omega)) g (by rw [hg]; exact List.mem_cons_self)
   have priv (i) (hi : i ∈ n.X) (he : i = g.a ∨ i = g.b) :
       i ∉ n.R.flatten ∧ i ∉ refs G n.o := by
     have hd : n.d i < 2 := by rcases he with rfl | rfl <;> omega
@@ -200,9 +204,9 @@ theorem Violation.front_repeat (h : Violation σ n a) {g : Box} {G : Program}
   let m := n.freeze g.a g.b
   have keep (i) (hi : i ∈ refs G n.o) : m.port i = n.port i :=
     n.freeze_eq (fun e => atail (e ▸ hi)) (fun e => btail (e ▸ hi))
-  apply h.no_private_sum ha hb ne
+  apply opt.no_private_sum basic inst reads below hp hv ha hb ne
   intro τ sub he
-  have run := (h.fit.sub sub).run
+  have run := ((opt.fit (inst11_of_inst37 inst)).sub sub).run
   refine ⟨run.lin, ?_, run.wide, run.chain, ?_, ?_⟩
   · apply run.holds.congr
     intro i hi
@@ -228,6 +232,17 @@ theorem Violation.front_repeat (h : Violation σ n a) {g : Box} {G : Program}
   · change Same _ _ (m.port n.o)
     rw [keep _ (answer_ref _ _)]
     exact run.result
+
+theorem Violation.front_repeat (h : Violation σ n a) {g : Box} {G : Program}
+    (hg : n.G = g :: G) (ha : g.a ∈ n.X) (hb : g.b ∈ n.X) :
+    2 ≤ n.d g.a ∨ 2 ≤ n.d g.b := by
+  have hc : g.conj = false := by
+    apply Bool.eq_false_iff.mpr
+    intro he
+    have hu := (List.nodup_append.mp h.opt.run.lin.names).2.2
+    exact (h.front_aux hg he).elim (fun e => hu _ ha _ e rfl) (fun e => hu _ hb _ e rfl)
+  exact h.opt.front_repeat h.basic h.inst h.reads h.below h.large (by have := h.bad; omega)
+    hg hc ha hb
 
 /-- With small excess the linear system unfolds into an ordinary
     program. By the first-gate obstruction it needs a repeated primary. -/

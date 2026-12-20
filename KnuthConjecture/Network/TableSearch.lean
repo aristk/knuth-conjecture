@@ -29,13 +29,16 @@ def gates (x y : Nat) (k : Nat → Bool) : Bool :=
 def tryGate (t x y : Nat) (f : List Nat → Bool) (R : List Nat) : Bool :=
   gates x y fun z => Nat.beq (Nat.land (separation (z :: R)) t) t && f (z :: R)
 
-/-- Retaining an operand spends one of the occurrences in excess of a tree. -/
-def step (t k : Nat) (f : List Nat → Bool) (x y : Nat) (R : List Nat) : Bool :=
-  tryGate t x y f R ||
+/-- Filter the case when neither operand occurs in the suffix. -/
+def trial (once : Bool) (t k : Nat) (f : List Nat → Bool) (x y : Nat) (R : List Nat) : Bool :=
+  (once && tryGate t x y f R) ||
   match k with
   | 0 => false
   | b+1 => tryGate t x y f (x :: R) || tryGate t x y f (y :: R) ||
     (!Nat.beq b 0 && gates x y fun z => f (z :: x :: y :: R))
+
+/-- Retaining an operand spends one of the occurrences in excess of a tree. -/
+def step := trial true
 
 def right (r : Nat → Nat → List Nat → Bool) (x : Nat) (A : List Nat) : List Nat → Bool
   | [] => false
@@ -48,7 +51,7 @@ def pairs (r : Nat → Nat → List Nat → Bool) (A : List Nat) : List Nat → 
 def possible (t : Nat) : Nat → List Nat → Bool
   | 0, _ => true
   | g+1, L =>
-    if L.length ≤ 2 then true else
+    if L.length < 2 then true else
     pairs (step t (g+2-L.length) (possible t g)) [] L
 
 /-- Fix the order of the first operands before choosing the sample rows. -/
@@ -68,7 +71,7 @@ private theorem right_of_mem (h : y ∈ L)
       exact .inl (hr _ List.perm_middle)
     exact .inr (ih h' fun B hb => hr B (List.perm_middle.trans hb))
 
-private theorem pairs_of_perm (hp : L.Perm (x :: y :: R))
+theorem pairs_of_perm (hp : L.Perm (x :: y :: R))
     (hr : ∀ B, (A ++ L).Perm (x :: y :: B) → r x y B = true ∧ r y x B = true) :
     pairs r A L = true := by
   induction L generalizing R A with
@@ -220,7 +223,7 @@ theorem Active.tail (h : Active D s U (g :: G) v o) (he : Displays e v U f)
     (hz : Shows e (wire v g.dst) x) (hsub : ∀ i ∈ R, i ∈ U)
     (hr : ∀ i ∈ U, i ∈ R ↔ i ∈ refs G o) (hn : R.Nodup) :
     ∃ d, Active D s (g.dst :: R) G v o ∧ Displays e v (g.dst :: R) d ∧
-      (g.dst :: R).map d = x :: R.map f := by
+      (g.dst :: R).map d = x :: R.map f ∧ (∀ i ∈ R, d i = f i) := by
   have hc := h.chain.2.2.2
   have hu : g.dst ∉ R := fun hh => h.chain.2.2.1 (hsub _ hh)
   have tail : Chain (g.dst :: R) G o := by
@@ -243,7 +246,7 @@ theorem Active.tail (h : Active D s U (g :: G) v o) (he : Displays e v U f)
   have eq (i) (hi : i ∈ R) : d i = f i := if_neg (fun e : i = g.dst => hu (e ▸ hi))
   refine ⟨d, ⟨tail, h.sound.tail, h.result, h.live.tail h.chain, used,
     List.nodup_cons.mpr ⟨hu, hn⟩, fun g hg => h.different g (List.mem_cons_of_mem _ hg)⟩,
-    ?_, by rw [List.map_cons, List.map_congr_left eq]; simp [d]⟩
+    ?_, by rw [List.map_cons, List.map_congr_left eq]; simp [d], eq⟩
   intro i hi
   rcases List.mem_cons.mp hi with rfl | hi
   · simpa [d] using hz
@@ -254,11 +257,14 @@ def Adequate (e : Samples D s t) (m : Nat) (k : List Nat → Bool) : Prop :=
   ∀ {U G v o f L}, Active D s U G v o → Displays e v U f → G.length ≤ m →
     L.Perm (U.map f) → k L = true
 
-private theorem Active.step_ok (h : Active D s U (g :: G) v o) (he : Displays e v U f)
-    {i j m : Nat} {k : List Nat → Bool} (ik : Adequate e m k) (hm : G.length ≤ m)
+theorem Active.trial_ok (h : Active D s U (g :: G) v o) (he : Displays e v U f)
+    {i j m : Nat} {k : List Nat → Bool} {once : Bool}
+    (ik : ∀ {V d K}, Active D s V G v o → Displays e v V d → K.Perm (V.map d) →
+      (∀ r ∈ R, r ∈ V ∧ d r = f r) → k K = true)
+    (hm : G.length ≤ m) (hf : i ∉ refs G o → j ∉ refs G o → once = true)
     (hand : (i = g.a ∧ j = g.b) ∨ (i = g.b ∧ j = g.a))
     (hu : U.Perm (i :: j :: R)) (hl : L.Perm (R.map f)) :
-    step t (m + 2 - U.length) k (f i) (f j) L = true := by
+    trial once t (m + 2 - U.length) k (f i) (f j) L = true := by
   have hop : Op D g.conj (wire v i) (wire v j) (wire v g.dst) := by
     rcases hand with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact h.sound.head
@@ -291,11 +297,14 @@ private theorem Active.step_ok (h : Active D s U (g :: G) v o) (he : Displays e 
     have run (z) (hz : Shows e (wire v g.dst) z) :
         B.length ≤ m ∧ Nat.beq (Nat.land (separation (z :: C)) t) t = true ∧
         k (z :: C) = true := by
-      obtain ⟨d, ht, hd, heq⟩ := h.tail he hz hb hr hn
+      obtain ⟨d, ht, hd, heq, hd'⟩ := h.tail he hz hb hr hn
       have hp : (z :: C).Perm ((g.dst :: B).map d) := by rw [heq]; exact hc.cons z
       have hh := ht.length
       rw [List.length_cons] at hh
-      exact ⟨by omega, ht.cover hd hp, ik ht hd hm hp⟩
+      refine ⟨by omega, ht.cover hd hp, ik ht hd hp ?_⟩
+      intro r hr'
+      have hB := (hr _ (sub r hr')).mpr ((mem r (sub r hr')).mpr (.inl hr'))
+      exact ⟨List.mem_cons_of_mem _ hB, hd' _ hB⟩
     refine ⟨?_, ?_, ?_⟩
     · apply Classical.byContradiction
       intro hn'
@@ -306,7 +315,7 @@ private theorem Active.step_ok (h : Active D s U (g :: G) v o) (he : Displays e 
     exact Shows.gates (he _ hi) (he _ hj) hop fun z hz => (run z hz).2.2
   have len := hu.length_eq
   simp only [List.length_cons] at len
-  rw [step.eq_def, Bool.or_eq_true]
+  rw [trial.eq_def, Bool.or_eq_true]
   by_cases ia : i ∈ refs G o
   · by_cases jb : j ∈ refs G o
     · have h := ready (i :: j :: R) (f i :: f j :: L) (fun _ => hu.mem_iff.mpr) hnd
@@ -338,7 +347,16 @@ private theorem Active.step_ok (h : Active D s U (g :: G) v o) (he : Displays e 
     match hk : m + 2 - U.length with
     | 0 => omega
     | _+1 => simp [h.2.1]
-  exact .inl (ready R L sub hnr (fun q hq => by rw [mem q hq]; simp [ia, jb]) hl).2.1
+  exact .inl (Bool.and_eq_true_iff.mpr ⟨hf ia jb, (ready R L sub hnr
+    (fun q hq => by rw [mem q hq]; simp [ia, jb]) hl).2.1⟩)
+
+private theorem Active.step_ok (h : Active D s U (g :: G) v o) (he : Displays e v U f)
+    {i j m : Nat} {k : List Nat → Bool} (ik : Adequate e m k) (hm : G.length ≤ m)
+    (hand : (i = g.a ∧ j = g.b) ∨ (i = g.b ∧ j = g.a))
+    (hu : U.Perm (i :: j :: R)) (hl : L.Perm (R.map f)) :
+    step t (m + 2 - U.length) k (f i) (f j) L = true :=
+  h.trial_ok (once := true) (k := k) he (fun hr hd hp _ => ik hr hd hm hp)
+    hm (fun _ _ => rfl) hand hu hl
 
 theorem adequate (e : Samples D s t) (m : Nat) : Adequate e m (possible t m) := by
   induction m with

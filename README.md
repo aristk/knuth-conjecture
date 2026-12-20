@@ -28,7 +28,7 @@ $$
 
 [SixSigns.lean](KnuthConjecture/Network/SixSigns.lean) proves both assertions for six signs in rank five, completing the induction step for A at every $Q<20$. [TableSearch.lean](KnuthConjecture/Network/TableSearch.lean) proves that a live program must pass a finite search over pairs of rows with different answers. [SixChecks.lean](KnuthConjecture/Network/SixChecks.lean) checks the finite cases with `decide +kernel`. This part can take several minutes on a clean build.
 
-[RankFive.lean](KnuthConjecture/Network/RankFive.lean) excludes equality at $Q=14$ in rank five. As a result, a triangle-free list with $2f-m=3$ and $Q\ge18$ satisfies the strict bound $V\ge Q-5$ under the lower-bound hypotheses.
+[RankFive.lean](KnuthConjecture/Network/RankFive.lean) excludes equality at $Q=14$ in rank five. As a result, a triangle-free list with index $k=2f-m=3$ and $Q\ge18$ satisfies the strict bound $V\ge Q-5$ under the lower-bound hypotheses.
 
 [SevenSigns.lean](KnuthConjecture/Network/SevenSigns.lean) completes the triangle-free step for $Q<20$. In rank five the two unread signs can be written as signed products on a read basis. The overlap and the sizes of their supports determine the cases in [SevenTable.lean](KnuthConjecture/Network/SevenTable.lean).
 
@@ -38,10 +38,14 @@ $$
 
 Assuming A and the triangle-free part of P in smaller ranks, `lower_without_four` proves A for $Q\ge20$ when there is no four-term dependence. This includes independent inputs. In general, `Violation.repeated` excludes the all-private case, including $Q=20$. The proof uses [FiveParity.lean](KnuthConjecture/Network/FiveParity.lean) to avoid the rank-four exception.
 
+[IndexFour.lean](KnuthConjecture/Network/IndexFour.lean) proves that a violation of A at $Q\ge20$ requires $k\ge5$. The argument counts linear forms at AND gates, then uses both halves of a repeated input in rank six. In particular, `lower_twenty` proves the step for A at $Q=20$ assuming A in smaller ranks.
+
+At $k=3$ and $Q\ge16$, [ThreeGroups.lean](KnuthConjecture/Network/ThreeGroups.lean) classifies the lists attaining equality under the induction hypotheses. They consist of two disjoint triangles and one independent sign, or three disjoint triangles. [ThreeDirect.lean](KnuthConjecture/Network/ThreeDirect.lean) locates the private pairs of reads in ordinary programs. [FaceBudget.lean](KnuthConjecture/Network/FaceBudget.lean) uses the changes of phase in two triangles to bound the savings on an affine restriction from index four.
+
 The open fields of `Remaining` are
 
-- `repeated` — rule out a minimum network with $V=Q-7$ and an input read twice. Both uses are linear. By `Front.sections`, both restrictions have a triangle and attain equality at $Q-4$. The triangle-free induction hypothesis does not cover them.
-- `tight` — rule out a noncritical triangle-free equality $V=Q-6$ for $Q\ge20$. Each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
+- `repeated` — rule out a minimum network with $V=Q-7$, $Q\ge22$, $k\ge5$ and an input read twice. Both uses are linear. By `Front.sections`, both restrictions have a triangle and attain equality at $Q-4$. The triangle-free induction hypothesis does not cover them.
+- `tight` — rule out a noncritical triangle-free equality $V=Q-6$ for $Q\ge20$. At $k=4$, `TightFront.four` and [Fourth.lean](KnuthConjecture/Network/Fourth.lean) reduce the problem to ordinary programs with $6\le f\le11$, a read basis and $f+2$ gates. At larger indices each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
 
 `remaining_iff` proves that these two goals together are equivalent to the two network assertions for all admissible lists. The implication from the network assertions to the conjecture is proved. The two goals themselves remain open.
 
@@ -55,7 +59,7 @@ lake env lean scripts/Audit.lean
 lake env leanchecker --fresh KnuthConjecture
 ```
 
-Lake has no third-party package dependencies. Three finite searches in the network induction use kernel reduction and can take several minutes. The [audit](scripts/Audit.lean) checks theorem types and transitive axiom dependencies. The last command asks the Lean kernel to replay the proofs in a fresh environment.
+Lake has no third-party package dependencies. The finite searches in the network induction use kernel reduction and can take several minutes. The [audit](scripts/Audit.lean) checks theorem types and transitive axiom dependencies. The last command asks the Lean kernel to replay the proofs in a fresh environment.
 
 ## Use the library
 

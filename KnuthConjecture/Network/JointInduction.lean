@@ -2,7 +2,7 @@ import KnuthConjecture.Network.AllPrivate
 import KnuthConjecture.Network.FiveIndependent
 import KnuthConjecture.Network.Fourteen
 import KnuthConjecture.Network.RankFive
-import KnuthConjecture.Network.SevenSigns
+import KnuthConjecture.Network.Fourth
 import KnuthConjecture.Network.SixSigns
 import KnuthConjecture.Network.Sixteen
 
@@ -87,7 +87,7 @@ theorem Violation.price (h : Violation σ n a) (hg : ∃ g G, n.G = g :: G ∧ g
 structure BadFront (σ : State145) (n : Net) (a : Nat → Nat) : Prop extends Front σ n a where
   price : phi11 σ = (n.price : Int) + 7
   span : Spans σ n a
-  index : σ.Re.length + 4 ≤ 2 * σ.Fp.length
+  index : σ.Re.length + 5 ≤ 2 * σ.Fp.length
   aux : ∀ g G, n.G = g :: G → g.conj = true → g.a ∈ n.Y ∨ g.b ∈ n.Y
   privateRow : ∀ r ∈ n.R, ∀ i ∈ privateInputs n.X n.R n.P r,
     ∀ j ∈ privateInputs n.X n.R n.P r, i = j
@@ -154,7 +154,7 @@ theorem lower_or_front (hi : Inst37 σ) (hp : 20 ≤ phi11 σ)
   obtain ⟨a, ha⟩ := ho.src.reads
   have v : Violation σ n a := ⟨hi, ho, hb, ha, hp, by omega, ih⟩
   exact h ⟨n, a, ⟨hi, hp, v.triangleFree, ih, ip, ho, hb, ha, hm, hf⟩, v.price hf, v.span,
-    v.index, fun _ _ => v.front_aux, fun _ hr _ hs _ ht => v.no_private_row hr hs ht⟩
+    v.index_five, fun _ _ => v.front_aux, fun _ hr _ hs _ ht => v.no_private_row hr hs ht⟩
 
 /-- With no four-term relation the large lower-bound step is complete. -/
 theorem lower_without_four (hi : Inst37 σ) (hp : 20 ≤ phi11 σ)
@@ -277,6 +277,12 @@ theorem BadFront.six (h : BadFront σ n a) : 6 ≤ σ.Fp.length := by
   have := he.phi h.inst
   omega
 
+theorem BadFront.potential (h : BadFront σ n a) : 22 ≤ phi11 σ := by
+  have := h.six
+  have := h.index
+  rw [phi11, h.inst.noAux]
+  omega
+
 theorem TightFront.six (h : TightFront σ n a) : 6 ≤ σ.Fp.length := by
   apply Nat.le_of_not_gt
   intro hd
@@ -286,6 +292,51 @@ theorem TightFront.six (h : TightFront σ n a) : 6 ≤ σ.Fp.length := by
     (h.opt.fit (inst11_of_inst37 h.inst))
   omega
 
+/-- At index four all auxiliary rows unfold, and the original primary
+    names are a basis. This restricts a potential counterexample to
+    six ranks, even before using the noncritical hypothesis. -/
+theorem TightFront.four (h : TightFront σ n a) (hk : σ.Re.length + 4 = 2 * σ.Fp.length) :
+    n.X.length = σ.Fp.length ∧ σ.Fp.length ≤ 11 ∧
+    ∃ m, Fourth σ m a ∧ m.X = n.X ∧ ∀ q ∈ n.X, m.d q = n.d q := by
+  have hp := h.large
+  have hv := h.price
+  have hl : n.surplus ≤ 3 := by
+    have := h.spans.length
+    have := h.opt.run.surplus h.basic
+    rw [phi11, h.inst.noAux] at hv
+    omega
+  obtain ⟨m, ho, hb, hx, hy, _, hc, hw, hd⟩ := h.opt.ordinary h.basic
+    (h.opt.no_pair (nonconstant h.inst (by omega)) h.basic.normal) hl
+  have he : Fourth σ m a := by
+    refine ⟨⟨h.inst, by omega, by omega, ho, hb, ?_, h.lowerIH, h.lowerIH.fullRank⟩,
+      hp, hk, h.triangleFree, hy⟩
+    intro q hq
+    rw [hx] at hq
+    rw [hw _ hq]
+    exact h.reads _ hq
+  obtain ⟨hi, _, _, hr⟩ := he.dimensions
+  exact ⟨hx ▸ hi, hr, _, he, hx, hd⟩
+
+/-- At potential twenty a smaller-rank lower bound suffices for A. -/
+theorem lower_twenty (hi : Inst37 σ) (ih : Below Lower σ) (hp : phi11 σ = 20) : Lower σ := by
+  intro t ht
+  left
+  apply Int.le_of_not_gt
+  intro hn
+  obtain ⟨n,ho,hb,hc⟩ := ht.best (nonconstant hi (by omega))
+  obtain ⟨a,ha⟩ := ho.src.reads
+  have hv : Violation σ n a := ⟨hi,ho.toOpt,hb,ha,by omega,by omega,ih⟩
+  have := hv.index_five
+  rw [phi11, hi.noAux] at hp
+  rcases lower_five hi (by omega) _ hv.fit with h | ⟨he,_⟩
+  · have := hv.bad
+    omega
+  have := he.phi hi
+  have := hv.large
+  omega
+
+#print axioms TightFront.four
+#print axioms lower_twenty
 #print axioms joint_five
 #print axioms joint_four
 #print axioms lower_five
