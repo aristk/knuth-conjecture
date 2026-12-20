@@ -66,14 +66,15 @@ theorem cycle_size (h : Lin X Y R P) (hn : Normal Y R P) (hp : NoPair R)
 /-- Expose every column with one defining occurrence. -/
 theorem Opt.peel {n : Net} (ho : Opt D s A n) (hb : Basic n) (ht : ¬Fixed D s) :
     ∃ m, Opt D s A m ∧ Basic m ∧ m.X = n.X ∧ m.price = n.price ∧
+      (∀ i ∈ n.X, m.port i = n.port i) ∧ SameAnd n m ∧
       (m.Y = [] ∨ 4 ≤ m.R.length ∧
         (places m.X m.R).length + 2 * m.R.length < m.R.flatten.length) := by
   have hp := ho.no_pair ht hb.normal
   by_cases hy : n.Y = []
-  · exact ⟨_, ho, hb, rfl, rfl, .inl hy⟩
+  · exact ⟨_, ho, hb, rfl, rfl, fun _ _ => rfl, ⟨rfl,fun _ _ _ => ⟨rfl,rfl⟩⟩, .inl hy⟩
   by_cases hh : ∃ q ∈ n.Y, n.R.flatten.count q = 1
   · obtain ⟨q, hq, hc⟩ := hh
-    obtain ⟨m, hm, hn, _, hx, hy', he, hv, _⟩ :=
+    obtain ⟨m, hm, hn, _, hx, hy', he, hv, _, hand⟩ :=
       ho.run.expose_column hb.normal hp hq hc
     have hop : Opt D s A m := by
       refine ⟨hm, ⟨?_⟩, fun t hr hs => Nat.le_trans (Nat.le_of_eq he) (ho.low t hr hs)⟩
@@ -82,9 +83,12 @@ theorem Opt.peel {n : Net} (ho : Opt D s A n) (hb : Basic n) (ht : ¬Fixed D s) 
       change ∃ t, A t ∧ Same D (m.port i) t
       rw [hv i (List.mem_append_left _ hi')]
       exact ho.src.input i hi'
-    obtain ⟨t, hopt, hbt, hx', he', hc'⟩ := hop.peel ⟨hn, hop.used, hop.live⟩ ht
-    exact ⟨_, hopt, hbt, hx'.trans hx, he'.trans he, hc'⟩
-  refine ⟨_, ho, hb, rfl, rfl, .inr (cycle_size ho.run.lin hb.normal hp hy ?_)⟩
+    obtain ⟨t, hopt, hbt, hx', he', hv', hand', hc'⟩ := hop.peel ⟨hn, hop.used, hop.live⟩ ht
+    exact ⟨_, hopt, hbt, hx'.trans hx, he'.trans he,
+      fun i hi => (hv' i (hx.symm ▸ hi)).trans (hv i (List.mem_append_left _ hi)),
+      hand.trans hand', hc'⟩
+  refine ⟨_, ho, hb, rfl, rfl, fun _ _ => rfl, ⟨rfl,fun _ _ _ => ⟨rfl,rfl⟩⟩,
+    .inr (cycle_size ho.run.lin hb.normal hp hy ?_)⟩
   intro i hi
   have := List.count_pos_iff.mpr (ho.run.lin.square.det.mem hi)
   have he : n.R.flatten.count i ≠ 1 := fun e => hh ⟨i, hi, e⟩

@@ -77,7 +77,7 @@ theorem five_independent (hi : Inst37 σ) (hf : σ.Fp.length = 5) (hm : σ.Re.le
   apply Int.le_of_not_gt
   intro bad
   obtain ⟨m, ho, hb, hv⟩ := ht.best nc
-  obtain ⟨n, hop, _, _, he, hy⟩ := ho.toOpt.peel hb nc
+  obtain ⟨n, hop, _, _, he, _, _, hy⟩ := ho.toOpt.peel hb nc
   obtain ⟨a, ha⟩ := hop.src.reads
   have := (hop.fit ht.inst).two_inputs hi (by omega)
   have hs := ha.span hop.run hi (by omega) (.inl (by omega))

@@ -6,7 +6,7 @@ $$
 L(n,r)=3n-5-[n+r\equiv0\pmod3].
 $$
 
-**Proof status** — The general equality remains conditional. Lean derives it from [`KnuthNet.NetworkStep`](KnuthConjecture/Network/Transfer.lean) or from the two cases in [`KnuthNet.Remaining`](KnuthConjecture/Network/JointInduction.lean). The [mathematical manuscript](paper/README.md) presents a proposed proof. The [Lean proof guide](docs/proof.md) identifies the verified steps and the outstanding hypothesis.
+**Proof status** — The general equality remains conditional. Lean reduces it to [`KnuthNet.MainStep`](KnuthConjecture/Network/MainInduction.lean), a triangle-free equality case in the rank induction. The [mathematical manuscript](paper/README.md) presents a proposed proof. The [Lean proof guide](docs/proof.md) identifies the verified steps and the outstanding hypothesis.
 
 ## Verified results
 
@@ -48,12 +48,11 @@ At $k=3$ and $Q\ge16$, [ThreeGroups.lean](KnuthConjecture/Network/ThreeGroups.le
 
 `classify_short` gives balance and the locations of the triangle ports for $Q\le20$ assuming A in lower ranks. `lower_short_step` proves A for $Q\le24$ under the same hypothesis. `lower_six` and `hit_six` prove A and the triangle property needed for A unconditionally through rank six.
 
-The two open fields of `Remaining` both require $k\ge5$.
+The earlier formulation `remaining_iff` equates the two fields of `Remaining` with A and `Sharp` in all ranks. [MainInduction.lean](KnuthConjecture/Network/MainInduction.lean) adds balance, the triangle ports, and a symmetry assertion to the induction. Under the strengthened hypotheses in smaller ranks it proves A in the current rank and deals with every equality containing a triangle.
 
-- `repeated` — rule out a minimum network with $V=Q-7$, $Q\ge26$, $f\ge8$ and an input read twice. Both uses are linear. By `BadFront.missing_hit`, neither restriction can satisfy the triangle property at $Q-4$.
-- `tight` — rule out a noncritical triangle-free equality $V=Q-6$ at $Q\ge22$ and $f\ge6$. Each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
+The open step `MainStep` is to exclude a triangle-free equality $V=Q-6$ with $k\ge5$, $Q\ge22$, $f\ge6$ and no nonzero translation preserving all AND operands. In the balanced case each primary used in an AND has only one occurrence and its partner is internal.
 
-`remaining_iff` proves that these two goals together are equivalent to the two network assertions for all admissible lists. The implication from the network assertions to the conjecture is proved. The two goals themselves remain open.
+[DegreeBound.lean](KnuthConjecture/Network/DegreeBound.lean) proves that each primary in such a network occurs once or twice. Three occurrences would give a smaller equality with an extra control bit. [SelectorBlock.lean](KnuthConjecture/Network/SelectorBlock.lean) rules out a blocking AND after the control bit is added to a different primary. [SmallSymmetry.lean](KnuthConjecture/Network/SmallSymmetry.lean) and [CubeSigns.lean](KnuthConjecture/Network/CubeSigns.lean) treat the small ranks needed to lift a symmetry through this reduction.
 
 ## Verify locally
 
@@ -78,6 +77,7 @@ example : Minimum 7 2 15 := seven_critical 2 rfl
 #check conjecture_iff_cube
 #check knuth_of_network
 #check knuth_of_remaining
+#check knuth_of_main
 ```
 
 ## Citation and release

@@ -20,6 +20,26 @@ structure PartialReverse (τ : State145) (n : Net) (z : Bits) (q : Nat) : Prop
   gates : ∀ x, τ.Dom x → ∀ g ∈ n.G, g.conj = true → ¬g.reads q →
     n.v x g.a = n.v (xorDir x z) g.a ∧ n.v x g.b = n.v (xorDir x z) g.b
 
+theorem Projected.unchanged (p : Projected τ n m k a q f) {w : Bits}
+    (chain : Chain n.U n.G n.o) (diff : ∀ g ∈ n.G, g.a ≠ g.b) (hw : Labels m w)
+    (hz : Shift τ z)
+    (inputs : ∀ x, τ.Dom x → ∀ i ∈ m.X, xor (m.v x i) (m.v (xorDir x z) i) = w i)
+    (x) (hx : τ.Dom x) (g) (hg : g ∈ n.G) (hc : g.conj = true) (hn : ¬g.reads q) :
+    n.v x g.a = n.v (xorDir x z) g.a ∧ n.v x g.b = n.v (xorDir x z) g.b := by
+  have hh := hw.diff p.trace.run hx (dom_translate hx hz) (inputs x hx)
+  obtain ⟨r,t,ar,bt,hm⟩ := p.trace.image chain diff p.zero hg hn
+  obtain ⟨ea,eb⟩ := (hw.gates _ hm).2 hc
+  obtain ⟨ra,rb⟩ := box_refs hm m.o
+  obtain ⟨ha,hb⟩ := box_refs hg n.o
+  have eq (i j) (hi : i ∈ refs n.G n.o) (hj : j ∈ refs m.G m.o)
+      (he : f i = some j) (ew : w j = false) : n.v x i = n.v (xorDir x z) i := by
+    have hf := p.trace.faithful _ (chain.cover _ hi)
+    rw [he] at hf
+    have e := bxor_false145 ((hh _ (p.trace.run.chain.cover _ hj)).trans ew)
+    rw [p.trace.val] at e
+    exact hf.agree hx (dom_translate hx hz) e
+  exact ⟨eq _ _ ha ra ar ea,eq _ _ hb rb bt eb⟩
+
 namespace ReadTriangle
 
 variable (h : ReadTriangle σ n a W u q s)
@@ -36,21 +56,7 @@ theorem reverse (hs : Merged σ τ W u (a q) (a s))
     rw [p.trace.val,read _ hi]
     exact h.reads.delta (hs.cut.shift.mp hz).1 (hs.cut.sub _ hx) _
       (mem_omit.mp (p.trace.inputs ▸ hi)).1
-  have no (x) (hx : τ.Dom x) (g) (hg : g ∈ n.G) (hc : g.conj = true) (hn : ¬g.reads q) :
-      n.v x g.a = n.v (xorDir x z) g.a ∧ n.v x g.b = n.v (xorDir x z) g.b := by
-    have hh := hw.diff p.trace.run hx (dom_translate hx hz) (inputs x hx)
-    obtain ⟨r,t,ar,bt,hm⟩ := p.trace.image h.fit.run.chain diff p.zero hg hn
-    obtain ⟨ea,eb⟩ := (hw.gates _ hm).2 hc
-    obtain ⟨ra,rb⟩ := box_refs hm m.o
-    obtain ⟨ha,hb⟩ := box_refs hg n.o
-    have eq (i j) (hi : i ∈ refs n.G n.o) (hj : j ∈ refs m.G m.o)
-        (he : f i = some j) (ew : w j = false) : n.v x i = n.v (xorDir x z) i := by
-      have hf := p.trace.faithful _ (h.fit.run.chain.cover _ hi)
-      rw [he] at hf
-      have e := bxor_false145 ((hh _ (p.trace.run.chain.cover _ hj)).trans ew)
-      rw [p.trace.val] at e
-      exact hf.agree hx (dom_translate hx hz) e
-    exact ⟨eq _ _ ha ra ar ea,eq _ _ hb rb bt eb⟩
+  have no := p.unchanged h.fit.run.chain diff hw hz inputs
   have fixed : z (a s) = false := by
     obtain ⟨g,hg,hc,hr⟩ := ha
     obtain ⟨ea,eb⟩ := no _ (base τ) _ hg hc (fun e => h.no_joint hs he hg hc e hr)

@@ -44,6 +44,9 @@ structure EqualTriple (σ τ : State145) (W : List Nat) (u i j : Nat) : Prop whe
   dom : ∀ x, τ.Dom x ↔ σ.Dom x ∧ signBit σ x i = signBit σ x u ∧
     signBit σ x j = signBit σ x u
   answer : ∀ x, τ.Dom x → target τ x = target σ x
+  signs : τ.sign = σ.sign
+  constant : bias τ % 3 = bias σ % 3
+  extend : ∀ z, Shift σ z → ∃ w, Shift τ w ∧ ∀ t ∈ W, w t = z t
 
 namespace Mobile
 
@@ -146,7 +149,10 @@ theorem equalize (h : Mobile σ l u i j) (hi : Inst37 σ) (hp : 16 < phi11 σ)
     simp only [List.length_cons]
     omega
   have dom (x) := (ht.points x).trans (hx x)
-  refine ⟨τ,ht.clean (by omega),ht.real,by rw [ht.rank]; exact hd,hc',dom,?_⟩
+  refine ⟨τ,ht.clean (by omega),ht.real,by rw [ht.rank]; exact hd,hc',dom,?_,ht.signs,ht.constant,fun z hz => ?_⟩
+  case refine_2 =>
+    obtain ⟨w,hw',eq⟩ := h.extend hs hw hi z hz
+    exact ⟨_,ht.shift.mpr hw',eq⟩
   intro x hm
   obtain ⟨_,ei,ej⟩ := (dom _).mp hm
   apply Bool.eq_iff_iff.mpr

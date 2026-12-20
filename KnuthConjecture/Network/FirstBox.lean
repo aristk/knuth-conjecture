@@ -11,7 +11,7 @@ open KnuthMatrix
 theorem Runs.pull_xor {D : Domain} {s : Sig} {n : Net} (h : Runs D s n) {g : Box} {G : Program}
     (hg : n.G = g :: G) (hx : g.conj = false) :
     ∃ m : Net, Runs D s m ∧ m.X = n.X ∧ m.v = n.v ∧ m.price = n.price ∧ m.gates = n.gates ∧
-      m.G = G := by
+      m.G = G ∧ m.o = n.o ∧ ∀ i ∈ n.X, m.d i = n.d i := by
   have hc := h.chain
   have hs := h.sound
   rw [hg] at hc hs
@@ -56,7 +56,13 @@ theorem Runs.pull_xor {D : Domain} {s : Sig} {n : Net} (h : Runs D s n) {g : Box
     rw [hg, List.length_cons] at h2
     simp only [List.flatten_cons, List.length_append, List.length_cons, List.length_nil] at h1
     omega
-  exact ⟨m, hm, rfl, rfl, congrArg (· + n.X.length) he, he, rfl⟩
+  refine ⟨m, hm, rfl, rfl, congrArg (· + n.X.length) he, he, rfl, rfl, ?_⟩
+  intro i hi
+  have hi' : i ∈ n.U := List.mem_append_left _ hi
+  have ne : g.dst ≠ i := fun e => hc.2.2.1 (e.symm ▸ hi')
+  rw [n.degree hi',m.degree (hu i hi'),hg]
+  simp [m,refs,ne,List.count_cons]
+  omega
 
 #print axioms Runs.pull_xor
 
@@ -162,7 +168,7 @@ theorem front_exists {σ : State145} {n : Net} (hi : Inst37 σ) (hp : 8 < phi11 
     cases hx : g.conj
     case true => rfl
     exfalso
-    obtain ⟨t, ht, hX, hv, hprice, hgates, hG⟩ := hf.run.pull_xor hg hx
+    obtain ⟨t, ht, hX, hv, hprice, hgates, hG, _⟩ := hf.run.pull_xor hg hx
     have hft : Fit σ t := ⟨h.inst, ht, by rw [hv, hX]; exact hf.atoms⟩
     have hlen := Nat.le_trans hm.2 (hc' t ⟨⟨hft, hprice ▸ hmp⟩, hgates ▸ hmg⟩)
     rw [hg, List.length_cons, hG] at hlen

@@ -15,13 +15,16 @@ open KnuthMatrix
 
 variable {n : Net} {D : Domain} {s : Sig} {q : Nat}
 
-theorem Runs.free_column (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
-    (hq : q ∈ n.X) (hd : n.d q = 1) (hr : q ∈ n.R.flatten)
-    (hf : FreeAt D s n.v (n.X.erase q) q) : Drops D s n q 3 := by
-  have hpos := List.count_pos_iff.mpr hr
-  rw [n.degree (List.mem_append_left _ hq)] at hd
+/-- Eliminate a row at its private primary and put a pivot among the inputs. -/
+theorem Runs.promote (h : Runs D s n) (hb : Basic n) (hq : q ∈ n.X) (hd : n.d q = 1)
+    {r : Row} {S : Rows} (hp : n.R.Perm (r :: S)) (hr : q ∈ r) :
+    ∃ b ∈ n.Y, b ∈ r ∧
+      let m := {n with X := b :: n.X.erase q, Y := n.Y.erase b, R := S}
+      Runs D s m ∧ n.d b = m.d b + 1 ∧ n.U.Perm (q :: m.U) := by
+  rw [n.degree (List.mem_append_left _ hq),hp.flatten.count_eq,List.flatten_cons,
+    List.count_append,count_once (hb.normal.distinct _ (hp.mem_iff.mpr List.mem_cons_self)) hr] at hd
   have hnr : q ∉ refs n.G n.o := List.count_eq_zero.mp (by omega)
-  obtain ⟨r,S,a,hp,ha,hqa,hqs⟩ := places_one (q := q) (R := n.R) (by omega)
+  have hqs : q ∉ S.flatten := List.count_eq_zero.mp (by omega)
   have hmem := hp.mem_iff.mpr List.mem_cons_self
   have sub (b) (he : b ∈ S) := hp.mem_iff.mpr (List.mem_cons_of_mem _ he)
   obtain ⟨b,hb',hbr,sq⟩ := (h.lin.square.perm hp).pick
@@ -42,6 +45,31 @@ theorem Runs.free_column (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
       apply hu i _ (fun e => hqs (e ▸ hi))
       exact h.lin.rows _ (hp.flatten.mem_iff.mpr (List.mem_append_right r hi))
     exact fun i hi e => hu i e (fun he => hnr (he ▸ hi))
+  have bX : b ∈ m.X := List.mem_cons_self
+  have degree : n.d b = m.d b + 1 := by
+    rw [n.degree (List.mem_append_right _ hb'),m.degree (List.mem_append_left _ bX),
+      hp.flatten.count_eq,List.flatten_cons,List.count_append,count_once (hb.normal.distinct _ hmem) hbr]
+    change 1 + S.flatten.count b + (refs n.G n.o).count b =
+      S.flatten.count b + (refs n.G n.o).count b + 1
+    omega
+  exact ⟨b,hb',hbr,run,degree,perm⟩
+
+theorem Runs.free_column (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
+    (hq : q ∈ n.X) (hd : n.d q = 1) (hr : q ∈ n.R.flatten)
+    (hf : FreeAt D s n.v (n.X.erase q) q) : Drops D s n q 3 := by
+  have hpos := List.count_pos_iff.mpr hr
+  have hdeg := hd
+  rw [n.degree (List.mem_append_left _ hq)] at hdeg
+  obtain ⟨r,S,a,hp,ha,hqa,_⟩ := places_one (q := q) (R := n.R) (by omega)
+  have hmem := hp.mem_iff.mpr List.mem_cons_self
+  have sub (b) (he : b ∈ S) := hp.mem_iff.mpr (List.mem_cons_of_mem _ he)
+  obtain ⟨b,hb',hbr,run,degree,perm⟩ := h.promote hb hq hd hp (ha.mem_iff.mpr List.mem_cons_self)
+  let X := n.X.erase q
+  let m := {n with X := b :: X,Y := n.Y.erase b,R := S}
+  change Runs D s m at run
+  change n.d b = m.d b + 1 at degree
+  have hu (i) (hi : i ∈ n.U) (he : i ≠ q) : i ∈ m.U :=
+    (List.mem_cons.mp (perm.mem_iff.mp hi)).resolve_left he
   have free : FreeAt D s m.v (m.X.erase b) b := by
     intro x hx
     obtain ⟨y,hy,he,ht,hne'⟩ := hf x hx
@@ -68,12 +96,6 @@ theorem Runs.free_column (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
     rw [hrest] at hh
     exact hne' (Bool.xor_left_inj.mp hh)
   have bX : b ∈ m.X := List.mem_cons_self
-  have degree : n.d b = m.d b + 1 := by
-    rw [n.degree (List.mem_append_right _ hb'),m.degree (List.mem_append_left _ bX),
-      hp.flatten.count_eq,List.flatten_cons,List.count_append,count_once (hb.normal.distinct _ hmem) hbr]
-    change 1 + S.flatten.count b + (refs n.G n.o).count b =
-      S.flatten.count b + (refs n.G n.o).count b + 1
-    omega
   have drop : Drops D s m b 2 := by
     by_cases hm : b ∈ m.R.flatten
     · have hmany := List.count_pos_iff.mpr hm

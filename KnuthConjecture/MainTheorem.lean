@@ -1,5 +1,5 @@
 import KnuthConjecture.Induction
-import KnuthConjecture.Network.JointInduction
+import KnuthConjecture.Network.DegreeBound
 
 set_option autoImplicit false
 
@@ -25,5 +25,12 @@ theorem knuth_of_remaining (h : KnuthNet.Remaining) {n : Nat} (hn : 3 ≤ n) (r 
   knuth_of_network h.network hn r
 
 #print axioms knuth_of_remaining
+
+/-- In the strengthened induction only the triangle-free step remains. -/
+theorem knuth_of_main (h : KnuthNet.MainStep) {n : Nat} (hn : 3 ≤ n) (r : Nat) :
+    complexity n r = 3 * n - 5 - (if (n + r) % 3 = 0 then 1 else 0) :=
+  knuth_of_network h.network hn r
+
+#print axioms knuth_of_main
 
 end KnuthConjecture

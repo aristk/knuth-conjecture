@@ -48,6 +48,50 @@ structure Projected (τ : State145) (n m k : Net) (a : Nat → Nat) (q : Nat) (f
   output : k.o = m.o
   degree : ∀ i ∈ k.X, k.d i = m.d i
 
+theorem Below.project (ih : Below Lower σ) (ir : Below FullRank σ)
+    (hq : q ∈ n.X) (hb : Basic n) (run : Runs τ.Dom (target τ) n)
+    (ht : Inst37 τ) (hp : 16 ≤ phi11 τ) (hr : τ.Fp.length < σ.Fp.length)
+    (hd : (n.price : Int) + 6 ≤ phi11 τ + n.d q + 1)
+    (fixed : Fixed τ.Dom (n.port q))
+    (other : ∀ i ∈ n.X, i ≠ q → a i ∈ τ.Re ∧ Same τ.Dom (n.port i) (coord (a i))) :
+    ∃ m k f, Projected τ n m k a q f := by
+  have nc := nonconstant ht (by omega)
+  obtain ⟨m,f,proj⟩ := run.trace_inputs hb.live nc (M := [q]) (by simp [hq])
+    (by simp) (by simpa) (fun _ hm => (single_width hb q _ hm).1)
+  have read : Reads τ m a := by
+    intro i hi
+    rw [proj.inputs] at hi
+    obtain ⟨hi,hn⟩ := mem_omit.mp hi
+    obtain ⟨hm,he⟩ := other _ hi (by simpa using hn)
+    refine ⟨ht.normal.realSub _ hm,?_⟩
+    rw [Net.port,proj.val]
+    exact he
+  have hp' := proj.price
+  simp at hp'
+  have fit := read.fit (inst11_of_inst37 ht) proj.run
+  have := ih.large fit (by omega) (by omega)
+  have ho := ih.same fit (by omega) (by omega) (by omega)
+  obtain ⟨k,hk,hb,pk,hx,hv,hg,he,_,hc⟩ := ho.tidy_with nc proj.run.holds
+  refine ⟨m,k,f,proj,by omega,ho,⟨ht,by omega,by omega,hk,hb,?_,
+    fun _ hi hl => ih _ hi (by omega),fun _ hi hl => ir _ hi (by omega)⟩,hx,hv,hg,he,?_⟩
+  · intro i hi
+    rw [Net.port,hv]
+    exact read _ (hx ▸ hi)
+  intro i hi
+  have hm : i ∈ m.X := hx ▸ hi
+  rw [k.degree (List.mem_append_left _ hi),m.degree (List.mem_append_left _ hm),hc i hm,hg,he]
+
+theorem Equality.project_one (h : Equality σ n a) (hq : q ∈ n.X)
+    (ht : Inst37 τ) (hp : 16 ≤ phi11 τ) (hr : τ.Fp.length < σ.Fp.length)
+    (hd : phi11 σ ≤ phi11 τ + n.d q + 1)
+    (sub : ∀ x, τ.Dom x → σ.Dom x) (ans : ∀ x, τ.Dom x → target τ x = target σ x)
+    (fixed : Fixed τ.Dom (n.port q)) (other : ∀ i ∈ n.X, i ≠ q → a i ∈ τ.Re) :
+    ∃ m k f, Projected τ n m k a q f := by
+  have run := (h.opt.run.restrict sub).target (Same.of_eq (fun _ hx => ans _ hx))
+  have := h.price
+  exact h.lowerIH.project h.rankIH hq h.basic run ht hp hr (by omega) fixed
+    fun _ hi hn => ⟨other _ hi hn,(h.reads _ hi).2.restrict sub⟩
+
 namespace ReadTriangle
 
 variable (h : ReadTriangle σ n a W u q s)
@@ -83,36 +127,12 @@ theorem project (hs : Merged σ τ W u (a q) (a s)) :
   have hp := h.big
   have ht := hs.price
   have hr := hs.rank
-  have run := (h.opt.run.restrict hs.cut.sub).target (Same.of_eq (fun _ hx => hs.answer hx))
   have fixed : Fixed τ.Dom (n.port q) := by
     apply ((h.reads q h.left).2.restrict hs.cut.sub).fixed
     refine ⟨τ.x0 (a q),fun x hx => (signBit_eq σ (a q)).mp ?_⟩
     exact ((hs.cut _).mp hx).2.trans ((hs.cut _).mp (base τ)).2.symm
-  have nc := nonconstant hs.clean (by omega)
-  obtain ⟨m,f,proj⟩ := run.trace_inputs h.basic.live nc (M := [q]) (by simp [h.left])
-    (by simp) (by simpa) (fun _ hm => (single_width h.basic q _ hm).1)
-  have read : Reads τ m a := by
-    intro i hi
-    rw [proj.inputs] at hi
-    obtain ⟨hi,hn⟩ := mem_omit.mp hi
-    refine ⟨hs.clean.normal.realSub _ (by rw [hs.real]; exact h.rest _ hi (by simpa using hn)),?_⟩
-    rw [Net.port,proj.val]
-    exact (h.reads _ hi).2.restrict hs.cut.sub
-  have hp' := proj.price
-  simp [h.once] at hp'
-  have fit := read.fit (inst11_of_inst37 hs.clean) proj.run
-  have := h.lowerIH.large fit (by omega) (by omega)
-  have := h.price
-  have ho := h.lowerIH.same fit (by omega) (by omega) (by omega)
-  obtain ⟨k,hk,hb,pk,hx,hv,hg,he,_,hc⟩ := ho.tidy_with nc proj.run.holds
-  refine ⟨m,k,f,proj,by omega,ho,⟨hs.clean,by omega,by omega,hk,hb,?_,
-    fun _ hi hl => h.lowerIH _ hi (by omega),fun _ hi hl => h.rankIH _ hi (by omega)⟩,hx,hv,hg,he,?_⟩
-  · intro i hi
-    rw [Net.port,hv]
-    exact read _ (hx ▸ hi)
-  intro i hi
-  have hm : i ∈ m.X := hx ▸ hi
-  rw [k.degree (List.mem_append_left _ hi),m.degree (List.mem_append_left _ hm),hc i hm,hg,he]
+  exact h.project_one h.left hs.clean (by omega) (by omega) (by rw [h.once]; omega)
+    hs.cut.sub (fun _ hx => hs.answer hx) fixed fun _ hi hn => by rw [hs.real]; exact h.rest _ hi hn
 
 theorem smaller_index (hs : Merged σ τ W u (a q) (a s)) : τ.Re.length + 4 ≤ 2 * τ.Fp.length := by
   have hh := h.index4
