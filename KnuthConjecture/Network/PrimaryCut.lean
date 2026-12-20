@@ -87,7 +87,14 @@ theorem primary_unbalanced (h : Inst11 σ) (hi : i ∈ σ.Re) (hp : p ∈ σ.Fp)
     cases e : σ.sign i <;> simp [wt37, signZ, e] at e0 e1 <;> omega
   exact ⟨false, h0⟩
 
-theorem primary_injective (h : Inst37 σ) (ht : TriangleFree σ) (hi : i ∈ σ.Re)
+/-- The selected coordinate lies in no triangle. -/
+def Isolated (σ : State145) (i : Nat) : Prop :=
+  ∀ j ∈ σ.Re, ∀ k ∈ σ.Re, ∃ t ∈ σ.Fp, xor (σ.dir t j) (σ.dir t k) ≠ σ.dir t i
+
+theorem isolated_of_free (ht : TriangleFree σ) (hi : i ∈ σ.Re) : Isolated σ i :=
+  fun j hj k hk => ht j hj k hk i hi
+
+theorem primary_injective_at (h : Inst37 σ) (ht : Isolated σ i)
     (ho : σ.dir p i = true) (hj : j ∈ σ.S) (hk : k ∈ σ.S)
     (he : colEq145 (σ.Fp.erase p) (pivotDirection (input11 i) σ.dir p) j k = true) :
     j = k := by
@@ -96,14 +103,14 @@ theorem primary_injective (h : Inst37 σ) (ht : TriangleFree σ) (hi : i ∈ σ.
   have hd := section_pair_distinct145 (inst11_of_inst37 h).distinct hj hk hne he
   have hx : BoolLinearForm (fun x => xor (x j) (x k)) :=
     boolLinear_pair114 j k
-  obtain ⟨q, hq, hu⟩ := ht j (real_of_mem h hj) k (real_of_mem h hk) i hi
+  obtain ⟨q, hq, hu⟩ := ht j (real_of_mem h hj) k (real_of_mem h hk)
   have hv := lift_vanishing ho hx (fun u hu => by
     rw [(colEq_true145 _ _ _ _).mp he u hu, Bool.xor_self]) q hq
   exact hu (by simpa [show xor (σ.dir p j) (σ.dir p k) = true from bne_iff_ne.mpr hd] using hv)
 
-/-- With no triangles, fixing i simply deletes i. Both phases have the
+/-- With no triangle through i, fixing i simply deletes i. Both phases have the
     same remaining forms, with no auxiliary groups. -/
-theorem primary_forms (h : Inst37 σ) (ht : TriangleFree σ) (hi : i ∈ σ.Re)
+theorem primary_forms_at (h : Inst37 σ) (ht : Isolated σ i) (hi : i ∈ σ.Re)
     (hp : p ∈ σ.Fp) (ho : σ.dir p i = true) (b : Bool) :
     let τ := cut11 σ (input11 i) p b
     (∀ j, j ∈ τ.Re ↔ j ∈ σ.S.erase i) ∧ aux145 τ = 0 ∧ phi11 τ = phi11 σ - 4 := by
@@ -113,7 +120,7 @@ theorem primary_forms (h : Inst37 σ) (ht : TriangleFree σ) (hi : i ∈ σ.Re)
   have hiS := h.normal.realSub i hi
   have rep (j) (hj : j ∈ P.S) : rep145 P j = j := by
     obtain ⟨hr, he⟩ := rep_colEq145 P hj
-    exact (primary_injective h ht hi ho hj hr he).symm
+    exact (primary_injective_at h ht ho hj hr he).symm
   have mem (j) : j ∈ τ.S ↔ j ∈ σ.S.erase i := by
     change j ∈ reps145 P ↔ _
     rw [mem_reps145, mem_nz145, List.Nodup.mem_erase_iff h.normal.Snodup]
@@ -149,6 +156,18 @@ theorem primary_forms (h : Inst37 σ) (ht : TriangleFree σ) (hi : i ∈ σ.Re)
   have := List.length_pos_of_mem hiS
   rw [phi11, phi11, hz, h.noAux]
   omega
+
+theorem primary_injective (h : Inst37 σ) (ht : TriangleFree σ) (hi : i ∈ σ.Re)
+    (ho : σ.dir p i = true) (hj : j ∈ σ.S) (hk : k ∈ σ.S)
+    (he : colEq145 (σ.Fp.erase p) (pivotDirection (input11 i) σ.dir p) j k = true) :
+    j = k :=
+  primary_injective_at h (isolated_of_free ht hi) ho hj hk he
+
+theorem primary_forms (h : Inst37 σ) (ht : TriangleFree σ) (hi : i ∈ σ.Re)
+    (hp : p ∈ σ.Fp) (ho : σ.dir p i = true) (b : Bool) :
+    let τ := cut11 σ (input11 i) p b
+    (∀ j, j ∈ τ.Re ↔ j ∈ σ.S.erase i) ∧ aux145 τ = 0 ∧ phi11 τ = phi11 σ - 4 :=
+  primary_forms_at h (isolated_of_free ht hi) hi hp ho b
 
 end KnuthChart
 

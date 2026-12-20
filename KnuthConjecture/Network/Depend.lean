@@ -7,7 +7,7 @@ namespace KnuthNet
 
 open KnuthMatrix
 
-private theorem unary_same {D : Domain} {s t : Sig} (hn : ¬Fixed D s)
+theorem unary_same {D : Domain} {s t : Sig} (hn : ¬Fixed D s)
     (he : ∀ x, D x → ∀ y, D y → t x = t y → s x = s y) : Same D s t := by
   apply Same.of_diff
   intro x hx y hy
@@ -80,9 +80,22 @@ theorem chart_shift {σ : State145} {z : Nat → Bool}
 
 #print axioms chart_shift
 
+/-- Adding a direction to a chart point stays on the chart. -/
+theorem dom_translate {σ : State145} {x z : Nat → Bool} (hx : σ.Dom x)
+    (hz : CosetPts (fun _ => false) (chartDirs σ.Fp σ.dir) z) :
+    σ.Dom (xorDir x z) := by
+  obtain ⟨u, rfl⟩ := hx
+  obtain ⟨v, rfl⟩ := hz
+  obtain ⟨w, hw⟩ := spanShift_xor (chartDirs σ.Fp σ.dir) u v
+  refine ⟨w, ?_⟩
+  funext j
+  simp only [hw, xorDir, Bool.false_xor, Bool.xor_assoc]
+
+#print axioms dom_translate
+
 /-- Flipping one free real coordinate changes the answer at some point,
     even when the chart also contains zero groups. -/
-theorem free_sensitive {σ : State145} (h : Inst11 σ) (hp : 4 < phi11 σ) {i : Nat}
+theorem free_sensitive_of_accept_or_large {σ : State145} (h : Inst11 σ) (hp : σ.Accepting ∨ 4 < phi11 σ) {i : Nat}
     (hi : i ∈ σ.Re) {z : Nat → Bool} (hz : CosetPts (fun _ => false) (chartDirs σ.Fp σ.dir) z)
     (hu : z i = true) (hr : ∀ j ∈ σ.Re, j ≠ i → z j = false) :
     ∃ x, σ.Dom x ∧ σ.Dom (xorDir x z) ∧ target σ x ≠ target σ (xorDir x z) := by
@@ -118,10 +131,28 @@ theorem free_sensitive {σ : State145} (h : Inst11 σ) (hp : 4 < phi11 σ) {i : 
     exact (hm j hj).2.2 (hs.1 _ (mem_allMasks_iff145.mpr (hm j hj).1)
       ((hd j).trans (hr j hj hji)))
   have hl := nodup_length_le145 _ _ h.pre.Renodup hsub
+  rcases hp with ha | hp
+  · have eq : σ.Re = [i] := by
+      have := List.length_pos_of_mem hi
+      simp only [List.length_singleton] at hl
+      obtain ⟨j, hj⟩ := List.length_eq_one_iff.mp (show σ.Re.length = 1 by omega)
+      simpa [List.mem_singleton.mp (hj ▸ hi : i ∈ [j])] using hj
+    obtain ⟨x, hx, ht⟩ := (accepts_point h).mp ha
+    have e : target σ x = target σ (xorDir x z) :=
+      Classical.byContradiction fun he => hn ⟨_, hx, dom_translate hx hz, he⟩
+    have ht' := e.symm.trans ht
+    simp [target, GMOD3, eq, wsumOver, wcontrib, xorDir, hu] at ht ht'
+    cases h1 : σ.sign i <;> cases h2 : x i <;> simp [h1, h2] at ht ht' <;> omega
   have hf := nodup_length_le145 _ _ h.pre.chart.nodup h.pre.pivotsSub
   simp only [List.length_cons, List.length_nil] at hl
   unfold phi11 aux145 at hp
   omega
+
+theorem free_sensitive {σ : State145} (h : Inst11 σ) (hp : 4 < phi11 σ) {i : Nat}
+    (hi : i ∈ σ.Re) {z : Nat → Bool} (hz : CosetPts (fun _ => false) (chartDirs σ.Fp σ.dir) z)
+    (hu : z i = true) (hr : ∀ j ∈ σ.Re, j ≠ i → z j = false) :
+    ∃ x, σ.Dom x ∧ σ.Dom (xorDir x z) ∧ target σ x ≠ target σ (xorDir x z) :=
+  free_sensitive_of_accept_or_large h (.inr hp) hi hz hu hr
 
 #print axioms free_sensitive
 

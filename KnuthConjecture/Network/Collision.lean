@@ -15,11 +15,11 @@ variable {σ τ ρ : State145} {n : Net} {q i j p : Nat} {b : Bool}
     preserve all reads on the opposite section, contradicting sensitivity. -/
 theorem Fit.parallel_dependent (h : Fit σ n) (ht : Sub σ τ) (hu : Sub σ ρ)
     (hs : ρ.S = τ.S) (hd : chartDirs ρ.Fp ρ.dir = chartDirs τ.Fp τ.dir)
-    (hp : 4 < phi11 ρ) (hr : j ∈ ρ.Re)
+    (hp : ρ.Accepting ∨ 4 < phi11 ρ) (hr : j ∈ ρ.Re)
     (hn : ∀ k ∈ n.X, ¬ Same τ.Dom (n.port k) (coord j))
     (z : Bits) (hz : CosetPts (fun _ => false) (chartDirs τ.Fp τ.dir) z) (hj : z j = true)
     (hf : ∀ k ∈ τ.S, k ≠ j → z k = false) : False := by
-  obtain ⟨x, hx, hx', he⟩ := free_sensitive hu.inst hp hr (z := z) (hd.symm ▸ hz) hj
+  obtain ⟨x, hx, hx', he⟩ := free_sensitive_of_accept_or_large hu.inst hp hr (z := z) (hd.symm ▸ hz) hj
     (fun k hk => hf k (hs ▸ hu.inst.pre.realSub k hk))
   have hy : τ.Dom τ.x0 := by
     refine ⟨[], ?_⟩
@@ -77,16 +77,22 @@ theorem coord_varies {s : Nat} (h : Inst11 σ) (hi : s ∈ σ.S) : ¬Fixed σ.Do
   obtain ⟨y, hy, h1⟩ := hit true
   exact Bool.false_ne_true (h0.symm.trans ((he.eq hx hy).trans h1))
 
-theorem Fit.two_fixed (h : Fit σ n) (hb : Basic n) (hv : 10 < phi11 σ)
+theorem Fit.two_fixed_of_varies (h : Fit σ n) (hb : Basic n) (hv : ¬Fixed σ.Dom (target σ))
     (hq : q ∈ n.X) (hj : j ∈ n.X) (hne : q ≠ j)
     (fq : Fixed σ.Dom (n.port q)) (fj : Fixed σ.Dom (n.port j)) :
     ∃ m, Fit σ m ∧ m.price + 4 ≤ n.price := by
   obtain ⟨_, _, hm, hc⟩ := h.run.lin.fix_pair h.run.holds hq hj hne fq fj
-  obtain ⟨m, _, hr, _, he⟩ := h.run.move hb (varies_large h.inst hv) hm
+  obtain ⟨m, _, hr, _, he⟩ := h.run.move hb hv hm
   have h1 : 0 < (n.R.flatten ++ n.P).count q := List.count_pos_iff.mpr (hb.used q hq)
   have h2 : 0 < (n.R.flatten ++ n.P).count j := List.count_pos_iff.mpr (hb.used j hj)
   unfold Net.linearCost at he
   exact ⟨m, h.rebuilt hr, by omega⟩
+
+theorem Fit.two_fixed (h : Fit σ n) (hb : Basic n) (hv : 10 < phi11 σ)
+    (hq : q ∈ n.X) (hj : j ∈ n.X) (hne : q ≠ j)
+    (fq : Fixed σ.Dom (n.port q)) (fj : Fixed σ.Dom (n.port j)) :
+    ∃ m, Fit σ m ∧ m.price + 4 ≤ n.price :=
+  h.two_fixed_of_varies hb (varies_large h.inst hv) hq hj hne fq fj
 
 namespace Primary
 
@@ -102,10 +108,12 @@ theorem cost_four (h : Primary σ n q i p) (ih : Below Lower σ) (hp : 20 ≤ ph
   have := cost_even11 σ (input11 i) p b
   omega
 
-/-- In a violation of A at potential at least twenty, no primary cut
-    at a read name can leave a zero group, in either phase. -/
-theorem no_zero (h : Primary σ n q i p) (ih : Below Lower σ) (hp : 20 ≤ phi11 σ)
-    (hv : (n.price : Int) + 7 ≤ phi11 σ) (b : Bool) :
+/-- A cancelling pair on an accepting phase of cost four would
+    either pay for two input fixations or refund six units. -/
+theorem no_zero_on (h : Primary σ n q i p) (ih : Below Lower σ)
+    (hp : 14 ≤ phi11 σ) (hx : phi11 σ ≠ 18) (hv : (n.price : Int) + 7 ≤ phi11 σ)
+    (cost : ∀ b, cost11 σ (input11 i) p b = 4) (b : Bool)
+    (ha : (cut11 σ (input11 i) p b).Accepting) :
     let τ := cut11 σ (input11 i) p b
     ∀ j ∈ τ.S, j ∈ τ.Re := by
   intro τ j hj
@@ -116,8 +124,8 @@ theorem no_zero (h : Primary σ n q i p) (ih : Below Lower σ) (hp : 20 ≤ phi1
   have hl := coordinateEvaluation_boolLinear i
   have ht : Sub σ τ := X11.netCutSub hi hl h.pivot h.odd b
   have hu : Sub σ ρ := X11.netCutSub hi hl h.pivot h.odd (!b)
-  have hc : phi11 σ - phi11 τ = 4 := h.cost_four ih hp hv b
-  have hc' : phi11 σ - phi11 ρ = 4 := h.cost_four ih hp hv (!b)
+  have hc : phi11 σ - phi11 τ = 4 := cost b
+  have hc' : phi11 σ - phi11 ρ = 4 := cost (!b)
   have hd : τ.Fp.length < σ.Fp.length := Nat.le_of_eq (cut_dim11 _ h.pivot b)
   have hf := h.opt.fit hi
   have fq : Fixed τ.Dom (n.port q) := (h.same.restrict ht.dom).fixed
@@ -128,17 +136,28 @@ theorem no_zero (h : Primary σ n q i p) (ih : Below Lower σ) (hp : 20 ≤ phi1
       intro e
       subst k
       exact coord_varies ht.inst hj (he.symm.fixed fq)
-    obtain ⟨u, hs, _, he', hd', fj⟩ :=
-      zero_section ht.inst (ht.inst.accepts (by omega)) (by omega) hj hr
-    obtain ⟨m, hm, hlen⟩ := (hf.sub (sub_trans ht hs)).two_fixed h.basic (by omega)
-      h.input hk hne (fq.restrict hs.dom) ((he.restrict hs.dom).fixed fj)
-    have := ih.large hm (by omega) (by omega)
+    obtain ⟨u, hs, ha', he', hd', fj⟩ := zero_section ht.inst ha (by omega) hj hr
+    obtain ⟨m, hm, hlen⟩ := (hf.sub (sub_trans ht hs)).two_fixed_of_varies h.basic
+      (varies hs.inst ha' (by omega)) h.input hk hne (fq.restrict hs.dom) ((he.restrict hs.dom).fixed fj)
+    have := ih.bound hm ha' (by omega) (by omega)
     omega
   have hj' : j ∈ ρ.Re := opposite_real h.inst h.pivot hj hr
   obtain ⟨u, hm, hd', _, _, _, _, he⟩ := (hf.sub ht).refund hj hr hn
-    (hf.parallel_dependent ht hu rfl rfl (by omega) hj' hn)
+    (hf.parallel_dependent ht hu rfl rfl (.inr (by omega)) hj' hn)
   have := ih.large hm (by omega) (by omega)
   omega
+
+/-- In a violation of A at potential at least twenty, no primary cut
+    at a read name can leave a zero group, in either phase. -/
+theorem no_zero (h : Primary σ n q i p) (ih : Below Lower σ) (hp : 20 ≤ phi11 σ)
+    (hv : (n.price : Int) + 7 ≤ phi11 σ) (b : Bool) :
+    let τ := cut11 σ (input11 i) p b
+    ∀ j ∈ τ.S, j ∈ τ.Re := by
+  have cost := h.cost_four ih hp hv
+  have hc := cost b
+  unfold cost11 at hc
+  exact h.no_zero_on ih (by omega) (by omega) hv cost b
+    ((cut_inst11 (inst11_of_inst37 h.inst) _ h.pivot b).accepts (by omega))
 
 #print axioms no_zero
 

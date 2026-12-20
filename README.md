@@ -21,11 +21,13 @@ Lean verifies the following results without that hypothesis.
 
 [JointInduction.lean](KnuthConjecture/Network/JointInduction.lean) uses the rank $f$ of the input space, the number $m$ of real directions, the potential $Q=6f-2m$ for lists without auxiliary directions, and network price $V$ (gates plus input names). `Lower` is assertion A, including its rank-four exception. `Sharp` is the triangle-free part of assertion P.
 
+[Fourteen.lean](KnuthConjecture/Network/Fourteen.lean) proves the induction step for A at every $Q<16$. The read rank argument in [DeficitRank.lean](KnuthConjecture/Network/DeficitRank.lean) covers every $Q\ge10$. At $Q=14$ and $V\le7$, two blocking phases in a read-once formula force a relation on all five signs and a unique accepting point.
+
 Assuming these two assertions in smaller ranks, `lower_without_four` proves A for $Q\ge20$ when there is no four-term dependence. This includes independent inputs. In general, `Violation.repeated` excludes the all-private case, including $Q=20$. The proof uses [FiveParity.lean](KnuthConjecture/Network/FiveParity.lean) to avoid the rank-four exception.
 
 The open fields of `Remaining` are
 
-- `small` — prove A for $Q\in\{10,12,14,16,18\}$ and the triangle-free bound for $Q\in\{16,18\}$.
+- `small` — prove A and the triangle-free bound for $Q\in\{16,18\}$.
 - `repeated` — rule out a minimum network with $V=Q-7$ and an input read twice. Both uses are linear. By `Front.sections`, both restrictions have a triangle and attain equality at $Q-4$. The triangle-free induction hypothesis does not cover them.
 - `tight` — rule out a noncritical triangle-free equality $V=Q-6$ for $Q\ge20$. Each input is read at most three times. Three uses force a four-term dependence and both restrictions again attain equality.
 

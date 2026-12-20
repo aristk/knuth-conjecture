@@ -1,4 +1,5 @@
 import KnuthConjecture.Network.AllPrivate
+import KnuthConjecture.Network.Fourteen
 
 set_option autoImplicit false
 
@@ -159,11 +160,10 @@ theorem lower_independent (hi : Inst37 σ) (hp : 20 ≤ phi11 σ)
 #print axioms lower_or_front
 #print axioms lower_without_four
 
-/-- The base range includes the possible exception at Q = 14.
-    Sharp is vacuous below 16. -/
+/-- The only remaining small potentials are sixteen and eighteen. -/
 structure Remaining : Prop where
   small : ∀ σ, Inst37 σ → Below Lower σ → Below Sharp σ →
-    10 ≤ phi11 σ → phi11 σ < 20 → Lower σ ∧ Sharp σ
+    16 ≤ phi11 σ → phi11 σ < 20 → Lower σ ∧ Sharp σ
   repeated : ∀ σ n a, BadFront σ n a → ∀ q ∈ n.X, n.d q = 2 → Saturated σ n a q → False
   tight : ∀ σ n a, TightFront σ n a → False
 
@@ -193,8 +193,8 @@ theorem Remaining.joint (h : Remaining) (hi : Inst37 σ) : Lower σ ∧ Sharp σ
       ih τ.Fp.length (by omega) ht rfl
     have il : Below Lower σ := fun τ ht hd => (below τ ht hd).1
     have ip : Below Sharp σ := fun τ ht hd => (below τ ht hd).2
-    by_cases hp : phi11 σ < 10
-    · exact ⟨lower_small hi hp, fun he => False.elim (by omega)⟩
+    by_cases hp : phi11 σ < 16
+    · exact ⟨lower_below_sixteen hi il hp, fun he => False.elim (by omega)⟩
     by_cases hs : phi11 σ < 20
     · exact h.small σ hi il ip (by omega) hs
     have hl := h.lower hi (by omega) il ip

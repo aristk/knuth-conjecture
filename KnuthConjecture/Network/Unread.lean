@@ -70,49 +70,97 @@ theorem decreases (h : Violation σ n a) (hm : Fit τ n) (hd : τ.Fp.length < σ
     omega
   omega
 
-theorem uniform (h : Violation σ n a) {z : Bits}
-    (hz : CosetPts (fun _ => false) (chartDirs σ.Fp σ.dir) z)
-    (hr : ∀ x, σ.Dom x → target σ x = target σ (xorDir x z))
-    (hi : i ∈ σ.Re) (hj : j ∈ σ.Re) (hui : i ∉ n.X.map a) (huj : j ∉ n.X.map a) :
-    z i = z j := by
+end Violation
+
+/-- All unread coordinates have the same value on each period of the test. -/
+def Uniform (σ : State145) (n : Net) (a : Nat → Nat) : Prop :=
+  ∀ {z : Bits}, CosetPts (fun _ => false) (chartDirs σ.Fp σ.dir) z →
+    (∀ x, σ.Dom x → target σ x = target σ (xorDir x z)) →
+    ∀ {i j}, i ∈ σ.Re → j ∈ σ.Re → i ∉ n.X.map a → j ∉ n.X.map a → z i = z j
+
+/-- A restriction which preserves the computation. Even when a zero
+    group is discarded, all the old points and answers remain valid. -/
+def Restriction (σ τ : State145) : Prop :=
+  ∀ x, τ.Dom x → σ.Dom x ∧ target τ x = target σ x
+
+theorem restriction_of_sub (hi : Inst11 σ) (hs : Sub σ τ) : Restriction σ τ :=
+  fun x hx => ⟨hs.dom _ hx, (hs.inst.pre.output hx).symm.trans
+    ((hs.target x hx).trans (hi.pre.output (hs.dom _ hx)))⟩
+
+/-- For a cut interchanged by a period both phases contain an accepting point. -/
+theorem accepts_parallel (hi : Inst37 σ) {l : Signal11} (hl : BoolLinearForm l)
+    (hp : p ∈ σ.Fp) (ho : l (σ.dir p) = true) {z : Bits}
+    (hz : CosetPts (fun _ => false) (chartDirs σ.Fp σ.dir) z) (hu : l z = true)
+    (hr : ∀ x, σ.Dom x → target σ x = target σ (xorDir x z)) (b : Bool) :
+    (cut11 σ l p b).Accepting := by
+  have hc := inst11_of_inst37 hi
+  have hs := X11.netCutSub hc hl hp ho b
+  obtain ⟨x, hx, ht⟩ := (accepts_point hc).mp hi.accepting
+  obtain ⟨y, hy, hb, hv⟩ : ∃ y, σ.Dom y ∧ l y = b ∧ target σ y = true := by
+    by_cases he : l x = b
+    · exact ⟨x, hx, he, ht⟩
+    exact ⟨_, dom_translate hx hz, by rw [hl.map_xor, hu, Bool.xor_true, Bool.eq_not_of_ne he,
+      Bool.not_not], (hr x hx).symm.trans ht⟩
+  have h := (cut_dom11 hc hl hp ho b y).mpr ⟨hy, hb⟩
+  exact (accepts_point hs.inst).mpr ⟨y, h, (restriction_of_sub hc hs y h).2.trans hv⟩
+
+/-- If no proper accepting restriction can keep the potential, any two
+    unread names must agree on every period. -/
+theorem Reads.uniform_of_descent (ha : Reads σ n a) (hi' : Inst37 σ) (h : Fit σ n)
+    (dec : ∀ τ, Fit τ n → τ.Accepting → τ.Fp.length < σ.Fp.length →
+      Restriction σ τ → phi11 τ < phi11 σ) : Uniform σ n a := by
+  intro z hz hr i j hi hj hui huj
   apply Classical.byContradiction
   intro hn
   have hne : i ≠ j := fun e => hn (congrArg z e)
-  have hc := h.fit.inst
+  have hc := h.inst
   obtain ⟨p, hp, hu⟩ := hc.distinct i (hc.pre.realSub i hi) j (hc.pre.realSub j hj) hne
   let l := xor11 i j
   have hl : BoolLinearForm l := boolLinear_pair114 i j
   have ho : l (σ.dir p) = true := bne_iff_ne.mpr hu
   have sub (b) : Sub σ (cut11 σ l p b) := X11.netCutSub hc hl hp ho b
+  have acc (b) := accepts_parallel hi' hl hp ho hz (bne_iff_ne.mpr hn) hr b
   have price (b) : cost11 σ l p b ≤ 6 := by
     apply period_price hc hl hp ho hz (bne_iff_ne.mpr hn) hr b
-    exact Int.sub_pos_of_lt (h.decreases (h.fit.sub (sub (!b))) (Nat.le_of_eq (cut_dim11 _ hp _)))
-  obtain ⟨b, hk, hnr, _, hclass⟩ := cancelling_phase h.inst hp hi hj hne
-    (pair_survives h.inst hi hj hu) (xor11_colEq hu false)
+    exact Int.sub_pos_of_lt (dec _ (h.sub (sub (!b))) (acc (!b))
+      (Nat.le_of_eq (cut_dim11 _ hp _)) (restriction_of_sub hc (sub (!b))))
+  obtain ⟨b, hk, hnr, _, hclass⟩ := cancelling_phase hi' hp hi hj hne
+    (pair_survives hi' hi hj hu) (xor11_colEq hu false)
   let k := rep145 (sect145 σ l p false) i
   let τ := cut11 σ l p b
   let ρ := cut11 σ l p (!b)
   have unread : ∀ t ∈ n.X, ¬Same τ.Dom (n.port t) (coord k) := by
     intro t ht hs
-    have he := ((h.reads t ht).2.restrict (sub b).dom).symm.trans hs
+    have he := ((ha t ht).2.restrict (sub b).dom).symm.trans hs
     have he' := coord_equal (sub b).inst he.symm
     have hm : a t ∈ cls145 (sect145 σ l p b) k :=
-      (mem_cls145 _ _ _).mpr ⟨(h.reads t ht).1, he'⟩
+      (mem_cls145 _ _ _).mpr ⟨(ha t ht).1, he'⟩
     have hm' : a t ∈ n.X.map a := List.mem_map.mpr ⟨t, ht, rfl⟩
     rcases hclass _ hm with e | e
     · exact hui (e ▸ hm')
     · exact huj (e ▸ hm')
-  have hp0 := h.large
   have hp1 : phi11 σ - phi11 τ ≤ 6 := price b
-  have hp2 : phi11 σ - phi11 ρ ≤ 6 := price (!b)
-  have hkr : k ∈ ρ.Re := opposite_real h.inst hp hk hnr
+  have hkr : k ∈ ρ.Re := opposite_real hi' hp hk hnr
   have hd : τ.Fp.length < σ.Fp.length := Nat.le_of_eq (cut_dim11 _ hp b)
-  obtain ⟨u, hm, he, _, _, _, _, hu'⟩ := (h.fit.sub (sub b)).refund hk hnr unread
-    (h.fit.parallel_dependent (sub b) (sub (!b)) rfl rfl (show 4 < phi11 ρ by omega) hkr unread)
+  obtain ⟨u, hm, he, _, _, ed, et, hu'⟩ := (h.sub (sub b)).refund hk hnr unread
+    (h.parallel_dependent (sub b) (sub (!b)) rfl rfl (.inl (acc (!b))) hkr unread)
   change u.Fp.length = τ.Fp.length at he
   change phi11 u = phi11 τ + 6 at hu'
-  have := h.decreases hm (by omega)
+  have hac : u.Accepting := by
+    rw [accepts_point hm.inst, ed, et]
+    exact (accepts_point (sub b).inst).mp (acc b)
+  have := dec u hm hac (by omega) (by
+    unfold Restriction
+    rw [ed, et]
+    exact restriction_of_sub hc (sub b))
   omega
+
+#print axioms Reads.uniform_of_descent
+
+namespace Violation
+
+theorem uniform (h : Violation σ n a) : Uniform σ n a :=
+  h.reads.uniform_of_descent h.inst h.fit fun _ hm _ hd _ => h.decreases hm hd
 
 #print axioms uniform
 

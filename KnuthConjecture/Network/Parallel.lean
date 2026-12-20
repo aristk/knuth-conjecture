@@ -6,19 +6,6 @@ namespace KnuthNet
 
 open KnuthChart KnuthSpectrum
 
-/-- Adding a direction to a chart point stays on the chart. -/
-theorem dom_translate {σ : State145} {x z : Nat → Bool} (hx : σ.Dom x)
-    (hz : CosetPts (fun _ => false) (chartDirs σ.Fp σ.dir) z) :
-    σ.Dom (xorDir x z) := by
-  obtain ⟨u, rfl⟩ := hx
-  obtain ⟨v, rfl⟩ := hz
-  obtain ⟨w, hw⟩ := spanShift_xor (chartDirs σ.Fp σ.dir) u v
-  refine ⟨w, ?_⟩
-  funext j
-  simp only [hw, xorDir, Bool.false_xor, Bool.xor_assoc]
-
-#print axioms dom_translate
-
 /-- A direction changing the cut bit identifies the two parallel sections
     by a translation in the common parameter space. -/
 theorem parallel_mask {σ : State145} (h : Inst11 σ) {l : Signal11} (hl : BoolLinearForm l)

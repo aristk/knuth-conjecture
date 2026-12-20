@@ -1,4 +1,5 @@
 import KnuthConjecture.Network.ShortPeriod
+import KnuthConjecture.Network.Determines
 import KnuthConjecture.Network.Cherry
 
 set_option autoImplicit false
@@ -10,35 +11,6 @@ namespace KnuthNet
 open KnuthMatrix KnuthChart KnuthEquality
 
 variable {σ : State145} {n : Net} {a : Nat → Nat} {x : Bits}
-
-theorem complement (hi : Inst11 σ) (hb : Balanced σ) (hx : σ.Dom x) :
-    ∃ y, σ.Dom y ∧ target σ x = target σ y ∧ ∀ i ∈ σ.Re, y i = !(x i) := by
-  obtain ⟨hc, v, hv, hf⟩ := hb
-  obtain ⟨u, hu⟩ := hx
-  obtain ⟨t, hl, he⟩ := exists_len_mask37 (chartDirs σ.Fp σ.dir) u
-  have ht : t ∈ allMasks σ.Fp.length := mem_allMasks_iff145.mpr (by simpa [chartDirs] using hl)
-  have ex : x = σ.point t := by funext k; simp only [hu, State145.point, he]
-  rw [ex]
-  refine ⟨σ.point (xorM145 t v), ⟨_, rfl⟩, ?_, ?_⟩
-  · have hz : spec145 σ.Fp.length (fixPart37 v (spec σ)) t % 3 = 0 := by
-      rw [spec_emod145 _ _ (fun _ => 0) ?_ t]
-      · simp [spec145, sum_map_zero_int]
-      intro w hw
-      by_cases hw0 : w = zerosM145 σ.Fp.length
-      · simp [hw0, fixPart37, dotB_zerosM145, hc]
-      by_cases hn : spec σ w % 3 = 0
-      · unfold fixPart37; split <;> simp [hn]
-      have := hf w ((mem_freqs37 _ _ _).mpr ⟨mem_allMasks_iff145.mp hw, hw0, hn⟩)
-      simp [fixPart37, this]
-    rw [Bool.eq_iff_iff, point_spec, point_spec, spec_translate37 _ _ _ hv _ ht,
-      spec_fix_add_flip37 _ v (spec σ) t]
-    omega
-  intro i hi'
-  have := hf _ ((mem_freq hi _).mpr (List.mem_map.mpr ⟨i, hi', rfl⟩))
-  simp only [State145.point, spanShift_chart37]
-  rw [dotB_xorM_right145 _ t v ((mem_allMasks_iff145.mp ht).trans (mem_allMasks_iff145.mp hv).symm)
-    ((length_form37 _ _ _).trans (mem_allMasks_iff145.mp ht).symm), this]
-  simp
 
 /-- Under complementation symmetry any two-leaf subtree either ignores a
     leaf or is invariant under flipping both leaves. -/
@@ -119,15 +91,10 @@ theorem Reads.cherry_period (ha : Reads σ n a) (hi : Inst37 σ) (hb : Balanced 
 
 #print axioms Reads.cherry_period
 
-end KnuthNet
+variable {t : Nat}
 
-namespace KnuthNet.Violation
-
-open KnuthMatrix KnuthChart KnuthEquality
-
-variable {σ : State145} {n : Net} {a : Nat → Nat} {t : Nat}
-
-theorem extend (h : Violation σ n a) (ht : t ∈ σ.Re) (hu : t ∉ n.X.map a) :
+theorem Uniform.extend (h : Uniform σ n a) (hi : Inst37 σ) (hm : Fit σ n)
+    (ha : Reads σ n a) (ht : t ∈ σ.Re) (hu : t ∉ n.X.map a) :
     Ann0_145 σ.Fp.length (form σ t :: n.X.map fun i => form σ (a i)) := by
   intro v hv he
   let z := spanShift (chartDirs σ.Fp σ.dir) v
@@ -137,28 +104,29 @@ theorem extend (h : Violation σ n a) (ht : t ∈ σ.Re) (hu : t ∉ n.X.map a) 
     rw [show z (a k) = dotB (form σ (a k)) v from spanShift_chart37 _ _ _ _]
     exact he _ (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨k, hk, rfl⟩))
   have per (u) (hu' : σ.Dom u) : target σ u = target σ (xorDir u z) :=
-    h.reads.agree h.opt.run hu' (dom_translate hu' hz) (fun k hk => by simp [xorDir, read k hk])
-  apply full h.fit.inst h.inst.noAux _ hv
+    ha.agree hm.run hu' (dom_translate hu' hz) (fun k hk => by simp [xorDir, read k hk])
+  apply full hm.inst hi.noAux _ hv
   intro w hw
-  obtain ⟨k, hk, rfl⟩ := List.mem_map.mp ((mem_freq h.fit.inst _).mp hw)
+  obtain ⟨k, hk, rfl⟩ := List.mem_map.mp ((mem_freq hm.inst _).mp hw)
   rw [← show z k = dotB (form σ k) v from spanShift_chart37 _ _ _ _]
   by_cases hm : k ∈ n.X.map a
   · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hm
     exact read q hq
-  rw [h.uniform hz per hk ht hm hu, show z t = dotB (form σ t) v from spanShift_chart37 _ _ _ _]
+  rw [h hz per hk ht hm hu, show z t = dotB (form σ t) v from spanShift_chart37 _ _ _ _]
   exact he _ List.mem_cons_self
 
-theorem span (h : Violation σ n a) : Spans σ n a := by
-  apply Classical.byContradiction
-  intro hn
+theorem Uniform.basis (h : Uniform σ n a) (hi : Inst37 σ) (hm : Fit σ n)
+    (ha : Reads σ n a) (hn : ¬Spans σ n a) :
+    σ.Fp.length ≤ n.X.length + 1 ∧ ∃ t ∈ σ.Re, t ∉ n.X.map a ∧
+      Ann0_145 σ.Fp.length (form σ t :: n.X.map fun i => form σ (a i)) := by
   obtain ⟨t, ht, hu⟩ : ∃ t ∈ σ.Re, t ∉ n.X.map a := by
     apply Classical.byContradiction
     intro hall
     apply hn
     intro v hv he
-    apply full h.fit.inst h.inst.noAux _ hv
+    apply full hm.inst hi.noAux _ hv
     intro w hw
-    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp ((mem_freq h.fit.inst _).mp hw)
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp ((mem_freq hm.inst _).mp hw)
     have hm : k ∈ n.X.map a := Classical.byContradiction fun h => hall ⟨k, hk, h⟩
     obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hm
     exact he _ (List.mem_map.mpr ⟨q, hq, rfl⟩)
@@ -169,41 +137,126 @@ theorem span (h : Violation σ n a) : Spans σ n a := by
     · exact length_form37 _ _ _
     obtain ⟨i, _, rfl⟩ := List.mem_map.mp hw
     exact length_form37 _ _ _
-  have he := h.extend ht hu
+  have he := h.extend hi hm ha ht hu
   have hr := length_ge_of_ann0_145 _ B hl he
   have hx : B.length = n.X.length + 1 := by simp [B]
-  have hp := h.large
-  have hv := h.bad
-  have hp' : phi11 σ = 6 * (σ.Fp.length : Int) - 2 * σ.Re.length := by
-    simp [phi11, h.inst.noAux]
-  have := h.opt.run.surplus h.basic
-  have hb := (h.reads.span_or h.opt.run h.inst (by omega)).resolve_left hn (by omega)
-  have hd : B.length = σ.Fp.length := by omega
-  obtain ⟨i, hi, j, hj, hf⟩ := h.reads.cherry_period h.inst hb.2 h.opt h.basic (by omega) (by omega)
-  let bits := n.X.map (fun k => decide (k = i ∨ k = j))
-  obtain ⟨v, _, heq⟩ := phi_surj145 _ B hl he hd (y' := false :: bits)
-    (mem_allMasks_iff145.mpr (by simp [bits]; omega))
-  let z := spanShift (chartDirs σ.Fp σ.dir) v
-  have hz : CosetPts (fun _ => false) (chartDirs σ.Fp σ.dir) z :=
-    ⟨v, by funext k; simp [z]⟩
-  simp only [phi145, B, bits, List.map_cons, List.map_map, List.cons.injEq,
-    List.map_inj_left, Function.comp_def] at heq
-  have read (k) (hk : k ∈ n.X) : z (a k) = decide (k = i ∨ k = j) :=
-    (spanShift_chart37 _ _ _ _).trans (heq.2 k hk)
-  have per (x) (hx : σ.Dom x) : target σ x = target σ (xorDir x z) := by
-    apply hf x hx _ (dom_translate hx hz)
-    intro k hk
-    simp [xorDir, read k hk]
-  have real (k) (hk : k ∈ n.X) := real_of_mem h.inst (h.reads k hk).1
-  apply h.fit.no_short_period h.inst h.below hp (by omega) hz per (real i hi) (real j hj)
-    (by simp [read i hi])
-  intro k hk hki hkj
-  by_cases hm : k ∈ n.X.map a
-  · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hm
-    simp [read q hq, show q ≠ i from fun e => hki (congrArg a e),
-      show q ≠ j from fun e => hkj (congrArg a e)]
-  exact (h.uniform hz per hk ht hm hu).trans ((spanShift_chart37 _ _ _ _).trans heq.1)
+  exact ⟨by omega, t, ht, hu, he⟩
 
-#print axioms span
+end KnuthNet
 
-end KnuthNet.Violation
+namespace KnuthNet
+
+open KnuthMatrix KnuthChart KnuthEquality
+
+variable {σ : State145} {n : Net} {a : Nat → Nat}
+
+/-- If the read coordinates and one unread coordinate form a basis, every
+    nonempty proper subset of the reads has a nonzero derivative. -/
+theorem Uniform.rigid (h : Uniform σ n a) (hi : Inst37 σ) (hm : Fit σ n)
+    (ha : Reads σ n a) (hn : ¬Spans σ n a) (hd : n.X.length + 1 = σ.Fp.length)
+    (hb : Balanced σ) {w : Nat → Bool} (hw : ReadPeriod σ n a w)
+    {i j : Nat} (hi' : i ∈ n.X) (hj : j ∈ n.X) (hwi : w i = false) (hwj : w j = true) :
+    False := by
+  obtain ⟨_, t, ht, hu, he⟩ := h.basis hi hm ha hn
+  let B := form σ t :: n.X.map fun i => form σ (a i)
+  have hl : ∀ q ∈ B, q.length = σ.Fp.length := by
+    intro q hq
+    rcases List.mem_cons.mp hq with rfl | hq
+    · exact length_form37 _ _ _
+    obtain ⟨k, _, rfl⟩ := List.mem_map.mp hq
+    exact length_form37 _ _ _
+  have make (c : Bool) (f : Nat → Bool) :
+      ∃ v ∈ allMasks σ.Fp.length, dotB (form σ t) v = c ∧
+        ∀ k ∈ n.X, dotB (form σ (a k)) v = f k := by
+    obtain ⟨v, hv, heq⟩ := phi_surj145 _ B hl he (by simp [B, hd]) (y' := c :: n.X.map f)
+      (mem_allMasks_iff145.mpr (by simp [hd]))
+    simp only [phi145, B, List.map_cons, List.map_map, List.cons.injEq, List.map_inj_left,
+      Function.comp_def] at heq
+    exact ⟨v, hv, heq⟩
+  have acts {v : List Bool} (hv : v ∈ allMasks σ.Fp.length) {f : Nat → Bool}
+      (hf : ReadPeriod σ n a f) (hr : ∀ k ∈ n.X, dotB (form σ (a k)) v = f k) :
+      IsPeriod37 σ.Fp.length (spec σ) v ∧
+      ∀ k ∈ σ.Re, k ∉ n.X.map a → dotB (form σ k) v = dotB (form σ t) v := by
+    let z := spanShift (chartDirs σ.Fp σ.dir) v
+    have hz : CosetPts (fun _ => false) (chartDirs σ.Fp σ.dir) z :=
+      ⟨v, by funext k; simp [z]⟩
+    have per (x) (hx : σ.Dom x) : target σ x = target σ (xorDir x z) := by
+      apply hf x hx _ (dom_translate hx hz)
+      intro k hk
+      simp [xorDir, z, spanShift_chart37, ← hr k hk, form]
+    constructor
+    · intro y hy
+      rw [← point_spec, ← point_spec, per (σ.point y) ⟨_, rfl⟩]
+      have eq : σ.point (xorM145 y v) = xorDir (σ.point y) z := by
+        funext k
+        simp only [State145.point, xorDir, z, spanShift_chart37]
+        rw [dotB_xorM_right145 _ y v ((mem_allMasks_iff145.mp hy).trans (mem_allMasks_iff145.mp hv).symm)
+          ((length_form37 _ _ _).trans (mem_allMasks_iff145.mp hy).symm), Bool.xor_assoc]
+      rw [eq]
+    intro k hk hk'
+    simpa only [z, spanShift_chart37, form] using h hz per hk ht hk' hu
+  obtain ⟨v, hv, ht0, hv'⟩ := make false w
+  obtain ⟨hp, hvu⟩ := acts hv hw hv'
+  have real (k) (hk : k ∈ n.X) := real_of_mem hi (ha k hk).1
+  obtain ⟨k, hk, s, hs, hne, _, hkv, hsv, eq⟩ := period_pair hm.inst hb hv hp
+    (real i hi') (real j hj) ((hv' i hi').trans hwi) ((hv' j hj).trans hwj)
+  have hsr : s ∈ n.X.map a := Classical.byContradiction fun hu' =>
+    Bool.noConfusion (hsv.symm.trans ((hvu s hs hu').trans ht0))
+  obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hsr
+  obtain ⟨u, hu', ht1, hr'⟩ := make true (fun _ => false)
+  have hz : ReadPeriod σ n a (fun _ => false) :=
+    fun _ hx _ hy e => ha.agree hm.run hx hy (fun q hq => bxor_false145 (e q hq))
+  have hkr : k ∈ n.X.map a := by
+    apply Classical.byContradiction
+    intro hnr
+    have hh := eq u
+    rw [hr' _ hr, hr' _ hi', hr' _ hj, (acts hu' hz hr').2 _ hk hnr, ht1] at hh
+    contradiction
+  obtain ⟨l, hl', rfl⟩ := List.mem_map.mp hkr
+  obtain ⟨e, _, _, he'⟩ := make false (fun k => decide (k = i))
+  have hli : l ≠ i := fun e => hne (congrArg _ e)
+  have hri : r ≠ i := by
+    intro e
+    rw [e, hv' i hi', hwi] at hsv
+    contradiction
+  have hji : j ≠ i := fun e => Bool.noConfusion (hwj.symm.trans (e.symm ▸ hwi))
+  have hh := eq e
+  simp [he' _ hl', he' _ hr, he' _ hi', he' _ hj, hli, hri, hji] at hh
+
+#print axioms Uniform.rigid
+
+end KnuthNet
+
+namespace KnuthNet
+
+open KnuthMatrix KnuthChart KnuthEquality
+
+variable {σ : State145} {n : Net} {a : Nat → Nat}
+
+/-- A counterexample to A with uniform unread names must read a basis.
+    This also covers the range from ten to eighteen. -/
+theorem Uniform.span (h : Uniform σ n a) (hi : Inst37 σ)
+    (ho : Opt σ.Dom (target σ) (Input σ) n) (hb : Basic n) (ha : Reads σ n a)
+    (hp : 8 < phi11 σ) (hv : (n.price : Int) + 7 ≤ phi11 σ) : Spans σ n a := by
+  apply Classical.byContradiction
+  intro hn
+  have hm := ho.fit (inst11_of_inst37 hi)
+  have hl := (h.basis hi hm ha hn).1
+  have hq : phi11 σ = 6 * (σ.Fp.length : Int) - 2 * σ.Re.length := by
+    simp [phi11, hi.noAux]
+  have := ho.run.surplus hb
+  have := hm.two_inputs hi (by omega)
+  have he := (ha.span_or ho.run hi (by omega)).resolve_left hn (by omega)
+  have hc := (ha.determines hm hi).three hi he.2 hp
+  obtain ⟨i, hi', j, hj, hf⟩ := ha.cherry_period hi he.2 ho hb (by omega) (by omega)
+  obtain ⟨k, hk, hki, hkj⟩ := third_name ho.run.lin.inputs hc i j
+  exact h.rigid hi hm ha hn (by omega) he.2 (w := fun q => decide (q = i ∨ q = j))
+    hf hk hi' (by simp [hki, hkj]) (by simp)
+
+theorem Violation.span (h : Violation σ n a) : Spans σ n a :=
+  Uniform.span h.uniform h.inst h.opt h.basic h.reads (by have := h.large; omega) h.bad
+
+#print axioms Uniform.span
+#print axioms Violation.span
+
+end KnuthNet
