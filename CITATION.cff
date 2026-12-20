@@ -9,6 +9,8 @@ authors:
     given-names: Nikolai
   - family-names: Kulikov
     given-names: Alexander S.
+  - family-names: Golovnev
+    given-names: Alexander
 repository-code: "https://github.com/aristk/knuth-conjecture"
 version: "0.1.0"
 license: Apache-2.0

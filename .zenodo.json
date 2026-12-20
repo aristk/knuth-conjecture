@@ -10,6 +10,9 @@
     },
     {
       "name": "Kulikov, Alexander S."
+    },
+    {
+      "name": "Golovnev, Alexander"
     }
   ],
   "description": "A Lean 4 formalization of exact bounds for small Boolean circuits, a general upper construction and a reduction of Knuth's gate-count conjecture to a network inequality. The general equality remains conditional.",
