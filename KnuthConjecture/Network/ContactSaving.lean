@@ -18,7 +18,7 @@ private theorem cancel_row (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
     ∃ k, Runs D s k ∧ k.X = n.X.erase q ∧ k.v = n.v ∧ k.price + 3 ≤ n.price := by
   let S := n.R.erase r
   have hp : n.R.Perm (r :: S) := List.perm_cons_erase hr
-  obtain ⟨b,by',br,run,degree,_⟩ := h.promote hb hq hd hp qr
+  obtain ⟨b,by',br,run,degree,_⟩ := h.promote hb.normal.distinct hq hd hp qr
   let m := {n with X := b :: n.X.erase q,Y := n.Y.erase b,R := S}
   change Runs D s m at run
   change n.d b = m.d b + 1 at degree

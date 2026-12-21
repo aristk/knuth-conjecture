@@ -1,5 +1,5 @@
 import KnuthConjecture.Induction
-import KnuthConjecture.Network.ComparisonBalance
+import KnuthConjecture.Network.TrioEnd
 
 set_option autoImplicit false
 

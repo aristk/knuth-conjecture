@@ -66,6 +66,8 @@ structure InputTrace (D : Domain) (s : Sig) (n m : Net) (M : List Nat) (f : Wiri
   count : ∀ i ∈ m.X, (∀ t ∈ n.U, f t = some i → t = i) →
     m.R.flatten.count i ≤ n.R.flatten.count i
   price : m.price + M.length + (M.map n.d).sum + bonus f n.G n.o ≤ n.price
+  reduction : ∃ g, RowReduction (n.R.map (omitNames M)) m.R g ∧
+    ∀ i ∈ n.U, i ∉ M → f i = some (g i)
 
 private theorem map_count {g : Nat → Nat} {L : List Nat} (h : ∀ t ∈ L, g t = i → t = i) :
     (L.map g).count i ≤ L.count i := by
@@ -80,7 +82,7 @@ private theorem map_count {g : Nat → Nat} {L : List Nat} (h : ∀ t ∈ L, g t
       omega
     omega
 
-private theorem degrees_sum (n : Net) (hm : M ⊆ n.U) :
+theorem degrees_sum (n : Net) (hm : M ⊆ n.U) :
     (M.map n.d).sum = (M.map n.R.flatten.count).sum + (M.map (refs n.G n.o).count).sum := by
   induction M with
   | nil => rfl
@@ -136,7 +138,8 @@ theorem Runs.trace_inputs (h : Runs D s n) (hl : Live n.G n.o) (ho : ¬Fixed D s
   have run : Runs D s m := ⟨c.lin.program_ports _ _, c.holds, c.wide,
     h.chain.rewrite_ok ha arr (fun _ e => h.chain.sep (keep _ e)) hr,
     h.chain.rewrite_sound h.sound ht, h.result.trans hh⟩
-  refine ⟨m,f,run,rfl,rfl,ha,ht,force,rfl,hr,arr,mark,?_,?_,?_,?_,?_⟩
+  refine ⟨m,f,run,rfl,rfl,ha,ht,force,rfl,hr,arr,mark,?_,?_,?_,?_,?_,?_⟩
+  case refine_6 => exact ⟨g,c.reduction,fun i hi hn => (he i hi).trans (if_neg hn)⟩
   · intro i hi
     rw [he i (keep _ (List.mem_append_left _ hi))]
     exact (if_neg (mem_omit.mp hi).2).trans (congrArg some (c.fixed _ hi))

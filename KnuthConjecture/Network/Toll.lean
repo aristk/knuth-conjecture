@@ -13,11 +13,61 @@ c + max(0, 2*l - c/2). Each primitive step is charged separately.
 
 namespace X11
 
+/-- Record the actual cuts. Under equality in the price bound each cut
+costs at least four, even when some requests used the two-atom rule. -/
+inductive Trail (tight : Prop) : State145 → State145 → Prop where
+  | refl {σ} : Trail tight σ σ
+  | cut {σ : State145} {l : Signal11} {p : Nat} {b : Bool} (hi : Inst11 σ)
+      (hl : BoolLinearForm l) (hp : p ∈ σ.Fp) (ho : l (σ.dir p) = true)
+      (hc : tight → 4 ≤ cost11 σ l p b) : Trail tight σ (cut11 σ l p b)
+  | trans {σ τ ρ} : Trail tight σ τ → Trail tight τ ρ → Trail tight σ ρ
+
+namespace Trail
+
+variable {σ τ ρ : State145} {A B : Prop}
+
+theorem one {l : Signal11} {p : Nat} (hi : Inst11 σ)
+    (hl : BoolLinearForm l) (hp : p ∈ σ.Fp) (ho : l (σ.dir p) = true) (b : Bool) :
+    Trail False σ (cut11 σ l p b) := .cut hi hl hp ho False.elim
+
+theorem weaken (h : Trail A σ τ) (ha : B → A) : Trail B σ τ := by
+  induction h with
+  | refl => exact .refl
+  | cut hi hl hp ho hc => exact .cut hi hl hp ho (fun e => hc (ha e))
+  | trans _ _ ih ik => exact ih.trans ik
+
+theorem order (h : Trail A σ τ) : σ = τ ∨ τ.Fp.length < σ.Fp.length := by
+  induction h with
+  | refl => exact .inl rfl
+  | @cut σ l p b hi hl hp ho hc =>
+    have := cut_dim11 l hp b
+    exact .inr (by omega)
+  | trans _ _ ih ik =>
+    rcases ih with rfl | e
+    · exact ik
+    rcases ik with rfl | f
+    · exact .inr e
+    exact .inr (Nat.lt_trans f e)
+
+theorem at_most_one (h : Trail A σ τ) (hd : σ.Fp.length ≤ τ.Fp.length + 1)
+    (hc : B → 4 ≤ phi11 σ - phi11 τ) : Trail B σ τ := by
+  induction h with
+  | refl => exact .refl
+  | cut hi hl hp ho _ => exact .cut hi hl hp ho hc
+  | trans h k ih ik =>
+    rcases h.order with rfl | e
+    · exact ik hd hc
+    rcases k.order with rfl | f
+    · exact ih hd hc
+    omega
+
+end Trail
+
 /-- Track the dimension of the restriction in atomFix. -/
 theorem atomFixRank {σ : State145} (hi : Inst11 σ) {x : S} (hx : Atom σ x) :
-    ∃ τ, Sub σ τ ∧ Fixed τ x ∧ phi11 σ - phi11 τ ≤ 4 ∧ σ.Fp.length ≤ τ.Fp.length + 1 := by
+    ∃ τ, Sub σ τ ∧ Trail False σ τ ∧ Fixed τ x ∧ phi11 σ - phi11 τ ≤ 4 ∧ σ.Fp.length ≤ τ.Fp.length + 1 := by
   rcases hx with hf | ⟨i, hiS, a, ha⟩
-  · exact ⟨σ, ⟨hi, fun _ h => h, fun _ _ => rfl, fun _ h => h, .inl rfl⟩, hf,
+  · exact ⟨σ, ⟨hi, fun _ h => h, fun _ _ => rfl, fun _ h => h, .inl rfl⟩, .refl, hf,
       by omega, by omega⟩
   obtain ⟨p, hp, ho⟩ := hi.nonzero i hiS
   have hc := cost_input11 hi hiS hp ho false
@@ -26,7 +76,7 @@ theorem atomFixRank {σ : State145} (hi : Inst11 σ) {x : S} (hx : Atom σ x) :
     · exact ⟨false, h⟩
     exact ⟨!false, by split at hc <;> omega⟩
   have hl : BoolLinearForm (input11 i) := coordinateEvaluation_boolLinear i
-  refine ⟨_, netCutSub hi hl hp ho e, ⟨xor e a, fun v hv => ?_⟩, he,
+  refine ⟨_, netCutSub hi hl hp ho e, .one hi hl hp ho e, ⟨xor e a, fun v hv => ?_⟩, he,
     Nat.le_of_eq (cut_dim11 (input11 i) hp e).symm⟩
   obtain ⟨hd, h⟩ := (cut_dom11 hi hl hp ho e v).mp hv
   rw [ha v hd, h]
@@ -37,7 +87,7 @@ theorem atomFixRank {σ : State145} (hi : Inst11 σ) {x : S} (hx : Atom σ x) :
     fix both operands at total cost at most six. -/
 theorem pairFixRank {σ : State145} (hi : Inst11 σ) {x y z : S} (hx : Atom σ x) (hy : Atom σ y)
     (hs : Sum σ x y z) :
-    ∃ τ, Sub σ τ ∧ Fixed τ z ∧ ((phi11 σ - phi11 τ ≤ 4 ∧ σ.Fp.length ≤ τ.Fp.length + 1) ∨
+    ∃ τ, Sub σ τ ∧ Trail False σ τ ∧ Fixed τ z ∧ ((phi11 σ - phi11 τ ≤ 4 ∧ σ.Fp.length ≤ τ.Fp.length + 1) ∨
       (phi11 σ - phi11 τ ≤ 6 ∧ σ.Fp.length ≤ τ.Fp.length + 2 ∧ Fixed τ x ∧ Fixed τ y)) := by
   have refl : Sub σ σ := ⟨hi, fun _ h => h, fun _ _ => rfl, fun _ h => h, .inl rfl⟩
   have comp {ρ τ} (h : Sub σ ρ) (g : Sub ρ τ) : Sub σ τ := by
@@ -50,11 +100,11 @@ theorem pairFixRank {σ : State145} (hi : Inst11 σ) {x y z : S} (hx : Atom σ x
     · exact .inr hg
     exact .inr (Nat.lt_trans hg hh)
   have free {ρ : State145} (h : Inst11 ρ) {k : Nat} (hk : k ∈ ρ.S) (hn : k ∉ ρ.Re) :
-      ∃ τ, Sub ρ τ ∧ Fixed τ (input11 k) ∧ phi11 ρ - phi11 τ ≤ 0 ∧
+      ∃ τ, Sub ρ τ ∧ Trail False ρ τ ∧ Fixed τ (input11 k) ∧ phi11 ρ - phi11 τ ≤ 0 ∧
         ρ.Fp.length ≤ τ.Fp.length + 1 := by
     obtain ⟨p, hp, ho, e, he⟩ := fix_aux11 h hk hn
     have hl : BoolLinearForm (input11 k) := coordinateEvaluation_boolLinear k
-    exact ⟨_, netCutSub h hl hp ho e, ⟨e, fun v hv => ((cut_dom11 h hl hp ho e v).mp hv).2⟩,
+    exact ⟨_, netCutSub h hl hp ho e, .one h hl hp ho e, ⟨e, fun v hv => ((cut_dom11 h hl hp ho e v).mp hv).2⟩,
       he, Nat.le_of_eq (cut_dim11 (input11 k) hp e).symm⟩
   obtain ⟨c, hc⟩ := hs
   change ∀ v, σ.Dom v → z v = xor (xor (x v) (y v)) c at hc
@@ -69,19 +119,19 @@ theorem pairFixRank {σ : State145} (hi : Inst11 σ) {x y z : S} (hx : Atom σ x
   have real {u v : S} (hu : Atom σ u) (hv : Atom σ v)
       (order : ∀ {τ}, Fixed τ u → Fixed τ v → Fixed τ x ∧ Fixed τ y) :
       ∃ i ∈ σ.Re, Same σ u (input11 i) := by
-    have paid {ρ} (h : Sub σ ρ) (fu : Fixed ρ u) (he : phi11 σ - phi11 ρ ≤ 0)
+    have paid {ρ} (h : Sub σ ρ) (path : Trail False σ ρ) (fu : Fixed ρ u) (he : phi11 σ - phi11 ρ ≤ 0)
         (hd : σ.Fp.length ≤ ρ.Fp.length + 1) : False := by
-      obtain ⟨τ, ht, fv, hcost, hdim⟩ := atomFixRank h.inst (h.atoms v hv)
+      obtain ⟨τ, ht, path', fv, hcost, hdim⟩ := atomFixRank h.inst (h.atoms v hv)
       obtain ⟨a, ha⟩ := fu
       obtain ⟨fx, fy⟩ := order (τ := τ) ⟨a, fun w hw => ha w (ht.dom w hw)⟩ fv
       have hs' := comp h ht
-      exact cheap ⟨τ, hs', both hs' fx fy, .inr ⟨by omega, by omega, fx, fy⟩⟩
+      exact cheap ⟨τ, hs', .trans path path', both hs' fx fy, .inr ⟨by omega, by omega, fx, fy⟩⟩
     rcases hu with hf | ⟨i, hiS, a, ha⟩
-    · exact (paid refl hf (by omega) (by omega)).elim
+    · exact (paid refl .refl hf (by omega) (by omega)).elim
     by_cases hiR : i ∈ σ.Re
     · exact ⟨i, hiR, a, ha⟩
-    obtain ⟨ρ, h, ⟨b, hb⟩, he, hd⟩ := free hi hiS hiR
-    exact (paid h ⟨xor b a, fun w hw => by rw [ha w (h.dom w hw), hb w hw]⟩ he hd).elim
+    obtain ⟨ρ, h, path, ⟨b, hb⟩, he, hd⟩ := free hi hiS hiR
+    exact (paid h path ⟨xor b a, fun w hw => by rw [ha w (h.dom w hw), hb w hw]⟩ he hd).elim
   obtain ⟨i, hiR, a, ha⟩ := real hx hy (fun fx fy => ⟨fx, fy⟩)
   obtain ⟨j, hjR, b, hb⟩ := real hy hx (fun fy fx => ⟨fx, fy⟩)
   have phase (v) (hv : σ.Dom v) : z v = xor (xor11 i j v) (xor (xor a b) c) := by
@@ -90,7 +140,7 @@ theorem pairFixRank {σ : State145} (hi : Inst11 σ) {x y z : S} (hx : Atom σ x
   have hij : i ≠ j := by
     intro heq
     apply cheap
-    refine ⟨σ, refl, ⟨xor (xor a b) c, fun v hv => ?_⟩, .inl ⟨by omega, by omega⟩⟩
+    refine ⟨σ, refl, .refl, ⟨xor (xor a b) c, fun v hv => ?_⟩, .inl ⟨by omega, by omega⟩⟩
     rw [phase v hv, xor11, heq, Bool.xor_self, Bool.false_xor]
   have hiS := hi.pre.realSub i hiR
   have hjS := hi.pre.realSub j hjR
@@ -103,7 +153,7 @@ theorem pairFixRank {σ : State145} (hi : Inst11 σ) {x y z : S} (hx : Atom σ x
     apply Int.lt_of_not_ge
     intro he
     apply cheap
-    refine ⟨_, netCutSub hi hl hp ho e, ⟨xor e (xor (xor a b) c), fun v hv => ?_⟩,
+    refine ⟨_, netCutSub hi hl hp ho e, .one hi hl hp ho e, ⟨xor e (xor (xor a b) c), fun v hv => ?_⟩,
       .inl ⟨he, Nat.le_of_eq (cut_dim11 (xor11 i j) hp e).symm⟩⟩
     obtain ⟨hd, hv'⟩ := (cut_dom11 hi hl hp ho e v).mp hv
     rw [phase v hd, hv']
@@ -122,7 +172,7 @@ theorem pairFixRank {σ : State145} (hi : Inst11 σ) {x y z : S} (hx : Atom σ x
   let k := rep145 P i
   have h : Sub σ ρ := netCutSub hi hl hp ho (!e)
   have hn : k ∉ ρ.Re := fun hm => (of_decide_eq_true (List.mem_filter.mp hm).2) hzero
-  obtain ⟨τ, ht, ⟨d, hd⟩, hcost, hdim⟩ := free h.inst (show k ∈ ρ.S from hk) hn
+  obtain ⟨τ, ht, path, ⟨d, hd⟩, hcost, hdim⟩ := free h.inst (show k ∈ ρ.S from hk) hn
   have hP : P.Pre := sect145_pre hi.pre _ hp (!e)
   have same {m : Nat} (hm : m ∈ P.S) (heq : rep145 P m = k) {u : S} {f : Bool}
       (hu : ∀ v, σ.Dom v → u v = xor (input11 m v) f) : Fixed τ u := by
@@ -136,7 +186,7 @@ theorem pairFixRank {σ : State145} (hi : Inst11 σ) {x y z : S} (hx : Atom σ x
   have hs' := comp h ht
   change phi11 σ - phi11 ρ = 6 at he'
   have hdim' : ρ.Fp.length + 1 = σ.Fp.length := cut_dim11 (xor11 i j) hp (!e)
-  exact cheap ⟨τ, hs', both hs' fx fy, .inr ⟨by omega, by omega, fx, fy⟩⟩
+  exact cheap ⟨τ, hs', .trans (.one hi hl hp ho (!e)) path, both hs' fx fy, .inr ⟨by omega, by omega, fx, fy⟩⟩
 
 #print axioms pairFixRank
 
@@ -156,6 +206,7 @@ structure Toll (σ τ : State145) (b : Int) : Prop where
   sub : Sub σ τ
   price : bill σ τ ≤ b
   rank : bill σ τ + 4 * drop σ τ ≤ 2 * b
+  trail : X11.Trail (bill σ τ = b) σ τ
 
 variable {σ τ ρ : State145} {a b k : Int} {s t : Sig}
 
@@ -205,21 +256,22 @@ theorem sub_target (h : Inst11 σ) (k : Sub σ τ) :
 #print axioms sub_target
 
 theorem Toll.refl (h : Inst11 σ) : Toll σ σ 0 :=
-  ⟨sub_refl h, by simp [bill], by simp [bill, drop]⟩
+  ⟨sub_refl h, by simp [bill], by simp [bill, drop], .refl⟩
 
 #print axioms Toll.refl
 
 theorem Toll.trans (h : Toll σ τ a) (k : Toll τ ρ b) : Toll σ ρ (a + b) := by
-  obtain ⟨ha, hp, hr⟩ := h
-  obtain ⟨hb, hq, hs⟩ := k
-  refine ⟨sub_trans ha hb, ?_, ?_⟩ <;> unfold bill at * <;> try unfold drop at *
+  obtain ⟨ha, hp, hr, ht⟩ := h
+  obtain ⟨hb, hq, hs, hu⟩ := k
+  refine ⟨sub_trans ha hb, ?_, ?_, .trans (ht.weaken ?_) (hu.weaken ?_)⟩
+  all_goals unfold bill at *; try unfold drop at *
   all_goals omega
 
 #print axioms Toll.trans
 
 theorem Toll.mono (h : Toll σ τ a) (hab : a ≤ b) : Toll σ τ b := by
-  obtain ⟨hs, hp, hr⟩ := h
-  exact ⟨hs, by omega, by omega⟩
+  obtain ⟨hs, hp, hr, ht⟩ := h
+  exact ⟨hs, by omega, by omega, ht.weaken (by omega)⟩
 
 #print axioms Toll.mono
 
@@ -233,13 +285,13 @@ theorem Toll.through (h : Toll σ τ a) (k : Toll τ ρ b) (he : a + b ≤ bill 
 #print axioms Toll.through
 
 theorem Toll.of_one (h : Sub σ τ) (hr : drop σ τ ≤ 1) (hp : bill σ τ ≤ a)
-    (ha : 4 ≤ a) : Toll σ τ a :=
-  ⟨h, hp, by omega⟩
+    (ha : 4 ≤ a) (ht : X11.Trail False σ τ) : Toll σ τ a :=
+  ⟨h, hp, by omega, ht.at_most_one (by unfold drop at hr; omega) (by unfold bill at *; omega)⟩
 
 #print axioms Toll.of_one
 
-theorem Toll.of_pair (h : Sub σ τ) (hr : drop σ τ ≤ 2) (hp : bill σ τ ≤ 6) :
-    Toll σ τ 7 := ⟨h, by omega, by omega⟩
+theorem Toll.of_pair (h : Sub σ τ) (hr : drop σ τ ≤ 2) (hp : bill σ τ ≤ 6)
+    (ht : X11.Trail False σ τ) : Toll σ τ 7 := ⟨h, by omega, by omega, ht.weaken (by omega)⟩
 
 #print axioms Toll.of_pair
 
@@ -253,19 +305,19 @@ theorem cut_drop {l : Signal11} {p : Nat} (hp : p ∈ σ.Fp) (e : Bool) :
 
 theorem atomToll (h : Inst11 σ) (ha : Atom σ s) :
     ∃ τ, Toll σ τ 4 ∧ Fixed τ.Dom s := by
-  obtain ⟨τ, ht, hf, hp, hr⟩ := X11.atomFixRank h ha
-  exact ⟨_, Toll.of_one ht (by unfold drop; omega) hp (by omega), hf⟩
+  obtain ⟨τ, ht, tr, hf, hp, hr⟩ := X11.atomFixRank h ha
+  exact ⟨_, Toll.of_one ht (by unfold drop; omega) hp (by omega) tr, hf⟩
 
 #print axioms atomToll
 
 theorem pairToll (h : Inst11 σ) (ha : Atom σ s) (hb : Atom σ t) :
     ∃ τ, (Toll σ τ 4 ∧ Same τ.Dom s t) ∨
       (Toll σ τ 7 ∧ Fixed τ.Dom s ∧ Fixed τ.Dom t) := by
-  obtain ⟨τ, ht, hf, hd⟩ := X11.pairFixRank h ha hb
+  obtain ⟨τ, ht, tr, hf, hd⟩ := X11.pairFixRank h ha hb
     (z := fun x => xor (s x) (t x)) ⟨false, fun _ _ => (Bool.xor_false _).symm⟩
   rcases hd with ⟨hp, hr⟩ | ⟨hp, hr, hs, hu⟩
-  · exact ⟨_, .inl ⟨Toll.of_one ht (by unfold drop; omega) hp (by omega), hf⟩⟩
-  exact ⟨_, .inr ⟨Toll.of_pair ht (by unfold drop; omega) hp, hs, hu⟩⟩
+  · exact ⟨_, .inl ⟨Toll.of_one ht (by unfold drop; omega) hp (by omega) tr, hf⟩⟩
+  exact ⟨_, .inr ⟨Toll.of_pair ht (by unfold drop; omega) hp tr, hs, hu⟩⟩
 
 #print axioms pairToll
 
@@ -280,7 +332,7 @@ theorem parityToll (h : Inst11 σ) (ha : Affine σ.Dom s) :
       · exact ⟨false, h⟩
       exact ⟨!false, by omega⟩
     have ht := X11.netCutSub h hl hp hu e
-    refine ⟨_, Toll.of_one ht (by rw [cut_drop hp]; omega) he' (by omega), ?_⟩
+    refine ⟨_, Toll.of_one ht (by rw [cut_drop hp]; omega) he' (by omega) (.one h hl hp hu e), ?_⟩
     exact (he.restrict ht.dom).fixed ⟨e, fun x hx => ((cut_dom11 h hl hp hu e x).mp hx).2⟩
   have hz : ∀ d ∈ chartDirs σ.Fp σ.dir, l d = false := by
     intro d hd

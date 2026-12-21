@@ -56,6 +56,8 @@ The open step `MainStep` is to exclude a triangle-free equality $V=Q-6$ with $k\
 
 [BlockingSign.lean](KnuthConjecture/Network/BlockingSign.lean) shows that each primary feeds at most one AND. [PaidBound.lean](KnuthConjecture/Network/PaidBound.lean) derives the estimate $Q\le V+8$ with one extra affine input from A through the current rank. [ComparisonBalance.lean](KnuthConjecture/Network/ComparisonBalance.lean) shows that if a ternary equation defines a sum of two primaries with at least two further uses, the chart must be balanced.
 
+[NoSums.lean](KnuthConjecture/Network/NoSums.lean) excludes a branching auxiliary equal up to phase to the XOR of two primaries. If the auxiliary feeds an AND, [Colliding.lean](KnuthConjecture/Network/Colliding.lean) extends this to any two real directions. [NoSix.lean](KnuthConjecture/Network/NoSix.lean) bounds the saving on a support row by five in a packed network. [TrioEnd.lean](KnuthConjecture/Network/TrioEnd.lean) treats a row defining an XOR of three twice-used primaries at a blocking AND.
+
 ## Verify locally
 
 With [Elan](https://github.com/leanprover/elan) and the [pinned Lean toolchain](lean-toolchain), run

@@ -272,7 +272,7 @@ def keep (x y : Nat) (r q : Bool) (R : List Nat) : List Nat :=
   let B := if q then y :: R else R
   if r then x :: B else B
 
-private theorem advance_ok {k : Bool → List Nat → Bool → List Nat → Bool}
+theorem advance_ok {k : Bool → List Nat → Bool → List Nat → Bool}
     (h : Active D s U (g :: G) v o) (he : Displays e v U f) (hm : G.length ≤ m)
     (hx : ∀ i, M i < 4) (hs : Schedule cube front F M f (g :: G) o)
     (err : Failed e v (g :: G) ∨ b = true)

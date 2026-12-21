@@ -24,4 +24,9 @@ theorem triple (p c : Bool) (h : search 3 p c = true) : c = false := by
   · rfl
   cases p <;> exact False.elim (Bool.false_ne_true ((by decide +kernel : _ = false).symm.trans h))
 
+set_option maxHeartbeats 1500000 in
+theorem no_triple (p c : Bool) (h : search 3 p c = true) : False := by
+  obtain rfl := triple p c h
+  cases p <;> exact Bool.false_ne_true ((by decide +kernel : _ = false).symm.trans h)
+
 end KnuthNet.Five

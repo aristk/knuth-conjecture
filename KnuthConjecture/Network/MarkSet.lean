@@ -67,14 +67,14 @@ theorem Chain.mark_mass (h : Chain U G o) (hl : Live G o) (ha : Action f G) (ho 
   unfold bonus
   omega
 
-theorem Chain.mark_many (h : Chain U G o) (hl : Live G o) (hs : Sound D v G)
+theorem Chain.mark_trace (h : Chain U G o) (hl : Live G o) (hs : Sound D v G)
     (ho : ¬Fixed D (wire v o)) (hm : M ⊆ U) (hn : M.Nodup)
     (hv : ∀ i, i ∈ V ↔ i ∈ U ∧ i ∉ M) (hli : L ⊆ M) (hlo : o ∉ L)
     (hf : ∀ i ∈ M, i ∉ L → Fixed D (wire v i))
     (hc : ∀ g ∈ G, g.a ∈ L ∨ g.b ∈ L → Fixed D (wire v g.dst)) :
-    ∃ H r, Chain V H r ∧ Sound D v H ∧ Same D (wire v o) (wire v r) ∧
-      H.length + (M.map (refs G o).count).sum ≤ G.length ∧
-      (Apart M G → (∃ i ∈ L, i ∈ refs G o) → H.length + (M.map (refs G o).count).sum < G.length) := by
+    ∃ f r, Chain V (rewrite f G) r ∧ Sound D v (rewrite f G) ∧ Same D (wire v o) (wire v r) ∧
+      Action f G ∧ Forced D v f G ∧ (∀ i ∈ U, f i = none ↔ i ∈ M) ∧
+      (rewrite f G).length + (M.map (refs G o).count).sum + bonus f G o ≤ G.length := by
   let k i := if i ∈ M then none else some i
   have hk (i) (_ : i ∈ U) (hi : i ∉ L) : Same D (wire v i) (signal v (k i)) := by
     unfold k
@@ -99,13 +99,28 @@ theorem Chain.mark_many (h : Chain U G o) (hl : Live G o) (hs : Sound D v G)
   rw [hr] at hh
   have len := h.mark_mass hl ha hr hm hn fix
   refine ⟨_, _, h.rewrite_ok ha arr (fun i hi => h.sep ((hv _).mp hi).1) hr,
-    h.rewrite_sound_some hs (fun i hi hn => ht _ hi (fun e => hn (fix _ (hli e)))),hh,by omega,?_⟩
+    h.rewrite_sound_some hs (fun i hi hn => ht _ hi (fun e => hn (fix _ (hli e)))),hh,
+    ha,hforce,fun _ hi => ⟨mark _ hi,fix _⟩,len⟩
+
+theorem Chain.mark_many (h : Chain U G o) (hl : Live G o) (hs : Sound D v G)
+    (ho : ¬Fixed D (wire v o)) (hm : M ⊆ U) (hn : M.Nodup)
+    (hv : ∀ i, i ∈ V ↔ i ∈ U ∧ i ∉ M) (hli : L ⊆ M) (hlo : o ∉ L)
+    (hf : ∀ i ∈ M, i ∉ L → Fixed D (wire v i))
+    (hc : ∀ g ∈ G, g.a ∈ L ∨ g.b ∈ L → Fixed D (wire v g.dst)) :
+    ∃ H r, Chain V H r ∧ Sound D v H ∧ Same D (wire v o) (wire v r) ∧
+      H.length + (M.map (refs G o).count).sum ≤ G.length ∧
+      (Apart M G → (∃ i ∈ L, i ∈ refs G o) → H.length + (M.map (refs G o).count).sum < G.length) := by
+  obtain ⟨f,r,hc',hs',hh,ha,hforce,hmark,len⟩ :=
+    h.mark_trace hl hs ho hm hn hv hli hlo hf hc
+  have fix (i) (hi : i ∈ M) : f i = none := (hmark _ (hm hi)).mpr hi
+  have mark (i) (hi : i ∈ U) (e : f i = none) : i ∈ M := (hmark _ hi).mp e
+  refine ⟨_,_,hc',hs',hh,by omega,?_⟩
   rintro hp ⟨i,hi,hu⟩
   apply Nat.lt_of_not_ge
   intro hn
   have hd := h.no_internal ha hp mark (by omega)
   have gate : ∃ g ∈ G, g.a = i ∨ g.b = i := by
-    clear hd len ha hforce he ht hs h hl hc hp hn
+    clear hd len ha hforce hc' hs' hs h hl hc hp hn
     induction G with
     | nil => exact (hlo ((List.mem_singleton.mp hu) ▸ hi)).elim
     | cons g G ih =>

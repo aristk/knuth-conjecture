@@ -29,6 +29,7 @@ structure PairTrace (σ τ : State145) (n : Net) (a : Nat → Nat) (q i j : Nat)
   gates : k.G = z.G
   output : k.o = z.o
   degree : ∀ t ∈ k.X, k.d t = z.d t
+  glue : RowGlue z k
 
 theorem BranchRow.restrict (h : BranchRow σ n a q i j r p)
     (cmp : KnuthChart.Comparison σ τ (a i) (a j) p b) :
@@ -55,15 +56,13 @@ theorem BranchRow.restrict (h : BranchRow σ n a q i j r p)
   have := h.three
   have := id.price
   obtain ⟨fee',ho⟩ := h.toEquality.paid (rd.fit cmp.sub.inst run) (by omega) (by omega) (by omega)
-  obtain ⟨k,hk,hb,pk,hx,vk,hg,he,_,d⟩ := ho.tidy_with nc run.holds
+  obtain ⟨k,hk,hb,pk,vk,_,gl⟩ := ho.tidy_track nc run.holds
+  have hx := gl.inputs
   refine ⟨m,k,z,f,h,cmp,tr,mx,by omega,id,ho,⟨cmp.clean,by omega,by omega,hk,hb,?_,
-    h.below.earlier (by omega) |>.lower,fun _ ht hd => h.rankIH _ ht (by omega)⟩,hx,vk,hg,he,?_⟩
+    h.below.earlier (by omega) |>.lower,fun _ ht hd => h.rankIH _ ht (by omega)⟩,hx,vk,gl.gates,gl.out,fun _ e => gl.degree (List.mem_append_left _ e),gl⟩
   · intro t ht
     rw [Net.port,vk]
     exact rd _ (hx ▸ ht)
-  intro t ht
-  have hm : t ∈ z.X := hx ▸ ht
-  rw [k.degree (List.mem_append_left _ ht),z.degree (List.mem_append_left _ hm),d _ hm,hg,he]
 
 theorem BranchRow.exact (h : BranchRow σ n a q i j r p) :
     ∃ τ b, KnuthChart.Comparison σ τ (a i) (a j) p b ∨ KnuthChart.Comparison σ τ (a j) (a i) p b := by

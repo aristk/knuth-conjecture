@@ -27,13 +27,13 @@ theorem SameAnd.trans {n m t : Net} (h : SameAnd n m) (k : SameAnd m t) : SameAn
 /-- A column occurring in just one equation can be computed immediately
     before the ordinary program. The other columns keep their total degrees,
     since each operand removed from the equation becomes a program operand. -/
-theorem Runs.expose_column {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
-    (hn : Normal n.Y n.R n.P) (hp : NoPair n.R) {q : Nat}
+theorem Runs.expose_live {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
+    (hn : Normal n.Y n.R n.P) {q : Nat}
     (hq : q ∈ n.Y) (h1 : n.R.flatten.count q = 1) :
-    ∃ m : Net, Runs D s m ∧ Normal m.Y m.R m.P ∧ NoPair m.R ∧
+    ∃ m : Net, Runs D s m ∧ Normal m.Y m.R m.P ∧ m.R ⊆ n.R ∧
       m.X = n.X ∧ m.Y = n.Y.erase q ∧ m.price = n.price ∧
       (∀ i ∈ n.U, m.port i = n.port i) ∧ (∀ i ∈ m.U, m.d i = n.d i) ∧
-      SameAnd n m := by
+      SameAnd n m ∧ (Live n.G n.o → Live m.G m.o) := by
   obtain ⟨r, S, a, hr, ha, hqa, hqS⟩ := places_one h1
   have hr' : r ∈ n.R := hr.mem_iff.mpr List.mem_cons_self
   have sub (b) (hb : b ∈ S) : b ∈ n.R := hr.mem_iff.mpr (List.mem_cons_of_mem _ hb)
@@ -59,7 +59,7 @@ theorem Runs.expose_column {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
     h.chain.change (fun i _ hi => hu.mem_iff.mp hi) (fun _ hi => h.chain.sep (hu.mem_iff.mpr hi))
   have hf : Holds D n.v (r :: S) := h.holds.subset (fun _ hi => hr.mem_iff.mpr hi)
   have he : Same D (wire n.v q) (par n.v a) := hf.perm_row ha _ List.mem_cons_self
-  obtain ⟨G, v, hc', hs, hl, hv, hd, hg⟩ := hc.prepend_parity h.sound hqu operands hw he
+  obtain ⟨G, v, hc', hs, hl, hv, hd, hg, live⟩ := hc.prepend_parity h.sound hqu operands hw he
   let m : Net := ⟨n.X, n.Y.erase q, S, G, n.o, v⟩
   have keep (i) (hi : i ∈ n.U ++ ids n.G) : m.port i = n.port i :=
     funext (fun x => hv x i ((hu.append_right _).mem_iff.mp hi))
@@ -101,12 +101,27 @@ theorem Runs.expose_column {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
     intro g he _
     obtain ⟨ha,hb⟩ := box_refs he n.o
     exact ⟨keep _ (h.chain.cover _ ha),keep _ (h.chain.cover _ hb)⟩
-  refine ⟨m, hm, norm, fun b hb c hc => hp b (sub b hb) c (sub c hc), rfl, rfl, ?_, keepU, deg, hand⟩
+  have liveness (hl : Live n.G n.o) : Live m.G m.o := by
+    apply live hl
+    have paid : 2 ≤ n.d q := hn.paid _ hq
+    rw [n.degree (List.mem_append_right _ hq), h1] at paid
+    exact List.count_pos_iff.mp (by omega)
+  refine ⟨m, hm, norm, sub, rfl, rfl, ?_, keepU, deg, hand, liveness⟩
   have hprice := h.price
   rw [hr.length_eq, hr.flatten.length_eq, List.flatten_cons, List.length_append, ha.length_eq,
     List.length_cons, List.length_cons] at hprice
   have hmprice : m.price + 2 * S.length = n.X.length + S.flatten.length + G.length := hm.price
   omega
+
+theorem Runs.expose_column {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
+    (hn : Normal n.Y n.R n.P) (hp : NoPair n.R) {q : Nat}
+    (hq : q ∈ n.Y) (h1 : n.R.flatten.count q = 1) :
+    ∃ m : Net, Runs D s m ∧ Normal m.Y m.R m.P ∧ NoPair m.R ∧
+      m.X = n.X ∧ m.Y = n.Y.erase q ∧ m.price = n.price ∧
+      (∀ i ∈ n.U, m.port i = n.port i) ∧ (∀ i ∈ m.U, m.d i = n.d i) ∧
+      SameAnd n m := by
+  obtain ⟨m, hm, norm, sub, hx, hy, hv, keep, deg, hand, _⟩ := h.expose_live hn hq h1
+  exact ⟨m, hm, norm, fun b hb c hc => hp b (sub hb) c (sub hc), hx, hy, hv, keep, deg, hand⟩
 
 #print axioms Runs.expose_column
 

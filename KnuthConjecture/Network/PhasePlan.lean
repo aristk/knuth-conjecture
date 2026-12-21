@@ -26,13 +26,14 @@ theorem atom_choice (hi : Inst11 σ) (ha : Atom σ l) (x : Bits) (hx : σ.Dom x)
     (hs.restrict (sub d).dom).fixed ⟨d,fun y hy => ((cut_dom11 hi lin hp ho d y).mp hy).2⟩
   by_cases hc : cost11 σ (input11 i) p (x i) ≤ 4
   · exact ⟨_,0,Toll.of_one (sub (x i)) (by rw [cut_drop hp];omega) (by simpa [bill,cost11] using hc)
-      (by decide),fixed _,fun _ => (cut_dom11 hi lin hp ho _ x).mpr ⟨hx,rfl⟩⟩
+      (by decide) (.one hi lin hp ho _),fixed _,fun _ => (cut_dom11 hi lin hp ho _ x).mpr ⟨hx,rfl⟩⟩
   have cheap : bill σ (cut11 σ (input11 i) p (!x i)) ≤ 2 := by
     have := cost_input11 hi hm hp ho (x i)
     have := cost_even11 σ (input11 i) p (x i)
     change cost11 _ _ _ _ ≤ 2
     split at * <;> omega
-  exact ⟨_,1,⟨sub (!x i),by omega,by rw [cut_drop hp];omega⟩,fixed _,by simp⟩
+  exact ⟨_,1,⟨sub (!x i),by omega,by rw [cut_drop hp];omega,
+    (X11.Trail.one hi lin hp ho (!x i)).weaken (by omega)⟩,fixed _,by simp⟩
 
 /-- An assignment can be realized after detaching ports, as long as all
 assigned inputs still have their original values. -/

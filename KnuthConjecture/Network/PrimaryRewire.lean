@@ -28,23 +28,29 @@ theorem Chain.retarget (h : Chain U G o) (hg : g ∈ G) (hr : r.dst = g.dst)
       h.1,h.2.1,h.2.2.1,hc⟩
 
 theorem MainCase.another (h : MainCase σ n a) (hu : ¬Balanced σ)
-    (run : Runs σ.Dom (target σ) k) (hx : k.X = n.X) (hv : k.v = n.v) (hp : k.price = n.price) :
-    ∃ m, MainCase σ m a ∧ m.X = n.X ∧ m.v = n.v ∧ m.G = k.G ∧ ∀ t ∈ n.X, m.d t = k.d t := by
+    (run : Runs σ.Dom (target σ) k) (hx : k.X = n.X)
+    (hv : ∀ i ∈ n.X, k.port i = n.port i) (hp : k.price = n.price) :
+    ∃ m, MainCase σ m a ∧ m.X = n.X ∧ m.v = k.v ∧ m.G = k.G ∧ ∀ t ∈ n.X, m.d t = k.d t := by
   have nc := nonconstant h.inst (by have := h.big; omega)
+  have src : Sources σ.Dom (Input σ) k := by
+    constructor
+    intro j hj
+    rw [hv _ (hx ▸ hj)]
+    exact h.opt.src.input _ (hx ▸ hj)
   have ho : Opt σ.Dom (target σ) (Input σ) k :=
-    ⟨run,h.opt.src.inherit hv (fun _ e => hx ▸ e),fun t ht hs => by rw [hp]; exact h.opt.low _ ht hs⟩
+    ⟨run,src,fun t ht hs => by rw [hp]; exact h.opt.low _ ht hs⟩
   obtain ⟨m,hm,hb,pm,mx,mv,mg,mo,_,mc⟩ := ho.tidy_with nc run.holds
-  have val := mv.trans hv
   have inputs := mx.trans hx
   have read : Reads σ m a := by
     intro t ht
-    rw [Net.port,val]
+    have eq : m.port t = n.port t := by rw [← hv _ (inputs ▸ ht),Net.port,mv];rfl
+    rw [eq]
     exact h.reads _ (inputs ▸ ht)
   have eq : Equality σ m a :=
     ⟨h.inst,by have := h.big; omega,by rw [pm,hp]; exact h.price,hm,hb,read,h.lowerIH,h.rankIH⟩
   refine ⟨m,⟨eq,h.below,h.big,h.index,h.free,fun he =>
     hu (eq.balanced_of_symmetry (by have := h.big; omega) eq.index he),fun e => (hu e).elim⟩,
-    inputs,val,mg,?_⟩
+    inputs,mv,mg,?_⟩
   intro t ht
   have hk : t ∈ k.X := hx.symm ▸ ht
   rw [m.degree (List.mem_append_left _ (show t ∈ m.X from inputs.symm ▸ ht)),
@@ -87,7 +93,7 @@ theorem no_rewire (hd : Direct τ u (a i) j) (hi : i ∈ n.X) :
     have : t.R = n.R := rfl
     rw [this]
     rcases h.arg with rfl | rfl <;> simp [r,neq.symm,ne,ne.symm]
-  obtain ⟨m,hm,mx,mv,mg,md⟩ := h.another h.unbalanced run rfl rfl px
+  obtain ⟨m,hm,mx,mv,mg,md⟩ := h.another h.unbalanced run rfl (fun _ _ => rfl) px
   have pr : Primary σ m q (a q) p := ⟨h.inst,hm.opt,hm.basic,mx.symm ▸ hq,h.prim.real,
     by rw [Net.port,mv]; exact h.prim.same,h.prim.pivot,h.prim.odd⟩
   have hh : RepeatedAnd σ τ m a q r p b := ⟨hm,pr,(md _ hq).trans dt,mg.symm ▸

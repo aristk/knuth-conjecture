@@ -111,11 +111,12 @@ theorem pair_toll (hj : j ∈ n.X.erase q) (hk : k ∈ n.X.erase q) (ne : j ≠ 
       ((Toll σ τ 4 ∧ Same τ.Dom (n.port j) (n.port k)) ∨
        (Toll σ τ 7 ∧ Fixed τ.Dom (n.port j) ∧ Fixed τ.Dom (n.port k))) := by
   obtain ⟨e,hp⟩ := h.pair hj hk ne
+  have trail (d) := X11.Trail.one h.grant.inst (boolLinear_pair114 (a j) (a k)) hp.pivot hp.odd d
   by_cases cheap : ∃ d, bill σ (RowPair.side σ a j k e d) ≤ 4
   · obtain ⟨d,hc⟩ := cheap
     have := hp.rank d
     exact ⟨_,(h.varies_pair hp d).1,.inl ⟨Toll.of_one (hp.sub d)
-      (by unfold drop;omega) hc (by decide),hp.clash d⟩⟩
+      (by unfold drop;omega) hc (by decide) (trail d),hp.clash d⟩⟩
   obtain ⟨d,u,hu,hn,hs,_⟩ := hp.cancel
   have ht := hp.sub d
   have bound := hp.costs (fun d e => cheap ⟨d,e⟩) d
@@ -128,7 +129,8 @@ theorem pair_toll (hj : j ∈ n.X.erase q) (hk : k ∈ n.X.erase q) (ne : j ≠ 
   have := hp.rank d
   unfold cost11 at hc
   refine ⟨_,?_,.inr ⟨Toll.of_pair (sub_trans ht hr) (by unfold drop;omega)
-    (by unfold bill at *;omega),hf,((hp.clash d).symm.restrict hr.dom).fixed hf⟩⟩
+    (by unfold bill at *;omega) ((trail d).trans (.one ht.inst lin hv ho c)),
+      hf,((hp.clash d).symm.restrict hr.dom).fixed hf⟩⟩
   intro hfix
   have aff : Affine (RowPair.side σ a j k e d).Dom t := ⟨_,h.cut.linear,Same.refl _ _⟩
   rcases aff.on_half lin ht.inst hv ho hfix with e | e

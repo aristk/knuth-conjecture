@@ -121,7 +121,8 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
     ∃ H w, Chain U H o ∧ Sound D w H ∧ H.length + 1 = G.length + L.length ∧
       (∀ x i, i ∈ (q :: U) ++ ids G → w x i = v x i) ∧
       (∀ i ∈ U, (refs H o).count i = (refs G o).count i + L.count i) ∧
-      H.filter Box.conj = G.filter Box.conj := by
+      H.filter Box.conj = G.filter Box.conj ∧
+      (Live G o → q ∈ refs G o → Live H o) := by
   match L with
   | [] | [_] => simp at hw
   | a :: b :: L =>
@@ -130,11 +131,17 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
     by_cases hL : L = []
     · subst L
       refine ⟨⟨q, a, b, false⟩ :: G, v, ⟨ha, hb, hq, hc⟩, prepend_xor hs ?_, rfl,
-        fun _ _ _ => rfl, ?_, rfl⟩
+        fun _ _ _ => rfl, ?_, rfl, ?_⟩
       · exact he.trans (Same.of_eq (fun x _ => by simp [par, parityOver]))
-      intro i _
-      simp only [refs, List.count_cons, List.count_nil]
-      omega
+      · intro i _
+        simp only [refs, List.count_cons, List.count_nil]
+        omega
+      intro live mem g hg
+      apply List.mem_cons_of_mem
+      apply List.mem_cons_of_mem
+      rcases List.mem_cons.mp hg with rfl | hg
+      · exact mem
+      exact live _ hg
     obtain ⟨t, ht⟩ := fresh_bound ((q :: U) ++ ids G)
     have hn (i) (hi : i ∈ (q :: U) ++ ids G) : i ≠ t := Nat.ne_of_lt (ht i hi)
     have tq : q ≠ t := hn _ (List.mem_append_left _ List.mem_cons_self)
@@ -180,7 +187,7 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
       exact congrArg _ (par_congr (fun i hi =>
         (congrFun (keep i (List.mem_append_left _ (List.mem_cons_of_mem _ (hsub i hi)))) x).symm))
     have hw' : 2 ≤ (t :: L).length := by simp; exact List.length_pos_iff.mpr hL
-    obtain ⟨H, w, hchain, hsound, hlen, hkeep, hcount, hgate⟩ :=
+    obtain ⟨H, w, hchain, hsound, hlen, hkeep, hcount, hgate, hlive⟩ :=
       hc'.prepend_parity hs' (by simp [tq, hq]) hl' hw' he'
     have old (x i) (hi : i ∈ (q :: U) ++ ids G) : w x i = v x i := by
       refine (hkeep x i ?_).trans (congrFun (keep i hi) x)
@@ -188,7 +195,7 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
       · exact List.mem_append_left _ (emb i hi)
       exact List.mem_append_right _ hi
     refine ⟨⟨t, a, b, false⟩ :: H, w, ⟨ha, hb, tu, hchain⟩, prepend_xor hsound ?_,
-      by simp only [List.length_cons] at hlen ⊢; omega, old, ?_, hgate⟩
+      by simp only [List.length_cons] at hlen ⊢; omega, old, ?_, hgate, ?_⟩
     · apply Same.of_eq
       intro x _
       unfold wire
@@ -196,11 +203,19 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
         old x b (List.mem_append_left _ (List.mem_cons_of_mem _ hb)),
         hkeep x t (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self))]
       exact if_pos rfl
-    intro i hi
-    have ti : t ≠ i := fun e => tu (e ▸ hi)
-    have hm := hcount i (List.mem_cons_of_mem _ hi)
-    simp only [refs, List.count_cons, beq_iff_eq, if_neg ti] at hm ⊢
-    omega
+    · intro i hi
+      have ti : t ≠ i := fun e => tu (e ▸ hi)
+      have hm := hcount i (List.mem_cons_of_mem _ hi)
+      simp only [refs, List.count_cons, beq_iff_eq, if_neg ti] at hm ⊢
+      omega
+    intro live mem g hg
+    apply List.mem_cons_of_mem
+    apply List.mem_cons_of_mem
+    rcases List.mem_cons.mp hg with rfl | hg
+    · have step := hcount t List.mem_cons_self
+      have := List.count_pos_iff.mpr (List.mem_cons_self : t ∈ t :: L)
+      exact List.count_pos_iff.mp (by omega : 0 < (refs H o).count t)
+    exact hlive live mem g hg
 termination_by L.length
 decreasing_by simp
 

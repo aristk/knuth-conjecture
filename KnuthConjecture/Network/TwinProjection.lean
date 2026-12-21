@@ -103,7 +103,7 @@ theorem twin (h : InputTrace D s n m [q] f) (hr : Runs E t n)
   rw [Net.port,h.val]
   exact hr.result.trans hv
 
-theorem degree_le (h : InputTrace D s n m [q] f) (hr : Chain n.U n.G n.o) (ht : Basic n)
+theorem degree_of_width (h : InputTrace D s n m [q] f) (hr : Chain n.U n.G n.o) (hw : ∀ r ∈ n.R, (omitNames [q] r).length = 2 → r.length = 3 ∧ q ∈ r)
     (hd : ∀ g ∈ n.G, g.a ≠ g.b) (hb : bonus f n.G n.o = 0)
     (hi : i ∈ m.X) (hn : ¬Contact n q i) : m.d i ≤ n.d i := by
   have hx := hi
@@ -115,7 +115,7 @@ theorem degree_le (h : InputTrace D s n m [q] f) (hr : Chain n.U n.G n.o) (ht : 
   have hf (t) (ht' : t ∈ n.U) (he : f t = some i) : t = i := by
     rcases h.origin _ hi _ ht' he with e | ⟨r,hr,h2,hi⟩
     · exact e
-    obtain ⟨h3,hq⟩ := (single_width ht q r hr).2 h2
+    obtain ⟨h3,hq⟩ := hw r hr h2
     exact (hn (.inl ⟨_,hr,h3,hq,hi⟩)).elim
   have hk := hr.keep_primary h.action hu hf (q := q) (by
     intro t ht he
@@ -126,6 +126,11 @@ theorem degree_le (h : InputTrace D s n m [q] f) (hr : Chain n.U n.G n.o) (ht : 
   rw [m.degree (List.mem_append_left _ hi),n.degree hu,h.prog]
   exact Nat.add_le_add (h.count _ hi hf) (count_rewrite h.output
     fun t ht => hk t (hr.cover _ ht))
+
+theorem degree_le (h : InputTrace D s n m [q] f) (hr : Chain n.U n.G n.o) (ht : Basic n)
+    (hd : ∀ g ∈ n.G, g.a ≠ g.b) (hb : bonus f n.G n.o = 0)
+    (hi : i ∈ m.X) (hn : ¬Contact n q i) : m.d i ≤ n.d i := by
+  exact h.degree_of_width hr (fun r he => (single_width ht q r he).2) hd hb hi hn
 
 end InputTrace
 

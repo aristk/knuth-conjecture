@@ -25,29 +25,28 @@ theorem Below.free_zero (ih : Below Lower σ) (ht : Fit τ m) (hp : 10 ≤ phi11
   omega
 
 open RowPair
-namespace BranchRow
-
-variable (h : BranchRow σ n a q i j r p)
-include h
-
-theorem free_phase (he : ∀ b, cost11 σ (xor11 (a i) (a j)) p b = 6) :
+theorem MainCase.free_phase (h : MainCase σ n a) (left : i ∈ n.X) (right : j ∈ n.X)
+    (pivot : p ∈ σ.Fp) (odd : xor11 (a i) (a j) (σ.dir p) = true)
+    (cost : ∀ b, cost11 σ (xor11 (a i) (a j)) p b = 6)
+    (price : ∀ b, ∃ m, Fit (side σ a i j p b) m ∧ (m.price : Int) + 3 ≤ phi11 (side σ a i j p b)) :
     ∃ b, let τ := side σ a i j p b
          ∀ x, τ.Dom x → ∃ y, τ.Dom y ∧ target τ x = target τ y ∧
            n.v x i ≠ n.v y i ∧ ∀ w ∈ n.X, w ≠ i → w ≠ j → n.v x w = n.v y w := by
+  have pair : PairAt σ (xor11 (a i) (a j)) (a i) (a j) :=
+    ⟨h.read_real (List.mem_map_of_mem left),h.read_real (List.mem_map_of_mem right),fun _ _ => rfl⟩
   have nc := nonconstant h.inst (by have := h.big; omega)
-  obtain ⟨b,hm,hn,_,hc⟩ := cancelling_phase h.inst h.pivot h.pair.left h.pair.right
-    (h.pair.ne h.pivot h.odd) (h.pair.survives h.inst h.pivot h.odd) (h.pair.equal h.pivot h.odd)
+  obtain ⟨b,hm,hn,_,hc⟩ := cancelling_phase h.inst pivot pair.left pair.right
+    (pair.ne pivot odd) (pair.survives h.inst pivot odd) (pair.equal pivot odd)
   let τ := side σ a i j p b
   let P := sect145 σ (xor11 (a i) (a j)) p b
   let k := rep145 P (a i)
-  have ht := h.fit.sub (h.sub b)
-  have hp := h.big
-  have hd := h.rank b
-  have := h.price
-  have := h.branch
-  have hfee : phi11 σ - phi11 (side σ a i j p b) = 6 := he b
-  obtain ⟨_,m,_,_,_,fit,_,_,_,fee,_⟩ := h.project b (by omega)
-  obtain ⟨z,hz,hk,hf⟩ := h.lowerIH.free_zero fit (by omega) (by omega) (by omega) hm hn
+  have sub : Sub σ (side σ a i j p b) := X11.netCutSub h.fit.inst (boolLinear_pair114 _ _) pivot odd b
+  have ht := h.fit.sub sub
+  obtain ⟨m,fit,fee⟩ := price b
+  have : (side σ a i j p b).Fp.length + 1 = σ.Fp.length := cut_dim11 _ pivot b
+  have := h.big
+  have side_cost : phi11 σ - phi11 (side σ a i j p b) = 6 := cost b
+  obtain ⟨z,hz,hk,hf⟩ := h.lowerIH.free_zero fit (by omega) (by omega) fee hm hn
   refine ⟨b,?_⟩
   intro τ' x hx
   let y := xorDir x z
@@ -61,8 +60,8 @@ theorem free_phase (he : ∀ b, cost11 σ (xor11 (a i) (a j)) p b = 6) :
   · rw [Bool.eq_iff_iff,target_iff ht.inst,target_iff ht.inst]
     unfold τ at eq
     rw [eq]
-  · have hs := ((h.reads _ h.left).2.restrict (h.sub b).dom).trans
-      (same_of_col ht.inst (rep_colEq145 P (h.reads _ h.left).1).2)
+  · have hs := ((h.reads _ left).2.restrict sub.dom).trans
+      (same_of_col ht.inst (rep_colEq145 P (h.reads _ left).1).2)
     intro e
     have hh := hs.symm.agree hx hy e
     change x k = xor (x k) (z k) at hh
@@ -70,8 +69,8 @@ theorem free_phase (he : ∀ b, cost11 σ (xor11 (a i) (a j)) p b = 6) :
     simp [hk] at hh
   intro w hw ni nj
   have hu := h.reads _ hw
-  have nd : a w ≠ a i := fun e => ni (h.reads.injective h.opt nc hw h.left e)
-  have ne : a w ≠ a j := fun e => nj (h.reads.injective h.opt nc hw h.right e)
+  have nd : a w ≠ a i := fun e => ni (h.reads.injective h.opt nc hw left e)
+  have ne : a w ≠ a j := fun e => nj (h.reads.injective h.opt nc hw right e)
   have h0 : z (a w) = false := by
     by_cases hz' : zeroCol145 P.Fp P.dir (a w) = true
     · exact hz.zero_col hz'
@@ -81,38 +80,67 @@ theorem free_phase (he : ∀ b, cost11 σ (xor11 (a i) (a j)) p b = 6) :
     intro e
     rw [e] at hcol
     exact (hc _ ((mem_cls145 _ _ _).mpr ⟨hu.1,colEq_symm145 hcol⟩)).elim nd ne
-  exact (hu.2.restrict (h.sub b).dom).agree hx hy (by simp [coord,y,xorDir,h0])
+  exact (hu.2.restrict sub.dom).agree hx hy (by simp [coord,y,xorDir,h0])
+
+theorem _root_.KnuthChart.PairAt.four_at (pair : PairAt σ (xor11 i j) i j)
+    (hi : Inst37 σ) (pivot : p ∈ σ.Fp) (odd : xor11 i j (σ.dir p) = true)
+    (he : ∀ b, cost11 σ (xor11 i j) p b = 6) : FourAt σ i := by
+  obtain ⟨b,hm,hn,_,_⟩ := cancelling_phase hi pivot pair.left pair.right
+    (pair.ne pivot odd) (pair.survives hi pivot odd) (pair.equal pivot odd)
+  have cut : Sub σ (cut11 σ (xor11 i j) p (!b)) := X11.netCutSub (inst11_of_inst37 hi) (boolLinear_pair114 _ _) pivot odd (!b)
+  have hu := opposite_real hi pivot hm hn
+  let τ := cut11 σ (xor11 i j) p (!b)
+  have sub : τ.S ⊆ σ.Re := by
+    intro w hw
+    have hh := (mem_reps145 (sect145 σ _ p (!b)) w).mp hw
+    exact real_of_mem hi ((mem_nz145 _ w).mp hh.1).1
+  obtain ⟨v,hv,hnv⟩ := collision_zero hi cut.inst (cut_dim11 _ pivot (!b)) sub
+    (Int.le_of_eq (he _).symm) pair.left pair.right (pair.ne pivot odd)
+    (same_of_col cut.inst (pair.equal pivot odd))
+  have hvc := (mem_cancel_iff hi pivot).mpr ⟨hv,hnv⟩
+  obtain ⟨w,hw,eq⟩ := PairAt.of_cancel hi odd hvc (sub hv) (colEq_refl145 _ _ _)
+  have nv : v ≠ i := by
+    intro e
+    have eq' : rep145 (sect145 σ (xor11 i j) p (!b)) i = v :=
+      (congrArg _ e.symm).trans eq
+    exact hnv (Eq.mp (congrArg (fun l => l ∈ τ.Re) eq') hu)
+  have nw : w ≠ i := by
+    intro e
+    have hh := (hw.members hi pivot odd (!b)).2.1
+    have eq' : rep145 (sect145 σ (xor11 i j) p (!b)) i = v :=
+      (congrArg _ e.symm).trans (hh.trans eq)
+    exact hnv (Eq.mp (congrArg (fun l => l ∈ τ.Re) eq') hu)
+  refine ⟨j,(List.mem_erase_of_ne (pair.ne pivot odd).symm).mpr (hi.normal.realSub _ pair.right),
+    v,(List.mem_erase_of_ne nv).mpr (hi.normal.realSub _ hw.left),
+    w,(List.mem_erase_of_ne nw).mpr (hi.normal.realSub _ hw.right),?_⟩
+  intro t ht
+  rw [Bool.xor_assoc,hw.sum _ ht]
+  simp [xor11,Bool.xor_left_comm]
+
+namespace BranchRow
+
+variable (h : BranchRow σ n a q i j r p)
+include h
+
+theorem free_phase (he : ∀ b, cost11 σ (xor11 (a i) (a j)) p b = 6) :
+    ∃ b, let τ := side σ a i j p b
+         ∀ x, τ.Dom x → ∃ y, τ.Dom y ∧ target τ x = target τ y ∧
+           n.v x i ≠ n.v y i ∧ ∀ w ∈ n.X, w ≠ i → w ≠ j → n.v x w = n.v y w := by
+  apply h.toMainCase.free_phase h.left h.right h.pivot h.odd he
+  intro b
+  have := h.big
+  have := h.price
+  have := h.branch
+  have hfee : phi11 σ - phi11 (side σ a i j p b) = 6 := he b
+  obtain ⟨_,m,_,_,_,fit,_,_,_,fee,_⟩ := h.project b (by omega)
+  exact ⟨_,fit,by omega⟩
 
 theorem apart (he : ∀ b, cost11 σ (xor11 (a i) (a j)) p b = 6) :
     Apart [q,i] n.G := by
   let l := xor11 (a i) (a j)
   have no := nonconstant h.inst (by have := h.big; omega)
   have nq := h.opt.run.lin.sep h.left h.turn.aux
-  have coll : FourAt σ (a i) := by
-    obtain ⟨b,hm,hn,_,_⟩ := cancelling_phase h.inst h.pivot h.pair.left h.pair.right
-      (h.pair.ne h.pivot h.odd) (h.pair.survives h.inst h.pivot h.odd) (h.pair.equal h.pivot h.odd)
-    have hu := opposite_real h.inst h.pivot hm hn
-    let τ := side σ a i j p (!b)
-    have sub : τ.S ⊆ σ.Re := by
-      intro w hw
-      have hh := (mem_reps145 (sect145 σ _ p (!b)) w).mp hw
-      exact real_of_mem h.inst ((mem_nz145 _ w).mp hh.1).1
-    obtain ⟨v,hv,hnv⟩ := collision_zero h.inst (h.sub (!b)).inst (h.rank _) sub
-      (Int.le_of_eq (he _).symm) h.pair.left h.pair.right (h.pair.ne h.pivot h.odd)
-      (same_of_col (h.sub (!b)).inst (h.pair.equal h.pivot h.odd))
-    have hvc := (mem_cancel_iff h.inst h.pivot).mpr ⟨hv,hnv⟩
-    obtain ⟨w,hw,eq⟩ := PairAt.of_cancel h.inst h.odd hvc (sub hv) (colEq_refl145 _ _ _)
-    have nv : v ≠ a i := by rintro rfl; exact hnv (eq ▸ hu)
-    have nw : w ≠ a i := by
-      rintro rfl
-      have hh := (hw.members h.inst h.pivot h.odd (!b)).2.1
-      exact hnv ((hh.trans eq) ▸ hu)
-    refine ⟨a j,(List.mem_erase_of_ne (h.pair.ne h.pivot h.odd).symm).mpr (h.reads _ h.right).1,
-      v,(List.mem_erase_of_ne nv).mpr (h.inst.normal.realSub _ hw.left),
-      w,(List.mem_erase_of_ne nw).mpr (h.inst.normal.realSub _ hw.right),?_⟩
-    intro t ht
-    rw [Bool.xor_assoc,hw.sum _ ht]
-    simp [xor11,Bool.xor_left_comm]
+  have coll := h.pair.four_at h.inst h.pivot h.odd he
   intro g hg ha hb
   have diff := h.opt.different no _ hg
   have rd : g.reads i ∧ g.reads q := by

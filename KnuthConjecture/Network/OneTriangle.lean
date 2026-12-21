@@ -136,21 +136,21 @@ structure Unfolded (σ : State145) (n : Net) (a : Nat → Nat) (G : Program) (v 
   degree : ∀ i ∈ n.X, (refs G o).count i = n.d i
   original : ∀ g ∈ G, g.conj = true → g ∈ n.G
 
-theorem Equality.unfolded (h : Equality σ n a) (he : n.surplus ≤ 3) :
+theorem Reads.unfolded (h : Reads σ n a) (opt : Opt σ.Dom (target σ) (Input σ) n)
+    (basic : Basic n) (ht : ¬Fixed σ.Dom (target σ)) (he : n.surplus ≤ 3) :
     ∃ G v o, Unfolded σ n a G v o := by
-  have ht := nonconstant h.inst (by have := h.large; omega)
-  obtain ⟨m,hm,hx,hy,hr,hp,hv,hd,hg⟩ := h.opt.run.expose_and h.basic.normal
-    (h.opt.no_pair ht h.basic.normal) (by
-      have := h.opt.run.beta h.basic; unfold Net.surplus at he; omega)
+  obtain ⟨m,hm,hx,hy,hr,hp,hv,hd,hg⟩ := opt.run.expose_and basic.normal
+    (opt.no_pair ht basic.normal) (by
+      have := opt.run.beta basic; unfold Net.surplus at he; omega)
   have ho : Opt σ.Dom (target σ) (Input σ) m := by
-    refine ⟨hm,⟨?_⟩,fun t ht hs => Nat.le_trans (Nat.le_of_eq hp) (h.opt.low t ht hs)⟩
+    refine ⟨hm,⟨?_⟩,fun t ht hs => Nat.le_trans (Nat.le_of_eq hp) (opt.low t ht hs)⟩
     intro i hi
     rw [hx] at hi
     change ∃ t, Input σ t ∧ Same σ.Dom (m.port i) t
     rw [hv i hi]
-    exact h.opt.src.input i hi
+    exact opt.src.input i hi
   have hc : Chain n.X m.G m.o := by simpa [Net.U,hx,hy] using hm.chain
-  refine ⟨m.G,m.v,m.o,⟨hc,hm.sound,hm.result,ho.live,?_,h.opt.run.lin.inputs,ho.different ht⟩,
+  refine ⟨m.G,m.v,m.o,⟨hc,hm.sound,hm.result,ho.live,?_,opt.run.lin.inputs,ho.different ht⟩,
     ?_,?_,?_,fun _ e hc => (hg.mem hc).mp e⟩
   · intro i hi
     have hu := ho.used i (hx.symm ▸ hi)
@@ -159,10 +159,14 @@ theorem Equality.unfolded (h : Equality σ n a) (he : n.surplus ≤ 3) :
   · intro i hi
     change Same σ.Dom (m.port i) _
     rw [hv _ hi]
-    exact (h.reads _ hi).2
+    exact (h _ hi).2
   intro i hi
   rw [← hd i hi,m.degree (List.mem_append_left _ (hx.symm ▸ hi)),hr]
   simp
+
+theorem Equality.unfolded (h : Equality σ n a) (he : n.surplus ≤ 3) :
+    ∃ G v o, Unfolded σ n a G v o :=
+  h.reads.unfolded h.opt h.basic (nonconstant h.inst (by have := h.large; omega)) he
 
 structure Mounted (σ : State145) (n : Net) (a : Nat → Nat) (u i j : Nat) : Prop where
   left : i ∈ n.X
@@ -177,8 +181,9 @@ theorem Mounted.hit (h : Mounted σ n a u i j) : HitTriangle σ n a := by
   obtain ⟨g,hg,hc,hi,hj⟩ := h.shared
   exact ⟨i,h.left,j,h.right,u,h.direct,h.unread,⟨g,hg,hc,hi⟩,⟨g,hg,hc,hj⟩⟩
 
-theorem Unfolded.and_pair {G : Program} {v : Values} {o : Nat}
-    (r : Unfolded σ n a G v o) (h : Equality σ n a) (hd : n.X.length = σ.Fp.length)
+theorem Unfolded.and_pair_of_span {G : Program} {v : Values} {o : Nat}
+    (r : Unfolded σ n a G v o) (inst : Inst37 σ) (reads : Reads σ n a)
+    (span : Spans σ n a) (hd : n.X.length = σ.Fp.length)
     (hk : σ.Re.length + 3 ≤ 2 * σ.Fp.length) (hl : 3 ≤ n.X.length)
     (hi : i ∈ n.X) (hj : j ∈ n.X) (hp : Siblings G o i j) :
     ∃ g ∈ n.G, g.conj = true ∧ g.reads i ∧ g.reads j := by
@@ -189,7 +194,7 @@ theorem Unfolded.and_pair {G : Program} {v : Values} {o : Nat}
   intro hc
   obtain ⟨k,hm,ki,kj⟩ := third_name r.active.nd hl i j
   let w (t) := decide (t = i ∨ t = j)
-  apply h.span.rigid h.inst h.reads hd hk (w := w) _ hm hi (by simp [w,ki,kj]) (by simp [w])
+  apply span.rigid inst reads hd hk (w := w) _ hm hi (by simp [w,ki,kj]) (by simp [w])
   intro x hx y hy hdif
   have ch (t) (ht : t ∈ n.X) : xor (v x t) (v y t) = w t :=
     ((r.value _ ht).diff hx hy).trans (hdif _ ht)
@@ -209,6 +214,13 @@ theorem Unfolded.and_pair {G : Program} {v : Values} {o : Nat}
     rw [xor_exchange, ch _ hi,ch _ hj]
     simp [w]
   exact of_decide_eq_true ((ch t ht).symm.trans (bne_iff_ne.mpr hne))
+
+theorem Unfolded.and_pair {G : Program} {v : Values} {o : Nat}
+    (r : Unfolded σ n a G v o) (h : Equality σ n a) (hd : n.X.length = σ.Fp.length)
+    (hk : σ.Re.length + 3 ≤ 2 * σ.Fp.length) (hl : 3 ≤ n.X.length)
+    (hi : i ∈ n.X) (hj : j ∈ n.X) (hp : Siblings G o i j) :
+    ∃ g ∈ n.G, g.conj = true ∧ g.reads i ∧ g.reads j :=
+  r.and_pair_of_span h.inst h.reads h.span hd hk hl hi hj hp
 
 #print axioms Unfolded.and_pair
 

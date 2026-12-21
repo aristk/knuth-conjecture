@@ -54,7 +54,7 @@ theorem PairRow.expose (h : PairRow n q i) (hr : Runs D s n) (hb : Basic n)
   obtain ⟨r,hmem,len,qr,ir⟩ := h
   let S := n.R.erase r
   have hp : n.R.Perm (r :: S) := List.perm_cons_erase hmem
-  obtain ⟨w,hw,wr,run,cnt,perm⟩ := hr.promote hb hi hd hp ir
+  obtain ⟨w,hw,wr,run,cnt,perm⟩ := hr.promote hb.normal.distinct hi hd hp ir
   let m := {n with X := w :: n.X.erase i,Y := n.Y.erase w,R := S}
   change Runs D s m at run
   change n.d w = m.d w + 1 at cnt

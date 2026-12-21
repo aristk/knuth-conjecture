@@ -16,13 +16,13 @@ open KnuthMatrix
 variable {n : Net} {D : Domain} {s : Sig} {q : Nat}
 
 /-- Eliminate a row at its private primary and put a pivot among the inputs. -/
-theorem Runs.promote (h : Runs D s n) (hb : Basic n) (hq : q ∈ n.X) (hd : n.d q = 1)
+theorem Runs.promote (h : Runs D s n) (hb : ∀ r ∈ n.R, r.Nodup) (hq : q ∈ n.X) (hd : n.d q = 1)
     {r : Row} {S : Rows} (hp : n.R.Perm (r :: S)) (hr : q ∈ r) :
     ∃ b ∈ n.Y, b ∈ r ∧
       let m := {n with X := b :: n.X.erase q, Y := n.Y.erase b, R := S}
       Runs D s m ∧ n.d b = m.d b + 1 ∧ n.U.Perm (q :: m.U) := by
   rw [n.degree (List.mem_append_left _ hq),hp.flatten.count_eq,List.flatten_cons,
-    List.count_append,count_once (hb.normal.distinct _ (hp.mem_iff.mpr List.mem_cons_self)) hr] at hd
+    List.count_append,count_once (hb _ (hp.mem_iff.mpr List.mem_cons_self)) hr] at hd
   have hnr : q ∉ refs n.G n.o := List.count_eq_zero.mp (by omega)
   have hqs : q ∉ S.flatten := List.count_eq_zero.mp (by omega)
   have hmem := hp.mem_iff.mpr List.mem_cons_self
@@ -48,11 +48,43 @@ theorem Runs.promote (h : Runs D s n) (hb : Basic n) (hq : q ∈ n.X) (hd : n.d 
   have bX : b ∈ m.X := List.mem_cons_self
   have degree : n.d b = m.d b + 1 := by
     rw [n.degree (List.mem_append_right _ hb'),m.degree (List.mem_append_left _ bX),
-      hp.flatten.count_eq,List.flatten_cons,List.count_append,count_once (hb.normal.distinct _ hmem) hbr]
+      hp.flatten.count_eq,List.flatten_cons,List.count_append,count_once (hb _ hmem) hbr]
     change 1 + S.flatten.count b + (refs n.G n.o).count b =
       S.flatten.count b + (refs n.G n.o).count b + 1
     omega
   exact ⟨b,hb',hbr,run,degree,perm⟩
+
+theorem FreeAt.pivot {i b : Nat} {m : Net} {r : Row}
+    (hf : FreeAt D s n.v (n.X.erase i) i) (h : Runs D s n)
+    (hr : r ∈ n.R) (ir : i ∈ r) (hn : r.Nodup) (run : Runs D s m)
+    (perm : n.U.Perm (i :: m.U)) (hm : m.X = b :: n.X.erase i) (hv : m.v = n.v) :
+    FreeAt D s n.v (n.X.erase i) b := by
+  intro x hx
+  obtain ⟨y,hy,he,ht,hne⟩ := hf x hx
+  refine ⟨y,hy,he,ht,?_⟩
+  intro eq
+  have same : ∀ j ∈ m.U, n.v x j = n.v y j := by
+    rw [← hv]
+    apply run.lin.unique
+    · intro j hj
+      rw [hm] at hj
+      rw [hv]
+      rcases List.mem_cons.mp hj with rfl | hj
+      · exact eq
+      exact ht _ hj
+    exact fun _ e => (run.holds _ e).eq hx hy
+  have hrest : parityOver (r.erase i) (n.v x) = parityOver (r.erase i) (n.v y) := by
+    apply par_congr
+    intro j hj
+    obtain ⟨hn,hj'⟩ := (hn).mem_erase_iff.mp hj
+    exact same _ ((List.mem_cons.mp (perm.mem_iff.mp (h.lin.rows _
+      (List.mem_flatten.mpr ⟨_,hr,hj'⟩)))).resolve_left hn)
+  have hh : parityOver r (n.v x) = parityOver r (n.v y) := (h.holds r hr).eq hx hy
+  rw [par_perm (List.perm_cons_erase ir),par_perm (List.perm_cons_erase ir)] at hh
+  change xor (n.v x i) (parityOver (r.erase i) (n.v x)) =
+    xor (n.v y i) (parityOver (r.erase i) (n.v y)) at hh
+  rw [hrest] at hh
+  exact hne (Bool.xor_left_inj.mp hh)
 
 theorem Runs.free_column (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
     (hq : q ∈ n.X) (hd : n.d q = 1) (hr : q ∈ n.R.flatten)
@@ -63,38 +95,15 @@ theorem Runs.free_column (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
   obtain ⟨r,S,a,hp,ha,hqa,_⟩ := places_one (q := q) (R := n.R) (by omega)
   have hmem := hp.mem_iff.mpr List.mem_cons_self
   have sub (b) (he : b ∈ S) := hp.mem_iff.mpr (List.mem_cons_of_mem _ he)
-  obtain ⟨b,hb',hbr,run,degree,perm⟩ := h.promote hb hq hd hp (ha.mem_iff.mpr List.mem_cons_self)
+  obtain ⟨b,hb',hbr,run,degree,perm⟩ := h.promote hb.normal.distinct hq hd hp (ha.mem_iff.mpr List.mem_cons_self)
   let X := n.X.erase q
   let m := {n with X := b :: X,Y := n.Y.erase b,R := S}
   change Runs D s m at run
   change n.d b = m.d b + 1 at degree
-  have hu (i) (hi : i ∈ n.U) (he : i ≠ q) : i ∈ m.U :=
-    (List.mem_cons.mp (perm.mem_iff.mp hi)).resolve_left he
   have free : FreeAt D s m.v (m.X.erase b) b := by
-    intro x hx
-    obtain ⟨y,hy,he,ht,hne'⟩ := hf x hx
-    refine ⟨y,hy,he,by simpa [m,X] using ht,?_⟩
-    intro eq
-    have same : ∀ i ∈ m.U, n.v x i = n.v y i := by
-      apply run.lin.unique
-      · intro i hi
-        rcases List.mem_cons.mp hi with rfl | hi
-        · exact eq
-        exact ht _ hi
-      intro u he
-      exact (run.holds u he).eq hx hy
-    have hrest : parityOver a (n.v x) = parityOver a (n.v y) := by
-      apply par_congr
-      intro i hi
-      apply same
-      apply hu i _ (fun he => hqa (he ▸ hi))
-      exact h.lin.rows _ (List.mem_flatten.mpr
-        ⟨r,hmem,ha.mem_iff.mpr (List.mem_cons_of_mem _ hi)⟩)
-    have hh : parityOver r (n.v x) = parityOver r (n.v y) := (h.holds r hmem).eq hx hy
-    rw [par_perm ha,par_perm ha] at hh
-    change xor (n.v x q) (parityOver a (n.v x)) = xor (n.v y q) (parityOver a (n.v y)) at hh
-    rw [hrest] at hh
-    exact hne' (Bool.xor_left_inj.mp hh)
+    have := hf.pivot h hmem (ha.mem_iff.mpr List.mem_cons_self) (hb.normal.distinct _ hmem) run perm
+      (b := b) rfl rfl
+    simpa [m,X] using this
   have bX : b ∈ m.X := List.mem_cons_self
   have drop : Drops D s m b 2 := by
     by_cases hm : b ∈ m.R.flatten

@@ -93,7 +93,7 @@ private theorem Motion.sum (h : Motion σ l i j z) (hi : Inst37 σ)
 
 /-- Two different residues cannot both be indifferent to the
     same nonzero increment. -/
-private theorem Motion.test (h : Motion σ l i j z) (hi : Inst37 σ)
+theorem Motion.test (h : Motion σ l i j z) (hi : Inst37 σ)
     (ha : i ∈ σ.Re) (hb : j ∈ σ.Re) (hne : i ≠ j) (he : signBit σ x i = signBit σ x j)
     (ht : target σ x = target σ (xorDir x z)) :
     total σ x % 3 = (-signZ (signBit σ x i)) % 3 := by
@@ -102,6 +102,16 @@ private theorem Motion.test (h : Motion σ l i j z) (hi : Inst37 σ)
       ((Bool.eq_iff_iff.mp ht).trans (target_iff (inst11_of_inst37 hi) _))
   rw [h.sum hi ha hb hne he] at hh
   cases e : signBit σ x i <;> simp [e,signZ] at hh ⊢ <;> omega
+
+theorem Motion.reject (h : Motion σ l i j z) (hi : Inst37 σ)
+    (ha : i ∈ σ.Re) (hb : j ∈ σ.Re) (hne : i ≠ j) (he : signBit σ x i = signBit σ x j)
+    (ht : target σ x = true) : target σ (xorDir x z) = false := by
+  apply Bool.eq_false_iff.mpr
+  intro hn
+  have hh := h.test hi ha hb hne he (ht.trans hn.symm)
+  unfold total at hh
+  rw [(target_iff (inst11_of_inst37 hi) x).mp ht] at hh
+  cases h' : signBit σ x i <;> simp [h',signZ] at hh
 
 /-- The two triples have no common real name. -/
 def Apart (u i j v r s : Nat) := ∀ a ∈ [u,i,j], ∀ b ∈ [v,r,s], a ≠ b

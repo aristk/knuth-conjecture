@@ -39,7 +39,7 @@ variable {q u v k d : Nat} {R : List Nat}
 
 /-- If five inputs are used the dependent coordinate must be the
     omitted one. With six inputs it is an additional column. -/
-private theorem columns (hi : Inst37 σ) (hm : σ.Re.length = 6)
+theorem columns (hi : Inst37 σ) (hm : σ.Re.length = 6)
     (hp : σ.Re.Perm (q :: u :: v :: R))
     (ha : Reads σ n a) (hn : (n.X.map a).Nodup) (hl : 5 ≤ n.X.length)
     (hu : n.X.length = 5 → q ∉ n.X.map a) :

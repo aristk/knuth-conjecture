@@ -47,36 +47,40 @@ theorem Runs.early_xor {D : Domain} {s : Sig} (h : Runs D s n) (hg : g ∈ n.G)
     (ha : g.a ∈ n.U) (hb : g.b ∈ n.U) (he : g.conj = false) :
     ∃ m, Runs D s m ∧ m.X = n.X ∧ m.v = n.v ∧ m.price = n.price ∧
       m.G.length + 1 = n.G.length ∧ m.G.filter Box.conj = n.G.filter Box.conj ∧
-      ∀ i ∈ n.X, m.d i = n.d i := by
+      m.Y = g.dst :: n.Y ∧ ∀ i ∈ n.U, m.d i = n.d i := by
   obtain ⟨H,hp,hc,hf⟩ := h.chain.early hg ha hb
   let k := {n with G := g :: H}
   have run : Runs D s k := ⟨h.lin.program_ports _ _,h.holds,h.wide,hc,
     fun _ e => h.sound _ (hp.mem_iff.mpr e),h.result⟩
-  obtain ⟨m,hm,hx,hv,hl,_,hG,_,hd⟩ := run.pull_xor rfl he
-  refine ⟨m,hm,hx,hv,hl.trans ?_,by rw [hG,hp.length_eq]; rfl,by rw [hG,hf he],?_⟩
+  obtain ⟨m,hm,hx,hv,hl,_,hG,_,hy,hd⟩ := run.pull_xor rfl he
+  refine ⟨m,hm,hx,hv,hl.trans ?_,by rw [hG,hp.length_eq]; rfl,by rw [hG,hf he],hy,?_⟩
   · simp [k,Net.price,Net.gates,hp.length_eq]
-  intro i hi
-  have hu : i ∈ n.U := List.mem_append_left _ hi
-  rw [hd i hi,n.degree hu,k.degree hu]
+  intro i hu
+  rw [hd i hu,n.degree hu,k.degree hu]
   exact congrArg (n.R.flatten.count i + ·) ((refs_perm hp n.o).count_eq i).symm
 
-theorem MainCase.pack (h : MainCase σ n a) :
+theorem MainCase.pack_keep (h : MainCase σ n a) :
     ∃ t, MainCase σ t a ∧ Packed t ∧ t.X = n.X ∧
-      (∀ i ∈ n.X, t.d i = n.d i) ∧ SameAnd n t := by
-  obtain ⟨m,⟨hm,mx,md,ma⟩,hl⟩ := minimize
-    (fun t => MainCase σ t a ∧ t.X = n.X ∧ (∀ i ∈ n.X, t.d i = n.d i) ∧ SameAnd n t)
-    (fun t => t.G.length) n ⟨h,rfl,fun _ _ => rfl,⟨rfl,fun _ _ _ => ⟨rfl,rfl⟩⟩⟩
-  refine ⟨m,hm,?_,mx,md,ma⟩
+      (∀ i ∈ n.X, t.d i = n.d i) ∧ SameAnd n t ∧ t.v = n.v ∧
+      ∀ i ∈ n.Y, 3 ≤ n.d i → i ∈ t.Y ∧ t.d i = n.d i := by
+  obtain ⟨m,⟨hm,mx,md,ma,mv,my⟩,hl⟩ := minimize
+    (fun t => MainCase σ t a ∧ t.X = n.X ∧ (∀ i ∈ n.X, t.d i = n.d i) ∧ SameAnd n t ∧
+      t.v = n.v ∧ ∀ i ∈ n.Y, 3 ≤ n.d i → i ∈ t.Y ∧ t.d i = n.d i)
+    (fun t => t.G.length) n ⟨h,rfl,fun _ _ => rfl,⟨rfl,fun _ _ _ => ⟨rfl,rfl⟩⟩,rfl,
+      fun _ e _ => ⟨e,rfl⟩⟩
+  refine ⟨m,hm,?_,mx,md,ma,mv,my⟩
   intro g hg ha hb
   apply Classical.byContradiction
   intro hn
   have he := Bool.eq_false_iff.mpr hn
-  obtain ⟨k,run,hx,hv,hp,hg',hands,hd⟩ := hm.fit.run.early_xor hg ha hb he
+  obtain ⟨k,run,hx,hv,hp,hg',hands,hy,hd⟩ := hm.fit.run.early_xor hg ha hb he
   have src := hm.opt.src.inherit hv (fun _ e => hx ▸ e)
   have ho : Opt σ.Dom (target σ) (Input σ) k :=
     ⟨run,src,fun t ht hs => hp.symm ▸ hm.opt.low t ht hs⟩
-  obtain ⟨t,ht,bt,pt,xt,vt,gt,ot,_,ct⟩ := ho.tidy_with
+  obtain ⟨t,ht,bt,pt,vt,_,gl⟩ := ho.tidy_track
     (nonconstant hm.inst (by have := hm.big; omega)) run.holds
+  have xt := gl.inputs
+  have gt := gl.gates
   have val := vt.trans hv
   have inputs := xt.trans hx
   have read : Reads σ t a := by
@@ -88,19 +92,28 @@ theorem MainCase.pack (h : MainCase σ n a) :
     simp [Net.port,val]
   have eq : Equality σ t a := ⟨hm.inst,hm.large,by rw [pt,hp,hm.price],ht,bt,read,hm.lowerIH,hm.rankIH⟩
   have degree (i) (hi : i ∈ t.X) : t.d i = m.d i := by
-    have hi' : i ∈ k.X := xt ▸ hi
-    rw [← hd _ (inputs ▸ hi),k.degree (List.mem_append_left _ hi'),
-      t.degree (List.mem_append_left _ hi),ct i hi',gt,ot]
+    exact (gl.degree (List.mem_append_left _ hi)).trans (hd _ (List.mem_append_left _ (inputs ▸ hi)))
   have case' : MainCase σ t a := by
     refine ⟨eq,hm.below,hm.big,hm.index,hm.free,fun sy => hm.asymmetric
       (sy.transfer hm.fit.run ht.run hm.reads read hand),?_⟩
     intro bal r hr hc i hi hri
     obtain ⟨di,alone⟩ := hm.ports bal r ((hand.mem hc).mp hr) hc i (inputs ▸ hi) hri
     exact ⟨(degree _ hi).trans di,fun j hj => alone j (inputs ▸ hj)⟩
+  have keep (i) (hi : i ∈ n.Y) (hb : 3 ≤ n.d i) : i ∈ t.Y ∧ t.d i = n.d i := by
+    obtain ⟨hm',ed⟩ := my _ hi hb
+    have dk := (hd _ (List.mem_append_right _ hm')).trans ed
+    have ht' := gl.keep i (by rw [hy];exact List.mem_cons_of_mem _ hm') (dk.symm ▸ hb)
+    exact ⟨ht',(gl.degree (List.mem_append_right _ ht')).trans dk⟩
   have := hl t ⟨case',inputs.trans mx,fun i hi =>
-    (degree i ((inputs.trans mx).symm ▸ hi)).trans (md i hi),ma.trans hand⟩
+    (degree i ((inputs.trans mx).symm ▸ hi)).trans (md i hi),ma.trans hand,val.trans mv,keep⟩
   rw [gt] at this
   omega
+
+theorem MainCase.pack (h : MainCase σ n a) :
+    ∃ t, MainCase σ t a ∧ Packed t ∧ t.X = n.X ∧
+      (∀ i ∈ n.X, t.d i = n.d i) ∧ SameAnd n t := by
+  obtain ⟨t,ht,hp,hx,hd,ha,_⟩ := h.pack_keep
+  exact ⟨t,ht,hp,hx,hd,ha⟩
 
 #print axioms MainCase.pack
 

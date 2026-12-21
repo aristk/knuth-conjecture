@@ -54,11 +54,47 @@ theorem Opt.distinct_rows (h : Opt D s A n) (ho : ¬Fixed D s) (a) (ha : a ∈ n
   unfold Net.linearCost at hc
   omega
 
+/-- Gluing through degree-two columns preserves counts on the remaining
+    names. A new row is always wider than a ternary equation. -/
+structure RowGlue (n m : Net) : Prop where
+  inputs : m.X = n.X
+  gates : m.G = n.G
+  out : m.o = n.o
+  subset : m.Y ⊆ n.Y
+  count : ∀ j ∈ m.U, m.R.flatten.count j = n.R.flatten.count j
+  keep : ∀ j ∈ n.Y, 3 ≤ n.d j → j ∈ m.Y
+  retained : ∀ r ∈ n.R, r ⊆ m.U → r ∈ m.R
+  short : ∀ r ∈ m.R, r.length = 3 → r ∈ n.R
+
+namespace RowGlue
+
+variable {m t : Net}
+
+theorem refl (n : Net) : RowGlue n n :=
+  ⟨rfl,rfl,rfl,fun _ e => e,fun _ _ => rfl,fun _ e _ => e,fun _ e _ => e,fun _ e _ => e⟩
+
+theorem sub (h : RowGlue n m) : m.U ⊆ n.U := by
+  rw [Net.U,Net.U,h.inputs]
+  exact fun _ e => List.mem_append.mpr ((List.mem_append.mp e).imp id (fun e => h.subset e))
+
+theorem degree (h : RowGlue n m) (hj : q ∈ m.U) : m.d q = n.d q := by
+  rw [m.degree hj,n.degree (h.sub hj),h.count _ hj,h.gates,h.out]
+
+theorem trans (h : RowGlue n m) (ht : RowGlue m t) : RowGlue n t :=
+  ⟨ht.inputs.trans h.inputs,ht.gates.trans h.gates,ht.out.trans h.out,fun _ e => h.subset (ht.subset e),
+    fun _ e => (ht.count _ e).trans (h.count _ (ht.sub e)),
+    fun j e d => ht.keep _ (h.keep _ e d) (by
+      rw [h.degree (List.mem_append_right _ (h.keep _ e d))];exact d),
+    fun r e sub => ht.retained _ (h.retained r e (fun _ h' => ht.sub (sub h'))) sub,
+    fun _ e l => h.short _ (ht.short _ e l) l⟩
+
+end RowGlue
+
 private theorem Opt.basic_of_program (h : Opt D s A n) (ho : ¬Fixed D s)
     {E : Domain} (he : Holds E n.v n.R)
     (hl : ∀ t : Net, Runs D s t → t.X = n.X → t.v = n.v → t.price ≤ n.price →
       t.G = n.G → t.o = n.o → Holds E t.v t.R →
-      (∀ j ∈ n.X, t.R.flatten.count j = n.R.flatten.count j) → n.R.length ≤ t.R.length) : Basic n := by
+      RowGlue n t → n.R.length ≤ t.R.length) : Basic n := by
   refine ⟨⟨h.distinct_rows ho,h.run.wide,h.paid,?_⟩,h.used,h.live⟩
   intro i hi hi2
   apply Nat.le_of_not_gt
@@ -69,53 +105,86 @@ private theorem Opt.basic_of_program (h : Opt D s A n) (ho : ¬Fixed D s)
   have ht := ((hu.perm (List.Perm.swap _ _ _)).row f).perm (List.Perm.swap _ _ _)
   have hn := (ht.lin.glue hi ha hb hr (List.count_eq_zero.mp (by omega))).1
   let t := {n with Y := n.Y.erase i, R := (a ++ b) :: S}
-  have hw (u) (hm : u ∈ r :: s' :: S) := h.run.wide u (hp.mem_iff.mpr hm)
+  have wide (u) (hm : u ∈ r :: s' :: S) := h.run.wide u (hp.mem_iff.mpr hm)
   have run : Runs D s t := by
     refine ⟨hn.program_ports _ _, ht.holds.glue, ?_,
       h.run.chain.narrow (List.erase_sublist.append_left _) hn.ports,h.run.sound,h.run.result⟩
     intro u hm
     rcases List.mem_cons.mp hm with rfl | hm
-    · have h1 := hw r (by simp)
-      have h2 := hw s' (by simp)
+    · have h1 := wide r (by simp)
+      have h2 := wide s' (by simp)
       rw [e.length_eq,List.length_cons] at h1
       rw [f.length_eq,List.length_cons] at h2
       rw [List.length_append]
       omega
-    exact hw u (by simp [hm])
+    exact wide u (by simp [hm])
   have htprice : t.price ≤ n.price := by
     simp only [t,Net.price,Net.gates,hp.flatten.length_eq,hp.length_eq,List.flatten_cons,
       List.length_append,List.length_cons,e.length_eq,f.length_eq]
     omega
   have hw := ((Simplifies.refl h.run.lin he).perm hp).row e
   have hh := ((hw.perm (List.Perm.swap _ _ _)).row f).perm (List.Perm.swap _ _ _)
-  have hc (j) (hj : j ∈ n.X) : t.R.flatten.count j = n.R.flatten.count j := by
-    have ne : j ≠ i := fun e => h.run.lin.out hi (e ▸ hj)
+  have gone : i ∉ t.U := by
+    intro mem
+    rcases List.mem_append.mp mem with x | y
+    · exact h.run.lin.out hi x
+    exact (h.run.lin.square.cols.mem_erase_iff.mp y).1 rfl
+  have hc (j) (hj : j ∈ t.U) : t.R.flatten.count j = n.R.flatten.count j := by
+    have ne : j ≠ i := fun e => gone (e ▸ hj)
     rw [hp.flatten.count_eq]
     simp only [t,List.flatten_cons,List.count_append,e.count_eq,f.count_eq,List.count_cons,
       beq_eq_false_iff_ne.mpr (Ne.symm ne),Bool.false_eq_true,if_false]
     omega
-  have := hl t run rfl rfl htprice rfl rfl hh.holds.glue hc
+  have glue : RowGlue n t := by
+    refine ⟨rfl,rfl,rfl,fun _ e => List.mem_of_mem_erase e,hc,?_,?_,?_⟩
+    · intro j hj d
+      have ne : j ≠ i := by
+        intro e
+        rw [e,Net.d,Net.L,List.count_append] at d
+        omega
+      exact (List.mem_erase_of_ne ne).mpr hj
+    · intro u hu sub
+      rcases List.mem_cons.mp (hp.mem_iff.mp hu) with rfl | hu
+      · exact (gone (sub (e.mem_iff.mpr List.mem_cons_self))).elim
+      rcases List.mem_cons.mp hu with rfl | hu
+      · exact (gone (sub (f.mem_iff.mpr List.mem_cons_self))).elim
+      exact List.mem_cons_of_mem _ hu
+    intro u hu len
+    rcases List.mem_cons.mp hu with rfl | hu
+    · have h1 := wide r (by simp)
+      have h2 := wide s' (by simp)
+      rw [e.length_eq,List.length_cons] at h1
+      rw [f.length_eq,List.length_cons] at h2
+      rw [List.length_append] at len
+      omega
+    exact hp.mem_iff.mpr (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hu))
+  have := hl t run rfl rfl htprice rfl rfl hh.holds.glue glue
   simp [hp.length_eq,t] at this
   omega
 
 /-- Only glue auxiliary columns with two internal occurrences and no ports.
     The actual primary operands of the AND gates stay in place. -/
+theorem Opt.tidy_track (h : Opt D s A n) (ho : ¬Fixed D s) {E : Domain}
+    (he : Holds E n.v n.R) :
+    ∃ t, Opt D s A t ∧ Basic t ∧ t.price = n.price ∧ t.v = n.v ∧
+      Holds E t.v t.R ∧ RowGlue n t := by
+  let P (t : Net) := Runs D s t ∧ t.v = n.v ∧ t.price ≤ n.price ∧ Holds E t.v t.R ∧ RowGlue n t
+  obtain ⟨m,⟨hr,hw,hp,ha,hc⟩,hl⟩ :=
+    minimize P (fun t => t.R.length) n ⟨h.run,rfl,Nat.le_refl _,he,.refl _⟩
+  have hs := h.src.inherit hw fun _ e => hc.inputs ▸ e
+  have hv := Nat.le_antisymm hp (h.low m hr hs)
+  have hm : Opt D s A m := ⟨hr,hs,fun t ht ha => hv.symm ▸ h.low t ht ha⟩
+  exact ⟨m,hm,hm.basic_of_program ho ha (fun t ht _ hw' hp' _ _ ha' hc' =>
+    hl t ⟨ht,hw'.trans hw,Nat.le_trans hp' hp,ha',hc.trans hc'⟩),hv,hw,ha,hc⟩
+
 theorem Opt.tidy_with (h : Opt D s A n) (ho : ¬Fixed D s) {E : Domain}
     (he : Holds E n.v n.R) :
     ∃ t, Opt D s A t ∧ Basic t ∧ t.price = n.price ∧ t.X = n.X ∧ t.v = n.v ∧
       t.G = n.G ∧ t.o = n.o ∧ Holds E t.v t.R ∧
       ∀ j ∈ n.X, t.R.flatten.count j = n.R.flatten.count j := by
-  let P (t : Net) := Runs D s t ∧ t.X = n.X ∧ t.v = n.v ∧ t.price ≤ n.price ∧
-    t.G = n.G ∧ t.o = n.o ∧ Holds E t.v t.R ∧
-    ∀ j ∈ n.X, t.R.flatten.count j = n.R.flatten.count j
-  obtain ⟨m,⟨hr,hx,hw,hp,hg,he,ha,hc⟩,hl⟩ :=
-    minimize P (fun t => t.R.length) n ⟨h.run,rfl,rfl,Nat.le_refl _,rfl,rfl,he,fun _ _ => rfl⟩
-  have hs := h.src.inherit hw fun _ e => hx ▸ e
-  have hv := Nat.le_antisymm hp (h.low m hr hs)
-  have hm : Opt D s A m := ⟨hr,hs,fun t ht ha => hv.symm ▸ h.low t ht ha⟩
-  exact ⟨m,hm,hm.basic_of_program ho ha (fun t ht hx' hw' hp' hg' he' ha' hc' =>
-    hl t ⟨ht,hx'.trans hx,hw'.trans hw,Nat.le_trans hp' hp,hg'.trans hg,he'.trans he,
-      ha',fun j hj => (hc' j (hx.symm ▸ hj)).trans (hc _ hj)⟩),hv,hx,hw,hg,he,ha,hc⟩
+  obtain ⟨t,ht,hb,hp,hv,hh,gl⟩ := h.tidy_track ho he
+  exact ⟨_,ht,hb,hp,gl.inputs,hv,gl.gates,gl.out,hh,
+    fun j hj => gl.count j (List.mem_append_left _ (gl.inputs.symm ▸ hj))⟩
 
 theorem Opt.tidy (h : Opt D s A n) (ho : ¬Fixed D s) :
     ∃ t, Opt D s A t ∧ Basic t ∧ t.price = n.price ∧ t.X = n.X ∧ t.v = n.v ∧

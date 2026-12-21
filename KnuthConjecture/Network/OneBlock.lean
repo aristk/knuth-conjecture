@@ -11,9 +11,7 @@ open KnuthMatrix
 variable {U M : List Nat} {G : Program} {o q i r : Nat} {g b : Box} {f : Wiring}
   {n m : Net} {D : Domain} {A : Sig → Prop} {s : Sig}
 
-/-- The only new marks are the specified single blocks, provided
-    a pair of marks never meets. -/
-theorem Chain.marks_in (h : Chain U G o) (ha : Action f G) (hp : Apart M G)
+theorem Chain.closed_marks (h : Chain U G o) (ha : Action f G) (hp : ∀ t ∈ G, t.a ∈ M → t.b ∈ M → t.dst ∈ M)
     (hu : ∀ i ∈ U, f i = none → i ∈ M)
     (hb : ∀ g ∈ G, blocked f g = true → g.dst ∈ M) :
     ∀ i ∈ U ++ ids G, f i = none → i ∈ M := by
@@ -23,7 +21,7 @@ theorem Chain.marks_in (h : Chain U G o) (ha : Action f G) (hp : Apart M G)
     have head : f g.dst = none → g.dst ∈ M := by
       intro hd
       cases h1 : f g.a <;> cases h2 : f g.b
-      · exact (hp _ List.mem_cons_self (hu _ h.1 h1) (hu _ h.2.1 h2)).elim
+      · exact (hp _ List.mem_cons_self (hu _ h.1 h1) (hu _ h.2.1 h2))
       · exact hb _ List.mem_cons_self (by simp [blocked,hd,h1,h2])
       · exact hb _ List.mem_cons_self (by simp [blocked,hd,h1,h2])
       have := ha.head
@@ -36,6 +34,14 @@ theorem Chain.marks_in (h : Chain U G o) (ha : Action f G) (hp : Apart M G)
       · exact head
       exact hu t ht
     simpa [ids,or_assoc,or_left_comm,or_comm] using hi
+
+/-- The only new marks are the specified single blocks, provided
+    a pair of marks never meets. -/
+theorem Chain.marks_in (h : Chain U G o) (ha : Action f G) (hp : Apart M G)
+    (hu : ∀ i ∈ U, f i = none → i ∈ M)
+    (hb : ∀ g ∈ G, blocked f g = true → g.dst ∈ M) :
+    ∀ i ∈ U ++ ids G, f i = none → i ∈ M := by
+  exact h.closed_marks ha (fun _ hg a b => (hp _ hg a b).elim) hu hb
 
 theorem Chain.preimage (h : Chain U G o) (ha : Action f G)
     (hu : ∀ j ∈ U, f j = some i → j = i)

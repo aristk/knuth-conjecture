@@ -35,6 +35,39 @@ theorem Lin.finish {X Y : List Nat} {v : Values} {G : Program} {o : Nat}
   have : (rewrite f G).length ≤ G.length := List.length_filterMap_le _ _
   exact ⟨_,run,rfl,rfl,by omega⟩
 
+theorem Runs.marked_inputs {L : List Nat} (h : Runs D u n) (hl : Live n.G n.o)
+    (ho : ¬Fixed D u) (sub : M ⊆ n.X) (nd : M.Nodup) (hs : L ⊆ M)
+    (hno : n.o ∉ L) (hr : ∀ t ∈ L, t ∉ n.R.flatten)
+    (fixed : ∀ t ∈ M, t ∉ L → Fixed D (wire n.v t))
+    (gate : ∀ g ∈ n.G, g.a ∈ L ∨ g.b ∈ L → Fixed D (wire n.v g.dst))
+    (hw : ∀ r ∈ n.R, 2 ≤ (omitNames M r).length) :
+    ∃ m f, Runs D u m ∧ m.X = omitNames M n.X ∧ m.v = n.v ∧
+      Action f n.G ∧ Forced D n.v f n.G ∧ (∀ t ∈ n.U, f t = none ↔ t ∈ M) ∧
+      m.price + M.length + (M.map n.d).sum + bonus f n.G n.o ≤ n.price := by
+  let X := omitNames M n.X
+  have keep (t) : t ∈ X ++ n.Y ↔ t ∈ n.U ∧ t ∉ M := by
+    have : t ∈ n.Y → t ∉ n.X := fun e => h.lin.out e
+    simp only [X,mem_omit,List.mem_append,Net.U]
+    exact ⟨fun e => e.elim (fun a => ⟨.inl a.1,a.2⟩) (fun a => ⟨.inr a,fun he => this a (sub he)⟩),
+      fun e => e.1.imp_left fun a => ⟨a,e.2⟩⟩
+  have cover : M ⊆ n.U := fun _ e => List.mem_append_left _ (sub e)
+  obtain ⟨f,o,hc,hs',eq,ha,hf,hm,le⟩ := h.chain.mark_trace hl h.sound
+    (fun e => ho (h.result.fixed e)) cover nd keep hs hno fixed gate
+  have hh : Holds D n.v (n.R.map (omitNames M)) := by
+    apply h.holds.trim
+    intro i hi he
+    exact fixed i (by simpa using he) fun e => hr _ e hi
+  obtain ⟨m,run,hx,hv,fee⟩ := (h.lin.omit sub).finish hh (by
+    intro a ha
+    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp ha
+    exact hw _ hr) hc hs' (h.result.trans eq) ho
+  have e1 := length_omit_sub sub nd h.lin.inputs
+  have e2 := length_omit M n.R.flatten nd
+  have fee' := h.price
+  unfold omitNames at fee e1 e2
+  rw [flat_filter_names,List.length_map] at fee
+  exact ⟨m,f,run,hx,hv,ha,hf,hm,by rw [degrees_sum n cover];omega⟩
+
 /-- A private ordinary argument can be assigned pointwise, provided
     its reader is constant on the chosen domain. -/
 theorem Runs.mark_external (h : Runs D u n) (hl : Live n.G n.o) (ho : ¬Fixed D u)
@@ -45,47 +78,22 @@ theorem Runs.mark_external (h : Runs D u n) (hl : Live n.G n.o) (ho : ¬Fixed D 
     ∃ m, Runs D u m ∧ m.X = omitNames [q,i] n.X ∧ m.v = n.v ∧
       m.price + n.d q + 4 ≤ n.price := by
   let M := [q,i]
-  let X := omitNames M n.X
   have sub : M ⊆ n.X := by simp [M,List.cons_subset,hq,hi]
   have nd : M.Nodup := by simp [M,ne]
   obtain ⟨zero,sole⟩ := Net.private_reader hi hd hg gi
-  have keep (t) : t ∈ X ++ n.Y ↔ t ∈ n.U ∧ t ∉ M := by
-    have : t ∈ n.Y → t ∉ n.X := fun e => h.lin.out e
-    simp only [X,mem_omit,List.mem_append,Net.U]
-    exact ⟨fun e => e.elim (fun a => ⟨.inl a.1,a.2⟩) (fun a => ⟨.inr a,fun he => this a (sub he)⟩),
-      fun e => e.1.imp_left fun a => ⟨a,e.2⟩⟩
   have fixed' (t) (ht : t ∈ M) (hn : t ∉ [i]) : Fixed D (wire n.v t) :=
     ((List.mem_cons.mp ht).resolve_right hn).symm ▸ fixed
-  obtain ⟨G,o,hc,hs,eq,_,le⟩ := h.chain.mark_many hl h.sound
-    (fun e => ho (h.result.fixed e)) (M := M) (fun _ e => List.mem_append_left _ (sub e))
-    nd keep (L := [i]) (by simp [M]) (by simp [Ne.symm sole.out]) fixed' (by
+  obtain ⟨m,f,run,hx,hv,ha,hf,hm,fee⟩ := h.marked_inputs hl ho sub nd (L := [i])
+    (by simp [M]) (by simp [Ne.symm sole.out]) (by simpa using zero) fixed' (by
       intro t ht he
       rw [sole.only t ht (by simpa [Box.reads,eq_comm] using he)]
-      exact fg)
-  have he := le ap ⟨i,by simp,gi.mem (box_refs hg n.o).1 (box_refs hg n.o).2⟩
-  have hh : Holds D n.v (n.R.map (omitNames M)) := by
-    have heq : n.R.map (omitNames M) = n.R.map (omitNames [q]) := by
-      apply List.map_congr_left
-      intro r hr
-      apply List.filter_congr
-      intro j hj
-      have nj : j ≠ i := fun e => zero (List.mem_flatten.mpr ⟨_,hr,e ▸ hj⟩)
-      simp [M,nj]
-    rw [heq]
-    exact h.holds.drop (by simpa)
-  obtain ⟨m,run,hx,hv,fee⟩ := (h.lin.omit sub).finish hh (by
-    intro a ha
-    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp ha
-    exact hw _ hr) hc hs (h.result.trans eq) ho
-  have e1 := length_omit_sub sub nd h.lin.inputs
-  have e2 := length_omit M n.R.flatten nd
-  have fee' := h.price
-  rw [n.degree (List.mem_append_left _ hi)] at hd
-  rw [n.degree (List.mem_append_left _ hq)]
-  unfold omitNames at fee e1 e2
-  rw [flat_filter_names,List.length_map] at fee
-  simp only [M,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,List.length_cons,
-    List.length_nil] at he e1 e2 fee
+      exact fg) hw
+  have he : bonus f n.G n.o ≠ 0 := by
+    intro e
+    have hi' : f i = none := (hm _ (List.mem_append_left _ hi)).mpr (by simp [M])
+    exact h.chain.no_internal ha ap (fun _ hu => (hm _ hu).mp) e _ (mem_ids.mpr ⟨_,hg,rfl⟩)
+      (hf g hg (gi.marked hi') fg)
+  simp [M,hd] at fee
   exact ⟨m,run,hx,hv,by omega⟩
 
 #print axioms Runs.mark_external

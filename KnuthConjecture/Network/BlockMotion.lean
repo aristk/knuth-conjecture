@@ -80,53 +80,64 @@ theorem no_loss (pr : BlockTrace τ n m k a q g f) (hm : Mounted τ k a u i j) :
   have hh := hc t ht
   exact ⟨fun e => fix _ ((pr.trace.marks _ ht).mp e),fun e => .inr (by rwa [e] at hh)⟩
 
-theorem routed (pr : BlockTrace τ n m k a q g f) (hm : Mounted τ k a u i j)
-    (hr : r ∈ k.G) (hi : r.reads i)
+omit h in
+theorem _root_.KnuthNet.InputTrace.unique_route
+    (pr : InputTrace τ.Dom (target τ) n m [q] f) (run : Runs σ.Dom (target σ) n)
+    (hq : q ∈ n.X) (qi : q ≠ i) (hi' : i ∈ m.X) (di : m.d i = 1)
+    (loss : ∀ t ∈ n.G, f t.dst = none → ¬t.receives f i)
+    (hr : r ∈ m.G) (hi : r.reads i)
     (hx : σ.Dom x) (hy : σ.Dom y) (same : ∀ t ∈ n.X, t ≠ i → n.v x t = n.v y t)
     (ho : target σ x ≠ target σ y) : n.v x r.dst ≠ n.v y r.dst := by
-  have hi' : i ∈ m.X := pr.inputs ▸ hm.left
-  have di := (pr.degree i hm.left).symm.trans hm.first
-  obtain ⟨hn,hsole⟩ := Net.private_reader hi' di (pr.gates ▸ hr : r ∈ m.G) hi
+  obtain ⟨hn,hsole⟩ := Net.private_reader hi' di hr hi
   let C (z : Bits) := σ.Dom z ∧ n.v z q = n.v x q
   have cx : C x := ⟨hx,rfl⟩
-  have cy : C y := ⟨hy,(same q h.prim.input (old pr hm.left).2).symm⟩
-  obtain ⟨hh,hf⟩ := pr.trace.transport (E := C)
-    (fun _ hu => (h.fit.run.holds _ hu).restrict (fun _ h => h.1)) (by
+  have cy : C y := ⟨hy,(same q hq qi).symm⟩
+  obtain ⟨hh,hf⟩ := pr.transport (E := C)
+    (fun _ hu => (run.holds _ hu).restrict (fun _ h => h.1)) (by
       intro t ht
       obtain rfl := List.mem_singleton.mp ht
       exact ⟨_,fun _ h => h.2⟩)
-  have keep := pr.trace.run.lin.other_wires (n := m) hi' hn (fun _ ht => (hh _ ht).eq cx cy)
-    (fun l hl => same _ (mem_omit.mp (pr.trace.inputs ▸ hl)).1)
+  have keep := pr.run.lin.other_wires (n := m) hi' hn (fun _ ht => (hh _ ht).eq cx cy)
+    (fun l hl => same _ (mem_omit.mp (pr.inputs ▸ hl)).1)
   have init (l) (hl : l ∈ n.U) (he : n.v x l ≠ n.v y l) : f l = some i := by
     have neq : signal n.v (f l) x ≠ signal n.v (f l) y := fun e => he ((hf _ hl).agree cx cy e)
     cases eq : f l with
     | none => rw [eq] at neq; exact (neq rfl).elim
     | some t =>
       rw [eq] at neq
-      exact congrArg some (Classical.byContradiction fun e => neq (keep t (pr.trace.arrives _ hl _ eq) e))
+      exact congrArg some (Classical.byContradiction fun e => neq (keep t (pr.arrives _ hl _ eq) e))
   intro e
   apply hsole.out
   symm
   apply Option.some.inj
-  rw [← pr.trace.output]
-  refine h.fit.run.chain.track_change h.fit.run.sound hx hy (fun t => f t = some i) init ?_
-    (fun eq => ho (h.fit.run.result.agree hx hy eq))
+  rw [← pr.output]
+  refine run.chain.track_change run.sound hx hy (fun t => f t = some i) init ?_
+    (fun eq => ho (run.result.agree hx hy eq))
   intro t ht ne hit
-  have na : f t.dst ≠ none := fun eq => h.no_loss pr hm (h.internal pr t ht eq ▸ hit)
-  have hh := pr.trace.action t ht
+  have na : f t.dst ≠ none := fun eq => loss t ht eq hit
+  have hh := pr.action t ht
   cases ex : f t.a <;> cases ey : f t.b <;> simp only [Box.step,ex,ey] at hh hit
   · contradiction
   · exact (hh.resolve_right na).trans (hit.resolve_left (by simp))
   · exact (hh.resolve_right na).trans (hit.resolve_right (by simp))
   rename_i l r'
   have mem : {t with a := l, b := r'} ∈ m.G := by
-    rw [pr.trace.prog]
+    rw [pr.prog]
     exact List.mem_filterMap.mpr ⟨_,ht,by simp [Box.image,ex,ey]⟩
   have same' := hsole.only _ mem (hit.imp (fun e => (Option.some.inj e).symm)
     (fun e => (Option.some.inj e).symm))
   have val := congrArg Box.dst same'
   change t.dst = r.dst at val
   exact (ne (val.symm ▸ e)).elim
+
+theorem routed (pr : BlockTrace τ n m k a q g f) (hm : Mounted τ k a u i j)
+    (hr : r ∈ k.G) (hi : r.reads i)
+    (hx : σ.Dom x) (hy : σ.Dom y) (same : ∀ t ∈ n.X, t ≠ i → n.v x t = n.v y t)
+    (ho : target σ x ≠ target σ y) : n.v x r.dst ≠ n.v y r.dst :=
+  pr.trace.unique_route h.fit.run h.prim.input (old pr hm.left).2 (pr.inputs ▸ hm.left)
+    ((pr.degree i hm.left).symm.trans hm.first)
+    (fun t ht eq hit => h.no_loss pr hm (h.internal pr t ht eq ▸ hit))
+    (pr.gates ▸ hr) hi hx hy same ho
 
 end RepeatedAnd
 

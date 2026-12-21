@@ -51,7 +51,7 @@ theorem split_subset (hb : B.Nodup) (hl : L.Nodup) (hs : L ⊆ B) :
         List.contains_iff_mem.mp (List.mem_filter.mp hi).2))
   exact ⟨_,(List.filter_append_perm L.contains B).symm.trans (he.symm.append_right _)⟩
 
-private theorem five_check (hi : Inst37 σ) (hd : σ.Fp.length = 4) (hm : σ.Re.length = 5)
+theorem five_check (hi : Inst37 σ) (hd : σ.Fp.length = 4) (hm : σ.Re.length = 5)
     (ho : Opt σ.Dom (target σ) (Input σ) n) (hb : Basic n) (ha : Reads σ n a)
     (hp : σ.Re.Perm (u :: n.X.map a)) (hr : Relates σ (u :: L))
     (hv : n.price ≤ 8) {b c : Bool} (hc : Oriented σ b c) :
@@ -91,17 +91,14 @@ private theorem pair_list (L : List Nat) (hl : L.length = 2) : ∃ i j, L = [i,j
   match L,hl with
   | [i,j],_ => exact ⟨_,_,rfl⟩
 
-theorem aligned_fourteen (hi : Inst37 σ) (hd : σ.Fp.length = 4) (hm : σ.Re.length = 5)
-    (hn : ¬Relates σ σ.Re) (hv : ¬Strict σ) : Aligned σ := by
+theorem four_reads {n : Net} {a : Nat → Nat} (hi : Inst37 σ) (hd : σ.Fp.length = 4)
+    (hm : σ.Re.length = 5)
+    (ho : Opt σ.Dom (target σ) (Input σ) n) (hb : Basic n) (ha : Reads σ n a) (hv : n.price ≤ 8) :
+    Spans σ n a ∧ FreeOn σ (n.X.map a) ∧ ∃ u, σ.Re.Perm (u :: n.X.map a) := by
   have hq : phi11 σ = 14 := by rw [phi11,hi.noAux,hd,hm]; rfl
-  obtain ⟨t,ht,ht'⟩ : ∃ t, Fit σ t ∧ t.price ≤ 8 := by
-    apply Classical.byContradiction
-    intro he
-    exact hv fun t ht => by have : ¬t.price ≤ 8 := fun h => he ⟨_,ht,h⟩; omega
   have nc := nonconstant hi (by omega)
-  obtain ⟨n,ho,hb,le⟩ := ht.best nc
-  obtain ⟨a,ha⟩ := ho.src.reads
-  have hs := ha.span ho.run hi (by have := (ho.toOpt.fit ht.inst).two_inputs hi (by omega); omega)
+  have ht := ho.fit (inst11_of_inst37 hi)
+  have hs := ha.span ho.run hi (by have := (ho.fit ht.inst).two_inputs hi (by omega); omega)
     (.inl (by omega))
   have := hs.length
   have := ho.run.surplus hb
@@ -111,12 +108,26 @@ theorem aligned_fourteen (hi : Inst37 σ) (hd : σ.Fp.length = 4) (hm : σ.Re.le
   have sub (j) (hj : j ∈ n.X.map a) : j ∈ σ.Re := by
     obtain ⟨i,hi',rfl⟩ := List.mem_map.mp hj
     exact real_of_mem hi (ha _ hi').1
-  obtain ⟨U,hu⟩ := split_subset hi.normal.Renodup (ha.nd ho.toOpt nc) (fun _ => sub _)
+  obtain ⟨U,hu⟩ := split_subset hi.normal.Renodup (ha.nd ho nc) (fun _ => sub _)
   have hl := hu.length_eq
   rw [List.length_append] at hl
   obtain ⟨u,eu⟩ := List.length_eq_one_iff.mp (show U.length = 1 by omega)
   rw [eu] at hu
   have hp : σ.Re.Perm (u :: n.X.map a) := hu.trans List.perm_append_comm
+  exact ⟨hs,free,u,hp⟩
+
+theorem five_witness {n : Net} {a : Nat → Nat} (hi : Inst37 σ) (hd : σ.Fp.length = 4)
+    (hm : σ.Re.length = 5) (hn : ¬Relates σ σ.Re)
+    (ho : Opt σ.Dom (target σ) (Input σ) n) (hb : Basic n) (ha : Reads σ n a) (hv : n.price ≤ 8) :
+    Aligned σ ∧ Spans σ n a ∧ ∃ u i j, Relates σ [u,i,j] ∧ σ.Re.Perm (u :: n.X.map a) := by
+  have hq : phi11 σ = 14 := by rw [phi11,hi.noAux,hd,hm]; rfl
+  have nc := nonconstant hi (by omega)
+  have ht := ho.fit (inst11_of_inst37 hi)
+  obtain ⟨hs,free,u,hp⟩ := four_reads hi hd hm ho hb ha hv
+  have len := hp.length_eq
+  rw [List.length_cons] at len
+  have sub (j) (hj : j ∈ n.X.map a) : j ∈ σ.Re :=
+    hp.mem_iff.mpr (List.mem_cons_of_mem u hj)
   have hu' := List.nodup_cons.mp (hp.nodup_iff.mp hi.normal.Renodup)
   obtain ⟨L,hr,_⟩ := free.expansion hu'.2 sub
     (fun _ hz hf => ha.invisible_iff.mp ((ha.separates_iff ht.inst).mpr hs) _
@@ -128,21 +139,39 @@ theorem aligned_fourteen (hi : Inst37 σ) (hd : σ.Fp.length = 4) (hm : σ.Re.le
   have ne : L.length ≠ 4 := fun h => hn (hr.perm (perm_of_nodup_subset145 _ _ hr.nd hr.real (by
     rw [List.length_cons]; omega)))
   obtain ⟨b,c,hc⟩ := orientation σ
-  have ok := five_check hi hd hm ho.toOpt hb ha hp hr (by omega) hc
+  have ok := five_check hi hd hm ho hb ha hp hr (by omega) hc
   by_cases two : L.length = 2
   · obtain ⟨i,j,rfl⟩ : ∃ i j, L = [i,j] := by
       exact pair_list L two
     obtain ⟨ep,ec⟩ := Five.pair _ _ ok
+    refine ⟨?_,hs,u,i,j,hr,hp⟩
     apply hr.aligned_one hi (by omega) (by omega)
     rw [triple_phase] at ep
     subst c
     cases b <;> cases e : triple σ u i j <;> simp [e,signZ,Oriented] at ep hc ⊢ <;> omega
   have three : L.length = 3 := by omega
   rw [three] at ok
-  have := Five.triple _ _ ok
-  subst c
-  exact aligned_of_balanced hi (hr.balanced hi hp (by omega) hc.zero (by omega))
+  exact (Five.no_triple _ _ ok).elim
 
+theorem triangle_fourteen (hi : Inst37 σ) (hd : σ.Fp.length = 4) (hm : σ.Re.length = 5)
+    (hn : ¬Relates σ σ.Re) (hv : ¬Strict σ) :
+    Aligned σ ∧ ∃ u i j, Relates σ [u,i,j] := by
+  have hq : phi11 σ = 14 := by rw [phi11,hi.noAux,hd,hm]; rfl
+  obtain ⟨t,ht,ht'⟩ : ∃ t, Fit σ t ∧ t.price ≤ 8 := by
+    apply Classical.byContradiction
+    intro he
+    exact hv fun t ht => by have : ¬t.price ≤ 8 := fun h => he ⟨_,ht,h⟩; omega
+  have nc := nonconstant hi (by omega)
+  obtain ⟨n,ho,hb,le⟩ := ht.best nc
+  obtain ⟨a,ha⟩ := ho.src.reads
+  obtain ⟨hl,_,u,i,j,hr,_⟩ := five_witness hi hd hm hn ho.toOpt hb ha (by omega)
+  exact ⟨hl,u,i,j,hr⟩
+
+theorem aligned_fourteen (hi : Inst37 σ) (hd : σ.Fp.length = 4) (hm : σ.Re.length = 5)
+    (hn : ¬Relates σ σ.Re) (hv : ¬Strict σ) : Aligned σ :=
+  (triangle_fourteen hi hd hm hn hv).1
+
+#print axioms triangle_fourteen
 #print axioms aligned_fourteen
 
 end KnuthNet

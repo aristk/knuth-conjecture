@@ -16,6 +16,45 @@ open KnuthMatrix
 
 variable {X Y Z P : List Nat} {R S : Rows} {D : Domain} {v : Values} {f : Nat → Nat}
 
+/-- The non-short equations survive verbatim up to renaming. A
+    contracted name stays in the component of its short equations. -/
+structure RowReduction (R S : Rows) (f : Nat → Nat) : Prop where
+  shape : S.Perm ((R.filter (fun r => decide (3 ≤ r.length))).map (fun r => r.map f))
+  collapsed : ∀ r ∈ R, r.length = 2 → ∀ i ∈ r, ∀ j ∈ r, f i = f j
+  closed : ∀ C : Nat → Prop, (∀ r ∈ R, r.length = 2 → ∀ i ∈ r, C i → ∀ j ∈ r, C j) →
+    ∀ i, C i → C (f i)
+
+theorem RowReduction.refl (h : ∀ r ∈ R, 3 ≤ r.length) : RowReduction R R id := by
+  refine ⟨?_,fun _ e hl => (by have := h _ e; omega : False).elim,fun _ _ _ e => e⟩
+  rw [List.filter_eq_self.mpr fun r hr => decide_eq_true (h r hr)]
+  simp
+
+theorem RowReduction.step {r : Row} {g : Nat → Nat} (hr : r ∈ R) (hl : r.length = 2)
+    (he : ∀ i ∈ r, ∀ j ∈ r, g i = g j) (hg : ∀ i, g i = i ∨ i ∈ r ∧ g i ∈ r)
+    (h : RowReduction ((R.erase r).map (fun a => a.map g)) S f) : RowReduction R S (f ∘ g) := by
+  refine ⟨?_,?_,?_⟩
+  · have eq := h.shape
+    rw [List.filter_map,List.map_map] at eq
+    refine eq.trans (List.Perm.trans ?_ (((List.perm_cons_erase hr).filter _).map _).symm)
+    simp [hl,Function.comp_def]
+  · intro a ha e i hi j hj
+    rcases List.mem_cons.mp ((List.perm_cons_erase hr).mem_iff.mp ha) with rfl | hm
+    · exact congrArg f (he _ hi _ hj)
+    exact h.collapsed _ (List.mem_map_of_mem (f := fun a => a.map g) hm)
+      (by simp [e]) _ (List.mem_map_of_mem hi) _ (List.mem_map_of_mem hj)
+  intro C hc
+  have move (i) : C i ↔ C (g i) := by
+    rcases hg i with e | ⟨hi,hj⟩
+    · rw [e]
+    exact ⟨fun e => hc r hr hl i hi e _ hj,fun e => hc r hr hl _ hj e _ hi⟩
+  intro i hi
+  refine h.closed C ?_ _ ((move i).mp hi)
+  intro a ha e j hj cj t ht
+  obtain ⟨a,ha',rfl⟩ := List.mem_map.mp ha
+  obtain ⟨j,hj',rfl⟩ := List.mem_map.mp hj
+  obtain ⟨t,ht',rfl⟩ := List.mem_map.mp ht
+  exact (move t).mp (hc a (List.mem_of_mem_erase ha') (by simpa using e) j hj' ((move j).mpr cj) t ht')
+
 structure Contract (D : Domain) (v : Values) (X Y : List Nat) (R : Rows)
     (Z : List Nat) (S : Rows) (f : Nat → Nat) : Prop where
   lin : Lin X Z S []
@@ -29,13 +68,14 @@ structure Contract (D : Domain) (v : Values) (X Y : List Nat) (R : Rows)
   transport : ∀ {E : Domain}, Holds E v R → Holds E v S ∧ ∀ t, Same E (wire v t) (wire v (f t))
   count : ∀ i, S.flatten.count i ≤ (R.flatten.map f).count i
   size : S.flatten.length + 2 * R.length = R.flatten.length + 2 * S.length
+  reduction : RowReduction R S f
 
 theorem Lin.contract {Y P : List Nat} {R : Rows} (h : Lin X Y R P) (hv : Holds D v R) (hw : ∀ r ∈ R, 2 ≤ r.length) :
     ∃ Z S f, Contract D v X Y R Z S f := by
   by_cases hh : ∀ r ∈ R, 3 ≤ r.length
   · exact ⟨Y,R,id,⟨h.names,h.rows,by simp,h.square⟩,hv,hh,fun _ e => e,fun _ e => e,
       fun _ => Same.refl _ _,fun _ _ => rfl,fun _ _ _ e => .inl e,fun hv => ⟨hv,fun _ => Same.refl _ _⟩,
-      by simp,rfl⟩
+      by simp,rfl,.refl hh⟩
   obtain ⟨r,hr,hl⟩ : ∃ r ∈ R, r.length = 2 := by
     apply Classical.byContradiction
     intro hn
@@ -77,7 +117,7 @@ theorem Lin.contract {Y P : List Nat} {R : Rows} (h : Lin X Y R P) (hv : Holds D
     exact .inl he'
   refine ⟨Z,S,f ∘ g,c.lin,c.holds,c.wide,fun _ e => List.mem_of_mem_erase (c.kept e),?_,
     fun i => (agree hv i).trans (c.same _),fun i hi => by simp [fix _ hi,c.fixed _ hi],
-    ?_,?_,?_,?_⟩
+    ?_,?_,?_,?_,?_⟩
   · intro t hm
     apply c.image
     by_cases e : t = q
@@ -107,12 +147,20 @@ theorem Lin.contract {Y P : List Nat} {R : Rows} (h : Lin X Y R P) (hv : Holds D
     rw [((List.perm_cons_erase hr).flatten.map _).count_eq,List.flatten_cons,List.map_append,
       List.count_append]
     exact Nat.le_trans hc (Nat.le_add_left _ _)
-  have hc : S.flatten.length + 2 * T.length = T.flatten.length + 2 * S.length := c.size
-  unfold T at hc
-  rw [flat_map_names,List.length_map,List.length_map] at hc
-  have hperm := List.perm_cons_erase hr
-  rw [hperm.length_eq,hperm.flatten.length_eq,List.length_cons,List.flatten_cons,List.length_append,hl]
-  omega
+  · have hc : S.flatten.length + 2 * T.length = T.flatten.length + 2 * S.length := c.size
+    unfold T at hc
+    rw [flat_map_names,List.length_map,List.length_map] at hc
+    have hperm := List.perm_cons_erase hr
+    rw [hperm.length_eq,hperm.flatten.length_eq,List.length_cons,List.flatten_cons,List.length_append,hl]
+    omega
+  apply RowReduction.step hr hl _ _ c.reduction
+  · intro i hi j hj
+    simp [he.mem_iff] at hi hj
+    rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> simp
+  intro i
+  by_cases e : i = q
+  · exact .inr ⟨e.symm ▸ hqr,he.mem_iff.mpr (by simp [e])⟩
+  exact .inl (if_neg e)
 termination_by R.length
 decreasing_by
   rw [List.length_map,List.length_erase_of_mem hr]

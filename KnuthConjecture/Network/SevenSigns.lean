@@ -25,19 +25,19 @@ namespace Seven
 
 variable {B A C : List Nat} {u v : Nat}
 
-private theorem remaining (hi : Inst37 σ) (hm : σ.Re.length = 7)
-    (hn : B.Nodup) (hs : ∀ i ∈ B, i ∈ σ.Re) (hl : B.length = 5) :
+private theorem remaining (hi : Inst37 σ)
+    (hn : B.Nodup) (hs : ∀ i ∈ B, i ∈ σ.Re) (hl : σ.Re.length = B.length + 2) :
     ∃ u v, σ.Re.Perm (u :: v :: B) := by
-  have pick (L : List Nat) (h : L.length < 7) : ∃ i ∈ σ.Re, i ∉ L := by
+  have pick (L : List Nat) (h : L.length < σ.Re.length) : ∃ i ∈ σ.Re, i ∉ L := by
     apply Classical.byContradiction
     intro ht
     have := nodup_length_le145 _ L hi.normal.Renodup
       (fun i he => Classical.byContradiction fun e => ht ⟨i, he, e⟩)
     omega
   obtain ⟨v, hv, hv'⟩ := pick B (by omega)
-  obtain ⟨u, hu, hu'⟩ := pick (v :: B) (by simp [hl])
+  obtain ⟨u, hu, hu'⟩ := pick (v :: B) (by rw [List.length_cons];omega)
   refine ⟨u, v, (perm_of_nodup_subset145 _ _ (List.nodup_cons.mpr
-    ⟨hu', List.nodup_cons.mpr ⟨hv', hn⟩⟩) ?_ (by simp [hm, hl])).symm⟩
+    ⟨hu', List.nodup_cons.mpr ⟨hv', hn⟩⟩) ?_ (by simp [hl])).symm⟩
   intro i he
   simp only [List.mem_cons] at he
   rcases he with rfl | rfl | he
@@ -128,24 +128,31 @@ private theorem balance {p q b c : Bool} (hc : Oriented σ b c)
     (bias σ + signZ p + signZ q) % 3 = 0 := by
   cases b <;> cases c <;> cases p <;> cases q <;> simp [Oriented, signZ] at h hc ⊢ <;> omega
 
-theorem classify {n : Net} {a : Nat → Nat} (hi : Inst37 σ) (hm : σ.Re.length = 7)
-    (ho : Opt σ.Dom (target σ) (Input σ) n) (hb : Basic n)
-    (ha : Reads σ n a) (hs : Spans σ n a) (hl : n.X.length = 5)
-    (hd : σ.Fp.length = 5) (hv : n.price ≤ 10) :
-    SevenShape σ (n.X.map a) ∧ ¬TriangleFree σ ∧ Few σ 10 := by
+/-- Two characters outside a basis, sorted by intersection of their supports. -/
+theorem products {n : Net} {a : Nat → Nat} (hi : Inst37 σ)
+    (hm : σ.Re.length = σ.Fp.length + 2) (ha : Reads σ n a) (hs : Spans σ n a)
+    (hn : (n.X.map a).Nodup) (len : (n.X.map a).length = σ.Fp.length)
+    (X : List Nat) (lx : X.length = σ.Fp.length) (b : Bool) :
+    ∃ (T : List Nat) (u v k d r : Nat) (p q : Bool) (f : Nat → Nat),
+      σ.Re.Perm (u :: v :: n.X.map a) ∧ (n.X.map a).Perm T ∧
+      2 ≤ k+d ∧ 2 ≤ k+r ∧ k+d+r ≤ (n.X.map a).length ∧
+      Relates σ (u :: T.take (k+d)) ∧ Relates σ (v :: (T.take k ++ (T.drop (k+d)).take r)) ∧
+      p = parityOver (u :: T.take (k+d)) (oriented σ b σ.x0) ∧
+      q = parityOver (v :: (T.take k ++ (T.drop (k+d)).take r)) (oriented σ b σ.x0) ∧
+      T.map f = X ∧
+      (u :: v :: T).map f = neg p (codeXor (X.take (k+d))) ::
+        neg q (codeXor (X.take k ++ (X.drop (k+d)).take r)) :: X ∧
+      ∀ i, i < 2048 → ∃ x, σ.Dom x ∧ ∀ j ∈ σ.Re, oriented σ b x j = (f j).testBit i := by
   let B := n.X.map a
-  have nc := nonconstant hi (show 0 < phi11 σ by rw [phi11, hi.noAux, hd, hm]; decide)
-  have hn := ha.nd ho nc
   have sub (j) (hj : j ∈ B) : j ∈ σ.Re := by
     obtain ⟨i, hi', rfl⟩ := List.mem_map.mp hj
     exact real_of_mem hi (ha _ hi').1
-  have len : B.length = 5 := by simp [B, hl]
   have free : FreeOn σ B := freeOn_of_ann
-    (by simpa only [B, List.map_map, Function.comp_def, Spans] using hs) (len.trans hd.symm)
+    (by simpa only [B, List.map_map, Function.comp_def, Spans] using hs) len
   have hz (z) (h : Shift σ z) (hf : ∀ i ∈ B, z i = false) : z = fun _ => false :=
     ha.invisible_iff.mp ((ha.separates_iff (inst11_of_inst37 hi)).mpr hs) z
       ⟨h, fun q hq => hf _ (List.mem_map.mpr ⟨q, hq, rfl⟩)⟩
-  obtain ⟨u, v, hp⟩ := remaining hi hm hn sub len
+  obtain ⟨u, v, hp⟩ := remaining hi hn sub (by rw [len,hm])
   obtain ⟨hu, hrest⟩ := List.nodup_cons.mp (hp.nodup_iff.mp hi.normal.Renodup)
   obtain ⟨A, hA, sa⟩ := free.expansion hn sub hz (hp.mem_iff.mpr List.mem_cons_self)
     (fun h => hu (List.mem_cons_of_mem _ h))
@@ -155,20 +162,15 @@ theorem classify {n : Net} {a : Nat → Nat} (hi : Inst37 σ) (hm : σ.Re.length
   have lc := hC.three_le hi (by simp)
   rw [List.length_cons] at la lc
   obtain ⟨T, k, d, r, hT, lA, lC, l, hu', hv'⟩ := arrange hn hA hC sa sc
-  obtain ⟨b, c, hc⟩ := orientation σ
-  let X := [0,1,2,3,4].map column
   let p := parityOver (u :: T.take (k+d)) (oriented σ b σ.x0)
   let q := parityOver (v :: (T.take k ++ (T.drop (k+d)).take r)) (oriented σ b σ.x0)
   let U := neg p (codeXor (X.take (k+d)))
   let V := neg q (codeXor (X.take k ++ (X.drop (k+d)).take r))
   have perm := hp.trans ((hT.cons _).cons _)
   obtain ⟨f, he⟩ := Six.label_list (perm.nodup_iff.mp hi.normal.Renodup)
-    (V := U :: V :: X) (by rw [← perm.length_eq, hm]; rfl)
+    (V := U :: V :: X) (by simp [← perm.length_eq,hm,lx])
   simp only [List.map_cons, List.cons.injEq] at he
   obtain ⟨fu, fv, ft⟩ := he
-  have hw : (U :: V :: X).Perm (σ.Re.map f) := by
-    apply List.Perm.trans _ (perm.map f).symm
-    rw [List.map_cons, List.map_cons, fu, fv, ft]
   have hr (i) (hi' : i < 2048) : ∃ x, σ.Dom x ∧ ∀ j ∈ σ.Re,
       oriented σ b x j = (f j).testBit i := by
     obtain ⟨x, hx, ex⟩ := free.oriented b (fun j => (f j).testBit i)
@@ -188,6 +190,27 @@ theorem classify {n : Net} {a : Nat → Nat} (hi : Inst37 σ) (hm : σ.Re.length
       · exact eq t (List.mem_of_mem_take h)
       exact eq t (List.mem_of_mem_drop (List.mem_of_mem_take h))
     exact eq j hj
+  exact ⟨T,u,v,k,d,r,p,q,f,hp,hT,by omega,by omega,l,hu',hv',rfl,rfl,ft,
+    by rw [List.map_cons,List.map_cons,fu,fv,ft],hr⟩
+
+theorem classify {n : Net} {a : Nat → Nat} (hi : Inst37 σ) (hm : σ.Re.length = 7)
+    (ho : Opt σ.Dom (target σ) (Input σ) n) (hb : Basic n)
+    (ha : Reads σ n a) (hs : Spans σ n a) (hl : n.X.length = 5)
+    (hd : σ.Fp.length = 5) (hv : n.price ≤ 10) :
+    SevenShape σ (n.X.map a) ∧ ¬TriangleFree σ ∧ Few σ 10 := by
+  let B := n.X.map a
+  have nc := nonconstant hi (show 0 < phi11 σ by rw [phi11, hi.noAux, hd, hm]; decide)
+  have hn := ha.nd ho nc
+  have sub (j) (hj : j ∈ B) : j ∈ σ.Re := by
+    obtain ⟨i, hi', rfl⟩ := List.mem_map.mp hj
+    exact real_of_mem hi (ha _ hi').1
+  have len : B.length = 5 := by simp [B, hl]
+  obtain ⟨b, c, hc⟩ := orientation σ
+  let X := [0,1,2,3,4].map column
+  obtain ⟨T,u,v,k,d,r,p,q,f,hp,hT,la,lc,l,hu',hv',ep,eq',ft,fe,hr⟩ :=
+    products hi (by omega) ha hs hn (len.trans hd.symm) X (by rw [hd];rfl) b
+  have hw : (signs k d r p q).Perm (σ.Re.map f) :=
+    by have hp' := ((hp.trans ((hT.cons _).cons _)).map f).symm;rw [fe] at hp';exact hp'
   obtain ⟨e, he⟩ := hc.table (inst11_of_inst37 hi) f hw hr
   have := ho.run.surplus hb
   obtain ⟨g, G, w, o, h, hlen, hw'⟩ := ho.active hb nc (by omega) (by omega)
@@ -209,13 +232,13 @@ theorem classify {n : Net} {a : Nat → Nat} (hi : Inst37 σ) (hm : σ.Re.length
     · rw [eq, hk, hd', hr'] at hv'
       exact hv'
     apply balance hc
-    unfold p q at hphase
+    rw [ep,eq'] at hphase
     rw [eq, hk, hd', hr'] at hphase
     rw [← product_phase, ← product_phase]
     exact hphase
   · intro ht
-    have := hA.four_le hi ht (by simp)
-    rw [List.length_cons] at this
+    have := hu'.four_le hi ht (by simp)
+    rw [List.length_cons,List.length_take] at this
     omega
   apply table_few hc (inst11_of_inst37 hi) hw hr ft (fun j hj => sub j (hT.mem_iff.mpr hj))
   · intro x hx y hy he
