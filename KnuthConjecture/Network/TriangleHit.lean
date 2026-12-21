@@ -130,10 +130,11 @@ theorem no_hit (h : Violation σ n a) (hp : 22 ≤ phi11 σ) (hq : q ∈ n.X)
     have := hg.rel.nd
     simp [e] at this
   have con : TwoContacts n q i j := by
-    refine ⟨by simp [hq,hi',hj'],by simp [qi,qj,ij],ci,cj,hd,di,dj,?_⟩
+    refine ⟨by simp [hq,hi',hj'],by simp [qi,qj,ij],ci,cj,hd,di,dj⟩
+  have hl : ∀ g ∈ n.G, g.reads q → g.conj = false := by
     intro g hm hr
     exact Bool.eq_false_iff.mpr fun e => by have := h.and_once hm e hq hr; omega
-  apply h.no_contacts hp con hf hg
+  apply h.no_contacts hp con hl hf hg
   intro hm
   obtain ⟨t,ht,et⟩ := List.mem_map.mp hm
   have ne : t ≠ q := by

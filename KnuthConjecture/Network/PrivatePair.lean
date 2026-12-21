@@ -119,11 +119,9 @@ theorem Violation.no_private_sum (h : Violation σ n a) (hs : s ∈ n.X) (ht : t
 
 #print axioms Violation.no_private_sum
 
-theorem Violation.no_private_row (h : Violation σ n a) {r : Row} (hr : r ∈ n.R)
-    (hs : s ∈ privateInputs n.X n.R n.P r) (ht : t ∈ privateInputs n.X n.R n.P r) :
-    s = t := by
-  apply Classical.byContradiction
-  intro hn
+theorem Runs.freeze {D : Domain} {u : Sig} (run : Runs D u n) {r : Row} (hr : r ∈ n.R)
+    (hs : s ∈ privateInputs n.X n.R n.P r) (ht : t ∈ privateInputs n.X n.R n.P r)
+    (hn : s ≠ t) (he : Same D (n.port s) (n.port t)) : Runs D u (n.freeze s t) := by
   obtain ⟨hsr, hsx, hds⟩ := privateInputs.mem.mp hs
   obtain ⟨htr, htx, hdt⟩ := privateInputs.mem.mp ht
   let L := n.R.erase r
@@ -146,9 +144,6 @@ theorem Violation.no_private_row (h : Violation σ n a) {r : Row} (hr : r ∈ n.
     n.freeze_eq (fun e => ns (List.mem_append_right _ (mem_ports.mpr
       ⟨e ▸ hk, List.mem_append_left _ hsx⟩))) (fun e => nt (List.mem_append_right _ (mem_ports.mpr
       ⟨e ▸ hk, List.mem_append_left _ htx⟩)))
-  apply h.no_private_sum hsx htx hn
-  intro τ sub he
-  have run := (h.fit.sub sub).run
   refine ⟨run.lin, ?_, run.wide, run.chain, ?_, ?_⟩
   · apply Holds.of_diff
     intro x hx y hy u hu
@@ -175,12 +170,29 @@ theorem Violation.no_private_row (h : Violation σ n a) {r : Row} (hr : r ∈ n.
     obtain ⟨ha, hb⟩ := box_refs hg n.o
     have ne (k) (hk : k ∈ n.X) : g.dst ≠ k :=
       fun e => run.chain.sep (List.mem_append_left n.Y hk) (mem_ids.mpr ⟨g, hg, e⟩)
-    change Op τ.Dom _ (m.port g.a) (m.port g.b) (m.port g.dst)
+    change Op D _ (m.port g.a) (m.port g.b) (m.port g.dst)
     rw [ref _ ha, ref _ hb, show m.port g.dst = n.port g.dst from n.freeze_eq (ne _ hsx) (ne _ htx)]
     exact run.sound g hg
   · change Same _ _ (m.port n.o)
     rw [ref _ (answer_ref _ _)]
     exact run.result
+
+theorem Opt.no_private_row (h : Opt σ.Dom (target σ) (Input σ) n)
+    (basic : Basic n) (inst : Inst37 σ) (reads : Reads σ n a) (below : Below Lower σ)
+    (hbig : 20 ≤ phi11 σ) (hv : (n.price : Int) + 6 ≤ phi11 σ) {r : Row} (hr : r ∈ n.R)
+    (hs : s ∈ privateInputs n.X n.R n.P r) (ht : t ∈ privateInputs n.X n.R n.P r) :
+    s = t := by
+  apply Classical.byContradiction
+  intro hn
+  apply h.no_private_sum basic inst reads below hbig hv (privateInputs.mem.mp hs).2.1
+    (privateInputs.mem.mp ht).2.1 hn
+  intro τ sub he
+  exact ((h.fit (inst11_of_inst37 inst)).sub sub).run.freeze hr hs ht hn he
+
+theorem Violation.no_private_row (h : Violation σ n a) {r : Row} (hr : r ∈ n.R)
+    (hs : s ∈ privateInputs n.X n.R n.P r) (ht : t ∈ privateInputs n.X n.R n.P r) :
+    s = t :=
+  h.opt.no_private_row h.basic h.inst h.reads h.below h.large (by have := h.bad; omega) hr hs ht
 
 #print axioms Violation.no_private_row
 

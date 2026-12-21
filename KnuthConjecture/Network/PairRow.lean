@@ -44,6 +44,9 @@ structure ExposedRow (D : Domain) (s : Sig) (n m : Net) (q i w : Nat) : Prop whe
   keep : ∀ j ∈ n.X, j ≠ q → j ≠ i → PairRow n q j → PairRow m q j
   rows : m.R ⊆ n.R
   signal : Same D (n.port w) (fun x => xor (n.v x q) (n.v x i))
+  row : ∃ r ∈ n.R, r.Perm [w,q,i]
+  degree : n.d w = m.d w + 1
+  auxiliary : m.Y ⊆ n.Y
 
 theorem PairRow.expose (h : PairRow n q i) (hr : Runs D s n) (hb : Basic n)
     (hq : q ∈ n.X) (hi : i ∈ n.X) (ne : q ≠ i) (hd : n.d i = 1) (hm : 2 ≤ n.d q) :
@@ -99,7 +102,7 @@ theorem PairRow.expose (h : PairRow n q i) (hr : Runs D s n) (hb : Basic n)
   have bm : Basic m := ⟨⟨fun _ hu => hb.normal.distinct _ (sub hu),run.wide,
     fun t ht => show 2 ≤ m.d t from (aux t ht).symm ▸ hb.normal.paid t (spill t ht),wide⟩,
     used,hb.live⟩
-  refine ⟨m,w,run,bm,hw,rfl,rfl,rfl,rfl,su,?_,partner,old,?_,?_,sub,?_⟩
+  refine ⟨m,w,run,bm,hw,rfl,rfl,rfl,rfl,su,?_,partner,old,?_,?_,sub,?_,⟨r,hmem,he.symm⟩,cnt,fun _ e => spill _ e⟩
   · have g1 := hr.gates
     have g2 : m.gates + 2 * S.length = S.flatten.length + n.G.length := run.gates
     rw [hp.length_eq,hp.flatten.length_eq,List.length_cons,List.flatten_cons,List.length_append,len] at g1

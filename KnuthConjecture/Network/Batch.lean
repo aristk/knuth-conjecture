@@ -24,14 +24,15 @@ private theorem Lin.fix_keep (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hp : p �
 #print axioms Lin.fix_keep
 
 /-- Force agreement up to phase and preserve the occurrence count of every other input. -/
-theorem Lin.price_pair (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : Inst11 σ) (ha : Atoms σ v X)
-    (hp : p ∈ X) (hq : q ∈ X) (hne : p ≠ q) :
-    ∃ τ T S Q, Step σ τ v X Y R P T Y S Q
+theorem Lin.price_pair_at {τ : State145} (h : Lin X Y R P) (hv : Holds σ.Dom v R)
+    (hp : p ∈ X) (hq : q ∈ X) (hne : p ≠ q)
+    (ht : (Toll σ τ 4 ∧ Same τ.Dom (wire v p) (wire v q)) ∨
+      (Toll σ τ 7 ∧ Fixed τ.Dom (wire v p) ∧ Fixed τ.Dom (wire v q))) :
+    ∃ T S Q, Step σ τ v X Y R P T Y S Q
       (3 + (if (R.flatten ++ P).count p = 0 then 1 else 0) +
         (if (R.flatten ++ P).count q = 0 then 1 else 0)) ∧
       Same τ.Dom (wire v p) (wire v q) ∧
       ∀ j ∈ X, j ≠ p → j ≠ q → j ∈ T ∧ (R.flatten ++ P).count j = (S.flatten ++ Q).count j := by
-  obtain ⟨τ, ht⟩ := pairToll hi (ha p hp) (ha q hq)
   rcases ht with ⟨ht, he⟩ | ⟨ht, fp, fq⟩
   · let f := fun i : Nat => if i = p then q else i
     have hf (i : Nat) : Same τ.Dom (wire v i) (wire v (f i)) := by
@@ -41,7 +42,7 @@ theorem Lin.price_pair (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : Inst11 σ
       simpa [f, e] using Same.refl τ.Dom (wire v i)
     obtain ⟨hs, hc⟩ := h.join_inputs hp hq hne
     have hv' := hv.restrict ht.sub.dom
-    refine ⟨τ, _, _, _, ⟨⟨hs, hv'.rename (f := f) (fun i _ => (hf i).symm),
+    refine ⟨_, _, _, ⟨⟨hs, hv'.rename (f := f) (fun i _ => (hf i).symm),
       fun _ hm => List.mem_of_mem_erase hm, fun _ hm => hm,
       Routes.map (f := f) (fun i _ => hf i)⟩, ht.mono ?_⟩, he, ?_⟩
     · split <;> split <;> omega
@@ -52,12 +53,22 @@ theorem Lin.price_pair (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : Inst11 σ
   have hq' := (List.mem_erase_of_ne (Ne.symm hne)).mpr hq
   obtain ⟨S, Q, hm, hc, hk⟩ := h.fix_keep (hv.restrict ht.sub.dom) hp fp
   obtain ⟨J, L, hm', hc', hk'⟩ := hm.lin.fix_keep hm.holds hq' fq
-  refine ⟨τ, _, _, _, ⟨hm.trans hm', ht.mono ?_⟩, fp.same fq, ?_⟩
+  refine ⟨_, _, _, ⟨hm.trans hm', ht.mono ?_⟩, fp.same fq, ?_⟩
   · rw [← hk q (Ne.symm hne)] at hc'
     split <;> split <;> omega
   intro j hj hjp hjq
   exact ⟨(List.mem_erase_of_ne hjq).mpr ((List.mem_erase_of_ne hjp).mpr hj),
     (hk j hjp).trans (hk' j hjq)⟩
+
+theorem Lin.price_pair (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : Inst11 σ) (ha : Atoms σ v X)
+    (hp : p ∈ X) (hq : q ∈ X) (hne : p ≠ q) :
+    ∃ τ T S Q, Step σ τ v X Y R P T Y S Q
+      (3 + (if (R.flatten ++ P).count p = 0 then 1 else 0) +
+        (if (R.flatten ++ P).count q = 0 then 1 else 0)) ∧
+      Same τ.Dom (wire v p) (wire v q) ∧
+      ∀ j ∈ X, j ≠ p → j ≠ q → j ∈ T ∧ (R.flatten ++ P).count j = (S.flatten ++ Q).count j := by
+  obtain ⟨τ, ht⟩ := pairToll hi (ha p hp) (ha q hq)
+  exact ⟨_,h.price_pair_at hv hp hq hne ht⟩
 
 #print axioms Lin.price_pair
 

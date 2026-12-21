@@ -1,5 +1,5 @@
 import KnuthConjecture.Induction
-import KnuthConjecture.Network.DegreeBound
+import KnuthConjecture.Network.ComparisonBalance
 
 set_option autoImplicit false
 

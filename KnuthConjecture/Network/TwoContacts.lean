@@ -55,7 +55,6 @@ structure TwoContacts (n : Net) (q i j : Nat) : Prop where
   twice : n.d q = 2
   once : n.d i = 1
   other : n.d j = 1
-  linear : ∀ g ∈ n.G, g.reads q → g.conj = false
 
 namespace TwoContacts
 
@@ -113,7 +112,8 @@ theorem shift_other {t : Nat} (h : t ∉ [q,i,j]) :
   have he : [q,i,j].contains t = false := Bool.eq_false_iff.mpr (mt List.contains_iff_mem.mp h)
   simp only [wire,shift,Net.port,he,ite_self,Bool.xor_false]
 
-theorem shift_runs (h : TwoContacts n q i j) (hr : Runs D s n) :
+theorem shift_runs (h : TwoContacts n q i j) (hr : Runs D s n)
+    (hl : ∀ g ∈ n.G, g.reads q → g.conj = false) :
     Runs D s (shift n q i j) := by
   have he (r) (hm : r ∈ n.groups) (x) : parityOver r ((shift n q i j).v x) = parityOver r (n.v x) := by
     unfold shift
@@ -143,7 +143,7 @@ theorem shift_runs (h : TwoContacts n q i j) (hr : Runs D s n) :
       simpa [parityOver,wire] using (he _ hm x).symm
     | true =>
       have hn : q ∉ [g.a,g.b] := fun e => by
-        have := h.linear g hg (by simpa [Box.reads] using e)
+        have := hl g hg (by simpa [Box.reads] using e)
         exact Bool.false_ne_true (this.symm.trans hc)
       have hh := h.groups hr _ hm
       rw [List.count_eq_zero.mpr hn] at hh

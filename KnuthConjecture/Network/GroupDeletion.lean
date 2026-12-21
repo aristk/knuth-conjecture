@@ -14,7 +14,8 @@ variable {n : Net} {q i j : Nat} {s : Sig} {D : Domain} {M : List Nat}
 
 /-- Without tracking wires through normalization we can charge all
     primary positions even when some equations shrink to singletons. -/
-theorem Runs.remove_inputs (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
+theorem Runs.clear_inputs (h : Runs D s n) (hlive : Live n.G n.o)
+    (hp : Solvent n.Y n.R n.P) (ho : ¬Fixed D s)
     (hm : M ⊆ n.X) (hn : M.Nodup) (hf : ∀ i ∈ M, Fixed D (n.port i)) :
     ∃ m, Runs D s m ∧ m.X = omitNames M n.X ∧ m.v = n.v ∧
       m.price + M.length + (M.map n.d).sum ≤ n.price := by
@@ -35,29 +36,45 @@ theorem Runs.remove_inputs (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
   have hs : Solvent n.Y R P := by
     intro t ht
     rw [he,omitNames,count_filter_keep (by simp [show t ∉ M from fun e => h.lin.out ht (hm e)])]
-    exact hb.normal.paid t ht
+    exact hp t ht
   have hv : Move D n.v n.X n.Y n.R n.P X n.Y R P := by
     refine ⟨hl,h.holds.drop hf,fun _ e => (mem_omit.mp e).1,fun _ e => e,?_⟩
     apply Routes.filter
     intro t _ e
     exact hf t (by simpa using e)
-  obtain ⟨m,f,ht,hx,hc⟩ := h.move hb ho hv
-  refine ⟨m,ht.run,hx,ht.val,?_⟩
+  obtain ⟨W,J,L,hmv,hnv,_,hle⟩ := hv.finalize
+  obtain ⟨f,t,_,ht,hc⟩ := h.rebuild hlive hp ho hmv.lin hmv.holds hnv hmv.route (by
+    intro i hi
+    apply h.chain.sep
+    rcases List.mem_append.mp hi with hi | hi
+    · exact List.mem_append_left _ (hmv.inputs i hi)
+    exact List.mem_append_right _ (hmv.names i hi))
+  refine ⟨_,ht,rfl,rfl,?_⟩
+  have hx : (n.rebuilt X W J f t).price + n.linearCost ≤ n.price + cost X n.Y R P := by omega
   have h1 := hl.formula hs
-  have h2 := h.lin.formula hb.normal.paid
+  have h2 := h.lin.formula hp
   have h3 := length_omit_sub hm hn h.lin.inputs
   have h4 : (omitNames M n.L).length + (M.map n.d).sum = n.L.length := length_omit M n.L hn
   rw [← he,List.length_append,Net.L,List.length_append] at h4
   have h5 : R.length = n.R.length := List.length_map _
   change X.length + M.length = n.X.length at h3
-  unfold Net.linearCost at hc
+  unfold Net.linearCost at hx
   omega
 
-theorem TwoContacts.remove (h : TwoContacts n q i j) (hr : Runs D s n) (hb : Basic n)
+theorem Runs.remove_inputs (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
+    (hm : M ⊆ n.X) (hn : M.Nodup) (hf : ∀ i ∈ M, Fixed D (n.port i)) :
+    ∃ m, Runs D s m ∧ m.X = omitNames M n.X ∧ m.v = n.v ∧
+      m.price + M.length + (M.map n.d).sum ≤ n.price :=
+  h.clear_inputs hb.live hb.normal.paid ho hm hn hf
+
+theorem TwoContacts.remove (h : TwoContacts n q i j) (hr : Runs D s n)
+    (hlive : Live n.G n.o) (hp : Solvent n.Y n.R n.P)
+    (hl : ∀ g ∈ n.G, g.reads q → g.conj = false)
     (ho : ¬Fixed D s) (ha : Same D (n.port i) (n.port q)) (hc : Same D (n.port j) (n.port q)) :
     ∃ m, Runs D s m ∧ m.X = omitNames [q,i,j] n.X ∧
       (∀ k ∈ m.X, m.port k = n.port k) ∧ m.price + 7 ≤ n.price := by
-  obtain ⟨m,hm,hx,hv,hp⟩ := (h.shift_runs hr).remove_inputs ⟨hb.normal,hb.used,hb.live⟩ ho h.mem h.nd (shift_fixed ha hc)
+  obtain ⟨m,hm,hx,hv,hp⟩ := (h.shift_runs hr hl).clear_inputs hlive hp ho
+    h.mem h.nd (shift_fixed ha hc)
   refine ⟨m,hm,hx,?_,?_⟩
   · intro k hk
     rw [Net.port,hv]
@@ -68,11 +85,11 @@ theorem TwoContacts.remove (h : TwoContacts n q i j) (hr : Runs D s n) (hb : Bas
 
 #print axioms TwoContacts.remove
 
-theorem Face.product {k : Nat} {b : Bool} (h : Face σ τ (input11 k) b)
+theorem Face.product {l : Signal11} {b : Bool} (h : Face σ τ l b)
     (hd : Direct τ u i j) {ρ : State145} (he : EqualTriple σ ρ W u i j) :
-    Same ρ.Dom (coord i) (coord k) ∧ Same ρ.Dom (coord j) (coord k) := by
+    Same ρ.Dom (coord i) l ∧ Same ρ.Dom (coord j) l := by
   have eq (x y : Bits) (hx : ρ.Dom x) (hy : ρ.Dom y) :
-      xor (x i) (y i) = xor (x k) (y k) ∧ xor (x j) (y j) = xor (x k) (y k) := by
+      xor (x i) (y i) = xor (l x) (l y) ∧ xor (x j) (y j) = xor (l x) (l y) := by
     obtain ⟨hx',ha,hb⟩ := (he.dom x).mp hx
     obtain ⟨hy',ha',hb'⟩ := (he.dom y).mp hy
     have same (t) (ht : signBit σ x t = signBit σ x u)
@@ -85,7 +102,8 @@ theorem Face.product {k : Nat} {b : Bool} (h : Face σ τ (input11 k) b)
     have hf := h.frequency (h.old _ hd.rel.pair.left) (h.old _ hd.rel.pair.right)
       (h.old _ (hd.rel.real _ (by simp))) (fun _ hz =>
         hd.rel.pair.dir (coordinateEvaluation_boolLinear _) hz) (difference_direction hx' hy')
-    unfold input11 xorDir at hf
+    rw [h.linear.map_xor] at hf
+    unfold xorDir at hf
     rw [same _ ha ha',same _ hb hb',Bool.xor_self] at hf
     have hu := bxor_false145 hf.symm
     exact ⟨(same _ ha ha').trans hu,(same _ hb hb').trans hu⟩
@@ -93,7 +111,8 @@ theorem Face.product {k : Nat} {b : Bool} (h : Face σ τ (input11 k) b)
     Same.of_diff fun x hx y hy => (eq x y hx hy).2⟩
 
 theorem Violation.no_contacts {b : Bool} (h : Violation σ n a) (hp : 22 ≤ phi11 σ)
-    (hc : TwoContacts n q i j) (hf : Face σ τ (input11 (a q)) b)
+    (hc : TwoContacts n q i j) (hl : ∀ g ∈ n.G, g.reads q → g.conj = false)
+    (hf : Face σ τ (input11 (a q)) b)
     (hg : Direct τ u (a i) (a j)) (hu : u ∉ n.X.map a) : False := by
   have hm := hf.mobile hg
   obtain ⟨hu',hi,hj⟩ := hm.real
@@ -115,7 +134,8 @@ theorem Violation.no_contacts {b : Bool} (h : Violation σ n a) (hp : 22 ≤ phi
   have run := (h.opt.run.restrict hd).target (Same.of_eq he.answer)
   have read (t) (ht : t ∈ n.X) := (h.reads t ht).2.restrict hd
   have hv := he.price
-  obtain ⟨m,hr,hx,hm,hl⟩ := hc.remove run h.basic (nonconstant he.clean (by omega))
+  obtain ⟨m,hr,hx,hm,hl⟩ := hc.remove run h.basic.live h.basic.normal.paid hl
+    (nonconstant he.clean (by omega))
     ((read i (hc.mem (by simp))).trans (ha.trans (read q hq).symm))
     ((read j (hc.mem (by simp))).trans (hb.trans (read q hq).symm))
   have fit : Fit ρ m := by

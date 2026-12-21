@@ -199,7 +199,8 @@ theorem Active.length (h : Active D s U G v o) : U.length ≤ G.length + 1 := by
 def Displays (e : Samples D s t) (v : Values) (U : List Nat) (f : Nat → Nat) :=
   ∀ i ∈ U, Shows e (wire v i) (f i)
 
-theorem Active.cover (h : Active D s U G v o) (he : Displays e v U f) (hl : L.Perm (U.map f)) :
+theorem Displays.cover (he : Displays e v U f) (hl : L.Perm (U.map f))
+    (h : ∀ x, D x → ∀ y, D y → (∀ i ∈ U, v x i = v y i) → s x = s y) :
     Nat.beq (Nat.land (separation L) t) t = true := by
   rw [Nat.beq_eq]
   apply Nat.eq_of_testBit_eq
@@ -213,11 +214,15 @@ theorem Active.cover (h : Active D s U G v o) (he : Displays e v U f) (hl : L.Pe
   intro hn
   obtain ⟨hi, hno⟩ := e.required i ht
   apply hno
-  apply h.result.agree (e.valid i) (e.valid _)
-  apply h.chain.agree h.sound (e.valid _) (e.valid _)
+  apply h _ (e.valid i) _ (e.valid _)
   intro k hk
   exact diff_eq (he k hk) hi (uncovered (Bool.eq_false_iff.mpr hn)
     (hl.mem_iff.mpr (List.mem_map.mpr ⟨k, hk, rfl⟩)))
+
+theorem Active.cover (h : Active D s U G v o) (he : Displays e v U f) (hl : L.Perm (U.map f)) :
+    Nat.beq (Nat.land (separation L) t) t = true := by
+  exact he.cover hl (fun _ hx _ hy ha =>
+    h.result.agree hx hy (h.chain.agree h.sound hx hy ha))
 
 theorem Active.tail (h : Active D s U (g :: G) v o) (he : Displays e v U f)
     (hz : Shows e (wire v g.dst) x) (hsub : ∀ i ∈ R, i ∈ U)

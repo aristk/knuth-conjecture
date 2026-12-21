@@ -54,6 +54,8 @@ The open step `MainStep` is to exclude a triangle-free equality $V=Q-6$ with $k\
 
 [DegreeBound.lean](KnuthConjecture/Network/DegreeBound.lean) proves that each primary in such a network occurs once or twice. Three occurrences would give a smaller equality with an extra control bit. [SelectorBlock.lean](KnuthConjecture/Network/SelectorBlock.lean) rules out a blocking AND after the control bit is added to a different primary. [SmallSymmetry.lean](KnuthConjecture/Network/SmallSymmetry.lean) and [CubeSigns.lean](KnuthConjecture/Network/CubeSigns.lean) treat the small ranks needed to lift a symmetry through this reduction.
 
+[BlockingSign.lean](KnuthConjecture/Network/BlockingSign.lean) shows that each primary feeds at most one AND. [PaidBound.lean](KnuthConjecture/Network/PaidBound.lean) derives the estimate $Q\le V+8$ with one extra affine input from A through the current rank. [ComparisonBalance.lean](KnuthConjecture/Network/ComparisonBalance.lean) shows that if a ternary equation defines a sum of two primaries with at least two further uses, the chart must be balanced.
+
 ## Verify locally
 
 With [Elan](https://github.com/leanprover/elan) and the [pinned Lean toolchain](lean-toolchain), run

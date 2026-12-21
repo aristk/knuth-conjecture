@@ -17,22 +17,21 @@ theorem FreeOn.unit (h : FreeOn σ B) (i : Nat) :
   exact ⟨_, difference_direction hx hy, fun j hj => by
     simp [xorDir, hx' _ hj, hy' _ hj]⟩
 
-/-- Determine the expansion of a coordinate by changing each basis
+/-- Determine the expansion of a linear form by changing each basis
     bit separately, then check it on an arbitrary translation. -/
-theorem FreeOn.expansion (h : FreeOn σ B) (hn : B.Nodup)
-    (hs : ∀ i ∈ B, i ∈ σ.Re)
+theorem FreeOn.linear (h : FreeOn σ B) (hn : B.Nodup)
     (hz : ∀ z, Shift σ z → (∀ j ∈ B, z j = false) → z = fun _ => false)
-    (hu : u ∈ σ.Re) (he : u ∉ B) :
-    ∃ L, Relates σ (u :: L) ∧ ∀ i ∈ L, i ∈ B := by
+    {l : Sig} (hl' : BoolLinearForm l) :
+    ∃ L, L.Nodup ∧ (∀ i ∈ L, i ∈ B) ∧ ∀ z, Shift σ z → l z = parityOver L z := by
   let v (i) := Classical.choose (h.unit i)
   have hv (i) : Shift σ (v i) ∧ ∀ j ∈ B, v i j = unitDir i j :=
     Classical.choose_spec (h.unit i)
-  let L := B.filter (fun i => v i u)
+  let L := B.filter (fun i => l (v i))
   have hl : L.Nodup := hn.filter _
   have sub (i) (hi : i ∈ L) := (List.mem_filter.mp hi).1
-  have key (i) (hi : i ∈ B) : v i u = parityOver L (v i) := by
+  have key (i) (hi : i ∈ B) : l (v i) = parityOver L (v i) := by
     rw [par_congr (fun j hj => (hv i).2 j (sub j hj)), count_unit]
-    cases h : v i u
+    cases h : l (v i)
     · have hnot : i ∉ L := fun e => Bool.false_ne_true (h.symm.trans (List.mem_filter.mp e).2)
       rw [List.count_eq_zero.mpr hnot]
       rfl
@@ -40,10 +39,10 @@ theorem FreeOn.expansion (h : FreeOn σ B) (hn : B.Nodup)
     rfl
   have all (C : List Nat) (hc : C.Nodup) (hs : ∀ i ∈ C, i ∈ B)
       (z : Bits) (hd : Shift σ z) (hf : ∀ i ∈ B, i ∉ C → z i = false) :
-      z u = parityOver L z := by
+      l z = parityOver L z := by
     induction C generalizing z with
     | nil =>
-      rw [hz z hd (fun i hi => hf i hi (by simp)), parityOver_zero]
+      rw [hz z hd (fun i hi => hf i hi (by simp)), hl'.zero, parityOver_zero]
     | cons i C ih =>
       obtain ⟨hi, hc⟩ := List.nodup_cons.mp hc
       have ht (j) (hj : j ∈ C) := hs j (List.mem_cons_of_mem _ hj)
@@ -59,9 +58,18 @@ theorem FreeOn.expansion (h : FreeOn σ B) (hn : B.Nodup)
         by_cases e : j = i
         · simp [e, xorDir, eq, (hv i).2 i hi', unitDir_self]
         simp [xorDir, hf j hj (by simp [e, he]), (hv i).2 j hj, unitDir, e])
+      rw [hl'.map_xor] at hh
       unfold xorDir at hh
       rw [parityOver_xor, key i hi'] at hh
       simpa using congrArg (fun t => xor t (parityOver L (v i))) hh
+  exact ⟨L,hl,sub,fun z hd => all B hn (fun _ hm => hm) z hd (fun _ hm he => (he hm).elim)⟩
+
+theorem FreeOn.expansion (h : FreeOn σ B) (hn : B.Nodup)
+    (hs : ∀ i ∈ B, i ∈ σ.Re)
+    (hz : ∀ z, Shift σ z → (∀ j ∈ B, z j = false) → z = fun _ => false)
+    (hu : u ∈ σ.Re) (he : u ∉ B) :
+    ∃ L, Relates σ (u :: L) ∧ ∀ i ∈ L, i ∈ B := by
+  obtain ⟨L,hl,sub,all⟩ := h.linear hn hz (coordinateEvaluation_boolLinear u)
   refine ⟨L, ⟨List.nodup_cons.mpr ⟨fun h => he (sub _ h), hl⟩, ?_, ?_⟩, sub⟩
   · intro j hj
     rcases List.mem_cons.mp hj with rfl | hj
@@ -69,7 +77,7 @@ theorem FreeOn.expansion (h : FreeOn σ B) (hn : B.Nodup)
     exact hs j (sub _ hj)
   intro p hp
   change xor (σ.dir p u) (parityOver L (σ.dir p)) = false
-  rw [all B hn (fun _ hm => hm) _ (generator σ hp) (fun _ hm he => (he hm).elim), Bool.xor_self]
+  rw [show σ.dir p u = parityOver L (σ.dir p) from all _ (generator σ hp), Bool.xor_self]
 
 #print axioms FreeOn.expansion
 

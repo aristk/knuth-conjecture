@@ -189,16 +189,16 @@ namespace KnuthNet
 open KnuthMatrix
 variable {σ : State145} {n : Net} {q e : Nat} {I J : Rows} {r : Row}
 
-theorem Fit.ready_input (h : Fit σ n) (hb : Basic n)
+theorem Runs.ready_input {D : Domain} {s : Sig} (h : Runs D s n) (hb : Basic n)
     (hq : q ∈ n.X) (hd : n.d q = 1) (hqP : q ∈ n.P)
     (he : e ∈ n.Y) (heR : n.R.flatten.count e = 1) (heP : n.P.count e = 1) :
-    Ready σ.Dom n q e 2 := by
-  obtain ⟨hl, hc⟩ := h.run.lin.fix_input hq
+    Ready D n q e 2 := by
+  obtain ⟨hl, hc⟩ := h.lin.fix_input hq
   have hn := List.count_pos_iff.mpr hqP
   change (n.R.flatten ++ n.P).count q = 1 at hd
   rw [hd] at hc
   rw [List.count_append] at hd
-  have ne := h.run.lin.sep hq he
+  have ne := h.lin.sep hq he
   have eq : n.R.map (fun r => r.filter (fun i => i != q)) = n.R := by
     refine Eq.trans (List.map_congr_left ?_) (List.map_id n.R)
     intro r hr
@@ -211,35 +211,30 @@ theorem Fit.ready_input (h : Fit σ n) (hb : Basic n)
       omega
     simpa using hu
   rw [eq] at hl hc
-  refine ⟨_, _, _, hl, h.run.holds, ?_, fun _ hi => List.mem_of_mem_erase hi,
+  refine ⟨_, _, _, hl, h.holds, ?_, fun _ hi => List.mem_of_mem_erase hi,
     fun _ hi => hi, ?_, he, heR, ?_, ?_⟩
   · intro i hi
     have := hb.normal.paid i hi
     rw [List.count_append] at this ⊢
-    rw [List.count_filter (by simp [Ne.symm (h.run.lin.sep hq hi)])]
+    rw [List.count_filter (by simp [Ne.symm (h.lin.sep hq hi)])]
     exact this
   · unfold Net.linearCost; omega
   · rw [List.count_filter (by simp [Ne.symm ne]), heP]
-  exact fun r hr => ⟨Nat.le_trans (by decide : 2 ≤ 3) (h.run.wide _ hr), fun _ => h.run.wide r hr⟩
+  exact fun r hr => ⟨Nat.le_trans (by decide : 2 ≤ 3) (h.wide _ hr), fun _ => h.wide r hr⟩
 
-theorem Fit.ready_pivot (h : Fit σ n) (hb : Basic n)
-    (hq : q ∈ n.Y) (hd : n.R.flatten.count q = 1) (hf : Fixed σ.Dom (n.port q))
-    (he : e ∈ n.Y) (heR : n.R.flatten.count e = 1) (heP : n.P.count e = 1)
+theorem Runs.ready_residual {D : Domain} {s : Sig} (h : Runs D s n) (hb : Basic n)
+    (hq : q ∈ n.Y) (hd : ∀ a ∈ n.R, e ∈ a → q ∈ a → 4 ≤ a.length) (hf : Fixed D (n.port q))
+    (he : e ∈ n.Y) (heR : (n.R.erase r).flatten.count e = 1) (heP : n.P.count e = 1)
     (hne : q ≠ e) (hp : n.R.Perm (I ++ J)) (hi : Isolates n.Y I q) (ha : r ∈ I) :
-    Ready σ.Dom n q e (directPrice n.X n.R n.P q r) := by
+    Ready D n q e (directPrice n.X n.R n.P q r) := by
   have hm := hp.mem_iff.mpr (List.mem_append_left J ha)
   have hs := List.perm_cons_erase hm
-  have hfront := (Simplifies.refl h.run.lin h.run.holds).perm hs
-  have hsq := h.run.lin.square.pivot_erase hq hp hi ha
+  have hfront := (Simplifies.refl h.lin h.holds).perm hs
+  have hsq := h.lin.square.pivot_erase hq hp hi ha
   obtain ⟨T, ht, hl, hc⟩ := hfront.lin.direct_private (hb.normal.perm hs) hq hsq
   have solv := (hfront.lin.direct (hb.normal.perm hs) hq hsq).2.1
-  have htail : Holds σ.Dom n.v (n.R.erase r) :=
+  have htail : Holds D n.v (n.R.erase r) :=
     hfront.holds.subset (fun _ hr => List.mem_cons_of_mem _ hr)
-  have ner : e ∉ r := by
-    intro her
-    have hh := hi.two he (List.mem_flatten.mpr ⟨r, ha, her⟩) hne
-    rw [hp.flatten.count_eq, List.flatten_append, List.count_append] at heR
-    omega
   refine ⟨T, _, _, hl, htail.fix hf, solv, fun _ hu => ht.subset hu,
     fun _ hu => List.mem_of_mem_erase hu, ?_, (List.mem_erase_of_ne hne.symm).mpr he, ?_, ?_, ?_⟩
   · have eq : cost n.X n.Y n.R n.P = cost n.X n.Y (r :: n.R.erase r) n.P :=
@@ -247,21 +242,48 @@ theorem Fit.ready_pivot (h : Fit σ n) (hb : Basic n)
     rw [Net.linearCost, eq, directPrice.front hs]
     simpa only [Nat.add_assoc] using hc
   · rw [flat_filter_names, List.count_filter (by simp [Ne.symm hne])]
-    rw [hs.flatten.count_eq, List.flatten_cons, List.count_append, List.count_eq_zero.mpr ner,
-      Nat.zero_add] at heR
     exact heR
   · rw [List.count_filter (by simp [Ne.symm hne]), heP]
   intro u hu
   obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hu
   have hvr := List.mem_of_mem_erase hv
-  have hw := h.run.wide _ hvr
+  have hw := h.wide _ hvr
   have len := filter_ne_len v q
   by_cases hqv : q ∈ v
   · rw [count_once (hb.normal.distinct _ hvr) hqv] at len
-    exact ⟨by omega, fun hem => (separate_columns h.run.lin hq he hne hd heR hvr
-      (List.mem_filter.mp hem).1 hqv).elim⟩
+    exact ⟨by omega, fun hem => by have := hd _ hvr (List.mem_filter.mp hem).1 hqv; omega⟩
   rw [List.count_eq_zero.mpr hqv] at len
   exact ⟨by omega, fun _ => by omega⟩
+
+theorem Runs.ready_pivot {D : Domain} {s : Sig} (h : Runs D s n) (hb : Basic n)
+    (hq : q ∈ n.Y) (hd : ∀ a ∈ n.R, e ∈ a → q ∈ a → 4 ≤ a.length) (hf : Fixed D (n.port q))
+    (he : e ∈ n.Y) (heR : n.R.flatten.count e = 1) (heP : n.P.count e = 1)
+    (hne : q ≠ e) (hp : n.R.Perm (I ++ J)) (hi : Isolates n.Y I q) (ha : r ∈ I) :
+    Ready D n q e (directPrice n.X n.R n.P q r) := by
+  have ner : e ∉ r := by
+    intro her
+    have hh := hi.two he (List.mem_flatten.mpr ⟨r, ha, her⟩) hne
+    rw [hp.flatten.count_eq, List.flatten_append, List.count_append] at heR
+    omega
+  refine h.ready_residual hb hq hd hf he ?_ heP hne hp hi ha
+  have hs := List.perm_cons_erase (hp.mem_iff.mpr (List.mem_append_left J ha))
+  rw [hs.flatten.count_eq, List.flatten_cons, List.count_append, List.count_eq_zero.mpr ner,
+    Nat.zero_add] at heR
+  exact heR
+
+theorem Fit.ready_input (h : Fit σ n) (hb : Basic n)
+    (hq : q ∈ n.X) (hd : n.d q = 1) (hqP : q ∈ n.P)
+    (he : e ∈ n.Y) (heR : n.R.flatten.count e = 1) (heP : n.P.count e = 1) :
+    Ready σ.Dom n q e 2 := h.run.ready_input hb hq hd hqP he heR heP
+
+theorem Fit.ready_pivot (h : Fit σ n) (hb : Basic n)
+    (hq : q ∈ n.Y) (hd : n.R.flatten.count q = 1) (hf : Fixed σ.Dom (n.port q))
+    (he : e ∈ n.Y) (heR : n.R.flatten.count e = 1) (heP : n.P.count e = 1)
+    (hne : q ≠ e) (hp : n.R.Perm (I ++ J)) (hi : Isolates n.Y I q) (ha : r ∈ I) :
+    Ready σ.Dom n q e (directPrice n.X n.R n.P q r) := by
+  exact h.run.ready_pivot hb hq (fun _ ha he' heq =>
+    (separate_columns h.run.lin hq he hne hd heR ha he' heq).elim)
+    hf he heR heP hne hp hi ha
 
 #print axioms Fit.ready_block
 #print axioms Fit.ready_pivot
