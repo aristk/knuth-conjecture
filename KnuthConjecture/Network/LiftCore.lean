@@ -85,7 +85,7 @@ theorem seen : g.dst ∈ refs H n.o := by
   intro hn
   obtain ⟨hv,hi,hj⟩ := (h.equal.dom _).mp (base ρ)
   obtain ⟨w,hw,_,_,ne⟩ := h.see₁ _ hv hi hj
-  have hv' := dom_translate hv (hw.shift.lift h.sub)
+  have hv' := dom_translate hv (hw.lift h.sub)
   have he := dom_translate hv' h.first.shift
   apply ne
   apply h.fit.run.result.agree hv' he

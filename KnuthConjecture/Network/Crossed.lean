@@ -29,7 +29,8 @@ namespace AuxFace
 variable (h : AuxFace σ n a q t p)
 include h
 
-theorem crossed (hs : SupportRows n q I J) (hr : r ∈ I) (high : 4 ≤ saving n q r)
+theorem crossed (hs : SupportRows n q I J) (hr : r ∈ I)
+    (high : 4 ≤ saving n q r ∨ (3 ≤ saving n q r ∧ q ∉ r))
     (hp : q ∈ n.P) (pair : PairAt σ t i j) (both : ∀ b, cost11 σ t p b = 6) :
     ∃ x y u c W, Crossed σ n a x y u c W := by
   obtain ⟨x,hx,u,hu,_,off,eu⟩ := h.on_side hs hr high hp (both false) pair

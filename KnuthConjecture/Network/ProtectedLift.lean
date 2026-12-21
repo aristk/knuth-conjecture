@@ -31,7 +31,7 @@ theorem Shadow.unread (h : Shadow σ τ n a m d f)
     (h.reads' _ hm).1 (h.clean.normal.realSub _ hl)⟩)
 
 theorem Multi.impossible (h : Multi σ τ (fun _ => false) F W) (sh : Shadow σ τ n a m d f)
-    (fee : phi11 τ = (m.price : Int) + 6) (pack : Packed n)
+    (fee : phi11 τ = (m.price : Int) + 6) (pack : Packed n) (zero : bonus f n.G n.o = 0)
     (clear : ∀ z, Shift τ z → ClearAt σ τ n f z)
     (hp : Limited σ τ n.v n.X m.X 2) : False := by
   obtain ⟨D,hd,hp⟩ := hp
@@ -39,7 +39,7 @@ theorem Multi.impossible (h : Multi σ τ (fun _ => false) F W) (sh : Shadow σ 
   obtain ⟨p,hl,ne,out⟩ := h.exterior sh fee hd hq hm hr
   have un := sh.unread hp (hr.rel.real _ List.mem_cons_self) (good _ List.mem_cons_self) hm.unread
   have he := sh.outside_sign h.sub h.old clear hm.direct hl (sh.single_sign hp hl out) ne
-  exact sh.conflict pack h.sub h.old hm un (fun _ hh =>
+  exact sh.conflict pack zero h.sub h.old hm un (fun _ hh =>
     sh.single_sign hp (hr.rel.real _ hh) (good _ hh)) (fun _ hz => clear _ hz.1) he
     (.inr ⟨_,h.fixed.sub hq,(h.fixed.real hq).2,hr⟩)
 
@@ -92,10 +92,10 @@ theorem no_multi_step (pack : Packed n) (hs : Measured σ τ n.v n.X n.Y n.R n.P
   obtain ⟨W,hh⟩ := h.multi hs.toStep hx hn hl hf
   have eq := hh.tight
   unfold margin Net.linearCost at eq
-  have hp := hs.bound (by omega) hh.clean.noAux
-  obtain ⟨m,d,f,sh,ht,fee,_,_,clear⟩ := h.shadow hs.sub hh.clean (by have := hh.large;omega)
+  have hp := (hs.bound (by omega) hh.clean.noAux).limited
+  obtain ⟨m,d,f,sh,ht,fee,zero,_,clear⟩ := h.shadow hs.sub hh.clean (by have := hh.large;omega)
     hh.rank hh.nonexceptional hs.move (by unfold Net.linearCost;omega)
-  exact hh.impossible sh fee pack clear (ht ▸ hp)
+  exact hh.impossible sh fee pack zero clear (ht ▸ hp)
 
 end MainCase
 

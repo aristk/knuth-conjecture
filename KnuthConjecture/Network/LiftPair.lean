@@ -14,9 +14,19 @@ variable {σ τ ρ : State145} {a : Nat → Nat} {n m k : Net} {v : Values} {x y
 variable {d : Nat → Nat} {f : Wiring} {g A B C : Box} {u w c e l₁ l₂ : Nat}
     {W : List Nat} {G H L : Program} {o : Nat} {v₁ v₂ : Bits}
 
-def Exposes (σ τ : State145) (n : Net) (f : Wiring) (u i j : Nat) (x : Bits) : Prop :=
+/-- Only marked controls on a transmission to i have to be private. -/
+def PrivateControls (n : Net) (f : Wiring) (i : Nat) : Prop :=
+  ∀ A ∈ n.G, f A.dst = some i → ∀ B ∈ n.G, A.reads B.dst → f B.dst = none →
+    (refs n.G n.o).count B.dst ≤ 1
+
+theorem private_controls (hz : bonus f n.G n.o = 0) : PrivateControls n f i := by
+  intro _ _ _ B hb _ ef
+  have := bonus.branch (mem_ids.mpr ⟨_,hb,rfl⟩) ef n.o
+  omega
+
+def Exposes (σ τ : State145) (n : Net) (e c u i j : Nat) (x : Bits) : Prop :=
   ∀ v, σ.Dom v → signBit σ v i = signBit σ v u → signBit σ v j = signBit σ v u →
-    ∃ z, ClearAt σ τ n f z ∧ z i = false ∧ z j = false ∧
+    ∃ z, Shift τ z ∧ Steady σ n z e ∧ Steady σ n z c ∧
       target σ (xorDir v z) ≠ target σ (xorDir (xorDir v z) x)
 
 structure LiftPair (σ τ : State145) (n : Net) (a : Nat → Nat) (m : Net) (d : Nat → Nat)
@@ -35,12 +45,14 @@ structure LiftPair (σ τ : State145) (n : Net) (a : Nat → Nat) (m : Net) (d :
   mobile : Mobile σ (fun _ => false) u (a i) (a j)
   first : Motion σ (fun _ => false) (a i) u x
   second : Motion σ (fun _ => false) (a j) u y
-  valid₁ : ClearAt σ τ n f x
-  valid₂ : ClearAt σ τ n f y
+  private₁ : PrivateControls n f i
+  private₂ : PrivateControls n f j
+  fixed_right : Steady σ n x c
+  fixed_left : Steady σ n y e
   one : Channel σ n f x i g
   two : Channel σ n f y j g
-  see₁ : Exposes σ τ n f u (a i) (a j) x
-  see₂ : Exposes σ τ n f u (a j) (a i) y
+  see₁ : Exposes σ τ n e c u (a i) (a j) x
+  see₂ : Exposes σ τ n c e u (a j) (a i) y
 
 namespace LiftPair
 variable (h : LiftPair σ τ n a m d f u i j x y g e c)
@@ -48,7 +60,7 @@ include h
 
 theorem swap : LiftPair σ τ n a m d f u j i y x g c e :=
   ⟨h.toShadow,h.mounted.swap,h.name₂,h.name₁,h.gate,h.conj,h.gc,h.ge,h.cj,h.ei,
-    h.unread,h.mobile.swap,h.second,h.first,h.valid₂,h.valid₁,h.two,h.one,h.see₂,h.see₁⟩
+    h.unread,h.mobile.swap,h.second,h.first,h.private₂,h.private₁,h.fixed_left,h.fixed_right,h.two,h.one,h.see₂,h.see₁⟩
 
 theorem input : i ∈ n.X := h.inputs h.mounted.left
 
@@ -63,20 +75,13 @@ theorem sep : e ≠ c := by
 theorem operand : e ∈ n.P ++ ids n.G :=
   h.fit.run.chain.on_ports.cover _ (h.ge.refs h.gate _)
 
-theorem steady (hz : ClearAt σ τ n f z) (he : z (a i) = false) : Steady σ n z e :=
-  h.stable hz h.operand (.inr ⟨_,h.mounted.left,h.ei,h.name₁.symm ▸ he⟩)
-
-theorem fixed_right : Steady σ n x c :=
-  h.swap.steady h.valid₁ (h.first.rest _ h.mobile.real.2.2 h.mobile.distinct.2.2.symm
-    h.mobile.distinct.2.1)
-
 theorem changes (hv : σ.Dom z) (hi : signBit σ z (a i) = signBit σ z u)
     (hj : signBit σ z (a j) = signBit σ z u) : n.v z g.dst ≠ n.v (xorDir z x) g.dst := by
   obtain ⟨w,hw,wi,wj,ne⟩ := h.see₁ _ hv hi hj
-  have hl := hw.shift.lift h.sub
+  have hl := hw.lift h.sub
   have keep (v) (ha : σ.Dom v) : n.v v g.dst = n.v (xorDir v w) g.dst := by
     obtain ⟨s,t,b,eq⟩ := Box.and_phases (h.fit.run.sound _ h.gate) h.conj h.ge h.gc h.sep
-    rw [eq _ ha,eq _ (dom_translate ha hl),h.steady hw wi _ ha,h.swap.steady hw wj _ ha]
+    rw [eq _ ha,eq _ (dom_translate ha hl),wi _ ha,wj _ ha]
   have change := h.one.change h.fit.run h.first.shift (dom_translate hv hl) ne
   have comm : xorDir (xorDir z w) x = xorDir (xorDir z x) w := by
     funext l

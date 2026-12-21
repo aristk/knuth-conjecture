@@ -11,6 +11,9 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # Each finite search can use several GiB during kernel reduction.
+      LEAN_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
         with:

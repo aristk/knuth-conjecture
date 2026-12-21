@@ -21,9 +21,14 @@ include h
 theorem not_gate (pack : Packed n) (ha : A ∈ L) (he : A.dst = e) : False := by
   have hi := (h.lost ha).resolve_right (fun hj =>
     h.ne (Option.some.inj (h.ei.symm.trans (he ▸ h.swap.send ha hj))))
-  obtain ⟨q,hq,ne,eq,_,hc⟩ := h.top pack ha hi
+  obtain ⟨q,hq,ne,eq,hu,hc⟩ := h.top pack ha hi
   have hm := (h.old (List.mem_append_left _ ha)).1
-  have st := h.stable h.valid₁ (h.fit.run.chain.on_ports.cover _ (hq.refs hm _)) (.inl eq)
+  have st : Steady σ n x q := by
+    apply Classical.byContradiction
+    intro hn
+    have := h.one.start q (mem_ports.mpr ⟨hq.refs hm _,hu⟩) hn
+    rw [eq] at this
+    contradiction
   obtain ⟨s,t,b,hs⟩ := Box.and_phases (h.fit.run.sound _ hm) hc hi hq ne
   rw [he] at hs
   have fix := h.toLiftPair.swap.fixed h.equal.flip

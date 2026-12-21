@@ -14,7 +14,7 @@ authors:
 repository-code: "https://github.com/aristk/knuth-conjecture"
 version: "0.1.0"
 license: Apache-2.0
-abstract: "A Lean 4 formalization of exact bounds for small Boolean circuits, a general upper construction and a reduction of Knuth's gate-count conjecture to a network inequality. The general equality remains conditional."
+abstract: "A Lean 4 proof of Knuth's conjecture for MOD 3. For every input length and residue, the formalization gives an exact lower bound on the number of binary gates and a circuit attaining it."
 keywords:
   - Lean 4
   - Boolean circuits

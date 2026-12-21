@@ -1,4 +1,4 @@
-import KnuthConjecture.Network.MeasuredBatch
+import KnuthConjecture.Network.PivotColors
 
 set_option autoImplicit false
 
@@ -96,7 +96,7 @@ theorem Lin.measured_pivot (h : Lin X Y (I ++ J) P) (hn : Normal Y (I ++ J) P)
   have vf := hv.restrict ht.sub.dom
   have hs' := (Simplifies.refl h vf).perm perm
   have sq := h.square.pivot_erase hq (.refl _) hs hr
-  obtain ⟨hl,_,hd⟩ := hs'.lin.direct (hn.perm perm) hq sq
+  obtain ⟨hl,paid,hd⟩ := hs'.lin.direct (hn.perm perm) hq sq
   have hu : M.Nodup := (hn.distinct _ hm).sublist List.filter_sublist
   have sub : ∀ i ∈ M, i ∈ X := fun _ h => (privateInputs.mem.mp h).2.1
   obtain ⟨hb,hc⟩ := hl.drop_inputs hu sub (by
@@ -113,10 +113,45 @@ theorem Lin.measured_pivot (h : Lin X Y (I ++ J) P) (hn : Normal Y (I ++ J) P)
   change _ + _ + (L.flatten ++ P).count q = cost X Y (r :: L) P at hd
   rw [← me] at price
   dsimp only [L] at hd eq
-  refine ⟨_,_,_,_,_,⟨⟨hm',ht.mono ?_⟩,?_⟩,hf⟩
-  · omega
+  by_cases small : (r.filter (fun i => i != q)).length ≤ 3
+  · refine ⟨_,_,_,_,_,⟨⟨hm',ht.mono ?_⟩,?_⟩,hf⟩
+    · omega
+    intro eb clean
+    have := ht.price
+    have cap := h.pivot_limited hn vf hm hq hp hf (by omega) ht hi (by omega) clean
+    exact .ordinary cap (fun _ => paid)
+      ((RowTest.perm perm).colors.trans (hs'.lin.short_pivot sq (hn.distinct _ hm)
+        (vf _ hm) hf small) (fun _ e => e) (List.Subset.refl _))
+  have fee := ht.price
+  by_cases high : 5 < directPrice X (I ++ J) P q r
+  · exact ⟨_,_,_,_,_,⟨⟨hm',ht.mono (by omega)⟩,fun _ _ => by omega⟩,hf⟩
+  have count := filtered_count r q
+  have met := h.square.det.mem hq
+  have ct := List.count_pos_iff.mpr met
+  rw [perm.flatten.count_eq,List.flatten_cons,List.count_append] at ct
+  rw [List.count_append] at price hd
+  unfold omitNames at hc
+  have short : L.flatten.count q ≤ 1 := by unfold L;omega
+  have no : M = [] := List.eq_nil_of_length_eq_zero (by omega)
+  have keep : omitNames M X = X := by simp [no,omitNames]
+  have low := (hn.perm perm).one_short (fun _ h => List.mem_cons_of_mem _ h) short
+  obtain ⟨Z,S,Q,hk,normal,back⟩ := hb.few_colors (tail.fix hf) paid low
+  have le := hk.cost_le
+  refine ⟨_,_,_,_,_,⟨⟨hm'.trans hk.move,ht.mono (by omega)⟩,?_⟩,hf⟩
   intro eb clean
-  have := ht.price
-  exact h.pivot_limited hn vf hm hq hp hf (by omega) ht hi (by omega) clean
+  obtain ⟨test,one⟩ := back (by omega)
+  have part := ht.six hi (by omega) clean
+  have all' : Limited σ τ v X (omitNames M X) 0 := by
+    rw [keep]
+    exact ⟨[],by simp,fun _ hp _ => ⟨fun _ hu he => he.name ht.sub.inst
+      (part.mem_iff.mp hu) hp,fun _ e _ => e⟩⟩
+  refine ⟨all'.mono (by decide),fun _ _ => ⟨normal.paid,.inr ⟨rfl,⟨q,hq,
+    fun e => h.square.cols.not_mem_erase (hk.names _ e)⟩,normal.wide,all',?_⟩⟩⟩
+  have c := test.colors
+  unfold omitNames at keep
+  rw [keep] at c
+  have long := hs'.lin.long_pivot sq (hn.distinct _ hm) (vf _ hm) hf c one
+  exact fun _ _ _ a b c e f g t =>
+    (RowTest.perm perm).colors a b c e (long a b c e f g t)
 
 end KnuthNet

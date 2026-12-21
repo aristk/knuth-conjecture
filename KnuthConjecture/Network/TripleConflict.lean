@@ -86,7 +86,7 @@ theorem impossible (pack : Packed n) (hf : phi11 σ = 22 → FlipPair σ (a i) (
   obtain ⟨e1,e2⟩ := h.prices
   have diff : phi11 σ - phi11 ρ = 8 := by unfold bill at *;omega
   have := h.big
-  obtain ⟨m,d,f,sh,hx,fee',_,_,clear⟩ := h.shadow step.sub hh.clean (by omega)
+  obtain ⟨m,d,f,sh,hx,fee',zero,_,clear⟩ := h.shadow step.sub hh.clean (by omega)
     hh.rank no step.move (by unfold bill;omega)
   have protection : Protected σ ρ n.v n.X m.X [a i,a j] := hx ▸ h.protection
   have good : 16 ≤ phi11 ρ ∨ (ρ.Fp.length = 4 ∧ ρ.Re.length = 5 ∧ ¬Relates ρ ρ.Re) := by
@@ -110,7 +110,7 @@ theorem impossible (pack : Packed n) (hf : phi11 σ = 22 → FlipPair σ (a i) (
     (h.old (hh.clean.normal.realSub _ e))) clear hm.direct hw (sh.single_sign protection hw hit) ne
   have un := sh.unread protection (hl.rel.real _ List.mem_cons_self)
     (safe _ List.mem_cons_self) hm.unread
-  exact sh.conflict pack hh.sub (fun _ e => real_of_mem h.inst (h.old (hh.clean.normal.realSub _ e)))
+  exact sh.conflict pack zero hh.sub (fun _ e => real_of_mem h.inst (h.old (hh.clean.normal.realSub _ e)))
     hm un (fun _ e => sh.single_sign protection (hl.rel.real _ e) (safe _ e))
     (fun _ hz => clear _ hz.1) outside (.inr ⟨_,h.rotate.swap.real,h.point,hl⟩)
 

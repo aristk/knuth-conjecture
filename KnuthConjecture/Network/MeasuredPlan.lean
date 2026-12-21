@@ -66,7 +66,7 @@ theorem choose_singles (hi : Inst11 σ) (ha : Atoms σ v A) (x : Bits) (hx : σ.
       obtain ⟨_,_,_,h2⟩ := hp h1.move.lin h1.move.holds (h1.toStep.atoms hA)
         (fun j e => (List.mem_erase_of_ne (ne j e)).mpr (hX _ (List.mem_cons_of_mem _ e)))
         (fun _ e => hw _ (List.mem_cons_of_mem _ e))
-      refine ⟨_,_,_,(h1.trans h2).mono ?_ (by simp)⟩
+      refine ⟨_,_,_,(h1.trans h2 (.inl rfl)).mono ?_ (by simp)⟩
       rw [fees_head hm (fun j hj => hn j (ne j hj))]
       simp only [List.nodup_cons,hm,not_false_eq_true,true_and]
       split <;> split <;> omega
@@ -92,7 +92,7 @@ theorem choose_pair (hi : Inst11 σ) (hp : p ∈ A) (hq : q ∈ A) (ne : p ≠ q
     hj i (hx _ (sub i hi)) (fun e => np (List.mem_cons_of_mem _ (e ▸ hi))) (fun e => nq (e ▸ hi))
   obtain ⟨_,_,_,ht⟩ := tail hs.move.lin hs.move.holds (hs.toStep.atoms ha) (fun i hi => (keep i hi).1)
     (fun _ e => hw _ (sub _ e))
-  refine ⟨_,_,_,(hs.trans ht).mono ?_ (by simp)⟩
+  refine ⟨_,_,_,(hs.trans ht (.inr (.inl rfl))).mono ?_ (by simp)⟩
   rw [fees_perm perm, fees_head np (L := R.flatten ++ P) (fun _ _ => rfl),
     fees_head nq (fun i hi => (keep i hi).2)]
   unfold L

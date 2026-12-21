@@ -81,7 +81,7 @@ theorem AuxFace.no_collision (h : AuxFace σ n a q t p) (pack : Packed n)
   obtain ⟨_,_,hs⟩ := h.fit.run.support h.aux
   obtain ⟨r,hr,hw⟩ := h.selected pack hs hd
   have high := Nat.le_trans (by omega : 4 ≤ n.d q + 1) (hs.full h.basic hr hw)
-  obtain ⟨_,_,_,_,_,bad⟩ := h.crossed hs hr high hp pair (h.six_collision pack hd hp pair)
+  obtain ⟨_,_,_,_,_,bad⟩ := h.crossed hs hr (.inl high) hp pair (h.six_collision pack hd hp pair)
   exact bad.impossible
 
 end KnuthNet

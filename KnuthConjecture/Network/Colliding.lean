@@ -66,7 +66,7 @@ theorem AuxFace.light_comparison (h : AuxFace σ n a q (xor11 i j) p)
   apply Classical.byContradiction
   intro hn
   have low (b) : 6 ≤ cost11 σ (xor11 i j) p b := by
-    have := (h.prices hs hr hw b).1
+    have := (h.prices hs hr (by omega) b).1
     have := cost_even11 σ (xor11 i j) p b
     have ne : cost11 σ (xor11 i j) p b ≠ 4 := fun e => hn ⟨_,e⟩
     omega
@@ -75,7 +75,7 @@ theorem AuxFace.light_comparison (h : AuxFace σ n a q (xor11 i j) p)
     have := low (!b)
     have := cost_avg11 h.fit.inst (xor11 i j) h.pivot b
     omega
-  obtain ⟨_,_,_,_,_,hc⟩ := h.crossed hs hr hw hp pair both
+  obtain ⟨_,_,_,_,_,hc⟩ := h.crossed hs hr (.inl hw) hp pair both
   exact hc.impossible
 
 end KnuthNet

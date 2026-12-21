@@ -52,13 +52,15 @@ namespace Shadow
 variable (h : Shadow σ τ n a m d f)
 include h
 
-theorem conflict (pack : Packed n) (hs : Sub σ τ) (old : τ.Re ⊆ σ.Re)
+theorem conflict (pack : Packed n) (zero : bonus f n.G n.o = 0) (hs : Sub σ τ) (old : τ.Re ⊆ σ.Re)
     (hm : Mounted τ m d u i j) (hu : u ∉ n.X.map a)
     (he : Singles σ τ [u,d i,d j]) (hb : Unblocked σ τ n f [u,d i,d j])
     (hk : IndependentSign σ (ExteriorShift σ τ n f [u,d i,d j]) p)
     (no : NoConditional σ n a ∨ ∃ q ∈ σ.Re, Fixed τ.Dom (coord q) ∧
       Matched σ τ (fun _ => false) q [u,d i,d j]) : False := by
-  obtain ⟨x,y,g,e,c,hp⟩ := h.lit hs old hm hu he hb hk
+  obtain ⟨x,y,g,e,c,hp⟩ := h.lit hs old hm hu he
+    (h.ready_arm hm hb (private_controls zero)) (h.ready_arm hm.swap hb.flip (private_controls zero))
+    (h.side hm hk)
   obtain ⟨ρ,W,_,_,_,_,hc,hr⟩ := hp.conditional pack
   rcases no with no | ⟨q,hq,hf,rel⟩
   · exact no hc

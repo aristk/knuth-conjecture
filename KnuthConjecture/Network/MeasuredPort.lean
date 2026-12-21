@@ -33,7 +33,7 @@ theorem Measured.many (h : Measured σ τ v X Y R P T Z S Q a d) (ih : MeasuredP
   | nil => exact ⟨_, _, _, _, _, h.mono (by simp) (by simp), sub_refl h.sub.inst, by simp⟩
   | cons i B hi =>
     obtain ⟨μ, A, E, F, C, hs, hf⟩ := h.request ih ha hl hn (hp i List.mem_cons_self)
-    obtain ⟨ρ, U, W, J, L, ht, hm, hg⟩ := hi (h.trans hs) (fun j hj => hp j (List.mem_cons_of_mem _ hj))
+    obtain ⟨ρ, U, W, J, L, ht, hm, hg⟩ := hi (h.trans hs (.inr (.inr (by decide)))) (fun j hj => hp j (List.mem_cons_of_mem _ hj))
     refine ⟨_, _, _, _, _, ht.mono (by rw [List.length_cons]; omega) (by simp;omega), sub_trans hs.sub hm, ?_⟩
     intro j hj
     rcases List.mem_cons.mp hj with rfl | hj
@@ -42,14 +42,18 @@ theorem Measured.many (h : Measured σ τ v X Y R P T Z S Q a d) (ih : MeasuredP
 
 private theorem Simplifies.lift_measured {σ : State145} {v : Values}
     {X Y Z P Q : List Nat} {R S : Rows} {q i : Nat}
-    (h : Simplifies σ.Dom v X Y R P Z S Q) (he : Same σ.Dom (wire v q) (wire v i))
+    (h : Simplifies σ.Dom v X Y R P Z S Q) (paid : Solvent Z S Q)
+    (test : cost X Y R P = cost X Z S Q → Solvent Y R P → RowTest σ.Dom v X R S)
+    (he : Same σ.Dom (wire v q) (wire v i))
     (hs : ∃ τ T W J L, Measured σ τ v X Z S Q T W J L 1 1 ∧ Fixed τ.Dom (wire v i)) :
     ∃ τ T W J L, Measured σ τ v X Y R P T W J L 1 1 ∧ Fixed τ.Dom (wire v q) := by
   obtain ⟨τ, T, W, J, L, ht, hf⟩ := hs
   have hc := h.cost_le
   exact ⟨τ, T, W, J, L,
     ⟨⟨(h.move.restrict ht.sub.dom).trans ht.move, ht.toll.mono (by omega)⟩,
-      fun e hz => ht.bound (by have := ht.toll.price; omega) hz⟩,
+      fun e hz => (ht.bound (by have := ht.toll.price; omega) hz).pre h.names (fun _ => paid)
+        (fun solvent x y z hx hy hz ha => (test (by have := ht.toll.price; omega) solvent).colors
+          (ht.sub.dom _ hx) (ht.sub.dom _ hy) (ht.sub.dom _ hz) ha)⟩,
     (he.restrict ht.sub.dom).fixed hf⟩
 
 variable {n : Nat}
@@ -66,19 +70,21 @@ theorem measured_of_low (h : ∀ {σ : State145} {v : Values} {X Y P : List Nat}
   intro σ v X Y P R q hi ha hl hv hlen hp
   by_cases hf : Fixed σ.Dom (wire v q)
   · exact ⟨_, _, _, _, _, (Measured.refl (d := 0) hl hv hi).mono (by omega) (by simp), hf⟩
-  obtain ⟨Z, S, Q, hs, hn⟩ := hl.normalize hv
+  obtain ⟨Z,S,Q,hs,hn,test⟩ := hl.color_normal hv
   obtain ⟨i, him, he, hc⟩ := hs.route.keep (List.count_pos_iff.mp
     (by omega : 0 < P.count q)) hf
   have hcount := Nat.le_trans hp hc
   rcases List.mem_append.mp (hs.lin.ports i him) with hx | hz
-  · apply hs.lift_measured he
+  · apply hs.lift_measured hn.paid test he
     obtain ⟨τ, ht, hfix, heq⟩ := single_request hi (ha i hx)
     obtain ⟨J, L, hm, _⟩ := hs.lin.measured_fix hs.holds hi (ha i hx) hx ht (by omega) hfix heq
     exact ⟨τ, _, _, J, L, hm.mono (by rw [List.count_append];omega) (by simp), hfix⟩
   obtain ⟨I, J, hperm, his⟩ := hs.lin.square.inverse_rows hz
   have hs' := hs.perm hperm
   have hn' := hn.perm hperm
-  apply hs'.lift_measured he
+  have price : cost X Z S Q = cost X Z (I ++ J) Q := charge_perm (hperm.flatten.append_right Q)
+  apply hs'.lift_measured hn'.paid (fun eq paid => (test (eq.trans price.symm) paid).trans
+    (.perm hperm)) he
   by_cases high : ∃ a ∈ I, 5 ≤ directPrice X (I ++ J) Q i a
   · obtain ⟨a, hmem, hprice⟩ := high
     exact hs'.lin.measured_pivot hn' hs'.holds hi ha his hz hcount hmem hprice

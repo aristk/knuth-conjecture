@@ -35,6 +35,7 @@ structure Stage (σ : State145) (n : Net) (q : Nat) (g : Box) (H : Program) (k :
   rest : omitNames [q,g.dst] k.X ⊆ n.X
   program : k.G = H
   output : k.o = n.o
+  rows : k.R ⊆ n.R
   wide : ∀ r ∈ k.R, 2 ≤ (omitNames [q,g.dst] r).length
 
 def Earns (n k : Net) (q d : Nat) : Prop := k.price + d ≤ n.price + 2 + k.d q
@@ -70,7 +71,7 @@ theorem staged (pv : PivotRow n q r) : Stage σ n q g H (n.staged q g r H) := by
     obtain ⟨C,hh,eq⟩ := mem_ids.mp he
     exact run.chain.sep hl (mem_ids.mpr ⟨_,sub hh,eq⟩)
   refine ⟨⟨run.lin.program_ports _ _,run.holds,run.wide,hc,fun _ e => run.sound _ (sub e),
-    run.result⟩,rfl,?_,?_,rfl,rfl,?_⟩
+    run.result⟩,rfl,?_,?_,rfl,rfl,fun _ e => List.mem_of_mem_erase e,?_⟩
   · simp [Net.staged,Net.openAt,Net.dropPivot]
   · intro l hl
     obtain ⟨hl,off⟩ := mem_omit.mp hl

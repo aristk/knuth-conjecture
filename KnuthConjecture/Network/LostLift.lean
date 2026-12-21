@@ -60,7 +60,7 @@ theorem other (ha : A ∈ L) (hi : A.reads i) (hq : A.reads q) (ne : i ≠ q) :
   rcases List.mem_append.mp (h.fit.run.chain.cover _ (hq.refs hh _)) with hx | hx
   · exact hx
   obtain ⟨B,hb,rfl⟩ := mem_ids.mp hx
-  have one := h.single _ hb eq
+  have one := h.private₁ _ hh (h.send ha hi) _ hb hq eq
   rcases List.mem_cons.mp (h.perm.mem_iff.mp hb) with rfl | hm
   · rw [h.routed_gate] at eq
     contradiction

@@ -4,7 +4,7 @@ set_option autoImplicit false
 
 /-! # Complementary rows on five independent signs
 
-We separate the choices for the first two gates to bound the size of
+We separate the choices for the first three gates to bound the size of
 individual kernel reductions. The first operands are the first two
 columns, at least one of which has another use.
 -/
@@ -57,6 +57,7 @@ def cycle (p d : Nat) : Bool :=
 theorem four_touched : cycle 4 4 = false := by decide +kernel
 theorem three_touched : cycle 3 5 = false := by decide +kernel
 
+set_option exponentiation.threshold 2048 in
 theorem critical : scan true (goal false five) 9 true five false (five.map (pack 1)) = false := by
   rw [scan,if_neg (by decide)]
   simp only [five,List.map_cons,List.map_nil,pairs,right,Bool.or_eq_false_iff,
@@ -68,6 +69,17 @@ theorem critical : scan true (goal false five) 9 true five false (five.map (pack
     all_goals simp only [pairs,right,Bool.or_eq_false_iff,and_true,List.nil_append,List.cons_append]
     all_goals repeat' apply And.intro
     all_goals apply split
+    -- At least one operand of the second gate is a primary. Only XOR is possible.
+    all_goals apply Bool.and_eq_false_iff.mpr
+    all_goals first | left; decide | right
+    all_goals simp only [check,Bool.or_eq_false_iff]
+    all_goals refine ⟨?_, Bool.and_eq_false_iff.mpr (.inl (by decide))⟩
+    all_goals apply Bool.and_eq_false_iff.mpr
+    all_goals first | left; decide | right
+    all_goals simp only [Bool.false_eq_true,if_true,if_false]
+    all_goals rw [scan,if_neg (by decide)]
+    all_goals simp only [pairs,right,Bool.or_eq_false_iff,and_true,List.nil_append,List.cons_append]
+    all_goals repeat' apply And.intro
     all_goals decide +kernel
   all_goals decide +kernel
 

@@ -35,23 +35,25 @@ theorem moves (hz : Shift τ z) (hi : i ∈ m.X) (ho : z (d i) = true)
     (dom_translate (base τ) hz) eq
   simp [coord,xorDir,ho] at hh
 
-theorem channel (hm : Mounted τ m d u i j) (hz : ClearAt σ τ n f z)
-    (zi : z (d i) = true) (rest : ∀ c ∈ τ.Re, c ≠ d i → c ≠ u → z c = false)
+theorem channel_of (hm : Mounted τ m d u i j) (hz : Shift τ z)
+    (init : ∀ l ∈ n.P, f l = none → Steady σ n z l)
+    (free : ∀ B ∈ n.G, B.receives f i → blocked f B ≠ true)
+    (rest : ∀ c ∈ τ.Re, c ≠ d i → c ≠ u → z c = false)
     (hg : g ∈ n.G) (ha : A ∈ m.G) (im : g.image f = some A) (ai : A.reads i) :
     Channel σ n f z i g := by
   obtain ⟨nr,sole⟩ := Net.private_reader hm.left hm.first ha ai
   refine ⟨fun e => sole.out (Option.some.inj (e.symm.trans h.out)),?_,?_⟩
   · intro l hl hn
     cases ex : f l with
-    | none => exact (hn (hz.initial _ hl ex)).elim
+    | none => exact (hn (init _ hl ex)).elim
     | some c =>
       by_cases ne : c = i
       · rw [ne]
       apply False.elim
       apply hn
-      apply h.transfer hz.shift hl
+      apply h.transfer hz hl
       have hx := base τ
-      have hy := dom_translate (base τ) hz.shift
+      have hy := dom_translate (base τ) hz
       have eq := h.optimal.run.other_wires hm.left nr hx hy (by
         intro j hj ne
         have sep : d j ≠ d i := fun e => ne (h.reads'.injective h.optimal
@@ -65,13 +67,10 @@ theorem channel (hm : Mounted τ m d u i j) (hz : ClearAt σ τ n f z)
   intro B hb ne hit
   have na : f B.dst ≠ none := by
     intro e
-    obtain ⟨r,er,ef⟩ := hit.name
     have hh := h.action _ hb
-    have bl : blocked f B = true := by
-      cases ba : f B.a <;> cases bb : f B.b <;>
-        simp [Box.step,ba,bb,blocked,e,Box.receives] at hh hit ⊢
-    exact h.moves hz.shift hm.left zi (h.fit.run.chain.on_ports.cover _ (er.refs hb _))
-      ef (hz.block _ hb bl _ er _ (h.sub _ (base τ)))
+    apply free B hb hit
+    cases ba : f B.a <;> cases bb : f B.b <;>
+      simp [Box.step,ba,bb,blocked,e,Box.receives] at hh hit ⊢
   have hh := h.action _ hb
   unfold Box.receives at hit
   cases ba : f B.a <;> cases bb : f B.b <;> simp only [Box.step,ba,bb] at hh hit
@@ -86,6 +85,19 @@ theorem channel (hm : Mounted τ m d u i j) (hz : ClearAt σ τ n f z)
     (fun e => (Option.some.inj e).symm))
   exact (ne (h.fit.run.chain.same_box hb hg ((congrArg Box.dst same).trans
     (Box.of_image im).2.2.1.symm))).elim
+
+theorem clear_pass (hz : ClearAt σ τ n f z) (hi : i ∈ m.X) (zi : z (d i) = true) :
+    ∀ B ∈ n.G, B.receives f i → blocked f B ≠ true := by
+  intro B hb hit bl
+  obtain ⟨r,er,ef⟩ := hit.name
+  exact h.moves hz.shift hi zi (h.fit.run.chain.on_ports.cover _ (er.refs hb _))
+    ef (hz.block _ hb bl _ er _ (h.sub _ (base τ)))
+
+theorem channel (hm : Mounted τ m d u i j) (hz : ClearAt σ τ n f z)
+    (zi : z (d i) = true) (rest : ∀ c ∈ τ.Re, c ≠ d i → c ≠ u → z c = false)
+    (hg : g ∈ n.G) (ha : A ∈ m.G) (im : g.image f = some A) (ai : A.reads i) :
+    Channel σ n f z i g :=
+  h.channel_of hm hz.shift hz.initial (h.clear_pass hz hm.left zi) rest hg ha im ai
 
 end Shadow
 

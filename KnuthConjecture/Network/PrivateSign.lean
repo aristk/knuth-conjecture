@@ -74,7 +74,7 @@ theorem primary_block (hq : q ∈ n.X) (hg : g ∈ n.G) (hc : g.conj = true)
   obtain ⟨m,tail⟩ := h.solo_tail hq (by have := h.degrees hq;omega) hg gq he hw
   obtain ⟨p,hp⟩ := h.reads.primary h.inst h.opt h.basic hq
   obtain ⟨b,hb⟩ := hp.blocking_side hg hc gq
-  obtain ⟨_,_,_,slice⟩ := tail.slice hp hb
+  obtain ⟨_,_,_,slice⟩ := tail.slice (.inl h) hp hb
   exact ⟨_,slice.sign_of_block h,hb.restrict (fun x hv => (slice.slice.cut x).mpr hv)⟩
 
 theorem partner_large (hb : Balanced σ) (hq : q ∈ n.X) (hg : g ∈ n.G) (hc : g.conj = true)

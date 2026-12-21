@@ -22,7 +22,7 @@ theorem coord_equal (h : Inst11 σ) (hs : Same σ.Dom (coord i) (coord j)) :
   simpa only [coord, pt145, lin145_unit _ _ h.pre.chart.nodup q _ hq, ← Bool.xor_assoc,
     Bool.xor_self, Bool.false_xor] using he
 
-theorem pair_survives (h : Inst37 σ) (hi : i ∈ σ.Re) (hj : j ∈ σ.Re)
+theorem pair_survives11 (h : Inst11 σ) (hi : i ∈ σ.Re) (hj : j ∈ σ.Re)
     (hu : σ.dir p i ≠ σ.dir p j) :
     zeroCol145 (σ.Fp.erase p) (pivotDirection (xor11 i j) σ.dir p) i = false := by
   apply Bool.eq_false_iff.mpr
@@ -31,7 +31,7 @@ theorem pair_survives (h : Inst37 σ) (hi : i ∈ σ.Re) (hj : j ∈ σ.Re)
   have hu' (k : Nat) (hk : k ∈ σ.Re)
       (he : zeroCol145 (σ.Fp.erase p) (pivotDirection (xor11 i j) σ.dir p) k = true) :
       σ.dir p k = true := by
-    obtain ⟨t, ht, ho⟩ := h.normal.nonzero k (h.normal.realSub k hk)
+    obtain ⟨t, ht, ho⟩ := h.nonzero k (h.pre.realSub k hk)
     by_cases e : t = p
     · exact e ▸ ho
     have hh := (zeroCol_true145 _ _ _).mp he t ((List.mem_erase_of_ne e).mpr ht)
@@ -42,6 +42,11 @@ theorem pair_survives (h : Inst37 σ) (hi : i ∈ σ.Re) (hj : j ∈ σ.Re)
       split at hh <;> simp [xorDir, hn, ho] at hh
 
   exact hu ((hu' i hi hz).trans (hu' j hj hz').symm)
+
+theorem pair_survives (h : Inst37 σ) (hi : i ∈ σ.Re) (hj : j ∈ σ.Re)
+    (hu : σ.dir p i ≠ σ.dir p j) :
+    zeroCol145 (σ.Fp.erase p) (pivotDirection (xor11 i j) σ.dir p) i = false :=
+  pair_survives11 (inst11_of_inst37 h) hi hj hu
 
 /-- The large-potential part of a putative failure of A. -/
 structure Violation (σ : State145) (n : Net) (a : Nat → Nat) : Prop where

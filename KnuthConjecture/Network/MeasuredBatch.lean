@@ -38,7 +38,7 @@ theorem Lin.measured_singles (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : Ins
     have hx' (j) (hj : j ∈ A) : j ∈ X.erase i :=
       (List.mem_erase_of_ne (ne j hj)).mpr (hA j hj)
     obtain ⟨ρ, T, J, L, hm', hr⟩ := ih hs.move.lin hs.move.holds ht.sub.inst (hs.toStep.atoms ha) hx'
-    refine ⟨_, _, _, _, (hs.trans hm').mono ?_ (by simp), ?_⟩
+    refine ⟨_, _, _, _, (hs.trans hm' (.inr (.inl rfl))).mono ?_ (by simp), ?_⟩
     · rw [fees_head hm (fun j hj => he j (ne j hj))]
       simp only [List.nodup_cons, hm, not_false_eq_true, true_and]
       split <;> split <;> omega
@@ -68,7 +68,7 @@ theorem Lin.measured_paired (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : Inst
       (fun e => np (e ▸ hu)) (fun e => nq (e ▸ hi))
   obtain ⟨ρ, U, J, B, ht, hf⟩ := hs.move.lin.measured_singles hs.move.holds hs.sub.inst (hs.toStep.atoms ha)
     (fun i hi => (keep i hi).1)
-  refine ⟨_, _, _, _, (hs.trans ht).mono ?_ (by simp), he.restrict ht.sub.dom, ?_⟩
+  refine ⟨_, _, _, _, (hs.trans ht (.inr (.inl rfl))).mono ?_ (by simp), he.restrict ht.sub.dom, ?_⟩
   · rw [fees_perm perm, fees_head np (L := R.flatten ++ P) (fun _ _ => rfl),
       fees_head nq (fun i hi => (keep i hi).2), if_pos nl]
     split <;> split <;> omega

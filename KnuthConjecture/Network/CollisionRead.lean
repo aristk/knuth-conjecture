@@ -42,18 +42,19 @@ theorem projected (hs : SupportRows n q I J) (hr : r ∈ I) (hc : cost11 σ t p 
   rw [hx,re.val]
   exact hm.determines (h.port_span.sub (h.sub b).dom)
 
-theorem prices (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving n q r) (b : Bool) :
+theorem prices (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 3 ≤ saving n q r) (b : Bool) :
     4 ≤ cost11 σ t p b ∧ cost11 σ t p b ≤ 8 := by
   have low (d) : 4 ≤ cost11 σ t p d := by
     apply Int.le_of_not_gt
     intro low
+    have := cost_even11 σ t p d
     have := (h.direct (b := d) hs hr (by omega) (by omega)).1
     omega
   have := cost_avg11 h.fit.inst t h.pivot b
   have := low (!b)
   exact ⟨low _,by omega⟩
 
-theorem read (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving n q r)
+theorem read (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 3 ≤ saving n q r)
     (pair : PairAt σ t i j) : i ∈ n.X.map a ∨ j ∈ n.X.map a := by
   obtain ⟨b,hm,hn,_,members⟩ := cancelling_phase h.inst h.pivot pair.left pair.right
     (pair.ne h.pivot h.odd) (pair.survives h.inst h.pivot h.odd) (pair.equal h.pivot h.odd)
@@ -91,10 +92,10 @@ theorem wide (hs : SupportRows n q I J) (hr : r ∈ I) (hd : 3 ≤ n.d q)
     (hw : 4 ≤ r.length) (pair : PairAt σ t i j) : False := by
   have forbid {u v} (hpair : PairAt σ t u v) (hu : u ∈ n.X.map a) : False := by
     obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hu
-    exact h.no_wide_pair (hs.pivot h.fit.run hr) hd hw hi
+    exact h.no_wide_pair (hs.pivot h.fit.run hr) (.inl hd) hw hi
       (h.inst.normal.realSub _ hpair.right) ((h.value.trans (hpair.form h.linear)).trans
         ((h.reads _ hi).2.xor (Same.refl _ (coord v))).symm)
-  exact (h.read hs hr (Nat.le_trans (by omega : 4 ≤ n.d q + 1)
+  exact (h.read hs hr (Nat.le_trans (by omega : 3 ≤ n.d q + 1)
     (hs.full h.basic hr (by unfold rowWeight; omega))) pair).elim (forbid pair) (forbid pair.swap)
 
 end AuxFace

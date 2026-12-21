@@ -65,9 +65,10 @@ theorem SingleOccurrence.triple (h : SingleOccurrence σ n a q I J) :
     ∃ r i j u, TripleRow σ n a q i j u r := by
   obtain ⟨r,hr,i,ir,ix,j,jr,jx,ne⟩ := primary_pair
     (fun _ e => h.basic.normal.distinct _ (h.rows.row e)) h.many
-  obtain ⟨u,perm⟩ := h.quartet hr ir ix jr jx ne
+  obtain ⟨u,ux,perm⟩ := h.quartet h.pack h.rows (by rw [h.four];decide) h.one
+    (fun _ e => (h.at_four h.pack h.rows h.four e).1) hr ir ix jr jx ne
   refine ⟨_,_,_,_,⟨h.toMainCase,h.rows.pivot h.fit.run hr,perm,ix,jx,
-    h.last_primary hr ix jx perm,?_⟩,h.four⟩
+    ux,?_⟩,h.four⟩
   intro t ht hx
   have ⟨hw,le⟩ := h.at_four h.pack h.rows h.four hr
   have len : r.length = 4 := perm.length_eq

@@ -1,5 +1,5 @@
 import KnuthConjecture.Induction
-import KnuthConjecture.Network.TrioEnd
+import KnuthConjecture.Network.PairEnd
 
 set_option autoImplicit false
 
@@ -11,7 +11,7 @@ theorem bounds (n r : Nat) :
 
 #print axioms bounds
 
-/-- Conditional on the remaining inequality for reversible networks. -/
+/-- Transfer the sharp network inequality to binary circuits. -/
 theorem knuth_of_network (h : KnuthNet.NetworkStep) {n : Nat} (hn : 3 ≤ n) (r : Nat) :
     complexity n r = 3 * n - 5 - (if (n + r) % 3 = 0 then 1 else 0) := by
   rw [complexity_eq_iff.mpr (conjecture_of_network h n r), predicted_eq hn]
@@ -26,11 +26,24 @@ theorem knuth_of_remaining (h : KnuthNet.Remaining) {n : Nat} (hn : 3 ≤ n) (r 
 
 #print axioms knuth_of_remaining
 
-/-- In the strengthened induction only the triangle-free step remains. -/
+/-- The strengthened induction reduces the formula to the triangle-free step. -/
 theorem knuth_of_main (h : KnuthNet.MainStep) {n : Nat} (hn : 3 ≤ n) (r : Nat) :
     complexity n r = 3 * n - 5 - (if (n + r) % 3 = 0 then 1 else 0) :=
   knuth_of_network h.network hn r
 
 #print axioms knuth_of_main
+
+/-- Knuth's conjecture, with a matching circuit and a lower bound for every length. -/
+theorem conjecture : Conjecture :=
+  conjecture_of_network KnuthNet.main_step.network
+
+#print axioms conjecture
+
+/-- Exact binary gate complexity of the MOD 3 residue test for n ≥ 3. -/
+theorem knuth {n : Nat} (hn : 3 ≤ n) (r : Nat) :
+    complexity n r = 3 * n - 5 - (if (n + r) % 3 = 0 then 1 else 0) :=
+  knuth_of_main KnuthNet.main_step hn r
+
+#print axioms knuth
 
 end KnuthConjecture

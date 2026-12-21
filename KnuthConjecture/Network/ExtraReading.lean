@@ -49,8 +49,11 @@ theorem MainCase.more (h : MainCase σ n a) (run : Runs σ.Dom (target σ) k) (r
   exact ⟨m,h.matrix_of_superset eq (gl.inputs ▸ hx) (gl.inputs ▸ hr)
     (mv.trans hv) (gl.gates.trans hg) (gl.out.trans he),mv.trans hv,gl⟩
 
+def MaxInputs (σ : State145) (n : Net) :=
+  ∀ m a, MainCase σ m a → m.X.length ≤ n.X.length
+
 theorem MainCase.no_wide_pair (h : MainCase σ n a) (pivot : PivotRow n q r)
-    (hd : 3 ≤ n.d q) (hl : 4 ≤ r.length) (hi : i ∈ n.X) (hu : u ∈ σ.S)
+    (hd : 3 ≤ n.d q ∨ MaxInputs σ n) (hl : 4 ≤ r.length) (hi : i ∈ n.X) (hu : u ∈ σ.S)
     (signal : Same σ.Dom (n.port q) (fun v => xor (n.v v i) (v u))) : False := by
   obtain ⟨j,hj⟩ := fresh_bound (n.U ++ ids n.G)
   have new : j ∉ n.U ++ ids n.G := fun h => (Nat.lt_irrefl _) (hj _ h)
@@ -85,6 +88,11 @@ theorem MainCase.no_wide_pair (h : MainCase σ n a) (pivot : PivotRow n q r)
   have eq : m.price = n.price + 1 := by simp [m,Net.price,Net.gates,Nat.add_assoc]
   obtain ⟨z,hz,val,gl⟩ := old.more hr read subset keep hv hg he (by
     change k.price ≤ n.price;omega)
+  have high : 3 ≤ n.d q := hd.resolve_right (fun bound => by
+    have := bound z b hz
+    rw [gl.inputs,hx] at this
+    change (j :: n.X).length ≤ n.X.length at this
+    simp only [List.length_cons] at this;omega)
   have di : n.d q = m.d q := by
     rw [n.degree (List.mem_append_right _ pivot.aux),m.degree (List.mem_append_right _ pv.aux)]
   have hy' := gl.keep q hy (by omega)

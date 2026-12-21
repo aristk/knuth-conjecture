@@ -33,7 +33,7 @@ instance (s : Bool) (F G : CodeBit) : Decidable (Distinguishes s F G) := by
   unfold Distinguishes
   infer_instance
 
-private theorem selector_open (a b c d : Bool)
+theorem selector_open (a b c d : Bool)
     (h : Distinguishes true
       (fun i _ q => xor a q && xor b (xor q i))
       (fun i j q => xor c j && xor d (xor q i))) :

@@ -19,7 +19,11 @@ set_option maxHeartbeats 60000000
 set_option Elab.async false
 
 theorem joined (p c : Bool) : separated p c = false := by
-  cases p <;> cases c <;> decide +kernel
+  rw [separated,apartSearch,if_neg (by decide)]
+  simp only [marked,List.map_cons,List.map_nil,pairs,right,List.nil_append,List.cons_append,
+    Bool.or_eq_false_iff,and_true]
+  cases p <;> cases c <;> repeat' apply And.intro
+  all_goals decide +kernel
 
 #print axioms joined
 

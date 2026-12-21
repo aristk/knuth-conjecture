@@ -64,15 +64,12 @@ theorem shadow (hs : Sub σ τ) (hi : Inst37 τ) (hp : 10 < phi11 τ)
   have zero : bonus f n.G n.o = 0 := by omega
   have arr : Arrives f n.P (T ++ W) := fun i hi j hj' =>
     hj.lin.ports j (hf.input ▸ List.mem_filterMap.mpr ⟨_,hi,hj'⟩)
-  refine ⟨_,_,_,⟨h,hs.dom,hi,hp,opt,hr,rfl,hm.inputs,hl,rfl,hf.output,hf.action,arr,?_,?_⟩,
+  refine ⟨_,_,_,⟨h,hs.dom,hi,hp,opt,hr,rfl,hm.inputs,hl,rfl,hf.output,hf.action,arr,?_⟩,
     rfl,eq,zero,fun _ e => (hf.marked hc e).mp,?_⟩
   · intro l hh j ee
     have := hf.faithful l hh
     rw [ee] at this
     exact this
-  · intro g hg ef
-    have := bonus.branch (mem_ids.mpr ⟨_,hg,rfl⟩) ef n.o
-    omega
   intro z hz
   refine ⟨hz,?_,?_⟩
   · intro l hh ef

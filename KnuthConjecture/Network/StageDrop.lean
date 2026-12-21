@@ -52,7 +52,7 @@ theorem paid (after : AfterGate σ n a g H L) (hx : i ∈ k.X) (hi : i ∈ n.X)
     have : l.gates = k.gates := rfl
     unfold Net.price
     omega
-  exact ⟨l,⟨run,h.value,sub,rest,h.program,h.output,h.wide⟩,by unfold Earns at *;omega⟩
+  exact ⟨l,⟨run,h.value,sub,rest,h.program,h.output,h.rows,h.wide⟩,by unfold Earns at *;omega⟩
 
 theorem drop_row (he : e ∈ k.Y) (hr : r ∈ k.R) (hq : q ∉ r)
     (out : e ∉ (k.R.erase r).flatten) (off : e ∉ k.P) (earn : Earns n k q d') :
@@ -70,7 +70,8 @@ theorem drop_row (he : e ∈ k.Y) (hr : r ∈ k.R) (hq : q ∉ r)
   have := p.length_eq
   have := h.run.price
   have := run.price
-  refine ⟨⟨run,h.value,h.inputs,h.rest,h.program,h.output,fun _ e => h.wide _ (List.mem_of_mem_erase e)⟩,?_⟩
+  refine ⟨⟨run,h.value,h.inputs,h.rest,h.program,h.output,
+    fun _ e => h.rows (List.mem_of_mem_erase e),fun _ e => h.wide _ (List.mem_of_mem_erase e)⟩,?_⟩
   have := h.run.wide _ hr
   simp only [Earns,l,List.flatten_cons,List.length_append,List.length_cons] at *
   omega

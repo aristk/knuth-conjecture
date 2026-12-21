@@ -41,6 +41,10 @@ theorem checked_change (p read : Bool) : allSix p read = false := by
   cases read <;> cases p
   all_goals unfold allSix firstChange
   all_goals refine branch (by decide) ?_ ?_ ?_ ?_
+  -- Check each possible truth table in a separate kernel reduction.
+  all_goals try (intro hd; first | exact absurd hd (by decide) | clear hd)
+  all_goals simp only [check,products,Bool.and_or_distrib_left,Bool.or_eq_false_iff]
+  all_goals repeat' apply And.intro
   all_goals decide +kernel
 
 #print axioms checked_change

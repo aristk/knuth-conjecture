@@ -43,7 +43,7 @@ theorem block (hp : n.R.Perm (I ++ J)) (hs : Isolates n.Y I q)
       (blockCost n I U Z - α) (d + (boundary Z I).length) ∧ ∀ j ∈ U, Fixed ρ.Dom (n.port j) := by
   have hr := (Simplifies.refl h.fit.run.lin h.fit.run.holds).perm hp
   let e : Int := I.length + ((privateInputs n.X n.R n.P I.flatten).length : Int) - excess n.L U 2
-  obtain ⟨ρ,T,V,S,Q,hh,hk,hf⟩ :=
+  obtain ⟨ρ,T,V,S,Q,hh,hk,hf,_⟩ :=
     pl.apply ass hr.lin hr.holds h.fit.atoms hs hm hu (e := e) (by
       unfold e privateInputs excess Net.L
       simp only [(hp.flatten.append_right n.P).count_eq]

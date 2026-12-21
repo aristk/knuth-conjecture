@@ -37,7 +37,7 @@ theorem cancelled (hc : cost11 σ t p b = 6) (pair : PairAt σ t i j) :
   dsimp only at he
   exact List.exists_mem_of_length_pos (by omega)
 
-theorem free_pair (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving n q r)
+theorem free_pair (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 3 ≤ saving n q r)
     (hc : cost11 σ t p b = 6) (hz : u ∈ pairZ145 (sect145 σ t p b))
     (pair : PairAt σ t i j) (eq : rep145 (sect145 σ t p b) i = u) : FlipPair σ i j := by
   obtain ⟨m,fit,_,_,_,fee⟩ := h.projected hs hr (b := b) (by omega)
@@ -49,7 +49,7 @@ theorem free_pair (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving n
   exact pair.free h.inst h.linear h.pivot h.odd eq.symm
     (h.lowerIH.free_zero fit (by omega) (by omega) (by omega) hu hn)
 
-theorem unique_read (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving n q r)
+theorem unique_read (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving n q r ∨ (3 ≤ saving n q r ∧ q ∉ r))
     (hp : q ∈ n.P) (pair : PairAt σ t i j)
     (hi : i ∈ n.X.map a) (hj : j ∈ n.X.map a) : False := by
   by_cases e : 3 ≤ n.d q
@@ -67,6 +67,7 @@ theorem unique_read (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving
   have low := h.opt.low _ run (h.opt.src.inherit kv (fun _ e => kx ▸ e))
   have off : q ∉ r := by
     intro hm
+    have hw := hw.resolve_right (fun k => k.2 hm)
     have := List.count_pos_iff.mpr hm
     have := h.sole_count (hs.row hr)
     have he := hs.count h.basic hr
@@ -81,7 +82,7 @@ theorem unique_read (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving
     (mx.symm ▸ hx) (mx.symm ▸ hy) (fun e => pair.ne h.pivot h.odd (congrArg _ e))
     (by rw [Net.port,mv];exact val)
 
-theorem on_side (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving n q r)
+theorem on_side (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving n q r ∨ (3 ≤ saving n q r ∧ q ∉ r))
     (hp : q ∈ n.P) (hc : cost11 σ t p b = 6) (pair : PairAt σ t i j) :
     ∃ x ∈ n.X, ∃ l, PairAt σ t (a x) l ∧ FlipPair σ (a x) l ∧ l ∉ n.X.map a ∧
       ∀ v, σ.Dom v → (signBit σ v (a x) ≠ signBit σ v l ↔ t v = b) := by
@@ -92,12 +93,12 @@ theorem on_side (hs : SupportRows n q I J) (hr : r ∈ I) (hw : 4 ≤ saving n q
     (colEq_refl145 _ _ _)
   have read : ∃ w ∈ n.X.map a,
       colEq145 (σ.Fp.erase p) (pivotDirection t σ.dir p) w k = true := by
-    rcases h.read hs hr hw pl with he | he
+    rcases h.read hs hr (by omega) pl with he | he
     · exact ⟨_,he,colEq_refl145 _ _ _⟩
     exact ⟨_,he,pl.swap.equal h.pivot h.odd⟩
   obtain ⟨w,hm,ec⟩ := read
   obtain ⟨s,ps,es⟩ := PairAt.of_cancel h.inst h.odd hk (h.read_real hm) ec
-  have move := h.free_pair hs hr hw hc hk ps es
+  have move := h.free_pair hs hr (by omega) hc hk ps es
   have off : s ∉ n.X.map a := fun e => h.unique_read hs hr hw hp ps hm e
   obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hm
   refine ⟨_,hv,_,ps,move,off,?_⟩

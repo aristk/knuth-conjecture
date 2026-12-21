@@ -1,4 +1,4 @@
-import KnuthConjecture.Network.Request
+import KnuthConjecture.Network.ColorRules
 import KnuthConjecture.Network.TempPorts
 
 set_option autoImplicit false
@@ -13,10 +13,16 @@ private theorem Lin.fix_keep (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hp : p �
     (fp : Fixed σ.Dom (wire v p)) :
     ∃ S Q, Move σ.Dom v X Y R P (X.erase p) Y S Q ∧
       cost (X.erase p) Y S Q + 1 + (R.flatten ++ P).count p = cost X Y R P ∧
+      Carried σ.Dom v X R S ∧ (Solvent Y R P → Solvent Y S Q) ∧
       ∀ j, j ≠ p → (R.flatten ++ P).count j = (S.flatten ++ Q).count j := by
   obtain ⟨hs, hc⟩ := h.fix_input hp
   refine ⟨_, _, ⟨hs, hv.fix fp, fun _ hi => List.mem_of_mem_erase hi, fun _ hi => hi,
-    Routes.fix fp P⟩, hc, ?_⟩
+    Routes.fix fp P⟩, hc, Carried.fix fp, ?_, ?_⟩
+  · intro paid i hi
+    have ne := h.sep hp hi
+    rw [flat_filter_names,← List.filter_append,
+      count_filter_keep (f := fun i => i != p) (i := i) (by simp [ne.symm])]
+    exact paid _ hi
   intro j hj
   rw [flat_filter_names, ← List.filter_append,
     count_filter_keep (f := fun i => i != p) (i := j) (by simp [hj])]
@@ -24,13 +30,14 @@ private theorem Lin.fix_keep (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hp : p �
 #print axioms Lin.fix_keep
 
 /-- Force agreement up to phase and preserve the occurrence count of every other input. -/
-theorem Lin.price_pair_at {τ : State145} (h : Lin X Y R P) (hv : Holds σ.Dom v R)
+theorem Lin.price_pair_traced {τ : State145} (h : Lin X Y R P) (hv : Holds σ.Dom v R)
     (hp : p ∈ X) (hq : q ∈ X) (hne : p ≠ q)
     (ht : (Toll σ τ 4 ∧ Same τ.Dom (wire v p) (wire v q)) ∨
       (Toll σ τ 7 ∧ Fixed τ.Dom (wire v p) ∧ Fixed τ.Dom (wire v q))) :
     ∃ T S Q, Step σ τ v X Y R P T Y S Q
       (3 + (if (R.flatten ++ P).count p = 0 then 1 else 0) +
         (if (R.flatten ++ P).count q = 0 then 1 else 0)) ∧
+      Carried τ.Dom v X R S ∧ (Solvent Y R P → Solvent Y S Q) ∧
       Same τ.Dom (wire v p) (wire v q) ∧
       ∀ j ∈ X, j ≠ p → j ≠ q → j ∈ T ∧ (R.flatten ++ P).count j = (S.flatten ++ Q).count j := by
   rcases ht with ⟨ht, he⟩ | ⟨ht, fp, fq⟩
@@ -44,21 +51,37 @@ theorem Lin.price_pair_at {τ : State145} (h : Lin X Y R P) (hv : Holds σ.Dom v
     have hv' := hv.restrict ht.sub.dom
     refine ⟨_, _, _, ⟨⟨hs, hv'.rename (f := f) (fun i _ => (hf i).symm),
       fun _ hm => List.mem_of_mem_erase hm, fun _ hm => hm,
-      Routes.map (f := f) (fun i _ => hf i)⟩, ht.mono ?_⟩, he, ?_⟩
+      Routes.map (f := f) (fun i _ => hf i)⟩, ht.mono ?_⟩, Carried.rename (f := f) hf, ?_, he, ?_⟩
     · split <;> split <;> omega
+    · intro paid i hi
+      rw [flat_map_names,← List.map_append,count_merge_ne (h.sep hq hi).symm (h.sep hp hi).symm]
+      exact paid _ hi
     intro j hj hjp hjq
     refine ⟨(List.mem_erase_of_ne hjp).mpr hj, ?_⟩
     rw [flat_map_names, ← List.map_append]
     exact (count_merge_ne hjq hjp _).symm
   have hq' := (List.mem_erase_of_ne (Ne.symm hne)).mpr hq
-  obtain ⟨S, Q, hm, hc, hk⟩ := h.fix_keep (hv.restrict ht.sub.dom) hp fp
-  obtain ⟨J, L, hm', hc', hk'⟩ := hm.lin.fix_keep hm.holds hq' fq
-  refine ⟨_, _, _, ⟨hm.trans hm', ht.mono ?_⟩, fp.same fq, ?_⟩
+  obtain ⟨S, Q, hm, hc, ha, pa, hk⟩ := h.fix_keep (hv.restrict ht.sub.dom) hp fp
+  obtain ⟨J, L, hm', hc', ha', pa', hk'⟩ := hm.lin.fix_keep hm.holds hq' fq
+  refine ⟨_, _, _, ⟨hm.trans hm', ht.mono ?_⟩,ha.trans ha' (fun _ e => e) hm.inputs,
+    fun e => pa' (pa e),fp.same fq, ?_⟩
   · rw [← hk q (Ne.symm hne)] at hc'
     split <;> split <;> omega
   intro j hj hjp hjq
   exact ⟨(List.mem_erase_of_ne hjq).mpr ((List.mem_erase_of_ne hjp).mpr hj),
     (hk j hjp).trans (hk' j hjq)⟩
+
+theorem Lin.price_pair_at {τ : State145} (h : Lin X Y R P) (hv : Holds σ.Dom v R)
+    (hp : p ∈ X) (hq : q ∈ X) (hne : p ≠ q)
+    (ht : (Toll σ τ 4 ∧ Same τ.Dom (wire v p) (wire v q)) ∨
+      (Toll σ τ 7 ∧ Fixed τ.Dom (wire v p) ∧ Fixed τ.Dom (wire v q))) :
+    ∃ T S Q, Step σ τ v X Y R P T Y S Q
+      (3 + (if (R.flatten ++ P).count p = 0 then 1 else 0) +
+        (if (R.flatten ++ P).count q = 0 then 1 else 0)) ∧
+      Same τ.Dom (wire v p) (wire v q) ∧
+      ∀ j ∈ X, j ≠ p → j ≠ q → j ∈ T ∧ (R.flatten ++ P).count j = (S.flatten ++ Q).count j := by
+  obtain ⟨_,_,_,hs,_,_,he,hc⟩ := h.price_pair_traced hv hp hq hne ht
+  exact ⟨_,_,_,hs,he,hc⟩
 
 theorem Lin.price_pair (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : Inst11 σ) (ha : Atoms σ v X)
     (hp : p ∈ X) (hq : q ∈ X) (hne : p ≠ q) :
@@ -82,12 +105,20 @@ variable {A X Y P U T Z Q B L W : List Nat} {R S I J : Rows}
 variable {σ τ ρ : State145} {v w : Values} {a b : Int} {n p i q : Nat}
 
 /-- Assign an input while retaining the other names. -/
+theorem Lin.fix_traced (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : i ∈ X)
+    (ht : Toll σ τ a) (hf : Fixed τ.Dom (wire v i)) :
+    ∃ S Q, Step σ τ v X Y R P (X.erase i) Y S Q (a - 1 - (R.flatten ++ P).count i) ∧
+      Carried τ.Dom v X R S ∧ (Solvent Y R P → Solvent Y S Q) ∧
+      ∀ j, j ≠ i → (R.flatten ++ P).count j = (S.flatten ++ Q).count j := by
+  obtain ⟨S, Q, hm, hc, ha, pa, he⟩ := h.fix_keep (hv.restrict ht.sub.dom) hi hf
+  exact ⟨_, _, ⟨hm, ht.mono (by omega)⟩, ha, pa, he⟩
+
 theorem Lin.fix_at (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : i ∈ X)
     (ht : Toll σ τ a) (hf : Fixed τ.Dom (wire v i)) :
     ∃ S Q, Step σ τ v X Y R P (X.erase i) Y S Q (a - 1 - (R.flatten ++ P).count i) ∧
       ∀ j, j ≠ i → (R.flatten ++ P).count j = (S.flatten ++ Q).count j := by
-  obtain ⟨S, Q, hm, hc, he⟩ := h.fix_keep (hv.restrict ht.sub.dom) hi hf
-  exact ⟨_, _, ⟨hm, ht.mono (by omega)⟩, he⟩
+  obtain ⟨_,_,hs,_,_,he⟩ := h.fix_traced hv hi ht hf
+  exact ⟨_,_,hs,he⟩
 
 #print axioms Lin.fix_at
 

@@ -14,19 +14,24 @@ variable {σ τ ρ : State145} {a : Nat → Nat} {n m k : Net} {v : Values} {x y
 variable {d : Nat → Nat} {f : Wiring} {g A B C : Box} {u w c e l₁ l₂ : Nat}
     {W : List Nat} {G H L : Program} {o : Nat} {v₁ v₂ : Bits}
 
+theorem Steady.zero (σ : State145) (n : Net) (l : Nat) : Steady σ n (fun _ => false) l := by
+  intro w _
+  rw [show xorDir w (fun _ => false) = w by funext; simp [xorDir]]
+
+theorem Steady.add (a : Steady σ n x i) (b : Steady σ n y i) (hx : Shift σ x) :
+    Steady σ n (xorDir x y) i := by
+  intro v hv
+  rw [a v hv,b _ (dom_translate hv hx),
+    show xorDir (xorDir v x) y = xorDir v (xorDir x y) by funext; simp [xorDir]]
+
 theorem ClearAt.zero (σ τ : State145) (n : Net) (f : Wiring) :
     ClearAt σ τ n f (fun _ => false) := by
-  have he (l) : Steady σ n (fun _ => false) l := by
-    intro w _
-    rw [show xorDir w (fun _ => false) = w by funext; simp [xorDir]]
+  have he := Steady.zero σ n
   exact ⟨Shift.origin τ,fun _ _ _ => he _,fun _ _ _ _ _ => he _⟩
 
 theorem ClearAt.add (h : ClearAt σ τ n f x) (h' : ClearAt σ τ n f y)
     (sub : ∀ v, τ.Dom v → σ.Dom v) : ClearAt σ τ n f (xorDir x y) := by
-  have both {l} (a : Steady σ n x l) (b : Steady σ n y l) : Steady σ n (xorDir x y) l := by
-    intro v hv
-    rw [a v hv,b _ (dom_translate hv (h.shift.lift sub)),
-      show xorDir (xorDir v x) y = xorDir v (xorDir x y) by funext; simp [xorDir]]
+  have both {l} (a : Steady σ n x l) (b : Steady σ n y l) := a.add b (h.shift.lift sub)
   exact ⟨h.shift.add h'.shift,fun _ e hf => both (h.initial _ e hf) (h'.initial _ e hf),
     fun _ e hf _ hl => both (h.block _ e hf _ hl) (h'.block _ e hf _ hl)⟩
 
@@ -67,22 +72,26 @@ theorem IndependentSign.vary {D : Domain} (h : IndependentSign σ D p)
   obtain ⟨z,hz,hv⟩ := h.sep _ hl ne
   exact hv (by simpa [entry,parityOver] using hu z hz)
 
+def TestShift (σ τ : State145) (n : Net) (e c : Nat) (W : List Nat) (z : Bits) : Prop :=
+  Shift τ z ∧ Steady σ n z e ∧ Steady σ n z c ∧ ∀ l ∈ W, z l = false
+
 theorem exposed (hi : Inst37 σ) (sub : ∀ z, τ.Dom z → σ.Dom z)
     (hm : Mobile σ (fun _ => false) u i j) (hx : Motion σ (fun _ => false) i u x)
-    (hk : IndependentSign σ (ExteriorShift σ τ n f [u,i,j]) p) :
-    Exposes σ τ n f u i j x := by
-  have zero : ExteriorShift σ τ n f [u,i,j] (fun _ => false) :=
-    ⟨ClearAt.zero _ _ _ _,fun _ _ => rfl⟩
-  have add : ∀ z, ExteriorShift σ τ n f [u,i,j] z → ∀ w, ExteriorShift σ τ n f [u,i,j] w →
-      ExteriorShift σ τ n f [u,i,j] (xorDir z w) :=
-    fun _ h _ g => ⟨h.1.add g.1 sub,fun _ he => by simp [xorDir,h.2 _ he,g.2 _ he]⟩
+    (hk : IndependentSign σ (TestShift σ τ n e c [u,i,j]) p) :
+    Exposes σ τ n e c u i j x := by
+  have zero : TestShift σ τ n e c [u,i,j] (fun _ => false) :=
+    ⟨Shift.origin τ,Steady.zero _ _ _,Steady.zero _ _ _,fun _ _ => rfl⟩
+  have add : ∀ z, TestShift σ τ n e c [u,i,j] z → ∀ w, TestShift σ τ n e c [u,i,j] w →
+      TestShift σ τ n e c [u,i,j] (xorDir z w) :=
+    fun _ h _ g => ⟨h.1.add g.1,h.2.1.add g.2.1 (h.1.lift sub),
+      h.2.2.1.add g.2.2.1 (h.1.lift sub),fun _ he => by simp [xorDir,h.2.2.2 _ he,g.2.2.2 _ he]⟩
   intro v _ he _
   obtain ⟨w,hw,ne⟩ := hk.vary hi zero add v (-signZ (signBit σ v i))
-  have ei := hw.2 i (by simp)
-  have eu := hw.2 u (by simp)
+  have ei := hw.2.2.2 i (by simp)
+  have eu := hw.2.2.2 u (by simp)
   have eq : signBit σ (xorDir v w) i = signBit σ v i := (signBit_eq _ _).mpr (by simp [xorDir,ei])
   have eq' : signBit σ (xorDir v w) u = signBit σ v u := (signBit_eq _ _).mpr (by simp [xorDir,eu])
-  refine ⟨_,hw.1,ei,hw.2 _ (by simp),fun hn => ne ?_⟩
+  refine ⟨_,hw.1,hw.2.1,hw.2.2.1,fun hn => ne ?_⟩
   rw [← eq]
   exact hx.test hi hm.real.2.1 hm.real.1 hm.distinct.1 (eq.trans (he.trans eq'.symm)) hn
 

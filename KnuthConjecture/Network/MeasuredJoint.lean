@@ -1,4 +1,4 @@
-import KnuthConjecture.Network.MeasuredPort
+import KnuthConjecture.Network.ColorRestore
 
 set_option autoImplicit false
 
@@ -9,29 +9,15 @@ open KnuthMatrix
 variable {A X Y P U T Z Q B L W : List Nat} {R S I J : Rows}
 variable {σ τ ρ : State145} {v w : Values} {a b : Int} {n d p i q : Nat}
 
-theorem Guess.measured_primary (g : Guess Y U J v w) (h : Lin X Y (I ++ J) P)
-    (hm : Minor Y I J U Z) (hi : Inst11 σ) (ha : Atoms σ w X) (hl : Lin X Z R Q)
+theorem Lin.measured_primary (hi : Inst11 σ) (ha : Atoms σ w X) (hl : Lin X Z R Q)
     (hv : Holds σ.Dom w R) (hd : Discount X I d) :
     ∃ τ T S L, Measured σ τ w X Z R Q T Z S L
       ((fees (places X I) (R.flatten ++ Q) : Int) - d) d ∧
-      ∀ D : Domain, (∀ x, D x → τ.Dom x) →
-        (∀ i ∈ boundary Z I, Fixed D (wire w i)) → Holds D w I := by
+      Assigned τ.Dom w (places X I) I := by
   have hx (i) (hi : i ∈ places X I) := (places.mem.mp hi).2
-  have split (i) (hi : i ∈ I.flatten) (hu : i ∉ U) :
-      i ∈ places X I ∨ i ∈ boundary Z I := by
-    have hc := h.rows i (by rw [List.flatten_append]; exact List.mem_append_left _ hi)
-    rcases List.mem_append.mp hc with hi' | hi'
-    · exact .inl (places.mem.mpr ⟨hi, hi'⟩)
-    exact .inr (boundary.mem.mpr ⟨(List.mem_append.mp (hm.1.mem_iff.mp hi')).resolve_left hu, hi⟩)
   by_cases hs : d ≤ (if (places X I).Nodup then 0 else 1)
   · obtain ⟨τ, T, S, L, ht, hf⟩ := hl.measured_singles hv hi ha hx
-    refine ⟨_, _, _, _, ht.mono (by by_cases hn : (places X I).Nodup <;> simp [hn] at hs ⊢ <;> omega) (by simp), ?_⟩
-    intro D he hb
-    apply g.temp_holds
-    intro i hi hu
-    rcases split i hi hu with hn | hn
-    · exact (hf i hn).restrict he
-    exact hb i hn
+    exact ⟨_, _, _, _, ht.mono (by by_cases hn : (places X I).Nodup <;> simp [hn] at hs ⊢ <;> omega) (by simp), .inl hf⟩
   rcases hd with hd | ⟨rfl, hd⟩
   · omega
   have nd : (places X I).Nodup := by split at hs <;> first | assumption | omega
@@ -39,29 +25,7 @@ theorem Guess.measured_primary (g : Guess Y U J v w) (h : Lin X Y (I ++ J) P)
   have ep : p ∈ places X I := places.mem.mpr ⟨List.mem_flatten.mpr ⟨a, hi', hp⟩, hp'⟩
   have eq : q ∈ places X I := places.mem.mpr ⟨List.mem_flatten.mpr ⟨a, hi', hq⟩, hq'⟩
   obtain ⟨τ, T, S, L, ht, he, hf⟩ := hl.measured_paired hv hi ha hx nd ep eq hne
-  refine ⟨_, _, _, _, ht.mono (by omega) (by simp), ?_⟩
-  intro D hD hb
-  apply g.pair_holds nd hp' hq' hne ⟨a, hi', hp, hq⟩ _ (he.restrict hD)
-  intro i hi hu hip hiq
-  rcases split i hi hu with hn | hn
-  · exact (hf i hn hip hiq).restrict hD
-  exact hb i hn
-
-theorem Lin.measured_restore (h : Lin X Y (I ++ J) P) (hv : Holds σ.Dom v (I ++ J))
-    (hm : Minor Y I J U Z) (hg : Guess Y U J v w) (hi : Holds τ.Dom w I)
-    (ht : Measured σ τ w X Z (rest J U) (L ++ P.filter (fun i => !U.contains i)) T W S Q a d)
-    (hn : Normal Y (I ++ J) P) (hs : Isolates Y I q) (hu : q ∈ U) (e : Nat)
-    (he : cost X Z (rest J U) (L ++ P.filter (fun i => !U.contains i)) + e =
-      cost X Z (rest J U) (temp I P U)) :
-    (∀ i ∈ U, Fixed τ.Dom (wire v i)) ∧ ∃ B, Measured σ τ v X Y (I ++ J) P T W S B
-      (a + 3 - e - I.length - ((I ++ J).flatten ++ P).count q) d := by
-  obtain ⟨hf, B, hb, hc⟩ := h.restore_tail hv hm hg hi ht.toStep
-  have block := block_price hs hu hm h.square hn
-  have temp_cost : cost X Z (rest J U) (temp I P U) + excess ((I ++ J).flatten ++ P) U 2 =
-      cost X Y (I ++ J) P := (h.temporary hm).2
-  refine ⟨hf,B,⟨hb,ht.toll.mono (by omega)⟩,fun eq hz => ?_⟩
-  have := ht.toll.price
-  exact (ht.bound (by omega) hz).congr (fun _ hx => hg.off _ (h.avoid hx))
+  exact ⟨_,_,_,_,ht.mono (by omega) (by simp),.inr ⟨nd,p,ep,q,eq,hne,⟨a,hi',hp,hq⟩,he,hf⟩⟩
 
 theorem Lin.measured_joint (h : Lin X Y (I ++ J) P) (hv : Holds σ.Dom v (I ++ J))
     (hi : Inst11 σ) (ha : Atoms σ v X) (hn : Normal Y (I ++ J) P)
@@ -72,15 +36,22 @@ theorem Lin.measured_joint (h : Lin X Y (I ++ J) P) (hv : Holds σ.Dom v (I ++ J
   obtain ⟨w, hg, _, hw, _, he⟩ := h.prepare hv hm
   obtain ⟨hl, hc, hp, _⟩ := temp_split h hm
   have hw' := ha.guess he
-  obtain ⟨τ, T, S, L, ht, hold⟩ := hg.measured_primary h hm hi hw' hl hw hd
+  obtain ⟨τ, T, S, L, ht, hold⟩ := Lin.measured_primary hi hw' hl hw hd
   obtain ⟨ρ, A, W, K, C, hk, hr, hf⟩ := ht.many ih hw' hl (by simp [rest])
     (fun i hi => boundary_mult h.square.cols hs hm hu hi _)
-  have he' := hold _ hr.dom hf
-  obtain ⟨hfix, B, hb⟩ := h.measured_restore hv hm hg he' hk hn hs hu _ hc
-  refine ⟨_, _, _, _, _, hb.mono ?_ (by simp), hfix⟩
-  unfold allowance fees places
-  rw [hp]
-  omega
+  have ass := (hold.restrict hr).transfer (v := v) (fun _ hx => he _ (places.mem.mp hx).2)
+  obtain ⟨hfix,B,hb,le,_,back⟩ := h.traced_restore hv hm hg hs hu ass hf hk
+  have block := block_price hs hu hm h.square hn
+  have temp_cost := (h.temporary hm).2
+  have price := hk.toll.price
+  refine ⟨_,_,_,_,_,⟨⟨hb,hk.toll.mono ?_⟩,?_⟩,hfix⟩
+  · unfold allowance fees places
+    rw [hp]
+    omega
+  intro eq hz
+  unfold allowance places at eq
+  rw [hp] at eq
+  apply back _ _ hz <;> unfold fees places at * <;> omega
 
 theorem measured_discount (h : Lin X Y (I ++ J) P) (hn : Normal Y (I ++ J) P)
     (hs : Isolates Y I q) (hq : q ∈ Y) (hp : 2 ≤ P.count q)

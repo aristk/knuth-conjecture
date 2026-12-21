@@ -14,14 +14,50 @@ variable {σ τ ρ : State145} {a : Nat → Nat} {n m k : Net} {v : Values} {x y
 variable {d : Nat → Nat} {f : Wiring} {g A B C : Box} {u w c e l₁ l₂ : Nat}
     {W : List Nat} {G H L : Program} {o : Nat} {v₁ v₂ : Bits}
 
+/-- The selected projected input is stable along the original wires
+which transmit it. -/
+def Settled (σ : State145) (n : Net) (f : Wiring) (i : Nat) (z : Bits) : Prop :=
+  ∀ l ∈ n.P ++ ids n.G, f l = some i → Steady σ n z l
+
+/-- Only transmissions into the selected triangle enter the lifting
+argument. A single block elsewhere may have a moving control. -/
+structure ArmReady (σ τ : State145) (n : Net) (d : Nat → Nat) (f : Wiring) (u i j : Nat) : Prop where
+  private' : PrivateControls n f i
+  free : ∀ B ∈ n.G, B.receives f i → blocked f B ≠ true
+  move : ∀ z, Motion τ (fun _ => false) (d i) u z →
+    (∀ l ∈ n.P, f l = none → Steady σ n z l) ∧ Settled σ n f j z
+
+def SideShift (σ τ : State145) (n : Net) (d : Nat → Nat) (f : Wiring) (u i j : Nat) (z : Bits) :=
+  Shift τ z ∧ Settled σ n f i z ∧ Settled σ n f j z ∧ ∀ l ∈ [u,d i,d j], z l = false
+
 namespace Shadow
 variable (h : Shadow σ τ n a m d f)
 include h
 
+theorem settled (hz : ClearAt σ τ n f z) (hi : i ∈ m.X) (he : z (d i) = false) :
+    Settled σ n f i z :=
+  fun _ hl hf => h.stable hz hl (.inr ⟨_,hi,hf,he⟩)
+
+theorem ready_arm (hm : Mounted τ m d u i j) (hb : Unblocked σ τ n f [u,d i,d j])
+    (hp : PrivateControls n f i) : ArmReady σ τ n d f u i j := by
+  obtain ⟨x,hx,hx'⟩ := hm.direct.left_motion
+  refine ⟨hp,h.clear_pass (hb x hx') hm.left hx.first,?_⟩
+  intro z hz
+  have hc := hb z ⟨hz.shift,fun l hl he => hz.rest _ hl
+    (fun e => he (by simp [e])) (fun e => he (by simp [e]))⟩
+  exact ⟨hc.initial,h.settled hc hm.right (hz.rest _ hm.direct.mobile.real.2.2
+    hm.direct.mobile.distinct.2.2.symm hm.direct.mobile.distinct.2.1)⟩
+
+theorem side (hm : Mounted τ m d u i j)
+    (hk : IndependentSign σ (ExteriorShift σ τ n f [u,d i,d j]) p) :
+    IndependentSign σ (SideShift σ τ n d f u i j) p :=
+  hk.mono fun _ hz => ⟨hz.1.shift,h.settled hz.1 hm.left (hz.2 _ (by simp)),
+    h.settled hz.1 hm.right (hz.2 _ (by simp)),hz.2⟩
+
 theorem lit (hs : Sub σ τ) (old : τ.Re ⊆ σ.Re)
     (hm : Mounted τ m d u i j) (hu : u ∉ n.X.map a)
-    (he : Singles σ τ [u,d i,d j]) (hb : Unblocked σ τ n f [u,d i,d j])
-    (hk : IndependentSign σ (ExteriorShift σ τ n f [u,d i,d j]) p) :
+    (he : Singles σ τ [u,d i,d j]) (hl : ArmReady σ τ n d f u i j) (hr : ArmReady σ τ n d f u j i)
+    (hk : IndependentSign σ (SideShift σ τ n d f u i j) p) :
     ∃ x y g e c, LiftPair σ τ n a m d f u i j x y g e c := by
   obtain ⟨A,ha,hc,ai,aj⟩ := hm.shared
   rw [h.prog] at ha
@@ -30,10 +66,12 @@ theorem lit (hs : Sub σ τ) (old : τ.Re ⊆ σ.Re)
   obtain ⟨e,ge,ei⟩ := Box.reads.preimage im ai
   obtain ⟨c,gc,cj⟩ := Box.reads.preimage im aj
   have hd := hm.direct
-  obtain ⟨x,hx,hx'⟩ := hd.left_motion
-  obtain ⟨y,hy,hy'⟩ := hd.swap.left_motion
-  have ex := hb _ hx'
-  have ey := hb.flip _ hy'
+  obtain ⟨x,hx,_⟩ := hd.left_motion
+  obtain ⟨y,hy,_⟩ := hd.swap.left_motion
+  obtain ⟨ex,sx⟩ := hl.move _ hx
+  obtain ⟨ey,sy⟩ := hr.move _ hy
+  have ie := h.fit.run.chain.on_ports.cover _ (ge.refs hg n.o)
+  have ic := h.fit.run.chain.on_ports.cover _ (gc.refs hg n.o)
   have fx := reflect_motion h.inst h.clean hs (he _ (by simp : d i ∈ [u,d i,d j]))
     (he _ List.mem_cons_self) hx
   have fy := reflect_motion h.inst h.clean hs (he _ (by simp : d j ∈ [u,d i,d j]))
@@ -46,13 +84,19 @@ theorem lit (hs : Sub σ τ) (old : τ.Re ⊆ σ.Re)
     ⟨⟨old hd.mobile.real.1,old hd.mobile.real.2.1,old hd.mobile.real.2.2⟩,
       hd.mobile.distinct,⟨_,fx⟩,⟨_,fy⟩⟩
   refine ⟨_,_,_,_,_,h,hm,left,right,hg,(Box.of_image im).2.2.2.trans hc,ge,gc,ei,cj,hu,
-    ?_,?_,?_,ex,ey,h.channel hm ex hx.first hx.rest hg ha' im ai,
-    h.channel hm.swap ey hy.first hy.rest hg ha' im aj,?_,?_⟩
+    ?_,?_,?_,hl.private',hr.private',sx _ ic cj,sy _ ie ei,
+    h.channel_of hm hx.shift ex hl.free hx.rest hg ha' im ai,
+    h.channel_of hm.swap hy.shift ey hr.free hy.rest hg ha' im aj,?_,?_⟩
   · rw [← left,← right];exact mobile
   · rw [← left];exact fx
   · rw [← right];exact fy
-  · rw [← left,← right];exact exposed h.inst h.sub mobile fx hk
-  rw [← left,← right];exact exposed h.inst h.sub mobile.swap fy hk.flip
+  · rw [← left,← right]
+    exact exposed h.inst h.sub mobile fx (hk.mono fun _ hz =>
+      ⟨hz.1,hz.2.1 _ ie ei,hz.2.2.1 _ ic cj,hz.2.2.2⟩)
+  rw [← left,← right]
+  exact exposed h.inst h.sub mobile.swap fy (hk.mono fun _ hz =>
+    ⟨hz.1,hz.2.2.1 _ ic cj,hz.2.1 _ ie ei,fun _ e => hz.2.2.2 _
+      (((List.Perm.swap _ _ []).cons u).mem_iff.mp e)⟩)
 
 end Shadow
 

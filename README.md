@@ -1,14 +1,44 @@
 # Knuth's conjecture for MOD 3 in Lean
 
-How many binary gates does it take to test whether an $n$-bit word has Hamming weight congruent to $r$ modulo three? Each gate may implement any two-input truth table. Constants, fan-out and output complementation are free. The proposed minimum for $n\ge3$ is
+How many binary gates does it take to test whether an $n$-bit word has Hamming weight congruent to $r$ modulo three? Each gate may implement any two-input truth table. Constants, fan-out and output complementation are free. This repository proves in Lean 4 that for $n\ge3$ the exact minimum is
 
 $$
 L(n,r)=3n-5-[n+r\equiv0\pmod3].
 $$
 
-**Proof status** — The general equality remains conditional. Lean reduces it to [`KnuthNet.MainStep`](KnuthConjecture/Network/MainInduction.lean), a triangle-free equality case in the rank induction. The [mathematical manuscript](paper/README.md) presents a proposed proof. The [Lean proof guide](docs/proof.md) identifies the verified steps and the outstanding hypothesis.
+[`KnuthConjecture.knuth`](KnuthConjecture/MainTheorem.lean) proves this equality for every residue. [`KnuthConjecture.conjecture`](KnuthConjecture/MainTheorem.lean) gives both the lower bound and a circuit attaining it for every length, including the minima $0,0,1$ at $n=0,1,2$. For $n\ge3$ the [matching circuit](KnuthConjecture/Small/KnuthUpper.lean) can return the answer without output complementation. See the [Lean proof guide](docs/proof.md) and the [mathematical manuscript](paper/README.md).
 
-## Verified results
+## Use the library
+
+```lean
+import KnuthConjecture
+
+open KnuthConjecture
+
+example {n : Nat} (hn : 3 ≤ n) (r : Nat) :
+    complexity n r = 3 * n - 5 - (if (n + r) % 3 = 0 then 1 else 0) :=
+  knuth hn r
+
+example : Minimum 7 0 16 := conjecture 7 0
+example : Minimum 7 2 15 := conjecture 7 2
+
+#print axioms KnuthConjecture.knuth
+#print axioms KnuthConjecture.conjecture
+```
+
+## Verify locally
+
+With [Elan](https://github.com/leanprover/elan) and the [pinned Lean toolchain](lean-toolchain), run
+
+```sh
+LEAN_NUM_THREADS=1 lake build --log-level=warning --wfail
+lake env lean scripts/Audit.lean
+lake env leanchecker --fresh KnuthConjecture
+```
+
+Lake has no third-party package dependencies. Several finite searches each use a few GiB of memory during kernel reduction. The single-threaded build keeps them from running simultaneously. The [audit](scripts/Audit.lean) checks the public statements and the transitive axiom dependencies of project declarations. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. The last command asks the Lean kernel to replay the proofs in a fresh environment.
+
+## Selected intermediate results
 
 | Scope | Lean result |
 | --- | --- |
@@ -50,7 +80,7 @@ At $k=3$ and $Q\ge16$, [ThreeGroups.lean](KnuthConjecture/Network/ThreeGroups.le
 
 The earlier formulation `remaining_iff` equates the two fields of `Remaining` with A and `Sharp` in all ranks. [MainInduction.lean](KnuthConjecture/Network/MainInduction.lean) adds balance, the triangle ports, and a symmetry assertion to the induction. Under the strengthened hypotheses in smaller ranks it proves A in the current rank and deals with every equality containing a triangle.
 
-The open step `MainStep` is to exclude a triangle-free equality $V=Q-6$ with $k\ge5$, $Q\ge22$, $f\ge6$ and no nonzero translation preserving all AND operands. In the balanced case each primary used in an AND has only one occurrence and its partner is internal.
+`MainStep` excludes a triangle-free equality $V=Q-6$ with $k\ge5$, $Q\ge22$, $f\ge6$ and no nonzero translation preserving all AND operands. In the balanced case each primary used in an AND has only one occurrence and its partner is internal.
 
 [DegreeBound.lean](KnuthConjecture/Network/DegreeBound.lean) proves that each primary in such a network occurs once or twice. Three occurrences would give a smaller equality with an extra control bit. [SelectorBlock.lean](KnuthConjecture/Network/SelectorBlock.lean) rules out a blocking AND after the control bit is added to a different primary. [SmallSymmetry.lean](KnuthConjecture/Network/SmallSymmetry.lean) and [CubeSigns.lean](KnuthConjecture/Network/CubeSigns.lean) treat the small ranks needed to lift a symmetry through this reduction.
 
@@ -58,31 +88,7 @@ The open step `MainStep` is to exclude a triangle-free equality $V=Q-6$ with $k\
 
 [NoSums.lean](KnuthConjecture/Network/NoSums.lean) excludes a branching auxiliary equal up to phase to the XOR of two primaries. If the auxiliary feeds an AND, [Colliding.lean](KnuthConjecture/Network/Colliding.lean) extends this to any two real directions. [NoSix.lean](KnuthConjecture/Network/NoSix.lean) bounds the saving on a support row by five in a packed network. [TrioEnd.lean](KnuthConjecture/Network/TrioEnd.lean) treats a row defining an XOR of three twice-used primaries at a blocking AND.
 
-## Verify locally
-
-With [Elan](https://github.com/leanprover/elan) and the [pinned Lean toolchain](lean-toolchain), run
-
-```sh
-lake build --log-level=warning --wfail
-lake env lean scripts/Audit.lean
-lake env leanchecker --fresh KnuthConjecture
-```
-
-Lake has no third-party package dependencies. The finite searches in the network induction use kernel reduction and can take several minutes. The [audit](scripts/Audit.lean) checks theorem types and transitive axiom dependencies. The last command asks the Lean kernel to replay the proofs in a fresh environment.
-
-## Use the library
-
-```lean
-import KnuthConjecture
-
-open KnuthConjecture
-
-example : Minimum 7 2 15 := seven_critical 2 rfl
-#check conjecture_iff_cube
-#check knuth_of_network
-#check knuth_of_remaining
-#check knuth_of_main
-```
+[FirstCase.lean](KnuthConjecture/Network/FirstCase.lean) classifies the first AND in a counterexample with the largest possible number of primary inputs. [DualBypass.lean](KnuthConjecture/Network/DualBypass.lean) excludes the balanced case. The first AND must therefore read two primary inputs. [PairWords.lean](KnuthConjecture/Network/PairWords.lean) selects two assignments of five signs that agree on one output of a local subcircuit. Replacing those signs by one bit saves ten units of price. [PairEnd.lean](KnuthConjecture/Network/PairEnd.lean) uses the strict bound for the resulting instance to prove `KnuthNet.main_step`. Applying `MainStep.network` completes the induction.
 
 ## Citation and release
 

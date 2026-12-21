@@ -2,6 +2,8 @@
 
 The public module is `KnuthConjecture`. The table lists names in the namespace `KnuthConjecture`. Importing it also loads the auxiliary theorems in `KnuthNet`, `KnuthChart` and `KnuthEquality`.
 
+Start with [MainTheorem](../KnuthConjecture/MainTheorem.lean). The only hypothesis of `knuth` is $3\le n$. For arbitrary $n,r$, `(conjecture n r).lower` applies to every circuit satisfying `Realizes`, and `(conjecture n r).attained` supplies a witness. The proof of the network inequality used in both results is `KnuthNet.main_step.network`.
+
 | File | Names to inspect | Meaning |
 | --- | --- | --- |
 | [BooleanFunctions](../KnuthConjecture/BooleanFunctions.lean) | `Bits`, `weight`, `mod3`, `residue` | The input is a function from `Fin n` to `Bool`. The target compares Hamming weight and $r$ modulo three. |
@@ -11,7 +13,7 @@ The public module is `KnuthConjecture`. The table lists names in the namespace `
 | [LowerBounds](../KnuthConjecture/LowerBounds.lean) | `gate_bound`, `exact_small`, `seven_lower`, `seven_critical` | General and small-case lower bounds. |
 | [Complement](../KnuthConjecture/Complement.lean) | `complexity_complement` | Complementing every input interchanges the two noncritical residues. |
 | [Induction](../KnuthConjecture/Induction.lean) | `conjecture_iff_cube`, `conjecture_iff_no_candidate` | Two equivalent formulations of the full conjecture. |
-| [MainTheorem](../KnuthConjecture/MainTheorem.lean) | `bounds`, `knuth_of_network` | Unconditional bounds and a conditional exact count. |
+| [MainTheorem](../KnuthConjecture/MainTheorem.lean) | `knuth`, `conjecture` | The formula for $n\ge3$ and the exact minimum for every length. |
 
 ## From circuits to the equality case
 
@@ -25,7 +27,7 @@ For $n\ge3$ put $\delta=[n+r\equiv0\pmod3]$. The construction uses $3n-5-\delta$
 
 In a normalized affine chart, $f$ denotes the dimension and $m$ the number of real, distinct nonzero forms. In a chart without auxiliary forms the potential is $Q=6f-2m$. With $a$ auxiliary forms the potential decreases by $6a$. The price $V$ adds the number of primary inputs to the gate count. Linear equations of width $w$ contribute $w-2$ to the latter. The network represents a reversible system of linear equations followed by an acyclic ordinary circuit.
 
-[NetworkStep](../KnuthConjecture/Network/Transfer.lean) asks for $Q\le V+5$ on accepting, triangle-free, noncritical charts with $Q\ge16$, for networks minimized as in [Best](../KnuthConjecture/Network/Best.lean). It is sufficient for the conjecture. The statement of `knuth_of_network` takes it as an explicit argument.
+[NetworkStep](../KnuthConjecture/Network/Transfer.lean) states $Q\le V+5$ on accepting, triangle-free, noncritical charts with $Q\ge16$, for networks minimized as in [Best](../KnuthConjecture/Network/Best.lean). The transfer theorem `knuth_of_network` takes this inequality as an argument. [PairEnd](../KnuthConjecture/Network/PairEnd.lean) and [MainInduction](../KnuthConjecture/Network/MainInduction.lean) supply its proof.
 
 The proof of estimate A in chapter 6 starts from the weaker $Q\le V+6$. The [exception](../KnuthConjecture/Network/Descent.lean) allows $Q\le V+7$ when $f=4$, $m=5$, the five directions sum to zero and exactly one point is accepted.
 
@@ -53,6 +55,26 @@ In a `MainCase`, [BranchPrice](../KnuthConjecture/Network/BranchPrice.lean) prov
 
 [Colliding](../KnuthConjecture/Network/Colliding.lean) excludes a branching AND operand equal up to phase to the sum of two real directions. [BlockedTriple](../KnuthConjecture/Network/BlockedTriple.lean) controls triangles after blocking an AND. [ExactStop](../KnuthConjecture/Network/ExactStop.lean) shows how a saving of six units after blocking gives an even operand under a balancing shift.
 
-[FreeReachNetwork](../KnuthConjecture/Network/FreeReachNetwork.lean) eliminates a free input and at least three gates if both readers are XORs and changing the input affects an AND operand. [TrioCompare](../KnuthConjecture/Network/TrioCompare.lean) uses it on pairs of inputs in a four-entry row. [TrioEnd](../KnuthConjecture/Network/TrioEnd.lean) proves `Trio.branch` and `Trio.private_end` by comparing the restrictions with the blocking face. The general case of several support rows is still needed for `MainStep`.
+[FreeReachNetwork](../KnuthConjecture/Network/FreeReachNetwork.lean) eliminates a free input and at least three gates if both readers are XORs and changing the input affects an AND operand. [TrioCompare](../KnuthConjecture/Network/TrioCompare.lean) uses it on pairs of inputs in a four-entry row. [TrioEnd](../KnuthConjecture/Network/TrioEnd.lean) proves `Trio.branch` and `Trio.private_end` by comparing the restrictions with the blocking face.
 
-The [manuscript](../paper/README.md) contains the proposed continuation. The status of a Lean result can be checked directly with `#check` and `#print axioms`. The [release guide](release.md) describes the automated checks.
+## The first AND
+
+The proof of `MainStep` assumes an equality $V=Q-6$ satisfying `MainCase`. [MaxInputs](../KnuthConjecture/Network/MaxInputs.lean) maximizes the number of primary inputs among such networks for the same chart. [EarlyXor](../KnuthConjecture/Network/EarlyXor.lean) moves every XOR that can be evaluated before the first AND into the linear system. The resulting counterexample is called a `Peak`.
+
+* **Several support rows.** [ColorRules](../KnuthConjecture/Network/ColorRules.lean) and [Measured](../KnuthConjecture/Network/Measured.lean) track two changes of the primary inputs through a restriction that saves exactly its cost. [Branch](../KnuthConjecture/Network/Branch.lean) handles branching auxiliary operands. [CycleEdges](../KnuthConjecture/Network/CycleEdges.lean) describes tight supports by their adjacent auxiliary columns. [CycleFinish](../KnuthConjecture/Network/CycleFinish.lean) and [CycleCases](../KnuthConjecture/Network/CycleCases.lean) control the other operand.
+* **Private comparisons.** [ClosePair](../KnuthConjecture/Network/ClosePair.lean) compares the two phases of a short equation. [PairDisjoint](../KnuthConjecture/Network/PairDisjoint.lean) excludes a shared input. [CornerExit](../KnuthConjecture/Network/CornerExit.lean) excludes another AND reading a leaf. [TwinEnd](../KnuthConjecture/Network/TwinEnd.lean) restricts the remaining uses. In the exceptional case, [FiveOddPrice](../KnuthConjecture/Network/FiveOddPrice.lean) proves a lower bound of eleven on the price of a five-sign test. [RareEnd](../KnuthConjecture/Network/RareEnd.lean) completes the argument by flipping two hidden inputs.
+* **Classification.** [FirstCase](../KnuthConjecture/Network/FirstCase.lean) shows that in an unbalanced chart the first AND reads two primary inputs. In a balanced chart it reads two auxiliary inputs, both invariant under a shift complementing all signs. One operand allows a blocking restriction with exact savings.
+
+## Excluding both cases
+
+In the balanced case [SwitchFinish](../KnuthConjecture/Network/SwitchFinish.lean) proves `FrontStop.la`. On the blocked face there is a [labelling](../KnuthConjecture/Network/Labels.lean) that flips every primary input and preserves both the AND operands and the output. [DoubleDefect](../KnuthConjecture/Network/DoubleDefect.lean) locates the two AND gates that could prevent lifting the labelling. [DualBypass](../KnuthConjecture/Network/DualBypass.lean) combines the labellings from two restrictions to remove a gate. Minimality rules this out, proving `Peak.unbalanced`.
+
+For two primary inputs, [PairProjection](../KnuthConjecture/Network/PairProjection.lean) gives a blocked face with potential $Q-4$. [ActiveMask](../KnuthConjecture/Network/ActiveMask.lean) and [PrivateBypass](../KnuthConjecture/Network/PrivateBypass.lean) exclude the full labelling for repeated and private inputs. [Fragment](../KnuthConjecture/Network/Fragment.lean) lists the possible local computations on four signs. [FragmentSelector](../KnuthConjecture/Network/FragmentSelector.lean) shows that the quartet contains the surviving member of the primary pair. Restoring the blocked sign gives a group of five.
+
+[PairWords](../KnuthConjecture/Network/PairWords.lean) chooses two assignments of the five signs with distinct contributions modulo three and a common output coordinate. When the first AND is internal to the fragment, three distinct sums require three distinct two-bit words. At least one of the two alternatives agrees with the initial word on a coordinate. When the first AND is visible outside the fragment, the proof uses the shapes of the gates directly.
+
+[FiveSample](../KnuthConjecture/Network/FiveSample.lean) replaces the group by one bit selecting the assignment. Its potential is $Q'=Q-10$. [PairExterior](../KnuthConjecture/Network/PairExterior.lean) and [PairEnd](../KnuthConjecture/Network/PairEnd.lean) construct a network of price $V'\le V-10$. The common coordinate saves the last unit even when two constant signals meet at one gate. The strict bound from [BinaryTest](../KnuthConjecture/Network/BinaryTest.lean) gives the contradiction
+
+$$Q'=Q-10=V-4\ge V'+6>V'+5\ge Q'.$$
+
+This proves `Peak.impossible` and hence `KnuthNet.main_step`. Applying `MainStep.claims` proves the joint assertions in every rank. See the [manuscript](../paper/README.md) for the mathematical argument and the [release guide](release.md) for the automated checks.

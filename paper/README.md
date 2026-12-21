@@ -2,7 +2,7 @@
 
 [Read the manuscript](knuth_all.pdf) or [open the self-contained TeX source](knuth_all.tex).
 
-The manuscript presents a proposed proof for every input length. Chapter 1 introduces the circuit model, gives the construction and explains how the equality case yields the formula. Chapter 6 proves the lower bound within the joint induction. Chapter 34 concludes the argument for the sharpened bound. The [Lean proof guide](../docs/proof.md) identifies which steps have been formalized and which remain open.
+The manuscript presents an argument for every input length. Chapter 1 introduces the circuit model, gives the construction and explains how the equality case yields the formula. Chapter 6 proves the lower bound within the joint induction. Chapter 34 concludes the argument for the sharpened bound. The [Lean proof guide](../docs/proof.md) traces the formal proof to [the exact count](../KnuthConjecture/MainTheorem.lean). Some intermediate arguments differ from the manuscript.
 
 ## Rebuilding the PDF
 

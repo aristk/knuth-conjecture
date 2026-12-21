@@ -54,7 +54,6 @@ structure Shadow (σ τ : State145) (n : Net) (a : Nat → Nat) (m : Net)
   action : Action f n.G
   arrives : Arrives f n.P m.U
   routed : ∀ i ∈ n.P ++ ids n.G, ∀ j, f i = some j → Same τ.Dom (n.port i) (n.port j)
-  single : ∀ g ∈ n.G, f g.dst = none → (refs n.G n.o).count g.dst ≤ 1
 
 theorem Affine.steady {s : Sig} (h : Affine σ.Dom s) (hz : Shift σ z) (hx : σ.Dom x)
     (e : s x = s (xorDir x z)) : ∀ y, σ.Dom y → s y = s (xorDir y z) := by

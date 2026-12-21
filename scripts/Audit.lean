@@ -11,6 +11,39 @@ set_option autoImplicit false
 
 open KnuthConjecture
 
+example (n r : Nat) : Minimum n r (predicted n r) := conjecture n r
+
+example {n : Nat} (hn : 3 ≤ n) (r : Nat) :
+    complexity n r = 3 * n - 5 - (if (n + r) % 3 = 0 then 1 else 0) :=
+  knuth hn r
+
+-- State the circuit and Hamming-weight conditions directly at the public boundary.
+example {n : Nat} (hn : 3 ≤ n) (r : Nat) (C : B2Circuit) (phase : Bool)
+    (wf : C.WF) (inputs : OnInputs n C)
+    (computes : ∀ x : Fin n → Bool,
+      xor (C.output (extend x)) phase = decide ((List.finRange n).countP x % 3 = r % 3)) :
+    3 * n - 5 - (if (n + r) % 3 = 0 then 1 else 0) ≤ C.gates.length := by
+  rw [← knuth hn r]
+  exact (complexity_spec n r).lower C phase ⟨wf, inputs, computes⟩
+
+-- The matching circuit can return the test directly, with no final negation.
+example {n : Nat} (hn : 3 ≤ n) (r : Nat) :
+    ∃ C : B2Circuit, C.WF ∧ OnInputs n C ∧
+      (∀ x : Fin n → Bool,
+        C.output (extend x) = decide ((List.finRange n).countP x % 3 = r % 3)) ∧
+      C.gates.length = 3 * n - 5 - (if (n + r) % 3 = 0 then 1 else 0) := by
+  obtain ⟨C, hw, hl, hc⟩ := KnuthUpper.upper_witness n r hn
+  obtain ⟨D, hd, he⟩ := realizes_of_stream (b := false) (n := n) (r := r)
+    hw (by simpa using hc)
+  exact ⟨D, hd.wf, hd.inputs, fun x => (Bool.xor_false _).symm.trans (hd.computes x), he.trans hl⟩
+
+example : KnuthEquality.Knuth := conjecture_iff.mp conjecture
+
+example : KnuthNet.MainStep := KnuthNet.main_step
+
+example {σ : State145} (h : Inst37 σ) : KnuthNet.RankClaims σ :=
+  KnuthNet.main_step.claims h
+
 example (n r : Nat) : 3 * n ≤ complexity n r + 11 ∧ complexity n r ≤ predicted n r :=
   bounds n r
 

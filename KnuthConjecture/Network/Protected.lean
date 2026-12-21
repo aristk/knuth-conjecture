@@ -60,42 +60,4 @@ theorem trans (h : Limited σ τ v X T d) (k : Limited τ ρ v T U e)
 
 end Limited
 
-/-- Only steps with an exact final price on a clean chart need a
-bound on the number of exceptional sign classes. -/
-structure Measured (σ τ : State145) (v : Values) (X Y : List Nat) (R : Rows) (P T Z : List Nat)
-    (S : Rows) (Q : List Nat) (α : Int) (d : Nat) : Prop
-    extends Step σ τ v X Y R P T Z S Q α where
-  bound : bill σ τ = cost X Y R P + α - cost T Z S Q → aux145 τ = 0 →
-    Limited σ τ v X T d
-
-namespace Measured
-variable (h : Measured σ τ v X Y R P T Z S Q α d)
-
-theorem refl (hl : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : Inst11 σ) :
-    Measured σ σ v X Y R P X Y R P 0 d :=
-  ⟨Step.refl hl hv hi,fun _ _ => Limited.refl hi⟩
-
-theorem strict (hs : Step σ τ v X Y R P T Z S Q α) (he : α < β) :
-    Measured σ τ v X Y R P T Z S Q β d :=
-  ⟨hs.mono (by omega),fun eq _ => by have := hs.toll.price;omega⟩
-
-include h
-
-theorem mono (he : α ≤ β) (hd : α = β → d ≤ e) :
-    Measured σ τ v X Y R P T Z S Q β e := by
-  refine ⟨h.toStep.mono he,fun eq hc => ?_⟩
-  have := h.toll.price
-  exact (h.bound (by omega) hc).mono (hd (by omega))
-
-theorem trans (k : Measured τ ρ v T Z S Q U V K L β e) :
-    Measured σ ρ v X Y R P U V K L (α+β) (d+e) := by
-  refine ⟨h.toStep.trans k.toStep,fun eq hc => ?_⟩
-  have := h.toll.price
-  have := k.toll.price
-  have a : bill σ τ = cost X Y R P + α - cost T Z S Q := by unfold bill at *;omega
-  have b : bill τ ρ = cost T Z S Q + β - cost U V K L := by unfold bill at *;omega
-  have clean := ((k.toll.trail.weaken (fun _ : True => b)).clean h.sub.inst hc).1
-  exact (h.bound a clean).trans (k.bound b hc) h.sub k.sub k.toll.trail.subset
-
-end Measured
 end KnuthNet

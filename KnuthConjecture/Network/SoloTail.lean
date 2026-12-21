@@ -18,7 +18,7 @@ variable {D : Domain} {s : Sig} {r₂ : Row} {B₁ B₂ : Box} {l : Net} {y₁ y
 
 
 structure SoloTail (σ : State145) (n m : Net) (a : Nat → Nat) (q : Nat) (g : Box) : Prop
-    extends MainCase σ n a where
+    extends Equality σ n a where
   input : q ∈ n.X
   run : Runs σ.Dom (target σ) m
   inputs : m.X = g.dst::n.X.erase q
@@ -28,7 +28,7 @@ structure SoloTail (σ : State145) (n m : Net) (a : Nat → Nat) (q : Nat) (g : 
   external : g.dst ∉ m.R.flatten
   fee : m.price + 2 ≤ n.price
 
-theorem MainCase.solo_tail (h : MainCase σ n a) (hq : q ∈ n.X) (hd : n.d q = 1)
+theorem Equality.solo_tail (h : Equality σ n a) (hq : q ∈ n.X) (hd : n.d q = 1)
     (hg : g ∈ n.G) (gq : g.reads q) (ge : g.reads e) (hw : PrivateWire n e) :
     ∃ m, SoloTail σ n m a q g := by
   obtain ⟨k,hk,hx,hv,hr,sub,ho,fee⟩ := hw.take h.fit.run hg ge
@@ -86,15 +86,17 @@ theorem present : 0 < m.d g.dst := by
   unfold Net.price at *
   omega
 
-theorem slice (pr : Primary σ n q (a q) p)
+theorem slice (ctx : MainCase σ n a ∨ Obstructed σ n a) (pr : Primary σ n q (a q) p)
     (hf : Fixed (cut11 σ (input11 (a q)) p b).Dom (n.port g.dst)) :
     ∃ l k f, GateSlice σ (cut11 σ (input11 (a q)) p b) n m l k a q g p b f := by
   let τ := cut11 σ (input11 (a q)) p b
-  have large := h.big
+  have free := ctx.elim MainCase.free Obstructed.free
+  have below := ctx.elim MainCase.below Obstructed.below
+  have large : 18 ≤ phi11 σ := ctx.elim (fun h => by have := h.big;omega) Obstructed.big
   have cut : IsolatedCut σ τ (a q) (xor (σ.sign (a q)) b) :=
-    (isolated_of_free h.free pr.real).primary h.inst pr.real (by omega) pr.pivot pr.odd b
+    (isolated_of_free free pr.real).primary h.inst pr.real (by omega) pr.pivot pr.odd b
   have face : Face σ τ (input11 (a q)) b :=
-    Face.cut h.inst h.free (coordinateEvaluation_boolLinear _) pr.pivot pr.odd cut.clean
+    Face.cut h.inst free (coordinateEvaluation_boolLinear _) pr.pivot pr.odd cut.clean
   have := cut.price
   have := cut.rank
   have nc := nonconstant cut.clean (by omega)
@@ -123,18 +125,29 @@ theorem slice (pr : Primary σ n q (a q) p)
   have := h.present
   have := h.price
   have := h.fee
-  obtain ⟨price,opt⟩ := h.toEquality.paid (read.fit face.sub.inst tr.run)
-    (by omega) (by omega) (by omega)
+  have fit := read.fit face.sub.inst tr.run
+  have due (t) (ht : Fit τ t) : phi11 τ ≤ (t.price : Int) + 6 := by
+    rcases ctx with main|ob
+    · have := main.big
+      exact h.lowerIH.large ht (by omega) (by omega)
+    exact ob.due cut ht
+  have price := due _ fit
+  have opt := fit.opt_of_low nc (fun t ht => by have := due _ ht;omega)
   obtain ⟨k,hk,hb,pk,vk,_,gl⟩ := opt.tidy_track nc tr.run.holds
   have hx := gl.inputs
   have he : FaceNet τ k a := ⟨cut.clean,by omega,hk,hb,by
     intro i hi;rw [Net.port,vk];exact read _ (hx ▸ hi),
-    h.below.earlier (by omega),.inl (by omega)⟩
+    below.earlier (by omega),by
+      rcases ctx with main|ob
+      · have := main.big;exact .inl (by omega)
+      exact ob.range_after cut⟩
   have long : 4 < σ.Re.length := by
-    have := h.six
+    rcases ctx with main|ob
+    case inr => exact ob.long
+    have := main.six
     have : σ.Fp.length ≤ σ.Re.length := Nat.le_trans h.span.length h.read_count
     omega
-  exact ⟨_,_,_,h.toEquality,h.free,long,pr,rfl,cut,face,h.run,h.head,h.external,fun _ e => h.gates e,
+  exact ⟨_,_,_,h.toEquality,free,long,pr,rfl,cut,face,h.run,h.head,h.external,fun _ e => h.gates e,
     h.value,fun _ e => ⟨(before _ (hx ▸ e)).1.1,(before _ (hx ▸ e)).2⟩,
     by omega,tr,by omega,he,hx,gl.gates,vk.trans tr.val,fun _ e => gl.degree (List.mem_append_left _ e)⟩
 
