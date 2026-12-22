@@ -65,7 +65,7 @@ theorem leafSize_le_two_shape {F : BFormula ι}
       exact Or.inr (Or.inr ⟨a, b, g, i, j, rfl⟩)
 
 end L4FormulaUnrollBridge.BFormula
-namespace MOD40FormulaObstructionDraft
+namespace MOD40FormulaObstruction
 open L4FormulaUnrollBridge
 
 def setVar {ι : Type} [DecidableEq ι]
@@ -1158,4 +1158,4 @@ theorem MOD40_seven_leaf_formula_impossible (F : BFormula (Fin 4))
     rw [← hsem]
     rw [hcof x hx, hb x]
 
-end MOD40FormulaObstructionDraft
+end MOD40FormulaObstruction

@@ -1,5 +1,5 @@
 import KnuthConjecture.Small.L4SixGateActualSlack
-import KnuthConjecture.Small.MOD40FormulaObstructionDraft
+import KnuthConjecture.Small.MOD40FormulaObstruction
 
 set_option autoImplicit false
 namespace L4FormulaFanoutOneObstruction
@@ -92,7 +92,7 @@ theorem canonical40_has_branching_xor
     L4FormulaUnrollBridge.formula_of_six_gate_fanout_one
       c hwf hred hlen hgate
   have size : F.leafSize = 7 := by
-    rw [MOD40FormulaObstructionDraft.leafSize_eq_four_counts]
+    rw [MOD40FormulaObstruction.leafSize_eq_four_counts]
     simp only [hFleaf]
     exact canonical40_input_degree_sum_eq_seven c hcan hred hgate
   have hsem :
@@ -102,7 +102,7 @@ theorem canonical40_has_branching_xor
     calc
       BFormula.eval F x = circuitOutput c (lift4 x) := hFsem x
       _ = MOD 3 0 4 (lift4 x) := hcan.1.2.1 (lift4 x)
-  exact MOD40FormulaObstructionDraft.MOD40_seven_leaf_formula_impossible
+  exact MOD40FormulaObstruction.MOD40_seven_leaf_formula_impossible
     F (Nat.le_of_eq size) hsem
 
 end L4FormulaFanoutOneObstruction

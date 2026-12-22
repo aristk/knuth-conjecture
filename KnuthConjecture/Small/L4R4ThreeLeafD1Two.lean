@@ -1415,7 +1415,7 @@ private theorem repeated_leaf_case_false
   let rf : Fin 4 := ⟨r, hr⟩
   let x0 : Fin 4 → Bool := fun _ => false
   let x1 : Fin 4 → Bool :=
-    MOD40FormulaObstructionDraft.setVar x0 rf true
+    MOD40FormulaObstruction.setVar x0 rf true
   have hrootFormula :=
     selected_root_computed_formula
       c hcan root child r i j hrootC hchildC
@@ -1430,18 +1430,18 @@ private theorem repeated_leaf_case_false
         intro h
         apply hij
         exact h.symm
-      simp [x0, x1, rf, MOD40FormulaObstructionDraft.setVar,
+      simp [x0, x1, rf, MOD40FormulaObstruction.setVar,
         lift4, hr, hj, hjr]
     · subst j
       have hir : i ≠ r := by
         intro h
         apply hij
         exact h
-      simp [x0, x1, rf, MOD40FormulaObstructionDraft.setVar,
+      simp [x0, x1, rf, MOD40FormulaObstruction.setVar,
         lift4, hr, hi, hir]
   have henv :
       rootCutEnv c root x1 =
-        MOD40FormulaObstructionDraft.setVar
+        MOD40FormulaObstruction.setVar
           (rootCutEnv c root x0) (.inp r) true := by
     funext w
     cases w with
@@ -1449,18 +1449,18 @@ private theorem repeated_leaf_case_false
         by_cases hnr : n = r
         · subst n
           simp [rootCutEnv, x0, x1, rf,
-            MOD40FormulaObstructionDraft.setVar, lift4, hr]
+            MOD40FormulaObstruction.setVar, lift4, hr]
         · simp [rootCutEnv, x0, x1, rf,
-            MOD40FormulaObstructionDraft.setVar, lift4, hnr]
+            MOD40FormulaObstruction.setVar, lift4, hnr]
     | const b =>
-        simp [rootCutEnv, MOD40FormulaObstructionDraft.setVar]
+        simp [rootCutEnv, MOD40FormulaObstruction.setVar]
     | gate q =>
         by_cases hqr : q = root
         · subst q
-          simp [rootCutEnv, MOD40FormulaObstructionDraft.setVar, hrootEq]
-        · simp [rootCutEnv, MOD40FormulaObstructionDraft.setVar, hqr]
+          simp [rootCutEnv, MOD40FormulaObstruction.setVar, hrootEq]
+        · simp [rootCutEnv, MOD40FormulaObstruction.setVar, hqr]
   have hevalCut :=
-    MOD40FormulaObstructionDraft.BFormula.eval_setVar_eq_of_leafCount_zero
+    MOD40FormulaObstruction.BFormula.eval_setVar_eq_of_leafCount_zero
       (cutAtRoot root Tfull) (.inp r) hcut0
       (rootCutEnv c root x0) true
   have hevalEq :
@@ -1473,31 +1473,31 @@ private theorem repeated_leaf_case_false
     rw [← hsem x1, ← hsem x0]
     exact hevalEq
   have hderiv :=
-    MOD40FormulaObstructionDraft.M40_deriv_eq_Dmodel rf x0
-  have hDtrue : MOD40FormulaObstructionDraft.Dmodel rf x0 = true := by
-    simp [MOD40FormulaObstructionDraft.Dmodel,
-      MOD40FormulaObstructionDraft.Dbool, L3StructuralLower.m3, L3StructuralLower.bitN, x0]
+    MOD40FormulaObstruction.M40_deriv_eq_Dmodel rf x0
+  have hDtrue : MOD40FormulaObstruction.Dmodel rf x0 = true := by
+    simp [MOD40FormulaObstruction.Dmodel,
+      MOD40FormulaObstruction.Dbool, L3StructuralLower.m3, L3StructuralLower.bitN, x0]
   have hneq :
       MOD 3 0 4 (lift4 x0) ≠ MOD 3 0 4 (lift4 x1) := by
     intro heq
     have hset0 :
-        MOD40FormulaObstructionDraft.setVar x0 rf false = x0 := by
+        MOD40FormulaObstruction.setVar x0 rf false = x0 := by
       funext q
-      simp [MOD40FormulaObstructionDraft.setVar, x0]
+      simp [MOD40FormulaObstruction.setVar, x0]
     have hM0 :
-        MOD40FormulaObstructionDraft.M40
-            (MOD40FormulaObstructionDraft.setVar x0 rf false) =
+        MOD40FormulaObstruction.M40
+            (MOD40FormulaObstruction.setVar x0 rf false) =
           MOD 3 0 4 (lift4 x0) := by
       rw [hset0]
       rfl
     have hM1 :
-        MOD40FormulaObstructionDraft.M40
-            (MOD40FormulaObstructionDraft.setVar x0 rf true) =
+        MOD40FormulaObstruction.M40
+            (MOD40FormulaObstruction.setVar x0 rf true) =
           MOD 3 0 4 (lift4 x1) := by rfl
     have hdFalse :
-        MOD40FormulaObstructionDraft.bderiv
-          MOD40FormulaObstructionDraft.M40 rf x0 = false := by
-      unfold MOD40FormulaObstructionDraft.bderiv
+        MOD40FormulaObstruction.bderiv
+          MOD40FormulaObstruction.M40 rf x0 = false := by
+      unfold MOD40FormulaObstruction.bderiv
       rw [hM0, hM1, heq]
       simp
     rw [hderiv, hDtrue] at hdFalse
@@ -1558,7 +1558,7 @@ theorem cutAtRoot_leafSize_eq_root_add_inputs
       BFormula.leafCount (cutAtRoot root T) (.inp 3) := by
   induction T with
   | var i =>
-      rcases MOD40FormulaObstructionDraft.fin4_cases i with h0 | h1 | h2 | h3
+      rcases MOD40FormulaObstruction.fin4_cases i with h0 | h1 | h2 | h3
       · subst i
         simp [cutAtRoot, BFormula.leafSize, BFormula.leafCount] <;> rfl
       · subst i
@@ -1608,32 +1608,32 @@ private theorem three_leafCounts_le_leafSize
 
 private theorem andSibling_positive_in_parent
     {pathVar k : Wire} {F : BFormula Wire}
-    {P : MOD40FormulaObstructionDraft.PathSummary Wire}
-    (hP : MOD40FormulaObstructionDraft.UniquePath pathVar F P)
-    {S : MOD40FormulaObstructionDraft.PolSibling Wire}
+    {P : MOD40FormulaObstruction.PathSummary Wire}
+    (hP : MOD40FormulaObstruction.UniquePath pathVar F P)
+    {S : MOD40FormulaObstruction.PolSibling Wire}
     (hS : S ∈ P.andSibs)
     (hk : 0 < BFormula.leafCount S.formula k) :
     0 < BFormula.leafCount F k := by
-  have hp := MOD40FormulaObstructionDraft.UniquePath.leafCount_partition hP k
+  have hp := MOD40FormulaObstruction.UniquePath.leafCount_partition hP k
   have hm : BFormula.leafCount S.formula k ∈
       P.andSibs.map (fun U => BFormula.leafCount U.formula k) :=
     List.mem_map.mpr ⟨S, hS, rfl⟩
-  have hle := MOD40FormulaObstructionDraft.nat_mem_le_sum hm
+  have hle := MOD40FormulaObstruction.nat_mem_le_sum hm
   omega
 
 private theorem xorSibling_positive_in_parent
     {pathVar k : Wire} {F : BFormula Wire}
-    {P : MOD40FormulaObstructionDraft.PathSummary Wire}
-    (hP : MOD40FormulaObstructionDraft.UniquePath pathVar F P)
+    {P : MOD40FormulaObstruction.PathSummary Wire}
+    (hP : MOD40FormulaObstruction.UniquePath pathVar F P)
     {G : BFormula Wire}
     (hG : G ∈ P.xorSibs)
     (hk : 0 < BFormula.leafCount G k) :
     0 < BFormula.leafCount F k := by
-  have hp := MOD40FormulaObstructionDraft.UniquePath.leafCount_partition hP k
+  have hp := MOD40FormulaObstruction.UniquePath.leafCount_partition hP k
   have hm : BFormula.leafCount G k ∈
       P.xorSibs.map (fun U => BFormula.leafCount U k) :=
     List.mem_map.mpr ⟨G, hG, rfl⟩
-  have hle := MOD40FormulaObstructionDraft.nat_mem_le_sum hm
+  have hle := MOD40FormulaObstruction.nat_mem_le_sum hm
   omega
 
 /-- Canonical four-variable presentation of the distinct-leaf residual.
@@ -1648,7 +1648,7 @@ def H40env (s a b z : Bool) : Fin 4 → Bool :=
     else z
 
 def H40 (s a b z : Bool) : Bool :=
-  MOD40FormulaObstructionDraft.M40 (H40env s a b z)
+  MOD40FormulaObstruction.M40 (H40env s a b z)
 
 def HD40 (s a b : Bool) : Bool :=
   xor (H40 s a b false) (H40 s a b true)
@@ -1660,7 +1660,7 @@ private theorem H40_weight (s a b z : Bool) :
     H40 s a b z = decide ((((digit a + digit b) % 2 + digit s) % 2 +
         digit a + digit b + digit z) % 3 = 0) := by
   unfold H40
-  rw [MOD40FormulaObstructionDraft.M40_eq
+  rw [MOD40FormulaObstruction.M40_eq
     (i:=0) (j:=1) (k:=2) (l:=3) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide), ← digit_xor a b, ← digit_xor]
   rfl
@@ -1732,10 +1732,10 @@ private theorem M40_physicalH_eq_H40
     (hta : t ≠ a) (htb : t ≠ b) (htz : t ≠ z)
     (hab : a ≠ b) (haz : a ≠ z) (hbz : b ≠ z)
     (s va vb vz : Bool) :
-    MOD40FormulaObstructionDraft.M40
+    MOD40FormulaObstruction.M40
         (physicalHEnv t a b z s va vb vz) =
       H40 s va vb vz := by
-  rw [MOD40FormulaObstructionDraft.M40_eq hta.symm htb.symm htz.symm hab haz hbz,
+  rw [MOD40FormulaObstruction.M40_eq hta.symm htb.symm htz.symm hab haz hbz,
     H40_weight, ← digit_xor va vb, ← digit_xor]
   simp only [physicalHEnv, ite_true, ite_eq_right hta.symm, ite_eq_right htb.symm,
     ite_eq_right htz.symm, ite_eq_right hab.symm, ite_eq_right haz.symm, ite_eq_right hbz.symm]
@@ -1758,7 +1758,7 @@ def abstractHEnv
 private theorem abstractHEnv_set_z
     (root t a b z : Nat) (totalBias s va vb : Bool)
     (htz : t ≠ z) (haz : a ≠ z) (hbz : b ≠ z) :
-    MOD40FormulaObstructionDraft.setVar
+    MOD40FormulaObstruction.setVar
         (abstractHEnv root t a b z totalBias s va vb false)
         (.inp z) true =
       abstractHEnv root t a b z totalBias s va vb true := by
@@ -1770,20 +1770,20 @@ private theorem abstractHEnv_set_z
         have hzt : z ≠ t := fun h => htz h.symm
         have hza : z ≠ a := fun h => haz h.symm
         have hzb : z ≠ b := fun h => hbz h.symm
-        simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv,
+        simp [MOD40FormulaObstruction.setVar, abstractHEnv,
           hzt, hza, hzb]
-      · simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv, hnz]
+      · simp [MOD40FormulaObstruction.setVar, abstractHEnv, hnz]
   | const c =>
-      simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv]
+      simp [MOD40FormulaObstruction.setVar, abstractHEnv]
   | gate q =>
-      simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv]
+      simp [MOD40FormulaObstruction.setVar, abstractHEnv]
 
 private theorem abstractHEnv_change_s
     (root t a b z : Nat) (totalBias va vb vz : Bool)
     (hta : t ≠ a) (htb : t ≠ b) (htz : t ≠ z) :
     abstractHEnv root t a b z totalBias true va vb vz =
-      MOD40FormulaObstructionDraft.setVar
-        (MOD40FormulaObstructionDraft.setVar
+      MOD40FormulaObstruction.setVar
+        (MOD40FormulaObstruction.setVar
           (abstractHEnv root t a b z totalBias false va vb vz)
           (.gate root) (xor true totalBias))
         (.inp t) (xor (xor va vb) true) := by
@@ -1792,23 +1792,23 @@ private theorem abstractHEnv_change_s
   | inp n =>
       by_cases hnt : n = t
       · subst n
-        simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv,
+        simp [MOD40FormulaObstruction.setVar, abstractHEnv,
           hta, htb, htz]
-      · simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv, hnt]
+      · simp [MOD40FormulaObstruction.setVar, abstractHEnv, hnt]
   | const c =>
-      simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv]
+      simp [MOD40FormulaObstruction.setVar, abstractHEnv]
   | gate q =>
       by_cases hqr : q = root
       · subst q
-        simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv]
-      · simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv, hqr]
+        simp [MOD40FormulaObstruction.setVar, abstractHEnv]
+      · simp [MOD40FormulaObstruction.setVar, abstractHEnv, hqr]
 
 private theorem abstractHEnv_change_a
     (root t a b z : Nat) (totalBias s vb vz : Bool)
     (hta : t ≠ a) (hab : a ≠ b) (haz : a ≠ z) :
     abstractHEnv root t a b z totalBias s true vb vz =
-      MOD40FormulaObstructionDraft.setVar
-        (MOD40FormulaObstructionDraft.setVar
+      MOD40FormulaObstruction.setVar
+        (MOD40FormulaObstruction.setVar
           (abstractHEnv root t a b z totalBias s false vb vz)
           (.inp a) true)
         (.inp t) (xor (xor true vb) s) := by
@@ -1817,24 +1817,24 @@ private theorem abstractHEnv_change_a
   | inp n =>
       by_cases hnt : n = t
       · subst n
-        simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv, hta]
+        simp [MOD40FormulaObstruction.setVar, abstractHEnv, hta]
       · by_cases hna : n = a
         · subst n
-          simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv,
+          simp [MOD40FormulaObstruction.setVar, abstractHEnv,
             hta, hab, haz]
-        · simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv,
+        · simp [MOD40FormulaObstruction.setVar, abstractHEnv,
             hnt, hna]
   | const c =>
-      simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv]
+      simp [MOD40FormulaObstruction.setVar, abstractHEnv]
   | gate q =>
-      simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv]
+      simp [MOD40FormulaObstruction.setVar, abstractHEnv]
 
 private theorem abstractHEnv_change_b
     (root t a b z : Nat) (totalBias s va vz : Bool)
     (htb : t ≠ b) (hab : a ≠ b) (hbz : b ≠ z) :
     abstractHEnv root t a b z totalBias s va true vz =
-      MOD40FormulaObstructionDraft.setVar
-        (MOD40FormulaObstructionDraft.setVar
+      MOD40FormulaObstruction.setVar
+        (MOD40FormulaObstruction.setVar
           (abstractHEnv root t a b z totalBias s va false vz)
           (.inp b) true)
         (.inp t) (xor (xor va true) s) := by
@@ -1843,19 +1843,19 @@ private theorem abstractHEnv_change_b
   | inp n =>
       by_cases hnt : n = t
       · subst n
-        simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv, htb]
+        simp [MOD40FormulaObstruction.setVar, abstractHEnv, htb]
       · by_cases hnb : n = b
         · subst n
           have hbt : b ≠ t := fun h => htb h.symm
           have hba : b ≠ a := fun h => hab h.symm
-          simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv,
+          simp [MOD40FormulaObstruction.setVar, abstractHEnv,
             hbt, hba, hbz]
-        · simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv,
+        · simp [MOD40FormulaObstruction.setVar, abstractHEnv,
             hnt, hnb]
   | const c =>
-      simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv]
+      simp [MOD40FormulaObstruction.setVar, abstractHEnv]
   | gate q =>
-      simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv]
+      simp [MOD40FormulaObstruction.setVar, abstractHEnv]
 
 private theorem eval_eq_of_two_zero_counts
     (F : BFormula Wire) (u v : Wire)
@@ -1863,21 +1863,21 @@ private theorem eval_eq_of_two_zero_counts
     (hv : BFormula.leafCount F v = 0)
     (x y : Wire → Bool)
     (hxy :
-      y = MOD40FormulaObstructionDraft.setVar
-            (MOD40FormulaObstructionDraft.setVar x u (y u))
+      y = MOD40FormulaObstruction.setVar
+            (MOD40FormulaObstruction.setVar x u (y u))
             v (y v)) :
     BFormula.eval F y = BFormula.eval F x := by
   rw [hxy]
   calc
     BFormula.eval F
-        (MOD40FormulaObstructionDraft.setVar
-          (MOD40FormulaObstructionDraft.setVar x u (y u)) v (y v)) =
+        (MOD40FormulaObstruction.setVar
+          (MOD40FormulaObstruction.setVar x u (y u)) v (y v)) =
         BFormula.eval F
-          (MOD40FormulaObstructionDraft.setVar x u (y u)) :=
-      MOD40FormulaObstructionDraft.BFormula.eval_setVar_eq_of_leafCount_zero
+          (MOD40FormulaObstruction.setVar x u (y u)) :=
+      MOD40FormulaObstruction.BFormula.eval_setVar_eq_of_leafCount_zero
         F v hv _ _
     _ = BFormula.eval F x :=
-      MOD40FormulaObstructionDraft.BFormula.eval_setVar_eq_of_leafCount_zero
+      MOD40FormulaObstruction.BFormula.eval_setVar_eq_of_leafCount_zero
         F u hu _ _
 
 private theorem fin4_one_of_four_distinct
@@ -1912,15 +1912,15 @@ private theorem five_leaf_H40_impossible
         BFormula.eval F
             (abstractHEnv root t a b z totalBias s va vb vz) =
           H40 s va vb vz) : False := by
-  rcases MOD40FormulaObstructionDraft.UniquePath.exists_of_leafCount_one
+  rcases MOD40FormulaObstruction.UniquePath.exists_of_leafCount_one
       F (.inp z) hz1 with ⟨P, hP⟩
   have hsib :=
-    MOD40FormulaObstructionDraft.UniquePath.leafSize_eq_one_add_siblingSize hP
+    MOD40FormulaObstruction.UniquePath.leafSize_eq_one_add_siblingSize hP
   have hsib4 : P.siblingSize = 4 := by omega
 
   have hzSetFalse :
       ∀ s va vb,
-        MOD40FormulaObstructionDraft.setVar
+        MOD40FormulaObstruction.setVar
             (abstractHEnv root t a b z totalBias s va vb false)
             (.inp z) false =
           abstractHEnv root t a b z totalBias s va vb false := by
@@ -1933,13 +1933,13 @@ private theorem five_leaf_H40_impossible
           have hzt : z ≠ t := fun h => htz h.symm
           have hza : z ≠ a := fun h => haz h.symm
           have hzb : z ≠ b := fun h => hbz h.symm
-          simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv,
+          simp [MOD40FormulaObstruction.setVar, abstractHEnv,
             hzt, hza, hzb]
-        · simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv, hnz]
+        · simp [MOD40FormulaObstruction.setVar, abstractHEnv, hnz]
     | const c =>
-        simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv]
+        simp [MOD40FormulaObstruction.setVar, abstractHEnv]
     | gate q =>
-        simp [MOD40FormulaObstructionDraft.setVar, abstractHEnv]
+        simp [MOD40FormulaObstruction.setVar, abstractHEnv]
 
   have hAndEq :
       ∀ s va vb,
@@ -1948,9 +1948,9 @@ private theorem five_leaf_H40_impossible
           HD40 s va vb := by
     intro s va vb
     have hder :=
-      MOD40FormulaObstructionDraft.UniquePath.deriv_eq_andValue hP
+      MOD40FormulaObstruction.UniquePath.deriv_eq_andValue hP
         (abstractHEnv root t a b z totalBias s va vb false)
-    unfold MOD40FormulaObstructionDraft.bderiv at hder
+    unfold MOD40FormulaObstruction.bderiv at hder
     rw [hzSetFalse s va vb,
       abstractHEnv_set_z root t a b z totalBias s va vb htz haz hbz,
       hsem s va vb false, hsem s va vb true] at hder
@@ -1971,7 +1971,7 @@ private theorem five_leaf_H40_impossible
   have hD110 : HD40 true true false = false := by
     simp [HD40_verified]
 
-  have hAndNc : MOD40FormulaObstructionDraft.Nonconstant P.andValue := by
+  have hAndNc : MOD40FormulaObstruction.Nonconstant P.andValue := by
     refine ⟨
       abstractHEnv root t a b z totalBias false false false false,
       abstractHEnv root t a b z totalBias true false false false, ?_⟩
@@ -1981,8 +1981,8 @@ private theorem five_leaf_H40_impossible
 
   have hfactor2 :
       ∀ S ∈ P.andSibs,
-        MOD40FormulaObstructionDraft.Nonconstant
-          (MOD40FormulaObstructionDraft.PathSummary.factorValue S) →
+        MOD40FormulaObstruction.Nonconstant
+          (MOD40FormulaObstruction.PathSummary.factorValue S) →
         2 ≤ S.formula.leafSize := by
     intro S hS hnc
     apply Classical.byContradiction
@@ -1995,14 +1995,14 @@ private theorem five_leaf_H40_impossible
     change G = .var k at hkF
     subst G
     have hkPath0 :=
-      MOD40FormulaObstructionDraft.UniquePath.andSibling_avoids_path_var
+      MOD40FormulaObstruction.UniquePath.andSibling_avoids_path_var
         hP hS
     have hkPath : k ≠ .inp z := by
       intro h
       subst k
       simp [BFormula.leafCount] at hkPath0
     have hkt0 :=
-      (MOD40FormulaObstructionDraft.sibling_avoids_of_parent_zero hP ht0).1
+      (MOD40FormulaObstruction.sibling_avoids_of_parent_zero hP ht0).1
         ⟨.var k, pol⟩ hS
     have hkt : k ≠ .inp t := by
       intro h
@@ -2014,51 +2014,51 @@ private theorem five_leaf_H40_impossible
     have hkShape := hsupport k hkPosParent
     have htrue :
         ∀ s va vb, HD40 s va vb = true →
-          MOD40FormulaObstructionDraft.PathSummary.factorValue
+          MOD40FormulaObstruction.PathSummary.factorValue
             ⟨.var k, pol⟩
             (abstractHEnv root t a b z totalBias s va vb false) = true := by
       intro s va vb hD
-      apply MOD40FormulaObstructionDraft.UniquePath.andValue_true_of_mem P hS
+      apply MOD40FormulaObstruction.UniquePath.andValue_true_of_mem P hS
       rw [hAndEq, hD]
     rcases hkShape with hkRoot | hkT | hkA | hkB | hkZ
     · subst k
       have h0 := htrue false false false hD000
       have h1 := htrue true true true hD111
-      simp [MOD40FormulaObstructionDraft.PathSummary.factorValue,
+      simp [MOD40FormulaObstruction.PathSummary.factorValue,
         BFormula.eval, abstractHEnv] at h0 h1
       cases totalBias <;> cases pol <;> simp_all
     · exact False.elim (hkt hkT)
     · subst k
       have h0 := htrue false false false hD000
       have h1 := htrue false true false hD010
-      simp [MOD40FormulaObstructionDraft.PathSummary.factorValue,
+      simp [MOD40FormulaObstruction.PathSummary.factorValue,
         BFormula.eval, abstractHEnv, hta, hab, haz] at h0 h1
       cases pol <;> simp_all
     · subst k
       have h0 := htrue false false false hD000
       have h1 := htrue false false true hD001
-      simp [MOD40FormulaObstructionDraft.PathSummary.factorValue,
+      simp [MOD40FormulaObstruction.PathSummary.factorValue,
         BFormula.eval, abstractHEnv, htb, hab, hbz] at h0 h1
       cases pol <;> simp_all
     · exact False.elim (hkPath hkZ)
 
   have hncPos :=
-    MOD40FormulaObstructionDraft.ncCount_pos_of_andValue_nonconstant P hAndNc
-  have hnc1 : 1 ≤ MOD40FormulaObstructionDraft.ncCount P.andSibs := by omega
+    MOD40FormulaObstruction.ncCount_pos_of_andValue_nonconstant P hAndNc
+  have hnc1 : 1 ≤ MOD40FormulaObstruction.ncCount P.andSibs := by omega
 
   have hxor1 : P.xorSize ≤ 1 := by
-    by_cases htwo : 2 ≤ MOD40FormulaObstructionDraft.ncCount P.andSibs
+    by_cases htwo : 2 ≤ MOD40FormulaObstruction.ncCount P.andSibs
     · have hA4 :=
-        MOD40FormulaObstructionDraft.andSize_ge_mul_ncCount P 2 hfactor2
-      unfold MOD40FormulaObstructionDraft.PathSummary.siblingSize at hsib4
+        MOD40FormulaObstruction.andSize_ge_mul_ncCount P 2 hfactor2
+      unfold MOD40FormulaObstruction.PathSummary.siblingSize at hsib4
       omega
-    · have hncEq : MOD40FormulaObstructionDraft.ncCount P.andSibs = 1 := by omega
+    · have hncEq : MOD40FormulaObstruction.ncCount P.andSibs = 1 := by omega
       have huniq :=
-        MOD40FormulaObstructionDraft.unique_nonconstant_factor_of_ncCount_one
+        MOD40FormulaObstruction.unique_nonconstant_factor_of_ncCount_one
           P.andSibs hncEq hAndNc
       rcases huniq with ⟨S, hS, hSnc, hprod⟩
       have hSt0 :=
-        (MOD40FormulaObstructionDraft.sibling_avoids_of_parent_zero hP ht0).1
+        (MOD40FormulaObstruction.sibling_avoids_of_parent_zero hP ht0).1
           S hS
       have hSrootPos :
           0 < BFormula.leafCount S.formula (.gate root) := by
@@ -2068,8 +2068,8 @@ private theorem five_leaf_H40_impossible
         let E0 := abstractHEnv root t a b z totalBias false false false false
         let E1 := abstractHEnv root t a b z totalBias true false false false
         have henv :
-            E1 = MOD40FormulaObstructionDraft.setVar
-              (MOD40FormulaObstructionDraft.setVar E0 (.gate root) (E1 (.gate root)))
+            E1 = MOD40FormulaObstruction.setVar
+              (MOD40FormulaObstruction.setVar E0 (.gate root) (E1 (.gate root)))
               (.inp t) (E1 (.inp t)) := by
           dsimp [E0, E1]
           simpa [abstractHEnv] using
@@ -2079,19 +2079,19 @@ private theorem five_leaf_H40_impossible
           eval_eq_of_two_zero_counts S.formula (.gate root) (.inp t)
             hz hSt0 E0 E1 henv
         have hfac :
-            MOD40FormulaObstructionDraft.PathSummary.factorValue S E1 =
-              MOD40FormulaObstructionDraft.PathSummary.factorValue S E0 := by
-          unfold MOD40FormulaObstructionDraft.PathSummary.factorValue
+            MOD40FormulaObstruction.PathSummary.factorValue S E1 =
+              MOD40FormulaObstruction.PathSummary.factorValue S E0 := by
+          unfold MOD40FormulaObstruction.PathSummary.factorValue
           rw [heval]
         have h1 :
-            MOD40FormulaObstructionDraft.PathSummary.factorValue S E1 =
+            MOD40FormulaObstruction.PathSummary.factorValue S E1 =
               P.andValue E1 := by
-          simpa [MOD40FormulaObstructionDraft.PathSummary.andValue] using
+          simpa [MOD40FormulaObstruction.PathSummary.andValue] using
             (hprod E1).symm
         have h0 :
-            MOD40FormulaObstructionDraft.PathSummary.factorValue S E0 =
+            MOD40FormulaObstruction.PathSummary.factorValue S E0 =
               P.andValue E0 := by
-          simpa [MOD40FormulaObstructionDraft.PathSummary.andValue] using
+          simpa [MOD40FormulaObstruction.PathSummary.andValue] using
             (hprod E0).symm
         rw [h1, h0, hAndEq true false false, hAndEq false false false,
           hD100, hD000] at hfac
@@ -2103,8 +2103,8 @@ private theorem five_leaf_H40_impossible
         let E0 := abstractHEnv root t a b z totalBias true false true false
         let E1 := abstractHEnv root t a b z totalBias true true true false
         have henv :
-            E1 = MOD40FormulaObstructionDraft.setVar
-              (MOD40FormulaObstructionDraft.setVar E0 (.inp a) (E1 (.inp a)))
+            E1 = MOD40FormulaObstruction.setVar
+              (MOD40FormulaObstruction.setVar E0 (.inp a) (E1 (.inp a)))
               (.inp t) (E1 (.inp t)) := by
           dsimp [E0, E1]
           simpa [abstractHEnv] using
@@ -2114,19 +2114,19 @@ private theorem five_leaf_H40_impossible
           eval_eq_of_two_zero_counts S.formula (.inp a) (.inp t)
             hz hSt0 E0 E1 henv
         have hfac :
-            MOD40FormulaObstructionDraft.PathSummary.factorValue S E1 =
-              MOD40FormulaObstructionDraft.PathSummary.factorValue S E0 := by
-          unfold MOD40FormulaObstructionDraft.PathSummary.factorValue
+            MOD40FormulaObstruction.PathSummary.factorValue S E1 =
+              MOD40FormulaObstruction.PathSummary.factorValue S E0 := by
+          unfold MOD40FormulaObstruction.PathSummary.factorValue
           rw [heval]
         have h1 :
-            MOD40FormulaObstructionDraft.PathSummary.factorValue S E1 =
+            MOD40FormulaObstruction.PathSummary.factorValue S E1 =
               P.andValue E1 := by
-          simpa [MOD40FormulaObstructionDraft.PathSummary.andValue] using
+          simpa [MOD40FormulaObstruction.PathSummary.andValue] using
             (hprod E1).symm
         have h0 :
-            MOD40FormulaObstructionDraft.PathSummary.factorValue S E0 =
+            MOD40FormulaObstruction.PathSummary.factorValue S E0 =
               P.andValue E0 := by
-          simpa [MOD40FormulaObstructionDraft.PathSummary.andValue] using
+          simpa [MOD40FormulaObstruction.PathSummary.andValue] using
             (hprod E0).symm
         rw [h1, h0, hAndEq true true true, hAndEq true false true,
           hD111, hD101] at hfac
@@ -2138,8 +2138,8 @@ private theorem five_leaf_H40_impossible
         let E0 := abstractHEnv root t a b z totalBias true true false false
         let E1 := abstractHEnv root t a b z totalBias true true true false
         have henv :
-            E1 = MOD40FormulaObstructionDraft.setVar
-              (MOD40FormulaObstructionDraft.setVar E0 (.inp b) (E1 (.inp b)))
+            E1 = MOD40FormulaObstruction.setVar
+              (MOD40FormulaObstruction.setVar E0 (.inp b) (E1 (.inp b)))
               (.inp t) (E1 (.inp t)) := by
           dsimp [E0, E1]
           simpa [abstractHEnv] using
@@ -2149,19 +2149,19 @@ private theorem five_leaf_H40_impossible
           eval_eq_of_two_zero_counts S.formula (.inp b) (.inp t)
             hz hSt0 E0 E1 henv
         have hfac :
-            MOD40FormulaObstructionDraft.PathSummary.factorValue S E1 =
-              MOD40FormulaObstructionDraft.PathSummary.factorValue S E0 := by
-          unfold MOD40FormulaObstructionDraft.PathSummary.factorValue
+            MOD40FormulaObstruction.PathSummary.factorValue S E1 =
+              MOD40FormulaObstruction.PathSummary.factorValue S E0 := by
+          unfold MOD40FormulaObstruction.PathSummary.factorValue
           rw [heval]
         have h1 :
-            MOD40FormulaObstructionDraft.PathSummary.factorValue S E1 =
+            MOD40FormulaObstruction.PathSummary.factorValue S E1 =
               P.andValue E1 := by
-          simpa [MOD40FormulaObstructionDraft.PathSummary.andValue] using
+          simpa [MOD40FormulaObstruction.PathSummary.andValue] using
             (hprod E1).symm
         have h0 :
-            MOD40FormulaObstructionDraft.PathSummary.factorValue S E0 =
+            MOD40FormulaObstruction.PathSummary.factorValue S E0 =
               P.andValue E0 := by
-          simpa [MOD40FormulaObstructionDraft.PathSummary.andValue] using
+          simpa [MOD40FormulaObstruction.PathSummary.andValue] using
             (hprod E0).symm
         rw [h1, h0, hAndEq true true true, hAndEq true true false,
           hD111, hD110] at hfac
@@ -2177,8 +2177,8 @@ private theorem five_leaf_H40_impossible
           P.andSibs.map (fun U => U.formula.leafSize) :=
         List.mem_map.mpr ⟨S, hS, rfl⟩
       have hAle : S.formula.leafSize ≤ P.andSize :=
-        MOD40FormulaObstructionDraft.nat_mem_le_sum hmem
-      unfold MOD40FormulaObstructionDraft.PathSummary.siblingSize at hsib4
+        MOD40FormulaObstruction.nat_mem_le_sum hmem
+      unfold MOD40FormulaObstruction.PathSummary.siblingSize at hsib4
       omega
 
   have hcof :
@@ -2189,15 +2189,15 @@ private theorem five_leaf_H40_impossible
     intro s va vb hD
     let E := abstractHEnv root t a b z totalBias s va vb false
     have hderTrue :
-        MOD40FormulaObstructionDraft.bderiv (BFormula.eval F) (.inp z) E = true := by
-      rw [MOD40FormulaObstructionDraft.UniquePath.deriv_eq_andValue hP]
+        MOD40FormulaObstruction.bderiv (BFormula.eval F) (.inp z) E = true := by
+      rw [MOD40FormulaObstruction.UniquePath.deriv_eq_andValue hP]
       dsimp [E]
       rw [hAndEq, hD]
     have hraw :=
-      MOD40FormulaObstructionDraft.UniquePath.zero_cofactor_eq_xorValue_of_deriv_one
+      MOD40FormulaObstruction.UniquePath.zero_cofactor_eq_xorValue_of_deriv_one
         hP E hderTrue
     have hset :
-        MOD40FormulaObstructionDraft.setVar E (.inp z) false = E := by
+        MOD40FormulaObstruction.setVar E (.inp z) false = E := by
       dsimp [E]
       exact hzSetFalse s va vb
     rw [hset] at hraw
@@ -2215,26 +2215,26 @@ private theorem five_leaf_H40_impossible
     have h := H40_zero false true false
     simpa using h
 
-  rcases MOD40FormulaObstructionDraft.xorSibs_shape_of_xorSize_le_one P hxor1 with
+  rcases MOD40FormulaObstruction.xorSibs_shape_of_xorSize_le_one P hxor1 with
       hnil | ⟨k, hsingle⟩
   · have c0 := hcof false false false hD000
     have c1 := hcof false false true hD001
     rw [hC000] at c0
     rw [hC001] at c1
-    simp [MOD40FormulaObstructionDraft.PathSummary.xorValue,
-      MOD40FormulaObstructionDraft.PathSummary.xorTerms, hnil] at c0 c1
+    simp [MOD40FormulaObstruction.PathSummary.xorValue,
+      MOD40FormulaObstruction.PathSummary.xorTerms, hnil] at c0 c1
     cases P.bias <;> simp_all
   · have hkMem : (.var k : BFormula Wire) ∈ P.xorSibs := by
       rw [hsingle]
       simp
     have hkPath0 :=
-      MOD40FormulaObstructionDraft.UniquePath.xorSibling_avoids_path_var hP hkMem
+      MOD40FormulaObstruction.UniquePath.xorSibling_avoids_path_var hP hkMem
     have hkPath : k ≠ .inp z := by
       intro h
       subst k
       simp [BFormula.leafCount] at hkPath0
     have hkt0 :=
-      (MOD40FormulaObstructionDraft.sibling_avoids_of_parent_zero hP ht0).2
+      (MOD40FormulaObstruction.sibling_avoids_of_parent_zero hP ht0).2
         (.var k) hkMem
     have hkt : k ≠ .inp t := by
       intro h
@@ -2250,8 +2250,8 @@ private theorem five_leaf_H40_impossible
       have c1 := hcof false false true hD001
       rw [hC000] at c0
       rw [hC001] at c1
-      simp [MOD40FormulaObstructionDraft.PathSummary.xorValue,
-        MOD40FormulaObstructionDraft.PathSummary.xorTerms, hsingle,
+      simp [MOD40FormulaObstruction.PathSummary.xorValue,
+        MOD40FormulaObstruction.PathSummary.xorTerms, hsingle,
         BFormula.eval, abstractHEnv] at c0 c1
       exact c0 c1
     · exact False.elim (hkt hkT)
@@ -2260,8 +2260,8 @@ private theorem five_leaf_H40_impossible
       have c1 := hcof false false true hD001
       rw [hC000] at c0
       rw [hC001] at c1
-      simp [MOD40FormulaObstructionDraft.PathSummary.xorValue,
-        MOD40FormulaObstructionDraft.PathSummary.xorTerms, hsingle,
+      simp [MOD40FormulaObstruction.PathSummary.xorValue,
+        MOD40FormulaObstruction.PathSummary.xorTerms, hsingle,
         BFormula.eval, abstractHEnv, hta, hab, haz] at c0 c1
       cases P.bias <;> simp_all
     · subst k
@@ -2269,8 +2269,8 @@ private theorem five_leaf_H40_impossible
       have c1 := hcof false true false hD010
       rw [hC000] at c0
       rw [hC010] at c1
-      simp [MOD40FormulaObstructionDraft.PathSummary.xorValue,
-        MOD40FormulaObstructionDraft.PathSummary.xorTerms, hsingle,
+      simp [MOD40FormulaObstruction.PathSummary.xorValue,
+        MOD40FormulaObstruction.PathSummary.xorTerms, hsingle,
         BFormula.eval, abstractHEnv, htb, hab, hbz] at c0 c1
       cases P.bias <;> simp_all
     · exact False.elim (hkPath hkZ)
@@ -2596,7 +2596,7 @@ private theorem five_leaf_bridge_false
           BFormula.eval (cutAtRoot root Tfull) (rootCutEnv c root x) := by
             rw [henv]
       _ = MOD 3 0 4 (lift4 x) := hsem x
-      _ = MOD40FormulaObstructionDraft.M40 x := rfl
+      _ = MOD40FormulaObstruction.M40 x := rfl
       _ = H40 s va vb vz := by
         simpa [x] using
           M40_physicalH_eq_H40
