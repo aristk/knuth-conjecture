@@ -1,5 +1,4 @@
 import KnuthConjecture.Network.HeavyDisplay
-import KnuthConjecture.Network.HeavyTable
 import KnuthConjecture.Network.HiddenSection
 
 set_option autoImplicit false
@@ -11,22 +10,6 @@ namespace KnuthNet
 open KnuthMatrix KnuthChart TableSearch KnuthEquality
 
 variable {σ : State145} {n : Net} {a : Nat → Nat} {W : List Nat} {u q s : Nat}
-
-theorem ReadTriangle.twenty (h : ReadTriangle σ n a W u q s) (hp : phi11 σ = 20)
-    (hd : σ.Fp.length = 6) (ib : Below BalanceStep σ) (ip : Below PortStep σ) :
-    HasDirect σ := by
-  apply Classical.byContradiction
-  intro hn
-  obtain ⟨d,hd,R,he⟩ := h.cube_table hp hd hn ib ip
-  rcases he with ⟨sub,yes⟩ | ⟨sub,yes⟩
-  · exact Bool.false_ne_true ((Heavy.large d hd).symm.trans (subChoices.sound sub yes))
-  change R.Sublist (Heavy.short d) at sub
-  by_cases lt : R.length < 5
-  · exact Bool.false_ne_true ((Heavy.smaller d hd).symm.trans
-      (subChoices.sound sub (Bool.and_eq_true_iff.mpr ⟨decide_eq_true lt,yes⟩)))
-  have eq := sub.eq_of_length (Nat.le_antisymm sub.length_le (Nat.le_of_not_gt lt))
-  rw [eq] at yes
-  exact Bool.false_ne_true ((Heavy.small d hd).symm.trans (Bool.and_eq_true_iff.mp yes).2)
 
 theorem ReadTriangle.index_five (h : ReadTriangle σ n a W u q s) (hn : ¬HasDirect σ)
     (ib : Below BalanceStep σ) (ip : Below PortStep σ) :

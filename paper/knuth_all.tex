@@ -423,7 +423,7 @@ Indeed A gives $V\ge Q-6$ and Balance excludes equality. Applying this to a mini
 
 \Subhead{Finite steps}
 
-Three local arguments still use finite computations in Lean. They classify seven signs of rank five, exclude a short circuit with an extra parity available, and establish a labeling for six signs with a relation on four of them. A candidate program acts on columns of signal values. For every two assignments with different answers, some available column must distinguish them. Each gate adds a column computed from two earlier ones. Lean proves the necessary conditions on these columns and the kernel checks them for the indicated sizes. The inventory in \texttt{paper/README.md} gives the corresponding declarations.
+Two local arguments still use finite computations in Lean. They classify seven signs of rank five and establish a labeling for six signs with a relation on four of them. A candidate program acts on columns of signal values. For every two assignments with different answers, some available column must distinguish them. Each gate adds a column computed from two earlier ones. Lean proves the necessary conditions on these columns and the kernel checks them for the indicated sizes. The inventory in \texttt{paper/README.md} gives the corresponding declarations.
 
 \Section{all-8}{8}{An auxiliary check on wire restoration}{An auxiliary check on wire restoration}
 
@@ -637,13 +637,13 @@ Taking $N=m+t$ gives $G\ge2m-3$. Comparing all bits with the first and conjoinin
 
 In computing this product we may replace the chosen AND by its blocked value, then spend one AND to multiply the answer by $p$. This uses at most $m-2$ ANDs. A circuit with $k$ ANDs has degree at most $k+1$. Indeed, expand a monomial in reverse gate order, reducing squares to first powers. Each AND can increase the degree by at most one. This contradiction proves that all AND inputs are fixed under complementation. Taking the changes as labels gives LA.
 
-\textbf{Two changing operands.} Suppose a function of $m$ essential bits restricts to equality of three bits, up to phases and output complementation, when the other $m-3$ bits are fixed. Compare the two equal words on this face. In a circuit with at most $m+1$ gates, at least two XORs have both operands changing between these words.
+\textbf{Two changing operands.} Suppose fixing $m-h$ inputs of an ordinary circuit leaves the equality test on $h\ge2$ independent bits, up to phases and output complementation. Assume every primary is read and every gate other than the output has a reader. Compare the two equal words on this face. If $G\le m+h-2$, at least $h-1$ XORs have both operands changing between these words.
 
-Indeed, introduce choice bits as above. If $t$ gate outputs change, there are $N=3+t$ choice bits. The two constant choices are the only solutions since every mixed choice of the three primaries changes the answer. After discarding unused gates the $m-3$ fixed primaries and the $G-t-1$ fixed gate outputs other than the answer all have readers. Thus
+Indeed, introduce choice bits as above. If $t$ gate outputs change, there are $N=h+t$ choice bits. The two constant choices are the only solutions since every mixed choice of the $h$ free inputs changes the answer. Count one port for each fixed primary and each fixed gate output other than the answer. Thus
 \[
-             W\le 2G+t-(m-3)-(G-t-1)\le 2N-1 .
+             W\le 2G+t-(m-h)-(G-t-1)\le 2N-1 .
 \]
-The same deletion argument gives at least $N-1$ constraints other than implications. Indeed, while $N>1$ there is a variable occurring only once. Its constraint cannot be an implication, and deleting the variable with its constraint preserves $W<2N$. At most $t$ of these constraints come from changing outputs. The remaining two or more come from XORs with two changing operands.
+The same deletion argument gives at least $N-1$ constraints other than implications. Indeed, while $N>1$ there is a variable occurring only once. Its constraint cannot be an implication, and deleting the variable with its constraint preserves $W<2N$. At most $t$ of these constraints come from changing outputs. The remaining $h-1$ or more come from XORs with two changing operands.
 
 \Section{small-3}{3}{Five directions summing to zero}{Five directions summing to zero}
 
@@ -1675,7 +1675,23 @@ No new triple arises here. It cannot include the merged name by disjointness, si
 
 The first projection already gives the balance $c+\sum\pi_i=0$. Eliminate $z$ from the relations using the triangle. In any relation on $x,y$ and the remaining directions, the other triangles occur either in full or not at all, as seen in the projection by $x$. Subtract them. For coefficients $p,q$ at $x,y$ and length $\ell$ of the remainder the two projections give $\ell+q=\ell+p=0\bmod2$. Thus $p=q$, so there is a shift flipping just the two signs $s_x,s_y$. If $D$ is direct then $p=q=0$ and $\ell$ is even. The other triples split off by the first projection.
 
-\Subhead{When the triangle is linked to the remaining signs}
+\Subhead{A linked triangle at potential twenty}
+
+We first give the argument for $Q=20$ used in the formal proof. Here $f=6$ and $W$ consists of five signs. Suppose there is no direct triangle. By the preceding paragraph $x,y$ can be flipped together with $W$ fixed. The sign $s_z$ is determined by $W$, since otherwise the triangle would be direct. Thus $W$ has rank five. On $s_x=\pi$ the sign $s_y$ is therefore a product of some of the five signs, up to phase. The simultaneous reversal on this section makes the number of factors odd. A single factor would repeat a direction. Thus there are three or five factors. The other section gives the same product up to phase.
+
+The read rank is six. At most seven names are read since $z$ is unread. With $V=14$ we have $I=6,\ G=8$ or $I=7,\ G=7$, and can expand the equations into ordinary XORs. On fixing $x$ we lose at least one gate.
+
+\textbf{Three factors.} On $s_x=-\pi$ the test on $W$ has nonzero constant $c-\pi$ since $c+\pi=0$. Reversing all five signs if necessary, the accepted weights are zero and three. We can compute the extra input $s_y$ using two XORs. This would give at most $8-1+2=9$ gates on five ordinary inputs. The five-bit lower bound is ten. Equivalently, A and Balance in smaller rank give price at least fifteen for these five independent signs.
+
+\textbf{Five factors.} On $s_x=\pi$ the six signs have constant term zero and just one relation, involving all six. We use \hyperlink{section-six-1.2}{Chapter~16,~§1} and \hyperlink{section-six-2.2}{§2}, which only require smaller cases. Six inputs need at least seven gates. With five inputs seven gates suffice only for the positive product, when the test is equality of the five independent inputs, up to phases. Thus $I=6$ and $G=8$.
+
+Count gates in the \emph{original} circuit, excluding every gate reading $x$. On $s_x=\pi$ the two equal words force four XORs with changing operands by \hyperlink{section-small-2.2}{Chapter~4,~§2}, with $m=6$ and $h=5$. These XORs cannot read $x$.
+
+On $s_x=-\pi$ the accepted weights on $W$ are again zero and three. There are $1+\binom53=11$ accepting words, so the function has degree five over $\mathbb F_2$. Every available input is affine in $W$, including the product sign in bit notation. We therefore need four ANDs. An AND reading $x$ is constant or unary on this section and contributes nothing to the degree bound.
+
+The four XORs and the four ANDs leave no gate to read $x$, a contradiction.
+
+\Subhead{A linked triangle at larger potentials}
 
 Suppose $D$ is not direct. Then $W$ has rank $f-1$ and the direction of $z$ belongs to its span. Indeed, over $W$ we are free to flip $x,y$ together, and one more degree of freedom would give directness. At $s_x=-\pi$ we have $s_y=-s_z$. The triangle contributes the constant $-\pi$ and we replace $y$ by a paid affine form on $W$. From
 \[
