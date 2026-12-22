@@ -1,5 +1,6 @@
-import KnuthConjecture.Network.ComplementLabels
-import KnuthConjecture.Network.SixVariation
+import KnuthConjecture.Network.SixFrame
+import KnuthConjecture.Network.SixCenter
+import KnuthConjecture.Network.SixParity
 
 set_option autoImplicit false
 
@@ -32,89 +33,43 @@ theorem Relates.full_of_no_solo {σ : State145} {q : Nat} {A B : List Nat}
 end KnuthChart
 
 namespace KnuthNet
-open KnuthMatrix KnuthChart KnuthEquality TableSearch TableSearch.Variation
 
-namespace Six
+open KnuthMatrix KnuthChart KnuthEquality Restriction
 
-theorem first_failed {D : Domain} {s : Sig} {U B R : List Nat} {g : Box} {G : Program}
-    {v : Values} {o t m i j : Nat} {f : Nat → Nat} {e : Samples D s t}
-    (h : Active D s U (g :: G) v o) (he : Displays e v U f) (hm : G.length ≤ m)
-    (err : Failed e v (g :: G)) (hand : (i = g.a ∧ j = g.b) ∨ (i = g.b ∧ j = g.a))
-    (hu : U.Perm (i :: j :: B)) (hr : R.Perm (B.map f)) :
-    firstChange t m (f i) (f j) R = true := by
-  have eq : R.length + 2 = U.length := by
-    rw [hr.length_eq,List.length_map,hu.length_eq]; rfl
-  rw [firstChange,eq]
-  apply advance_ok h he hm (M := fun _ => 0) (b := false) (fun _ => by decide)
-    unrestricted (.inl err) (fun ha hd hp => scan_ok ha hd hm hp) hand hu
-  rw [show painted (fun _ => 0) f = pack 0 ∘ f from rfl,← List.map_map]
-  exact hr.map _
-
-end Six
-open Six
 variable {σ : State145} {n : Net} {a : Nat → Nat}
 
-theorem Equality.six_complement (heq : Equality σ n a) (hd : σ.Fp.length = 5)
+/-- With no free sign the only relation uses all six. An odd product
+    costs too much. An even product gives the equality test, which
+    can attain the price only on five independent inputs. -/
+theorem Equality.six_complement (h : Equality σ n a) (hd : σ.Fp.length = 5)
     (hm : σ.Re.length = 6) (hb : Balanced σ) (hs : ¬∃ t v, Solo σ t v)
     (hy : n.Y = []) : LA n := by
-  apply Classical.byContradiction
-  intro no
-  obtain ⟨act,_,hg⟩ := heq.ordinary hy
-  have hi := heq.inst
-  have ht := nonconstant hi (by have := heq.large; omega)
-  have ha := heq.reads
-  have hl := heq.span.length
-  have pe : phi11 σ = 18 := by rw [phi11,hi.noAux,hd,hm]; decide
-  have price := heq.price
-  unfold Net.price at price
-  obtain ⟨g,G,eg⟩ : ∃ g G, n.G = g :: G := by
-    have := heq.read_count
-    cases e : n.G with
-    | nil => rw [e,List.length_nil] at hg; omega
-    | cons g G => exact ⟨_,_,rfl⟩
-  rw [eg] at act hg
-  have h := act
-  have hn := h.different g List.mem_cons_self
-  have real (i) (hi' : i ∈ n.X) := real_of_mem hi (ha i hi').1
-  have hne : a g.a ≠ a g.b := fun eq => hn (ha.injective heq.opt ht h.chain.1 h.chain.2.1 eq)
-  obtain ⟨u,v,q,R,k,d,hand,hp,hk,hd',hr,hu⟩ := arrange hi hd hm heq.span h.chain.1
-    h.chain.2.1 (real _ h.chain.1) (real _ h.chain.2.1) hne
-  have nd := ha.nd heq.opt ht
-  obtain ⟨read,hx,hf⟩ := columns hi hm hp ha nd (by omega) hu
-  have len := hp.length_eq
-  simp only [List.length_cons] at len hg
-  have low := hr.full_of_no_solo hi hp (by simp; omega) hs
-  simp only [List.length_cons,List.length_append,List.length_take,List.length_nil] at low
-  obtain rfl : k = 2 := by omega
-  obtain rfl : d = 3 := by omega
-  obtain ⟨p,f,e,eq,eu,ev,er,ht'⟩ := Six.table hi hd hm hp hr
-    (show Oriented σ false false from hb.1)
-  have he : Displays e n.v n.X (f ∘ a) := fun i hi' =>
-    (ht' _ (real _ hi')).same (ha _ hi').2
-  have huv : u ∈ n.X ∧ v ∈ n.X ∧ u ≠ v := by
-    rcases hand with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact ⟨h.chain.1, h.chain.2.1, hn⟩
-    exact ⟨h.chain.2.1, h.chain.1, hn.symm⟩
-  let B := (n.X.erase u).erase v
-  have hU : n.X.Perm (u :: v :: B) := (List.perm_cons_erase huv.1).trans
-    ((List.perm_cons_erase ((List.mem_erase_of_ne huv.2.2.symm).mpr huv.2.1)).cons _)
-  let V := [2,3,4].map column
-  have hB : (if read then last 2 3 p :: V else V).Perm (B.map (f ∘ a)) := by
-    have perm := ((hU.map a).symm.trans hf).cons_inv.cons_inv
-    have h' := (perm.map f).symm
-    rw [List.map_map] at h'
-    cases read <;> simpa only [V, ite_true, Bool.false_eq_true, ite_false, List.map_cons, eq, er] using h'
-  have perm := ((hB.cons ((f ∘ a) v)).cons ((f ∘ a) u)).trans (hU.map (f ∘ a)).symm
-  have err := heq.failed_flip hb no he perm (by
-    simp only [Function.comp_apply,eu,ev]
-    unfold V
-    cases read <;> cases p <;> decide +kernel)
-  rw [eg] at err
-  have ok := first_failed act he (m := if read then 5 else 6)
-    (by cases read <;> simp at hx ⊢ <;> omega) err hand hU hB
-  simp only [Function.comp_apply,eu,ev] at ok
-  have deny := checked_change p read
-  unfold allSix at deny
-  exact Bool.false_ne_true (deny.symm.trans ok)
+  obtain ⟨act,_,hg⟩ := h.ordinary hy
+  have pe : phi11 σ = 18 := by rw [phi11,h.inst.noAux,hd,hm];rfl
+  have price := h.price
+  rw [Net.price,hg] at price
+  obtain ⟨q,A,V,frame⟩ := Six.frame h.inst hd hm h.reads h.span
+    (h.reads.nd h.opt (nonconstant h.inst (by omega)))
+  have size := frame.card
+  have full := frame.rel.full_of_no_solo h.inst frame.perm (by rw [List.length_append,size,hd]) hs
+  rw [List.length_append] at full
+  have read := Six.read h.inst h.reads (v := n.v) (fun _ _ => rfl)
+  obtain ⟨p,m⟩ := frame.full read (show Oriented σ false false from hb.1) (by omega)
+  rcases m with m|m <;> obtain ⟨m⟩ := m
+  · have len : n.X.length = 5 := (List.length_map _).symm.trans m.perm.length_eq.symm
+    cases p
+    · exact Agreement.labels m.opposite_free h hb hy len
+        (m.opposite_count act.chain act.nd act.live act.sound act.result (by omega))
+    have := center_free.cost act.chain act.sound act.result act.nd m
+    omega
+  have len : n.X.length = 6 := (List.length_map _).symm.trans m.perm.length_eq.symm
+  have low : Restriction.Lower (checkSix p false) (six p) 7 := by
+    cases p
+    · exact equal_six
+    exact center_full
+  have := low.cost act.chain act.sound act.result act.nd m
+  omega
+
+#print axioms Equality.six_complement
 
 end KnuthNet
