@@ -99,7 +99,7 @@
 \noindent The lower bound reduces to a classification of equality cases on affine subspaces. Parallel sections let us compare the signs in the residue test with changes in the internal signals of the circuit. We induct on the dimension of the input space.\par
 \vfill
 \noindent{\color{Rule}\rule{\linewidth}{.65pt}}\par
-\noindent{\color{Muted}\sffamily\href{https://github.com/aristk/knuth-conjecture/blob/main/paper/README.md}{The theorem in Lean}\hfill\hyperref[contents]{Go to contents}}
+\noindent{\color{Muted}\sffamily\hyperlink{section-all-7.2}{The theorem in Lean}\hfill\hyperref[contents]{Go to contents}}
 \clearpage
 \thispagestyle{plain}
 \phantomsection\label{contents}
@@ -413,7 +413,7 @@ Thus \texttt{MainCase} is impossible. The induction gives A, Balance, Ports and 
 
 The theorem \texttt{KnuthConjecture.knuth} proves the formula in §1 for every $n\ge3$ and every residue. The theorem \texttt{KnuthConjecture.conjecture} gives a lower bound against every circuit and a matching circuit for every length, including $0,1,2$.
 
-The proof of \texttt{KnuthNet.main\_step} excludes the counterexample of §6. The induction \texttt{MainStep.claims} then gives the four assertions of §3. The theorem \texttt{KnuthNet.manuscript} collects A, B, Rank, P and R. It applies to the given normalized network. The three alternatives for a fragment in R are recorded in \texttt{Fragment} by the inputs, the gates and their connections. The \href{https://github.com/aristk/knuth-conjecture/blob/main/paper/README.md}{chapter guide} links each part of the argument to its Lean files.
+The proof of \texttt{KnuthNet.main\_step} excludes the counterexample of §6. The induction \texttt{MainStep.claims} then gives the four assertions of §3. The theorem \texttt{KnuthNet.manuscript} collects A, B, Rank, P and R. It applies to the given normalized network. The three alternatives for a fragment in R are recorded in \texttt{Fragment} by the inputs, the gates and their connections. The chapter guide in \texttt{paper/README.md} links each part of the argument to its Lean files.
 
 Only one inequality is needed to transfer the result to ordinary circuits. On an accepting list without triangles, if $Q\ge16$ and the list is noncritical, then
 \[
@@ -1688,13 +1688,15 @@ By \ChapLink{rank}{8}{read rank} we have $I=5,\ G=7$ or $I=6,\ G=6$. Since $\bet
 
 Testing equality on six bits of even parity requires at least seven gates. With $I=5$ this is \ChapLink{small}{4}{equality of five independent bits}, §2, where every optimum has an LA labeling. We show that $I=6$ also requires seven gates.
 
-\textbf{The extra parity condition.} Suppose $G\le6$. Form the system of choice bits from §2 of the same chapter. There are $N=6+t$ variables. There are at most five three-term constraints since each needs a changing gate output and the answer is fixed. The number of positions satisfies
+\textbf{The extra parity condition.} Suppose $G\le6$. Introduce choice bits as in \hyperlink{section-small-2.2}{Chapter~4,~§2}. There are $N=6+t$ variables. There are at most five three-term constraints since each needs a changing gate output and the answer is fixed. The number of positions satisfies
 \[
                        W\le G+2t+1\le 2N-5 .
 \]
 This time we know only that the two constant solutions are the only solutions of even parity on the six primaries. Allow the parity to be any linear form vanishing on both constant words. Count its positions separately from $W$.
 
-Take a system with these properties minimizing the number of variables plus the number of constraints. An equality or implication can be removed by identifying its variables, including in the parity. This deletes two positions and at most one variable. If a variable is absent from the constraints, we can use it to supply the required parity. Indeed, if absent from the parity too, changing it alone would work. The remaining system would have only constant solutions without any parity condition, contradicting $W\ge 2(N-1)-2$ from the same §2.
+Choose such a system minimizing the number of variables plus the number of constraints. Remove any equality or implication by identifying its variables, including in the parity. This deletes two positions and at most one variable. The same rule applies to a three-term constraint with repeated variables, since identifying the inputs gives an equality and identifying an input with the output gives an implication.
+
+If a variable is absent from the constraints, we can use it to supply the required parity. Indeed, if absent from the parity too, changing it alone would work. The remaining system would have only constant solutions even without the parity condition. By \hyperlink{section-small-2.2}{Chapter~4,~§2} this gives $W\ge 2(N-1)-2$, a contradiction.
 
 Only constraints $z=x\land y$ and $z=x\lor y$ remain. Write $h$ for their number. Then
 \[
