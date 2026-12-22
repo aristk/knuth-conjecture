@@ -1,5 +1,4 @@
-import KnuthConjecture.Network.ThreeMatching
-import KnuthConjecture.Network.ThreeTable
+import KnuthConjecture.Network.TriTerms
 
 set_option autoImplicit false
 
@@ -7,101 +6,79 @@ set_option autoImplicit false
 
 namespace KnuthNet.Three
 
-open KnuthMatrix KnuthChart TableSearch
+open KnuthMatrix KnuthChart Restriction Restriction.Three
 
-variable {σ : State145} {n : Net} {a : Nat → Nat} {G : Program}
-  {o i j r s d t u v w : Nat} {b c : Bool} {V : Values}
-
-private theorem balance (hc : Oriented σ b c) {p q r : Bool}
-    (h : ((if c then 1 else 0) + signZ (xor b p) + signZ (xor b q) + signZ (xor b r)) % 3 = 0) :
-    (bias σ + signZ p + signZ q + signZ r) % 3 = 0 := by
-  cases b <;> cases c <;> cases p <;> cases q <;> cases r <;>
-    simp [Oriented, signZ] at h hc ⊢ <;> omega
+variable {σ : State145} {n : Net} {a f : Nat → Nat} {G : Program}
+    {o i j r s d t u v w : Nat} {V : Values} {T : List Nat}
 
 theorem Reading.five_match (h : Reading σ n a G V o)
     (hp : σ.Re.Perm (u :: v :: n.X.map a)) (hb : (n.X.map a).Perm [i,j,r,s,t])
     (hu : Relates σ [u,i,j]) (hv : Relates σ [v,r,s]) :
     Together n.X a G o i j := by
-  have he := hp.trans ((hb.cons _).cons _)
-  have hd : n.X.length = 5 := by simpa using hb.length_eq
-  have hn : i ≠ j := (List.nodup_cons.mp (List.nodup_cons.mp hu.nd).2).1 ∘
-    fun e => List.mem_singleton.mpr e
-  obtain ⟨b, c, hc⟩ := orientation σ
-  let p := xor b (triple σ u i j)
-  let q := xor b (triple σ v r s)
-  let A := neg p (column 0 ^^^ column 1)
-  let C := neg q (column 2 ^^^ column 3)
-  obtain ⟨f, hf⟩ := Restriction.index_list (he.nodup_iff.mp h.inst.normal.Renodup)
-    (V := A :: C :: Seven.five) rfl
-  have hr : (Seven.signs 0 2 2 p q).Perm (σ.Re.map f) := by
-    apply List.Perm.trans _ (he.map f).symm
-    rw [hf]
-    have pair (x y : Nat) : codeXor [x,y] = x ^^^ y := by simp [codeXor]
-    change (neg p (codeXor [column 0, column 1]) ::
-      neg q (codeXor [column 2, column 3]) :: Seven.five).Perm _
-    rw [pair,pair]
-  have ht := hf
-  simp only [List.map_cons, List.cons.injEq] at ht
-  obtain ⟨fu,fv,ht⟩ := ht
-  have ht' : Seven.five.Perm ((n.X.map a).map f) := by
-    apply List.Perm.trans _ (hb.map f).symm
-    rw [← ht]
-    exact .refl _
-  simp only [Seven.five, List.map_cons, List.map_nil, List.cons.injEq] at ht
-  obtain ⟨fi,fj,fr,fs,_⟩ := ht
-  refine (h.check hc hr ht' ?_ hn fi fj hd).2 (five_checked p q c)
-  intro k hk x hx hs y hy
-  rcases List.mem_cons.mp (hp.mem_iff.mp hy) with rfl | hy
-  · exact code_pair hu hx hk hs (hb.mem_iff.mpr (by simp)) (hb.mem_iff.mpr (by simp))
-      (by rw [fu,fi,fj])
-  rcases List.mem_cons.mp hy with rfl | hy
-  · exact code_pair hv hx hk hs (hb.mem_iff.mpr (by simp)) (hb.mem_iff.mpr (by simp))
-      (by rw [fv,fr,fs])
-  exact hs _ hy
+  let p := triple σ u i j
+  let q := triple σ v r s
+  let k := bias σ + signZ p + signZ q
+  have pm := hp.trans ((hb.cons _).cons _)
+  have nd := hp.nodup_iff.mp h.inst.normal.Renodup
+  have nb : (n.X.map a).Nodup := (List.nodup_cons.mp (List.nodup_cons.mp nd).2).2
+  obtain ⟨f,inv⟩ := inverse_on nb
+  obtain ⟨row,dom,hs⟩ := h.row hb nb
+    [raw p (fun x => (A x).1),raw p (fun x => (A x).2),
+     raw q (fun x => (B x).1),raw q (fun x => (B x).2),
+     fun x => (C x).1] rfl
+  simp only [List.map_cons,List.map_nil,List.cons.injEq,and_true] at hs
+  obtain ⟨ei,ej,er,es,et⟩ := hs
+  let m : Pattern σ.Dom (target σ) V n.X G o (pair f i j p) (pair f r s q) (lone f t) k := by
+    refine ⟨h.active,h.length,inverse_perm inv hb,row,dom,
+      h.present inv dom (hb.symm.subset (by simp)) (hb.symm.subset (by simp)) ei ej,
+      h.present inv dom (hb.symm.subset (by simp)) (hb.symm.subset (by simp)) er es,
+      ⟨h.input inv (i := t) (p := false) (hb.symm.subset (by simp)) dom
+        (by simpa using et),by simp [lone]⟩,?_⟩
+    intro x
+    have e := triangle (x := (A x).1) (y := (A x).2) hu (dom x) (congrFun ei x) (congrFun ej x)
+    have l := triangle (x := (B x).1) (y := (B x).2) hv (dom x) (congrFun er x) (congrFun es x)
+    have r : term σ (row x) t = (signZ (C x).1) := congrArg signZ (congrFun et x)
+    rw [Bool.eq_iff_iff,target_iff (inst11_of_inst37 h.inst),sum_map_perm_int145 _ pm]
+    simp only [goal,answer,Group.value,pair,lone,Bool.false_xor,Bool.and_true,p,q,k,
+      List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Int.add_zero,ite_true,
+      decide_eq_true_iff,Bool.false_eq_true,ite_false]
+    omega
+  exact together inv (m.meet rfl rfl)
 
 theorem Reading.six_match (h : Reading σ n a G V o)
     (hp : σ.Re.Perm (u :: v :: w :: n.X.map a)) (hb : (n.X.map a).Perm [i,j,r,s,d,t])
     (hu : Relates σ [u,i,j]) (hv : Relates σ [v,r,s]) (hw : Relates σ [w,d,t]) :
     (bias σ + signZ (triple σ u i j) + signZ (triple σ v r s) +
       signZ (triple σ w d t)) % 3 = 0 ∧ Together n.X a G o i j := by
-  have he := hp.trans (((hb.cons _).cons _).cons _)
-  have hd : n.X.length = 6 := by simpa using hb.length_eq
-  have hn : i ≠ j := (List.nodup_cons.mp (List.nodup_cons.mp hu.nd).2).1 ∘
-    fun e => List.mem_singleton.mpr e
-  obtain ⟨b, c, hc⟩ := orientation σ
-  let p := xor b (triple σ u i j)
-  let q := xor b (triple σ v r s)
-  let z := xor b (triple σ w d t)
-  obtain ⟨f, hf⟩ := Restriction.index_list (he.nodup_iff.mp h.inst.normal.Renodup)
-    (V := signs p q z) rfl
-  have hr : (signs p q z).Perm (σ.Re.map f) := by
-    apply List.Perm.trans _ (he.map f).symm
-    rw [hf]
-  simp only [signs, List.map_cons, List.cons.injEq] at hf
-  obtain ⟨fu,fv,fw,ht⟩ := hf
-  have ht' : six.Perm ((n.X.map a).map f) := by
-    apply List.Perm.trans _ (hb.map f).symm
-    rw [← ht]
-    exact .refl _
-  simp only [six, List.map_cons, List.map_nil, List.cons.injEq] at ht
-  obtain ⟨fi,fj,fr,fs,fd,ft,_⟩ := ht
-  have row (k) (hk : k < 2048) (x) (hx : σ.Dom x)
-      (hs : ∀ l ∈ n.X.map a, oriented σ b x l = (f l).testBit k) :
-      ∀ y ∈ σ.Re, oriented σ b x y = (f y).testBit k := by
-    intro y hy
-    rcases List.mem_cons.mp (hp.mem_iff.mp hy) with rfl | hy
-    · exact code_pair hu hx hk hs (hb.mem_iff.mpr (by simp)) (hb.mem_iff.mpr (by simp))
-        (by rw [fu,fi,fj])
-    rcases List.mem_cons.mp hy with rfl | hy
-    · exact code_pair hv hx hk hs (hb.mem_iff.mpr (by simp)) (hb.mem_iff.mpr (by simp))
-        (by rw [fv,fr,fs])
-    rcases List.mem_cons.mp hy with rfl | hy
-    · exact code_pair hw hx hk hs (hb.mem_iff.mpr (by simp)) (hb.mem_iff.mpr (by simp))
-        (by rw [fw,fd,ft])
-    exact hs _ hy
-  obtain ⟨ok, hs⟩ := h.check hc hr ht' row hn fi fj hd
-  obtain ⟨hbal, hp'⟩ := six_checked p q z c ok
-  exact ⟨balance hc hbal, hs hp'⟩
+  let p := triple σ u i j
+  let q := triple σ v r s
+  let z := triple σ w d t
+  let k := bias σ + signZ p + signZ q + signZ z
+  have pm := hp.trans (((hb.cons _).cons _).cons _)
+  have nd := hp.nodup_iff.mp h.inst.normal.Renodup
+  have nb : (n.X.map a).Nodup := (List.nodup_cons.mp (List.nodup_cons.mp (List.nodup_cons.mp nd).2).2).2
+  obtain ⟨f,inv⟩ := inverse_on nb
+  obtain ⟨row,dom,hs⟩ := h.row hb nb
+    [raw p (fun x => (A x).1),raw p (fun x => (A x).2),
+     raw q (fun x => (B x).1),raw q (fun x => (B x).2),
+     raw z (fun x => (C x).1),raw z (fun x => (C x).2)] rfl
+  simp only [List.map_cons,List.map_nil,List.cons.injEq,and_true] at hs
+  obtain ⟨ei,ej,er,es,ed,et⟩ := hs
+  let m : Pattern σ.Dom (target σ) V n.X G o (pair f i j p) (pair f r s q) (pair f d t z) k := by
+    refine ⟨h.active,h.length,inverse_perm inv hb,row,dom,
+      h.present inv dom (hb.symm.subset (by simp)) (hb.symm.subset (by simp)) ei ej,
+      h.present inv dom (hb.symm.subset (by simp)) (hb.symm.subset (by simp)) er es,
+      h.present inv dom (hb.symm.subset (by simp)) (hb.symm.subset (by simp)) ed et,?_⟩
+    intro x
+    have e := triangle (x := (A x).1) (y := (A x).2) hu (dom x) (congrFun ei x) (congrFun ej x)
+    have l := triangle (x := (B x).1) (y := (B x).2) hv (dom x) (congrFun er x) (congrFun es x)
+    have r := triangle (x := (C x).1) (y := (C x).2) hw (dom x) (congrFun ed x) (congrFun et x)
+    rw [Bool.eq_iff_iff,target_iff (inst11_of_inst37 h.inst),sum_map_perm_int145 _ pm]
+    simp only [goal,answer,Group.value,pair,z,p,q,k,
+      List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Int.add_zero,ite_true,
+      decide_eq_true_iff]
+    omega
+  exact ⟨m.tight.1,together inv (m.meet rfl rfl)⟩
 
 #print axioms Reading.five_match
 #print axioms Reading.six_match

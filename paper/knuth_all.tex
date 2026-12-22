@@ -423,7 +423,7 @@ Indeed A gives $V\ge Q-6$ and Balance excludes equality. Applying this to a mini
 
 \Subhead{Finite steps}
 
-For some small cases the two proofs use different arguments. For example, \ChapLink{six}{16}{the six-sign argument} uses restrictions. In Lean one records the values of each available signal on the admissible assignments. For every pair of assignments with different answers, some signal must distinguish them. A gate appends a column obtained from two earlier columns. A program computing the answer would pass the resulting finite test. Lean proves this implication and its kernel checks failure of the test for the specified gate budgets. Only the local bounds use such computations. The induction parameter has no upper limit.
+Three local arguments still use finite computations in Lean. They classify seven signs of rank five, exclude a short circuit with an extra parity available, and establish a labeling for six signs with a relation on four of them. A candidate program acts on columns of signal values. For every two assignments with different answers, some available column must distinguish them. Each gate adds a column computed from two earlier ones. Lean proves the necessary conditions on these columns and the kernel checks them for the indicated sizes. The inventory in \texttt{paper/README.md} gives the corresponding declarations.
 
 \Section{all-8}{8}{An auxiliary check on wire restoration}{An auxiliary check on wire restoration}
 
@@ -636,6 +636,14 @@ Taking $N=m+t$ gives $G\ge2m-3$. Comparing all bits with the first and conjoinin
 \textbf{Labels.} Suppose an AND sees an input that changes under simultaneous complementation. Take the first such AND. Up to this gate, every signal either stays fixed on every complementary pair or flips on every pair. Let $p$ indicate the blocking value of the changing input. It selects exactly one word of each pair. The product of $p$ and the equality test singles out one word and has degree $m$ over $\mathbb F_2$.
 
 In computing this product we may replace the chosen AND by its blocked value, then spend one AND to multiply the answer by $p$. This uses at most $m-2$ ANDs. A circuit with $k$ ANDs has degree at most $k+1$. Indeed, expand a monomial in reverse gate order, reducing squares to first powers. Each AND can increase the degree by at most one. This contradiction proves that all AND inputs are fixed under complementation. Taking the changes as labels gives LA.
+
+\textbf{Two changing operands.} Suppose a function of $m$ essential bits restricts to equality of three bits, up to phases and output complementation, when the other $m-3$ bits are fixed. Compare the two equal words on this face. In a circuit with at most $m+1$ gates, at least two XORs have both operands changing between these words.
+
+Indeed, introduce choice bits as above. If $t$ gate outputs change, there are $N=3+t$ choice bits. The two constant choices are the only solutions since every mixed choice of the three primaries changes the answer. After discarding unused gates the $m-3$ fixed primaries and the $G-t-1$ fixed gate outputs other than the answer all have readers. Thus
+\[
+             W\le 2G+t-(m-3)-(G-t-1)\le 2N-1 .
+\]
+The same deletion argument gives at least $N-1$ constraints other than implications. Indeed, while $N>1$ there is a variable occurring only once. Its constraint cannot be an implication, and deleting the variable with its constraint preserves $W<2N$. At most $t$ of these constraints come from changing outputs. The remaining two or more come from XORs with two changing operands.
 
 \Section{small-3}{3}{Five directions summing to zero}{Five directions summing to zero}
 
@@ -1295,13 +1303,27 @@ A bottom AND is impossible since one extra read leaves at least one leaf private
 
 \Section{three-3}{3}{Ports}{Ports}
 
-On the read basis the answer is equality of three bits with some arguments replaced by ANDs of two independent bits with appropriate phases. Indeed, the sum of a triple is $\pi$ plus a sign equal to $-\pi$ when both signs equal $\pi$ and to $\pi$ in all other cases. Each block output takes both values. After fixing any leaf of the three blocks, the only bit that can become inessential is its partner in the same AND when blocked. Bits of the other blocks remain essential even when a whole argument of the equality test is replaced by a constant.
+\textbf{Three bits.} In each triangle write $\pi$ for the product of its signs. Call its two read signs a pair. Encode each of them by the bit that is one when the sign equals $\pi$. If these bits are $x,y$, the sum of the three signs is
+\[
+                \pi+\pi(-1)^{xy}\pmod 3 .
+\]
+Indeed, when $x=y=1$ the three signs are all $\pi$. Otherwise their sum is $-\pi$. A singleton contributes its own sign. We now have three groups of independent inputs, of sizes $2,2,1$ or $2,2,2$. Each group supplies one sign $s_i$. The test is
+\[
+                  K+s_1+s_2+s_3=0,\qquad K=c+\sum_{\text{triangles}}\pi
+                  \quad\text{in }\mathbb F_3 .
+\]
 
-In a bottom AND at least one primary is private. By the preceding observation its partner must belong to the same triple. For any triple of the decomposition, the section of §2 on either of its two names read loses exactly two units of $V$. For $f=5$ the projection contains another direct triple, ruling out a relation of length five. Thus both names read are private, since otherwise at least three units would be lost. Hence this AND has exactly the required phases.
+\textbf{One free input per group.} Fix one member of each pair to one. Each $s_i$ now depends on a single free bit. Marking the $f-3$ fixed inputs leaves at most three gates. If $K\ne0$, the test is weight one or weight two on three bits, requiring four gates by \hyperlink{section-small-1.2}{Chapter~4,~§1}. Thus $K=0$, which gives balance. The test is equality of $s_1,s_2,s_3$ and needs three gates. Every fixed input was therefore read just once. Either member of each pair could have been fixed, so both are private.
 
-It remains to show that there is a bottom AND. Otherwise, as in §1 we have a chain starting with an XOR of a private and a repeated primary. Each AND in the chain adds a primary whose blocking erases dependence on the private input of the first XOR. Each would therefore require the same partner of that input. Yet the primaries added after the first XOR are pairwise distinct. Thus there is at most one AND. The answer has degree at least three over $\mathbb F_2$ since equality of three arguments contains all pairwise products and at least one AND substitution occurs on disjoint variables. This is a contradiction.
+Compare the two words on this face for which the three signs agree. By \hyperlink{section-small-2.2}{Chapter~4,~§2}, at least two XORs have both operands changing between these words. Call these XORs comparisons. None reads a fixed input.
 
-Replacing the pair just found and its AND by one independent name gives equality in smaller rank at the same index. By induction the other pairs also have the required ports. On passing to $f-1=4$ we use §4 of the small cases. This proves the classification.
+\textbf{Fixing a whole group.} Independently of the preceding choice, set all $r$ inputs of any one group to constants. Each remaining group must now supply the same prescribed sign. On a singleton this accepts one bit value. On a pair it accepts one or three words. The two groups are disjoint, so the number of accepted words is odd. The restricted function has degree $f-r$ over $\mathbb F_2$ and needs at least $f-r-1$ ANDs. An AND reading a fixed input is constant or unary on this restriction. Hence at least $f-r-1$ ANDs of the original circuit avoid the chosen group.
+
+Together with the two comparisons this accounts for all but at most $r-1$ gates. For a pair the reader of its fixed member is among the unaccounted gates, so it is the only one.
+
+\textbf{The common gate.} Every XOR is a comparison. Indeed, a singleton leaves no unaccounted gate. With three pairs, an XOR that is not a comparison would have to be the reader of the fixed member of \emph{each} pair, which would require three inputs.
+
+Consequently the reader of each fixed member is an AND. Exchanging the roles of the members shows that both readers of a pair are ANDs. Both must fit in the one place left for that pair, so they coincide. This gate must detect $x=y=1$ up to output phase. Otherwise the private pair would identify this word with another, although setting the other two group signs to $-\pi$ distinguishes them. This proves the port condition.
 \Chapter{bits}{11}{Modifying a majority circuit}{II}{Base cases and the start of the induction}
 
 We analyze the small transitions needed for a list with one dependence. In this chapter the inputs are independent bits of an ordinary circuit. We use the \ChapLink{small}{4}{small cases} and the \ChapLink{prices}{3}{balance of marks}.
@@ -1368,17 +1390,7 @@ $d=1$ & majority with input phases & zero \\
 $d=0$ & truth table of weight three & equality with input phases \\
 \bottomrule\end{tabular}\end{center}
 
-At least seven gates are necessary. We first record what an equality test on a face costs.
-
-\textbf{Two changing operands.} Suppose a function of $m$ essential bits restricts to equality of three bits, up to phases and output complementation, when the other $m-3$ bits are fixed. Compare the two equal words on this face. In a circuit with at most $m+1$ gates, at least two XORs have both operands changing between these words.
-
-Indeed, use the choice bits of \hyperlink{section-small-2.2}{Chapter~4,~§2}. If $t$ gate outputs change, there are $N=3+t$ choice bits. The two constant choices are the only solutions since every mixed choice of the three primaries changes the answer. In a minimum circuit the $m-3$ fixed primaries and the $G-t-1$ fixed gate outputs other than the answer all have readers. Thus
-\[
-             W\le 2G+t-(m-3)-(G-t-1)\le 2N-1 .
-\]
-The deletion argument of that section gives at least $N-1$ constraints other than implications. Indeed, while $N>1$ there is a variable occurring only once. Its constraint cannot be an implication, and deleting the variable with its constraint preserves $W<2N$. At most $t$ of these constraints come from changing outputs. The remaining two or more come from XORs with two changing operands.
-
-\textbf{Applying the count.} A function of odd weight on $m$ bits has degree $m$ over $\mathbb F_2$, so it needs at least $m-1$ ANDs. With the equality face above it therefore needs at least $m+1$ gates. At equality every XOR has both operands changing.
+At least seven gates are necessary. We apply the count of XORs with two changing operands from \hyperlink{section-small-2.2}{Chapter~4,~§2}. A function of odd weight on $m$ bits has degree $m$ over $\mathbb F_2$, so it needs at least $m-1$ ANDs. If fixing $m-3$ inputs gives equality of the other three up to phases, we also need two XORs. Thus $m+1$ gates are necessary. At equality both operands of every XOR change between the two equal words on this face.
 
 The row $d=0$ has odd weight $3+2=5$ on four bits and the required equality face. It needs five gates. The row $d=1$ also needs five, since fixing the essential bit $v$ to one leaves majority. Thus in a circuit of six gates the bit $d$ is read only once and its reader must be an XOR. Blocking an AND there would also remove a reader of its output.
 

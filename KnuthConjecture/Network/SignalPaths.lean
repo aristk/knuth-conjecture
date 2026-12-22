@@ -1,4 +1,4 @@
-import KnuthConjecture.Network.SiblingSearch
+import KnuthConjecture.Network.Siblings
 import KnuthConjecture.Network.PrunedBudget
 
 set_option autoImplicit false
