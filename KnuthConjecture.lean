@@ -1,2 +1,3 @@
 import KnuthConjecture.MainTheorem
+import KnuthConjecture.Network.Manuscript
 import KnuthConjecture.Lift.Sharpness

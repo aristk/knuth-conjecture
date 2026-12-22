@@ -83,7 +83,7 @@
 \noindent{\sffamily\bfseries\color{Main}\fontsize{33}{36}\selectfont\raggedright
   Knuth's conjecture on the\\[4pt]gate complexity of MOD 3\par}
 \vspace{10mm}
-\noindent{\sffamily\color{Accent}\Large A proposed proof for all \(n\ge3\)}\par
+\noindent{\sffamily\color{Accent}\Large A proof for all \(n\ge3\)}\par
 \vspace{11mm}
 \noindent{\large How many arbitrary two-input gates does it take to test whether the number of ones in an \(n\)-bit word is congruent to \(r\) modulo three?\par}
 \medskip
@@ -99,7 +99,7 @@
 \noindent The lower bound reduces to a classification of equality cases on affine subspaces. Parallel sections let us compare the signs in the residue test with changes in the internal signals of the circuit. We induct on the dimension of the input space.\par
 \vfill
 \noindent{\color{Rule}\rule{\linewidth}{.65pt}}\par
-\noindent{\color{Muted}\sffamily Mathematical manuscript\hfill\hyperref[contents]{Go to contents}}
+\noindent{\color{Muted}\sffamily\href{https://github.com/aristk/knuth-conjecture/blob/main/paper/README.md}{The theorem in Lean}\hfill\hyperref[contents]{Go to contents}}
 \clearpage
 \thispagestyle{plain}
 \phantomsection\label{contents}
@@ -152,7 +152,7 @@
 \clearpage\pdfbookmark[0]{I. The proof and its ingredients}{part-I}
 \Chapter{all}{1}{Knuth's formula and the proof strategy}{I}{The proof and its ingredients}
 
-We propose a proof for all input lengths by induction on the dimension of an affine section. For independent bits the key consequence is this. If $3n-6$ gates suffice for a residue test, complementing all bits simultaneously preserves its value. Only one of the three residues has this property.
+We prove Knuth's formula by induction on the dimension of an affine section. For $n\ge3$ independent bits the key consequence is this. If $3n-6$ gates suffice for a residue test, complementing all bits simultaneously preserves its value. Only one of the three residues has this property.
 
 \Section{all-1}{1}{Knuth's formula}{Knuth's formula}
 
@@ -235,26 +235,55 @@ Each name read contributes exactly once to $I$. In particular, fixing a name rea
 
 A port of a signal is an argument position to which the signal is fed. We use $d$ with the appropriate subscript to count all its positions in the rows and ports of the ordinary circuit, including the circuit output. For an auxiliary this includes occurrences as the name being defined. In a normalized system a primary or ordinary gate is private if $d=1$, and an auxiliary is private if it occupies one row position and one external port. We can incorporate XORs with no AND ancestors into the system. Conversely, we can extract private computations as XOR trees preceding the first ANDs. Both operations preserve cost. The \ChapLink{prices}{3}{substitution lemma} gives the detailed normalization and counting rules.
 
-\Section{all-3}{3}{Induction statements}{Induction statements}
+\Section{all-3}{3}{The four induction hypotheses}{The four induction hypotheses}
 
-We prove the following statements simultaneously by induction on the rank $f$ of the list. The directions, phases and $c$ are arbitrary.
+We induct on the rank $f$ of the list. We allow all choices of directions, phases and constant term for which some assignment is accepted. At each rank we prove a lower bound and three statements about equality. These are the four fields of \texttt{RankClaims} in Lean.
 
 \textbf{A.} If there is an accepting assignment, then $V\ge Q-6$. The only possible exception has $f=4,m=5,Q=14$, the five directions sum to zero and there is a unique accepting point. In that case $V\ge Q-7$.
+
+In the remaining three statements assume $Q\ge16$ and $V=Q-6$. We work with the \emph{given} normalized circuit. All its gates are live, every primary counted in $I$ is used and rows of width two have been contracted. We identify wires up to inversion. Changing to another optimum can change the ports.
+
+\textbf{Balance.} Some shift reverses all signs that lie in no triangle. Each sign $s_i$ has a single charge. It is zero if $i$ lies in no triangle and equals $s_i s_j s_k$ for \emph{every} triangle $\{i,j,k\}$ containing $i$. Thus if two triangles share a sign, their products must agree. We count the shared sign only once in the congruence
+\[
+                        3c+\sum_{i\in T}\mathrm{charge}(i)
+                           \equiv0\pmod9 .
+\]
+We use integer representatives for $c$ and the signs. The choice of representative for $c$ does not matter.
+
+\textbf{Ports.} Every triangle is a direct summand. Exactly two of its names $a,b$ are read. Both are private and feed a common AND detecting, up to phase, the pair $s_a=s_b=\pi$.
+
+We abbreviate Balance and Ports together by \textbf{P}. Since the triangles are direct summands, they are disjoint. Each contributes $3\pi$ to the sum of charges. Dividing by three gives our usual form of the balance equation
+\[
+                              c+\sum_{\rm triangles}\pi=0
+                              \qquad\text{in }\mathbb F_3 .
+\]
+The existence of the shift says exactly that every relation among the remaining signs has even length. In particular P makes a triangle-free equality critical.
+
+\textbf{Symmetry.} Suppose in addition that $Q\ge22$, there are no triangles and the following condition holds.
+\[
+ \tag{AndPorts}
+ \begin{gathered}
+   \text{Each AND reads at most one primary.}\\
+   \text{Every primary read by an AND is private.}
+ \end{gathered}
+\]
+Then a nonzero shift $z$ of the input space admits the following labeling. A primary $i$ has label $\lambda_i(z)$. Labels add at an XOR and sum to zero in each row. At an AND both arguments and the output have label zero.
+
+These rules mean that every signal changes by its label under the shift. This follows by invertibility of the linear system and then by induction over the gates. The rule is independent of phases. The output label can initially be either bit. If it is one, the shift interchanges acceptance and rejection, which forces $Q\le20$ by \ChapLink{spectrum}{2}{§2 on shifts}. If it is zero, the shift is a period. At equality we will have $k\ge3$, so the same lemma shows that the shift reverses every sign.
+
+We call the labeling for simultaneous complementation with output label zero an \textbf{LA labeling}. Every primary has label one. An affine signal has the label given by its direction evaluated at $\omega$. We call label zero even and label one odd. A constant mark in a restriction has a different meaning. It specifies a bit reaching one particular port on that restriction.
+
+\Subhead{Three consequences used in the proof}
+
+The first two consequences use A through the current rank. Each is proved by a separate induction using only its own conclusion at smaller ranks.
 
 \textbf{B.} Allow one additional affine bit $p$ on the same space at a cost of three regardless of how often it is read. If there is an accepting assignment, $G+I+3\ge Q-6$ without exception. Both the matrix and the external gates can read this bit. Here $I$ excludes $p$.
 
 \textbf{Rank.} At equality $V=Q-6$ with $Q\ge16$ the names read have rank $f$.
 
-The last two assertions, like the rank assertion, assume $Q\ge16,\ V=Q-6$ and no additional bit. They concern the \textbf{given} circuit. In describing its ports we assume rows of width two have been contracted and wires differing only by inversion are treated as the same signal up to phase. Replacing the circuit by another of the same cost need not preserve the port structure of the original.
-
-\textbf{P.} Every triangle is a direct summand. Exactly two of its names $a,b$ are read. Both are private and feed a single AND detecting, up to phase, the pair $s_a=s_b=\pi$. After removal of all triangles, every relation among the remaining signs has even length. Moreover,
-\[
-                              c+\sum\pi=0 .
-\]
+The third consequence describes the critical equalities even when an AND reads two primaries or a primary has a second occurrence.
 
 \textbf{R.} For a critical list, either there is an LA labeling or the circuit contains one of the configurations below on a direct negative quadruple. A critical list cannot contain a triangle.
-
-An LA labeling describes how signals change under simultaneous complementation using only linear rules. Each primary gets label one. Labels add at an XOR, and the sum of the labels in each row of the system is zero. At an AND both arguments and the output must have label zero. The circuit output must also have label zero. Inversions leave labels unchanged. Under these conditions, complementing all signs changes each signal by its label, whatever the phases of the equations and gates. This follows from invertibility for the equations and then by proceeding through the circuit in topological order. In particular, the value of the direction of an affine signal on $\omega$ uniquely determines its label. We call a signal with label zero even and one with label one odd. A parity label is distinct from a constant mark used in substitution. The latter says that a known bit reaches a specific port on the section in question.
 
 We call the alternative configurations in R obstructions. Each description specifies \textbf{all} occurrences of the primaries of the quadruple and every use of its internal signals up to the outgoing wires. We allow permutations of names, a common choice of which sign phase represents bit one, and phase changes on the outgoing wires.
 
@@ -268,6 +297,14 @@ We call the alternative configurations in R obstructions. Each description speci
  \end{array}
 \]
 We call the first row a switch. The XOR may appear as an explicit three-term equation. Only one wire $K$ leaves the configuration in the last row. In all other cases two wires $J,K$ leave it, each with a single reader.
+
+\Subhead{How to obtain R}
+
+Here is the order of the argument, which matters when applying R at a smaller rank. Suppose we know the four induction statements through rank $d$. We can recover R through rank $d$ by induction on the rank, using the following local results.
+
+For $Q\le20$ or $k\le4$ use the small cases listed in §6, steps 4--6. Their conclusions about critical lists concern the given circuit. They use R only at smaller ranks. For $Q\ge22$ and $k\ge5$, a critical list is triangle-free. If the condition on AND ports holds, Symmetry gives LA. Suppose now that there is no LA labeling. Then the condition on AND ports fails, and the \ChapLink{ports}{17}{reconstruction in §§1--4} applies. A repeated primary at an AND gives assignment 2 there. If both primaries of an AND are private, blocking either gives assignment 3. These exhaust the failures of the condition and yield precisely the configurations above. The reconstruction needs P only in smaller ranks.
+
+Conversely, every displayed configuration violates the condition on AND ports. In the switch, $x$ occurs both at $J$ and in $R_0$. In the other configurations an AND reads two primaries. Thus in the main step, for a critical list without an LA labeling, excluding an obstruction is equivalent to imposing the port condition. This is why the induction can carry Symmetry and recover R when needed.
 
 \Section{all-4}{4}{Consequence for independent inputs}{Consequence for independent inputs}
 
@@ -312,7 +349,7 @@ where $C$ is the set of names that become constant on the section and $\pi_\nu$ 
 
 \Section{all-6}{6}{Order of induction and structure of the proof}{Order of induction and structure of the proof}
 
-Assume all five assertions of §3 in ranks below $f$. Since $Q\le4f$, at rank zero the equality assertions are vacuous and A and B follow from nonnegativity. At each rank we prove A, B and full rank in that order, then P and R. A smaller equality case always means equality in smaller rank. We give a separate bound when its potential is below sixteen. A small value of $k$ alone does not constitute a base case.
+Assume A, Balance, Ports and Symmetry in all ranks below $f$. By §3 this also gives R in those ranks. At rank zero A follows from nonnegativity and the other three statements are vacuous. At rank $f$ we first establish A. We can then use B and Rank up to and including $f$. We prove P and Symmetry together, keeping the circuit fixed whenever we draw conclusions about its ports. A smaller equality below always means equality in smaller rank. A small value of $k$ alone does not constitute a base case.
 
 \Subhead{General lemmas and the start of the induction step}
 
@@ -337,14 +374,21 @@ It follows that $k\ge3$. For $k=3$ we have $\beta\le1$, and for $k=4$ we have $\
 
 To see that the cases are exhaustive it suffices to use $Q=2f+2k,\ m=2f-k$ and $k\le f$. For $k=4$, rank four means an independent list and rank five means six signs. With $k\ge5$ and $Q\le20$, only five independent signs are possible. Assertion R is vacuous for every list containing a triangle.
 
-\Subhead{The main step for P and R}
+\Subhead{One remaining case of the induction}
 
-It remains to treat
+It suffices to rule out the following situation, called \texttt{MainCase} in Lean.
 \[
           Q\ge22,\qquad k\ge5,\qquad V=Q-6,\qquad
           \text{no triangles}.
 \]
-We consider the two possible violations separately. In case P either the balance condition $c=0$ fails or some relation has odd length. The free-bit lemma and P in smaller rank rule out a direct negative quadruple. In case R the list is critical but has neither an LA labeling nor an obstruction. In each case we minimize $G$ among violations on the given list. In case R, until we verify stability in §6 of the tight restriction lemma, all arguments concern the given circuit itself.
+There is no nonzero shift admitting the linear labeling rules. If the list is critical, the condition on AND ports holds.
+
+To see sufficiency, take a triangle-free equality in this range. If the list is noncritical, no such shift exists by \ChapLink{spectrum}{2}{§2}, and the condition for critical lists is vacuous. Thus excluding \texttt{MainCase} proves Balance. Ports is vacuous. If the list is critical and satisfies the port condition, excluding the same case proves Symmetry.
+
+Choose a counterexample on the given list with as many primary names read as possible. Since $G+I=Q-6$, this is equivalent to minimizing $G$. Move the XORs preceding the first ANDs into the linear system. We distinguish two cases throughout the remaining chapters.
+
+\Point{P.}The list is noncritical. Either $c\ne0$ or some relation has odd length. The free-bit lemma and P in smaller rank exclude a direct negative quadruple.\par
+\Point{R.}The list is critical. It has no LA labeling and satisfies the condition on AND ports. By §3 this means exactly that it has neither LA nor an obstruction. The stability argument in \ChapLink{ports}{17}{§6 on ports} justifies the subsequent changes of circuit.\par
 
 \Point{7.}\ChapLink{ports}{17}{Tight restriction of a primary} shows that each primary is read at most twice. In P, tight blocking on $x$ gives $p=e_x,\ s_x=-c$. In R such blocking would give an obstruction. The \ChapLink{pair}{19}{branching pair lemma} rules out a branching auxiliary whose value is, up to phase, the sum of two primaries that are read.\par
 \Point{8.}\ChapLink{parallel}{20}{Parallel sections} give a rank bound in terms of the remaining cost, criteria for excluding the exception at potential fourteen, and phase identities. \ChapLink{lifting}{21}{Lifting a triple} rules out certain configurations of triples of singleton groups in a projection where the savings cover the cost. The proof uses two independent shifts preserving all other signs.\par
@@ -363,17 +407,31 @@ We consider the two possible violations separately. In case P either the balance
 \Point{15.}In a violation of R the smaller optimum left by tight blocking cannot contain an \ChapLink{obstacle}{32}{obstruction on a quadruple}. By R in smaller rank it therefore has an LA labeling. \ChapLink{two}{33}{Lifting the labelings} rules out both one and two violations when the gates that passed signals through are restored. With two violations we use the difference between the labelings on the two sides.\par
 \Point{16.}In a violation of P, a tight restriction of a primary at a first AND gives a critical optimum in smaller rank. The \ChapLink{five}{34}{five-sign analysis} shows that if this optimum has an LA labeling we can transfer the phase with one extra gate or shorten the circuit. If it has an obstruction, the original problem has a direct summand of five signs. Choosing two assignments to those five signs, one with zero contribution and one with nonzero contribution, lowers the potential by ten and preserves the violation in smaller rank. Every case leads to a contradiction.\par
 
-This rules out both violations using P and R only in smaller ranks and completes the joint induction. As shown in §4, A and P on an independent list imply the desired lower bound.
+Thus \texttt{MainCase} is impossible. The induction gives A, Balance, Ports and Symmetry at every rank. As shown in §4, A and Balance on an independent list imply the desired lower bound.
 
-\Section{all-7}{7}{Bounded computational checks}{Bounded computational checks}
+\Section{all-7}{7}{Checking the proof in Lean}{Checking the proof in Lean}
 
-The proof does not depend on these computational checks. We examined small optimal circuits for possible obstructions on a negative quadruple with two free signs and a bounded number of independent inputs. The search for a violation of LA on six independent bits reached its limit. Local tables test individual necessary conditions for different wirings on two and three bits. We classify these calculations as EVIDENCE. The general induction is a mathematical argument and has yet to be verified in full in Lean.
+The theorem \texttt{KnuthConjecture.knuth} proves the formula in §1 for every $n\ge3$ and every residue. The theorem \texttt{KnuthConjecture.conjecture} gives a lower bound against every circuit and a matching circuit for every length, including $0,1,2$.
 
-\Section{all-8}{8}{Restoring wires after even blocking}{Restoring wires after even blocking}
+The proof of \texttt{KnuthNet.main\_step} excludes the counterexample of §6. The induction \texttt{MainStep.claims} then gives the four assertions of §3. The theorem \texttt{KnuthNet.manuscript} collects A, B, Rank, P and R. It applies to the given normalized network. The three alternatives for a fragment in R are recorded in \texttt{Fragment} by the inputs, the gates and their connections. The \href{https://github.com/aristk/knuth-conjecture/blob/main/paper/README.md}{chapter guide} links each part of the argument to its Lean files.
+
+Only one inequality is needed to transfer the result to ordinary circuits. On an accepting list without triangles, if $Q\ge16$ and the list is noncritical, then
+\[
+                               V\ge Q-5 .
+\]
+Indeed A gives $V\ge Q-6$ and Balance excludes equality. Applying this to a minimum network gives \texttt{NetworkStep}. The passage from that statement to the exact gate count is \texttt{knuth\_of\_network}.
+
+\Subhead{Finite steps}
+
+For some small cases the two proofs use different arguments. For example, \ChapLink{six}{16}{the six-sign argument} uses restrictions. In Lean one records the values of each available signal on the admissible assignments. For every pair of assignments with different answers, some signal must distinguish them. A gate appends a column obtained from two earlier columns. A program computing the answer would pass the resulting finite test. Lean proves this implication and its kernel checks failure of the test for the specified gate budgets. Only the local bounds use such computations. The induction parameter has no upper limit.
+
+\Section{all-8}{8}{An auxiliary check on wire restoration}{An auxiliary check on wire restoration}
+
+The following experiment illustrates the cases in \ChapLink{obstacle}{32}{the proof of R}. Neither proof uses its output.
 
 In the proof of R we must account for every way of feeding two different signals into an AND when restoring wires. The computational check of wire restoration concerns §§1–4 of the \ChapLink{obstacle}{32}{exclusion of obstructions}. In each of the five configurations on $q=0$ the program restores the read by $T$ of $M=qE$ and a possible read by $U$ of $q$. For each insertion it chooses a signal and any subset of its internal reads, including the empty subset. The second insertion may precede or follow the first. On affine wires we also allow corrections by $q$, including separate corrections on the two reads of a pure selector.
 
-Before applying the structural restrictions of §1 we obtain 72\,824 descriptions with repetitions. Afterwards 90 remain, all for the switch. The program checks distinguishability for all affine tables $E$ on three bits, comparing phases in pairs with the same linear part. For a negative product it checks whether replacement codes are available. For a positive product it checks the conditions on $E$ and the detection of the extreme points. This computation has status EVIDENCE. It tests local consequences on abstract wirings. The proof itself justifies the restrictions on the circuit and counts the deletions.
+Before applying the structural restrictions of §1 we obtain 72\,824 descriptions with repetitions. Afterwards 90 remain, all for the switch. The program checks distinguishability for all affine tables $E$ on three bits, comparing phases in pairs with the same linear part. For a negative product it checks whether replacement codes are available. For a positive product it checks the conditions on $E$ and the detection of the extreme points. The experiment tests local consequences on abstract wirings. The proof itself justifies the restrictions on the circuit and counts the deletions.
 \Chapter{spectrum}{2}{Sign sums, acceptance and periods}{I}{The proof and its ingredients}
 
 In our \ChapLink{all}{1}{basic notation}, the character of a direction $\lambda$ is the function $\chi_\lambda(z)=(-1)^{\lambda(z)}$. We may work over either $\mathbb F_3$ or $\mathbb Q$. Distinct characters are linearly independent over each field. Indeed, summing over the entire space gives zero for the product of two distinct characters and $2^f\ne0$ for the square of a character. We now derive the spectral bounds we need.
@@ -421,6 +479,14 @@ If $L_X,L_Y$ coincide, each support contains at least $t+1$ elements. Otherwise,
 To obtain the entire direction space from $L_X+L_Y$ it suffices to add one representative each of $X,Y$. If $c\ne0$, take zero as the first representative. Then $f\le t+1$ and $m=|X|+|Y|-1\ge2f-1$. Otherwise $f\le t+2,\ m\ge2f-2$. In the latter case equality implies that the two representatives are independent modulo $L_X+L_Y$. We can choose a shift annihilating this span and flipping both representatives. It flips every sign and preserves the answer.
 
 In particular, for $k\ge3$ a nonzero period is possible only for a critical list. Indeed, when every sign flips we have $A=c,\ B=\sum s_i$ and $B$ does not vanish identically.
+
+\Subhead{A shift interchanging acceptance and rejection}
+
+Suppose instead that the answer changes at every point under the shift. Then exactly one of $A+B$ and $A-B$ is zero. Consequently $A$ and $B$ are both nonzero at every point. Write $f_A,f_B$ for the ranks of their sets of directions and $m_A,m_B$ for the numbers of their nonconstant terms. The corollary of §1 applied separately on the two spans gives
+\[
+          Q=6f-2m\le (6f_A-2m_A)+(6f_B-2m_B)\le20
+\]
+since $f\le f_A+f_B$ and $m=m_A+m_B$. Thus when $Q\ge22$ and $k\ge3$ any nonzero shift admitting the linear labeling rules of \ChapLink{all}{1}{§3} gives a critical list and an LA labeling.
 
 \Section{spectrum-3}{3}{Affine answers}{Affine answers}
 
@@ -725,7 +791,7 @@ We prove the following assertion in the \ChapLink{all}{1}{model with a reversibl
 
 \textbf{A.} If at least one assignment is accepted, then $V\ge Q-6$. The only possible exception has $f=4,m=5$, the five directions sum to zero and exactly one point is accepted. In that case $V\ge Q-7$.
 
-We prove A and P by joint induction. At rank $f$ we assume A and P only for ranks below $f$, and apply P only at equality with potential at least sixteen.
+This is the first field of the induction in \ChapLink{all}{1}{§3}. At rank $f$ we use A and P only below $f$, and P only at equality with potential at least sixteen. In particular neither Symmetry nor a port assertion at the current rank is required.
 
 \Section{lower-1}{1}{Descent and a read with a collision}{Descent and a read with a collision}
 
@@ -1415,11 +1481,39 @@ Thus the pair of $U$ shares exactly one sign with the pair of $V$, since the mas
 
 \Section{cubes-3}{3}{The possibility of a cycle}{The possibility of a cycle}
 
-With four inputs $\beta=3$, and with five $\beta=5$. If \ChapLink{prices}{3}{§4 on the linear system} permits conversion to an ordinary circuit, the labeling transfers and we are done. Otherwise all five units of $\beta$ lie in a component of size four or five. In a component of size four the unresolved case requires a nonempty $t_0$ and an extra read of $z$ outside it, in the notation of that section. Otherwise the four or five XORs given there suffice. With nonempty $t_0$ and a read of $z$ each of $u_1,u_2,u_3$ contributes at least one unit to $\beta$, and $z$ at least two. In all unresolved cases every primary is private and a row contains at most one primary since otherwise a pair would give a period. No outside auxiliary enters the component since this would require a sixth unit of branching. Other XORs have been moved outside as needed. A component of size four involves at most four primaries. At size five one row has three internal variables, the others at least two each, and the whole component has at most four external ports. Indeed, its rows have at least eleven internal positions and by $\beta$ its auxiliaries have fifteen positions in total. If five primaries enter it, there is a nonzero shift fixing its outputs. This shift must be simultaneous complementation. Then every external signal after the component stays fixed, giving an LA labeling. For $c\ne0$ no period is possible.
+For four inputs $\beta=3$, so \ChapLink{prices}{3}{§4 on the linear system} reduces the problem to an ordinary circuit. Take five inputs. We have nine units for the equations and gates together. Whenever an auxiliary occurs in just one equation, solve that equation for it and compute it by an XOR tree before the ordinary gates. This preserves the price and the values at all AND ports. Continue until the system is empty or every auxiliary occurs in at least two equations.
 
-If at most three primaries enter, four XORs suffice for all component outputs by computing the three pairwise sums and the triple sum. For five rows this strictly shortens the circuit. The unresolved four-row case also costs at least five. If four primaries enter, there are at least four outgoing ports, since otherwise a forbidden period fixes the fifth sign. The four outgoing forms are therefore independent. With four equations there are again exactly four ports since there are nine internal positions and thirteen positions in total. Together with the fifth primary they give the full cube, and the rest of the circuit is a read-once formula. Under a shift preserving its value every signal changes by a constant and each AND has two unchanged inputs. Indeed, any subformula can be passed through to the output by choosing the values of the other independent leaves. It must also pass through on the shifted assignment and hence changes by a constant bit. At an AND the independent nonconstant arguments attain every pair, and a constant output difference requires both arguments to stay fixed. This gives an LA labeling for $c=0$.
+\Subhead{How many primaries can enter the system?}
 
-Such a formula is impossible in the noncritical class. Up to simultaneous complementation of the original bits, the accepting weights are zero and three, eleven points in total. The root cannot be an XOR since an XOR on two nonempty independent groups has even weight. Hence either the accepting set or the rejecting set is a direct product in the new coordinates. In the first case, since eleven is prime, one factor is a singleton. The accepting set then lies in a hyperplane, impossible by the rank of the weight-three vectors. Their pairwise sums include all weight-two vectors. In the second case the number $21$ can factor only as $3\cdot7$ since a singleton factor would require at least five bits in the other part. The groups have two and three bits. The accepting set contains an entire affine subspace of dimension three. If it contains zero, two distinct nonzero points would sum to a nonzero point of even weight. Otherwise all eight points have weight three. On this subspace the real sum of five signs is constant, so each nonconstant character occurs in at least two terms, although at least three distinct nonzero directions are necessary. This is a contradiction.
+Suppose $h>0$ equations remain, of total cost $r$. Write $p$ for the number of primary positions in them, counting repetitions, and $g$ for the number of ordinary gates. Then
+\[
+                  4\le h\le r,\qquad p<r,\qquad g+r=9 .
+\]
+Indeed, there are $h$ auxiliary columns. If each occurred twice, the sum of the rows of the auxiliary matrix would vanish. Thus there are at least $2h+1$ auxiliary positions among the $2h+r$ positions. This gives $p<r$. Some row contains at least three auxiliaries. Each occurs again in a different row, and those three rows are distinct since two rows cannot share a pair of names. Hence $h\ge4$. Each row costs at least one.
+
+If the forms entering the ordinary circuit do not span rank five, some nonzero shift fixes them all. The answer is then unchanged, so by \ChapLink{spectrum}{2}{§2} the list is critical and the shift reverses all signs. It gives an LA labeling, with zero labels throughout the ordinary circuit. We may therefore assume full rank. A connected circuit with $g$ gates reads at most $g+1$ different inputs. Hence $g\ge4$ and $p\le4$.
+
+\Subhead{At most three primary positions}
+
+Fix a primary in an equation, or any primary if $p=0$. Choose its sign so that the new constant $c+s_i$ is nonzero. Every auxiliary is now an affine function of at most two remaining primaries. Their XOR costs one gate and supplies every such function up to phase, since constants and the primaries themselves are free. Together with the $g\le5$ ordinary gates we get at most six gates on four independent inputs. The noncritical case requires seven by §§1--2. The argument applies for every initial value of $c$.
+
+\Subhead{Four primary positions}
+
+Now $r=5$ and $g=4$. The ordinary circuit reads exactly five independent affine forms and is a read-once formula. Indeed, the four gates have eight input positions. The five leaves and three intermediate results already account for all eight. One primary $x$ occurs in no equation. It must itself be a leaf, since otherwise flipping $x$ would be a period fixing the other four signs.
+
+First take the critical case. In the new coordinates simultaneous complementation acts by a fixed vector of changes to the leaves and preserves the answer. Each subformula changes by a constant bit. To see this, fix the other leaves so that every gate along its path transmits its value. This is possible by independence and the fact that each sibling takes both values. After the shift the same path must still transmit, since the answer as a function of the selected leaves is unchanged and nonconstant. Comparing the two output phases proves the assertion. At an AND the two arguments attain all four pairs. A shift of their two bits can change the AND by a constant only if both bits stay fixed. These are precisely the rules for LA.
+
+\Subhead{A leaf and its derivative}
+
+For the noncritical case normalize $c=1$. Write $F$ for the answer and $D_xF=F|_{x=0}\oplus F|_{x=1}$. Flipping $x$ changes no other leaf. If its path to the root contains only ANDs with phases, $F$ is monotone in $x$ after a fixed choice of phase. But the all-plus assignment and an assignment with three minuses including the sign of $x$ are both accepted. Flipping $x$ alone rejects in each case. The two changes have opposite orientations.
+
+There must therefore be an XOR on the path. At the first such XOR the sibling cancels from the derivative. Above it the derivative either stays unchanged at an XOR or is multiplied by the enabling bit of the other argument at an AND. No leaf of the canceled sibling can occur again. Flipping one such leaf preserves $D_xF$. In the original coordinates this is a fixed nonzero shift of the other four bits, by independence of the five affine forms.
+
+Let the other signs be $u,v,w,t$. The derivative vanishes precisely when
+\[
+                            1+u+v+w+t=0\quad\text{in }\mathbb F_3 .
+\]
+Indeed, otherwise exactly one choice of the sign of $x$ gives acceptance. Suppose a period of the derivative flips $u$. Its zero set contains both $(-,-,-,-)$ and $(-,+,+,+)$. After the shift, $u$ is positive in both points and the other three signs still cancel in pairs between them. The two left-hand sides therefore sum to $4$, impossible modulo three. This excludes every nonzero period and completes the proof.
 \clearpage\pdfbookmark[0]{III. Triangles and tight restrictions}{part-III}
 \Chapter{free}{14}{A free bit and a direct negative quadruple}{III}{Triangles and tight restrictions}
 
@@ -1482,7 +1576,7 @@ By the single-read rule already proved for $z$, an AND lies on every path from t
 Thus this AND receives one name. Its other argument depends only on $W$. When this argument blocks, the answer must be zero since at a sensitive $W$ every name is essential. Remove the AND by setting its other argument to the enabling phase here, retaining the other reads of that argument, and multiply the output by it. The new AND has all three names among its ancestors since the continuation depends on all of them and the factor is independent of them. For the other surviving ANDs the set of ancestors among the three names is unchanged. This contradicts the choice of optimum and proves the claim.
 \Chapter{triangles}{15}{Lifting triangles}{III}{Triangles and tight restrictions}
 
-We use the \ChapLink{all}{1}{notation of P and R}, the \ChapLink{prices}{3}{cost rules} and both assertions for smaller ranks. Assume $V=Q-6$.
+Assume $V=Q-6$. We use P in smaller ranks and apply the \ChapLink{all}{1}{symmetry argument of §3} to critical projections there. In the notation of that section, R says that we can use LA as soon as we have excluded every obstruction. The \ChapLink{prices}{3}{cost rules} identify the ports on which to test this.
 
 \Section{triangles-1}{1}{Scope}{Scope}
 
@@ -1654,7 +1748,7 @@ See the \ChapLink{all}{1}{notation and statements of P and R}. We use the \ChapL
 In the main step $Q\ge22,\ k\ge5,\ V=Q-6$, there are no triangles and P holds in smaller ranks. We consider two cases.
 
 \Point{\textbullet}In case P the parity condition on relations fails or $c\ne0$. The replacement lemma excludes a direct negative quadruple. There is no nonzero period. Indeed, the simultaneous flip, if possible, could be a period only for $c=0$ by the identity $(c+\sum s_i)^2=(c-\sum s_i)^2$.\par
-\Point{\textbullet}In case R all relations are even and $c=0$. The only nonzero period is simultaneous complementation.\par
+\Point{\textbullet}In case R all relations are even and $c=0$. The only nonzero period is simultaneous complementation. We first allow arbitrary ports, so as to recover R for every critical equality. After §6 we return to the port condition of the main step.\par
 
 The analysis of a single restriction concerns the given circuit. For now we do not replace signals by unread literals. To use §§1–2 and §4 in small ranks it suffices to check the conditions on the projection stated there.
 
@@ -1758,7 +1852,7 @@ Case 1 remains. Here $h$ was unread and there are no other paths from $a,b$ to $
 
 \Section{ports-6}{6}{Stability of the conclusion for the given circuit}{Stability of the conclusion for the given circuit}
 
-Call any of the forms explicitly listed for four or three names read an obstruction. In case R an exact graph without an obstruction has no AND with two direct primaries and no primary with a direct port at an AND and another position. This follows from cases 2–3 and the forms just proved. Conversely, each obstruction has at least one of these two features.
+We can now recover the obstruction alternative for the given circuit. Suppose an AND reads a primary with a second occurrence. Assignment 2 in §1 gives one of the forms in §4. If instead an AND reads two private primaries, assignment 3 gives one of the same forms. Thus failure of the condition on AND ports forces an obstruction. Conversely, each form in §4 visibly violates the condition. In the main step of case R we can therefore use either description.
 
 When proving R for a violation of minimum rank we may apply the normalizations of §2 \ChapLink{prices}{3}{on the linear part}, including replacement of an auxiliary or ordinary gate by a previously unread name $u$. Such a replacement must remove exactly one unit of $G$ and preserve all previously read names. In the matrix this deletes one row of width three and replaces the eliminated column by a primary. An ordinary replacement deletes one gate and switches its outgoing wires to $u$. No other changes are needed for correctness.
 
@@ -1927,7 +2021,7 @@ Here and below we may choose phases independently on each wire and on the answer
 \Point{\textbullet}If both paths contain such XORs, the output has the form $(N_x\oplus w)(N_y\oplus v)$. As above, we get $c=0$ and rule out $f=6$ by the mean. For $f=7$ we must have $B=M\oplus z$. This bit is uniform, so the probability that $N_x$ is one equals $1/4$ or $3/4$. For the two values of $w$ the probabilities of a one in the answer differ by $1/4$ in absolute value since $v$ makes the second argument an independent uniform bit. This contradicts (1) for $c=0$.\par
 \Point{\textbullet}If only one path contains an XOR, then $f=6$, $B=M\oplus z$ and the output has the form $(N_x\oplus w)N_y$ up to phases. The fraction of ones is independent of $x$ since $w$ is uniform independently of $x,y,B$. But changing $y$ changes this fraction by $\pm1/4$. Again (1) fails.\par
 
-Thus there are no violations of P or R at index four. Taking into account the separate analyses of \ChapLink{triangles}{15}{triangles}, \ChapLink{three}{10}{index three}, \ChapLink{six}{16}{six signs} and \ChapLink{cubes}{13}{cubes}, it suffices to consider $Q\ge22,\ k\ge5$ from now on. Indeed, for $k\ge5$ we have $f\ge k$ and $Q=2f+2k\ge20$, with equality possible only on five independent inputs.
+This proves P and the alternative R at index four. Whenever Symmetry is required here, the port condition excludes every obstruction and LA supplies the nonzero shift. Together with \ChapLink{triangles}{15}{triangles}, \ChapLink{three}{10}{index three}, \ChapLink{six}{16}{six signs} and \ChapLink{cubes}{13}{cubes}, this leaves exactly the case of \ChapLink{all}{1}{§6}, with $Q\ge22$ and $k\ge5$. Indeed, for $k\ge5$ we have $f\ge k$ and $Q=2f+2k\ge20$, with equality possible only on five independent inputs.
 \Chapter{pair}{19}{Excluding a branching pair of primaries}{III}{Triangles and tight restrictions}
 
 Consider the \ChapLink{all}{1}{main step for P and R} at $Q\ge22,\ k\ge5$ on a list without triangles, with P and R in smaller ranks. In case P balance or parity fails, and in case R there is neither LA nor an obstruction. By \ChapLink{ports}{17}{tight restrictions} each primary has at most two reads in both cases. The aim of this part is to exclude a branching XOR of two read primaries in all such graphs, including a definition in the system. We may include all XORs without AND ancestors in the system.
@@ -2793,7 +2887,7 @@ Finally suppose both sides have $\max N\le3$. Then $l+p\le3$ and outside the def
 \clearpage\pdfbookmark[0]{VI. Completing the induction}{part-VI}
 \Chapter{obstacle}{32}{Even blocking and the appearance of a negative quadruple}{VI}{Completing the induction}
 
-Suppose R fails in the \ChapLink{all}{1}{main step}. Apply the \ChapLink{first}{31}{choice of a first AND}. All first ANDs have even arguments. No odd branching signal of the system feeds an AND, a primary with an AND port has one read and a branching auxiliary argument of a first AND has no collisions. These conclusions concern the original circuit.
+Take the critical case R of the \ChapLink{all}{1}{main step}. The given network satisfies the port condition and has no LA labeling. By the \ChapLink{first}{31}{choice of a first AND}, all first ANDs have even arguments, no odd branching signal of the system feeds an AND and a branching auxiliary argument of a first AND has no collisions.
 
 Block the first AND $M=qE$ by a tight direct assignment on $q=0$. There are no collisions. A possible second external port of $q$ then acts as a pass-through, $M$ itself is private and its reader $T$ passes through the second argument. Discard only the port of $E$ at $M$ and if necessary the private defining row of $E$. When giving up the port we may contract at $E$ before direct assignment. If we delete a private row with private names, we have paid for losing them. The two marks from $q,M$ have nowhere to meet. Indeed, before a meeting they would already have bypassed gates acting as pass-throughs where the mark dies, or produced a single new constant at the expense of an extra blocking. If the reader of $M$ were a gate on $q,M$, a single table could replace both gates. Besides $T$, one ordinary gate $U$ may act as a pass-through due to $q=0$.
 
@@ -2925,7 +3019,7 @@ Finally the first labeling rules out a direct primary here unless the AND in que
 
 For $q=1$ lift LA with labels $0$ on $M,R$ (the first passes through even $E$, the second is blocked). Now both argument labels of $T$ are zero. If $T=U$, its inputs are $M,R$ and it too has label zero. Otherwise $U$ must be an XOR since in the first labeling it would receive an odd input from $R$. Thus it is restored by passage in the second labeling without a violation. If $Z$ was a deleted private gate, then for $Z=T$ all paths from $M$ go through $T$ to $R$, which is blocked for $q=1$, so we can replace $M$ by zero. In the other cases such a $Z$ could not have been an AND because of its label one in the first labeling, and we restore an XOR by addition. This preserves all other rules except the rule at $R$ itself, which we do not use.
 
-Cut out $R,T$, making them formal inputs. All other rules hold in both labelings where $R,T,W$ had ones in the first and zeros in the second. For $W$ this follows from equality with the label of $T$ in the first labeling and the AND input condition in the second. Both output labels are zero. By the difference of the labelings, for any original inputs flipping $R,T$ together preserves the answer and changes $W$. The signal $W$ cannot have $T$ as an ancestor, so it changes on flipping $R$ alone. In particular the identity given by the difference of the labelings holds for arbitrary values of the two new formal bits, even those unattainable in the old circuit. If $R$ had no influence on $W$, we would already have a contradiction. Replace $R$ by zero everywhere. For $q=1$ this is the original value. For $q=0$ we have $M=0,T=W$ and changing $R$ induces the same change in $T$. The answer is preserved. This shortening excludes the last violation and completes the proof of the induction step for assertion R.
+Cut out $R,T$, making them formal inputs. All other rules hold in both labelings where $R,T,W$ had ones in the first and zeros in the second. For $W$ this follows from equality with the label of $T$ in the first labeling and the AND input condition in the second. Both output labels are zero. By the difference of the labelings, for any original inputs flipping $R,T$ together preserves the answer and changes $W$. The signal $W$ cannot have $T$ as an ancestor, so it changes on flipping $R$ alone. In particular the identity given by the difference of the labelings holds for arbitrary values of the two new formal bits, even those unattainable in the old circuit. If $R$ had no influence on $W$, we would already have a contradiction. Replace $R$ by zero everywhere. For $q=1$ this is the original value. For $q=0$ we have $M=0,T=W$ and changing $R$ induces the same change in $T$. The answer is preserved. This shortening excludes the last violation and completes the proof of the critical case of the main step. Thus a counterexample to the four induction statements must be noncritical.
 \Chapter{five}{34}{Completing P from a two-primary AND to five signs}{VI}{Completing the induction}
 
 Consider an alleged violation of P in the \ChapLink{all}{1}{main step}, $Q\ge22,\ k\ge5$. There are no triangles or \ChapLink{free}{14}{direct negative quadruples}. We have P and R in smaller ranks. By the \ChapLink{first}{31}{choice of a first AND} there is a first AND $M$ on primaries $x,y$.
@@ -3006,7 +3100,7 @@ Thus one of the two coordinates agrees, providing the missing tenth unit. We hav
 
 \Section{five-6}{6}{Returning to the residue test}{Returning to the residue test}
 
-Together with the \ChapLink{two}{33}{completion of R} this exhausts all cases of the \ChapLink{all}{1}{main step}, §6. The joint induction is complete.
+Together with the \ChapLink{two}{33}{critical case}, this proves that the counterexample of \ChapLink{all}{1}{§6} cannot exist. At each rank A has already been proved, as have Balance and Ports when there is a triangle. Without triangles the noncritical case just excluded proves Balance, and the critical case gives Symmetry whenever the port condition holds. The smaller cases were settled through \ChapLink{base}{18}{index four}. This completes the rank induction.
 
 On $n\ge4$ independent bits A gives $G\ge4n-6-I\ge3n-6$. At equality $I=n$ and by P in the absence of triples we have $c=-(n+r)=0$ in $\mathbb F_3$. For other $r$ we need at least one more gate. Together with the construction and the case of three bits from \ChapLink{all}{1}{§1 of the first chapter} this gives
 \[

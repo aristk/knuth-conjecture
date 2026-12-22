@@ -44,6 +44,16 @@ example : KnuthNet.MainStep := KnuthNet.main_step
 example {σ : State145} (h : Inst37 σ) : KnuthNet.RankClaims σ :=
   KnuthNet.main_step.claims h
 
+-- Chapter 1 recovers the port and obstruction conclusions on the original network.
+open KnuthMatrix KnuthChart KnuthEquality KnuthNet in
+example {σ : State145} (h : Inst37 σ) :
+    Lower σ ∧ Paid σ ∧ FullRank σ ∧
+    ∀ n a, Fit σ n → Basic n → Reads σ n a →
+      16 ≤ phi11 σ → phi11 σ = (n.price : Int) + 6 →
+      (Aligned σ ∧ Ports σ n a) ∧
+      (Balanced σ → LA n ∨ ∃ X A B, Fragment σ n a X A B) :=
+  manuscript h
+
 example (n r : Nat) : 3 * n ≤ complexity n r + 11 ∧ complexity n r ≤ predicted n r :=
   bounds n r
 
