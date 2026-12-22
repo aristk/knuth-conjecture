@@ -1,18 +1,17 @@
 import KnuthConjecture.Network.CubeLabels
 import KnuthConjecture.Network.EarlyXor
-import KnuthConjecture.Network.VariationRules
+import KnuthConjecture.Network.PrimarySaving
 import KnuthConjecture.Network.SoloAnd
 
 set_option autoImplicit false
 
-/-! # Testing asymmetry on two distinct sample rows -/
+/-! # Exposing small critical circuits -/
 
 namespace KnuthNet
 
-open KnuthMatrix KnuthChart TableSearch TableSearch.Variation KnuthEquality
+open KnuthMatrix KnuthChart TableSearch KnuthEquality
 
-variable {σ : State145} {n m : Net} {a f : Nat → Nat} {U L : List Nat} {t : Nat}
-  {e : Samples σ.Dom (target σ) t}
+variable {σ : State145} {n m : Net} {a : Nat → Nat}
 
 namespace Equality
 
@@ -32,36 +31,6 @@ theorem all_signs (hd : σ.Re.length = σ.Fp.length) : (n.X.map a).Perm σ.Re :=
   have nc := nonconstant h.inst (by have := h.large; omega)
   exact perm_of_nodup_subset145 _ _ (h.reads.nd h.opt nc) h.read_subset
     (by rw [List.length_map,hd]; exact h.span.length)
-
-set_option exponentiation.threshold 2048 in
-theorem failed (hn : ¬Symmetry σ n a) (he : ∀ i ∈ σ.Re, Shows e (coord i) (f i))
-    (hf : L.Perm (σ.Re.map f)) (hc : column 0 ∈ L) : Failed e n.v n.G := by
-  obtain ⟨i,hi,eq⟩ := List.mem_map.mp (hf.mem_iff.mp hc)
-  let x := e.row 0
-  let y := e.row 31
-  have hx : σ.Dom x := e.valid _
-  have hy : σ.Dom y := e.valid _
-  have ne : xorDir x y ≠ fun _ => false := by
-    intro hz
-    obtain ⟨d,hd⟩ := he i hi
-    have hu := congrFun hz i
-    change xor (coord i (e.row 0)) (coord i (e.row 31)) = false at hu
-    rw [hd _ (by decide),hd _ (by decide),eq] at hu
-    -- The common phase cancels. Column zero changes on complementary rows.
-    rw [xor_exchange, Bool.xor_self, Bool.false_xor] at hu
-    have left : (column 0).testBit 0 = false := by rfl
-    have right : (column 0).testBit 31 = true := by rfl
-    rw [left, right, Bool.false_xor] at hu
-    contradiction
-  apply Classical.byContradiction
-  intro no
-  apply hn
-  refine ⟨_,difference_direction hx hy,ne,_,h.fit.run.labels hx hy ?_,?_⟩
-  · intro g hg hg'
-    exact ⟨Classical.byContradiction (fun he => no ⟨g,hg,hg',.inl he⟩),
-      Classical.byContradiction (fun he => no ⟨g,hg,hg',.inr he⟩)⟩
-  intro j hj
-  exact (h.reads _ hj).2.diff hx hy
 
 theorem ordinary (empty : n.Y = []) :
     Active σ.Dom (target σ) n.X n.G n.v n.o ∧ n.R = [] ∧ n.gates = n.G.length := by

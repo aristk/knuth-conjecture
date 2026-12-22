@@ -1,5 +1,4 @@
 import KnuthConjecture.Network.QuietChart
-import KnuthConjecture.Network.ComplementTest
 
 set_option autoImplicit false
 
@@ -12,9 +11,8 @@ open KnuthMatrix KnuthChart
 variable {σ τ ρ : State145} {n m : Net} {a : Nat → Nat} {q i j p k : Nat}
     {l t : Sig} {b d : Bool} {g : Box} {I J R : Rows} {r : Row}
 
-open KnuthEquality TableSearch TableSearch.Variation
-variable {v y : Bits} {L : List Nat} {u : Nat} {f : Nat → Nat}
-    {e : Samples σ.Dom (target σ) u}
+open KnuthEquality
+variable {v y : Bits}
 
 namespace Equality
 variable (h : Equality σ n a)
@@ -58,26 +56,6 @@ theorem transfer_la (hb : Balanced σ) (hm : Equality σ m a) (hc : SameAnd n m)
   rw [← ha',← hb']
   exact ⟨bxor_false145 ((he _ (hm.fit.run.chain.cover _ ra)).trans ea),
     bxor_false145 ((he _ (hm.fit.run.chain.cover _ rb)).trans eb)⟩
-
-theorem failed_flip (hb : Balanced σ) (hn : ¬LA n) (hd : Displays e n.v n.X f)
-    (hp : L.Perm (n.X.map f)) (hf : L.all changed = true) : Failed e n.v n.G := by
-  have diff (x) (hx : x ∈ n.X) : xor (n.v (e.row 0) x) (n.v (e.row 31) x) = true := by
-    have hh := List.all_eq_true.mp hf _ (hp.mem_iff.mpr (List.mem_map_of_mem hx))
-    obtain ⟨b,hb⟩ := hd _ hx
-    change xor (wire n.v x (e.row 0)) (wire n.v x (e.row 31)) = true
-    rw [hb _ (by decide),hb _ (by decide),Nat.testBit_zero,Nat.testBit_eq_decide_div_mod_eq]
-    have hh' : f x % 2 ≠ (f x / 2147483648) % 2 := by
-      intro he
-      simp only [changed,he,Nat.beq_refl] at hh
-      contradiction
-    have := Nat.mod_lt (f x) (by decide : 0 < 2)
-    have := Nat.mod_lt (f x / 2147483648) (by decide : 0 < 2)
-    cases b <;> simp <;> omega
-  apply Classical.byContradiction
-  intro no
-  exact hn (h.labelled hb (e.valid _) (e.valid _) diff fun g hg hg' =>
-    ⟨Classical.byContradiction (fun he => no ⟨g,hg,hg',.inl he⟩),
-     Classical.byContradiction (fun he => no ⟨g,hg,hg',.inr he⟩)⟩)
 
 end Equality
 end KnuthNet

@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.CutReader
 import KnuthConjecture.Network.OpenBypass
 
 set_option autoImplicit false
@@ -17,23 +18,6 @@ variable {k z : Net} {f : Wiring} {u x y : Nat} {W : List Nat}
 variable {T A B : Box} {w : Bits} {c : Nat} {s : Row}
 
 variable {G H L : Program} {U V : List Nat} {o : Nat}
-
-theorem Chain.cut_gate (h : Chain U G o) (hg : g ∈ G) :
-    Chain (g.dst :: U) (G.erase g) o := by
-  induction G generalizing U with
-  | nil => contradiction
-  | cons t G ih =>
-    by_cases e : t = g
-    · subst t
-      rw [List.erase_cons_head]
-      exact h.2.2.2
-    have mem := (List.mem_cons.mp hg).resolve_left (Ne.symm e)
-    have ne : t.dst ≠ g.dst := fun eq => h.2.2.2.sep List.mem_cons_self (mem_ids.mpr ⟨_,mem,eq.symm⟩)
-    have hh := ih h.2.2.2 mem
-    rw [List.erase_cons_tail (by simpa using e)]
-    have ep : (g.dst :: t.dst :: U).Perm (t.dst :: g.dst :: U) := .swap _ _ _
-    exact ⟨List.mem_cons_of_mem _ h.1,List.mem_cons_of_mem _ h.2.1,by simp [ne,h.2.2.1],
-      hh.change (fun _ _ => ep.mem_iff.mp) (fun _ e => hh.sep (ep.mem_iff.mpr e))⟩
 
 theorem Chain.live_part (h : Chain U G o) :
     ∃ H L, G.Perm (L ++ H) ∧ Chain U H o ∧ Live H o := by

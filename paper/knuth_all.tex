@@ -370,7 +370,7 @@ It follows that $k\ge3$. For $k=3$ we have $\beta\le1$, and for $k=4$ we have $\
 
 \Point{4.}\ChapLink{intersections}{9}{Intersections of triangles} and the \ChapLink{three}{10}{case of index three} yield, for $k=3$, a direct sum of three groups, each a single sign or a triangle. Assertion P holds and R is vacuous. For $k\ge4$ we use the \ChapLink{bits}{11}{majority and threshold lemmas} and the \ChapLink{fivebits}{12}{lemmas on five names}. We treat \ChapLink{cubes}{13}{four and five independent signs} separately.\par
 \Point{5.}The \ChapLink{free}{14}{free-bit lemma} lets us replace a direct negative quadruple by one independent sign under the conditions stated there. \ChapLink{triangles}{15}{Lifting triangles} proves P in the presence of a triangle when $k\ge4,\ Q\ge20$. Its §5 also applies to $f=5,\ m=6$ with a unique dependence of length three.\par
-\Point{6.}The analysis of \ChapLink{six}{16}{six signs of rank five} proves P and covers all cases of R except a direct negative quadruple with two independent signs. We treat that case and every triangle-free case with $k=4,\ f\ge6$ together in the \ChapLink{base}{18}{proof for index four}. That proof uses only §§1–2 or §§4–5 and a special case of §7 of the \ChapLink{ports}{17}{tight restriction lemma}, checking the assumptions at each application. These are precisely the parts of that lemma that do not require $k\ge5,\ Q\ge22$.\par
+\Point{6.}The analysis of \ChapLink{six}{16}{six signs of rank five} proves P. For a direct negative quadruple and two free signs, §4 proves LA under the condition on AND ports. The \ChapLink{base}{18}{proof for index four} handles a failure of that condition and the triangle-free cases with $k=4,\ f\ge6$. It uses §§1–2, §§4–5 and a special case of §7 of the \ChapLink{ports}{17}{tight restriction lemma}, checking the assumptions at each application.\par
 
 To see that the cases are exhaustive it suffices to use $Q=2f+2k,\ m=2f-k$ and $k\le f$. For $k=4$, rank four means an independent list and rank five means six signs. With $k\ge5$ and $Q\le20$, only five independent signs are possible. Assertion R is vacuous for every list containing a triangle.
 
@@ -423,7 +423,7 @@ Indeed A gives $V\ge Q-6$ and Balance excludes equality. Applying this to a mini
 
 \Subhead{Finite steps}
 
-Two local arguments still use finite computations in Lean. They classify seven signs of rank five and establish a labeling for six signs with a relation on four of them. A candidate program acts on columns of signal values. For every two assignments with different answers, some available column must distinguish them. Each gate adds a column computed from two earlier ones. Lean proves the necessary conditions on these columns and the kernel checks them for the indicated sizes. The inventory in \texttt{paper/README.md} gives the corresponding declarations.
+One local argument still uses finite computations in Lean. It classifies seven signs of rank five in the \ChapLink{three}{10}{proof for index three}. The inventory in \texttt{paper/README.md} gives the corresponding declarations. For six signs with a relation on four of them, Lean uses the argument on the two levels of a majority in \hyperlink{section-six-4.2}{Chapter~16,~§4}.
 
 \Section{all-8}{8}{An auxiliary check on wire restoration}{An auxiliary check on wire restoration}
 
@@ -1718,7 +1718,7 @@ If $y$ feeds an AND, its partner on the first half cannot be affine by the prope
 Both reads are at ANDs. They pass through on sign $\pi$, since otherwise we would exceed the budget on the first half. If the ANDs differ, set both signs to $-\pi$. Two initial marks and the first single-input blocking exhaust the three-gate budget. Thus all marked constants are private, the second blocking receives two marks and the first AND feeds the second directly. On the first half after the pass-through the partner of the second name is the other input of the first AND. By the preceding argument this is a private ordinary gate. The chosen blocking loses it as well as both ANDs and the continuation. This is a contradiction. Only a shared AND in the required phases remains. This proves P in the presence of a triangle under the stated assumptions.
 \Chapter{six}{16}{One relation on six signs}{III}{Triangles and tight restrictions}
 
-Consider $f=5,\ m=6,\ Q=18$ in the main induction. We prove P and R at $V=12$ with one case left, namely R for a direct negative quadruple with two independent signs. We treat that case with the other cases of index four. We use P and R in smaller ranks, in particular on four independent bits.
+Consider $f=5,\ m=6,\ Q=18$ in the main induction. At $V=12$ we prove P and obtain LA for every critical list satisfying the condition on AND ports. Only for a direct negative quadruple with two independent signs will we need the reconstruction in \ChapLink{base}{18}{the proof for index four} to finish R. We use P and R in smaller ranks, in particular on four independent bits.
 
 By \ChapLink{rank}{8}{read rank} we have $I=5,\ G=7$ or $I=6,\ G=6$. Since $\beta\le3$, we can expand the system into ordinary XORs. The changes of the affine signals under simultaneous complementation still determine the LA labels of the auxiliaries uniquely. No direct primary port at an AND changes. If an obstruction of R has an XOR of a pair of primaries read directly by an AND, this XOR was either an ordinary gate or the three-term row itself. In a tree with more than two leaves the root cannot have two primary arguments. Contracting degree-two auxiliaries without external ports merges rows into a row of width at least four. Equality in A excludes repetitions leading to savings. Thus an obstruction after expansion was already present in the system itself.
 
@@ -1774,7 +1774,7 @@ If the first gate combines two signs of the group, it must distinguish two pluse
 
 \Section{six-3}{3}{One quadruple and two free signs}{One quadruple and two free signs}
 
-For negative product and $c\ne0$ apply the \ChapLink{free}{14}{replacement of a quadruple by one sign}, §2. This would give a noncritical cube on three inputs with $V'\le6$, which is impossible. Negative product and $c=0$ give a critical list. We defer R for it to the \ChapLink{base}{18}{analysis of index four}.
+For negative product and $c\ne0$ apply the \ChapLink{free}{14}{replacement of a quadruple by one sign}, §2. This would give a noncritical cube on three inputs with $V'\le6$, which is impossible. Negative product and $c=0$ give a critical list. We return to this case in §4.
 
 Suppose the product is positive. Merging any pair by equality of signs also merges the second pair. We now need the indicator on four independent bits with the same $c$ since each pair gives one sign with reversed phase. For $I=6$ we have just six gates. By induction this is possible only for $c=0$ with an LA labeling on the same graph. The labeling transfers immediately to the original domain since both identified primaries have label one.
 
@@ -1805,6 +1805,61 @@ The left entry of the second row has weight three, so six gates do not suffice b
 We need the following lemma on an independent summand. If $v$ is a fresh independent bit and $g$ is nonconstant and requires $l$ gates, then $v\oplus g$ requires $l+1$. Fixing $v$ proves this. In an optimum there is a single chain of XORs from $v$ to the output, with all internal vertices private. Indeed, fixing $v$ removes exactly one gate in either phase, so $v$ is private and is read at an XOR. Regroup its tree up to the first branch, AND reader or output as $R=v\oplus L$ with suitable phase. The entire computation of $L$ is available without $v$. If $R$ is not the output, substitute for $v$ the appropriate phase of $L$, making $R$ constant. At a branch at least two readers are bypassed. With a single AND choose its blocking phase to remove the AND and a following gate. In the latter case the AND itself cannot have been the output since for every setting of the other inputs the answer must change with $v$. Optimality prevents two reads of $R$ in a single gate. We bypass the immediate readers of $R$ or the blocked AND and its reader even when the new answer is constant. Thus we lose at least three positions including the final XOR of $R$ itself. We obtain $L\oplus g$ up to phase together with the computation of $L$. One XOR recovers $g$, a contradiction.
 
 Thus at $d=1$ exactly five gates remain and $d$ is read once with its other input passed through. Switching from one to zero changes the phase on one wire or replaces a signal by a constant at some of its ports. The private XOR chain from $v$ to the output keeps derivative one in the first case. In the second the derivative is zero or one depending on whether the change hits the chain. This is a contradiction. Together with §§1 and 5 of the \ChapLink{triangles}{15}{direct triple analysis} this completes the required reduction.
+
+\Section{six-4}{4}{The negative quadruple under the port condition}{The negative quadruple under the port condition}
+
+Suppose the product is negative, $c=0$ and the condition on AND ports holds. We prove LA. The case where the condition fails will be settled by reconstruction in \hyperlink{section-base-1.2}{Chapter~18,~§1}.
+
+Use bits and write $u,v$ for the outside bits and $x,y,z$ for any three bits of the quadruple. The fourth is $1\oplus x\oplus y\oplus z$. Three signs in the quadruple agree, so the sum of the four signs is twice their common sign. Thus the answer is
+\[
+           [\neg u=\neg v=\mathrm{Maj}(x,y,z)] .
+\]
+In particular a quarter of the assignments are accepted. There is no antiperiod.
+
+Suppose LA fails. Expand each argument of an AND as an XOR of primaries and earlier AND outputs, up to phase. Call its linear part in the five independent bits a mask. A shift annihilating all masks preserves all AND outputs in order. It changes the answer by a constant. A nonzero such shift would therefore be a period and by the \ChapLink{spectrum}{2}{period lemma} would flip every sign, giving LA. Consequently the masks have rank five. We need at least three ANDs and at least one primary at an AND, since otherwise we would also need five XORs.
+
+\Subhead{All six names read}
+
+Here $G=6$. Some primary has two reads. Indeed, otherwise the first gate, necessarily an XOR, would consume two private inputs. If both are outside the quadruple or both inside, flipping just these two bits gives a forbidden period. If one is inside and the other outside, set their signs opposite. The XOR becomes constant and the other four signs are independent. Their test needs six gates, with only five left.
+
+Thus the single extra read is used up and all gate outputs are private. Block an AND by its primary. We lose the AND, a reader and the gate supplying its other argument. Yet at least four gates are still needed.
+
+To see this for a fixed outside bit, fix the other one equal to it. This costs a further gate and leaves majority up to phase. Even with the fourth name available, majority needs at least three gates. Two gates could read at most three names, and any three give ordinary majority. For a fixed member of the quadruple, some name of the remaining triple must be used. Fix such a name so that the last two signs coincide. This costs a further gate and leaves the three-sign test on independent bits, since two equal signs give their negative modulo three. It takes at least three gates. This proves the claim in both cases.
+
+\Subhead{Five names read}
+
+Now $G=7$. Both outside bits must be read, so we may take the five inputs to be $u,v,x,y,z$. By the port condition a primary read by an AND is private and its partner is a gate output. We shall use the following observation. If the partner must have its enabling value whenever the circuit accepts, and the answer still varies at that value, the partner is private too. Indeed, keep its computation, feed the enabling constant to all its readers and restore the test for the enabling value by one AND at the output. Two or more readers would give a saving.
+
+Neither $u$ nor $v$ can feed an AND. Otherwise the observation applies since changing just that bit on an accepting assignment changes the answer. Blocking removes three gates as above. Fixing the other outside bit equal to the first removes at least one more, leaving at most three for majority.
+
+Suppose two of $x,y,z$ feed ANDs. Call them $x,y$ in order of their readers. The partner of $x$ is independent of both. It must enable the AND whenever $u=v$. Indeed, choose $y\ne z$. The answer now changes with $x$. Thus the partner is private by the observation.
+
+Let $b$ block the AND at $x$. Restrict attention to the assignments with $u=v$ or $x=b$. On this set the AND passes $x$ up to phase. Bypass it and discard its partner. The remaining five gates must still read both $u$ and $v$, as is seen by taking $x=y=z=b$. Fixing $u=v=0$ therefore leaves at most three gates for unrestricted majority, a contradiction.
+
+\Subhead{One primary at an AND}
+
+Let $x$ be that primary, $N$ its AND and $b$ its blocking value. Besides $x$ only XOR outputs can contribute nonzero masks. Hence there are exactly four XORs and three ANDs, and each XOR feeds an AND. Each XOR also reads a primary. Indeed, take just the primary terms at each XOR, omitting both kinds of gate outputs. These four sums together with $x$ must have rank five, since any shift fixing them fixes every gate in order. In particular the output is an AND $T$, distinct from $N$ since the answer varies at $x=b$. Denote the third AND by $M$.
+
+Set $v=u$. We need
+\[
+                        F=u\oplus\mathrm{Maj}(x,y,z).
+\]
+Write $L$ for any affine form in $u,y,z$. Each argument of $T$ is of the form $L$, $N\oplus L$ or $M\oplus L$. Indeed, following XORs backwards we have at most one gate to follow at each step, and $x$ is read only at $N$.
+
+Both arguments of $T$ are constant on one level $F=p$. At $x=b$ an affine form constant on this level is constant everywhere. To see this, set $z=b$ and vary $y$, then set $y=b$ and vary $z$. The coefficients of $y,z$ vanish. Taking $y=z$ gives both values of $u$ on the level. This also shows that $F$ at $x=b$ is not affine.
+
+An argument $N\oplus L$ is impossible. At $x=b$ the signal $N$ is constant, so $L$ must be constant. But for $y\ne z$ the gate $N$ must transmit $x$, since the answer changes with $x$. On $F=p$ we obtain both values of $x$ by varying $u$, and hence both values of $N$.
+
+Thus $M$ must change with $x$ for some fixed $u,y,z$. Moreover one argument of $T$ is $M\oplus r$ up to phase, where $r$ is zero or one of $u,y,z$. Indeed, take a reader of $M$. It cannot be $N$, whose other argument is independent of $x$. If it is an XOR, its other input is a primary. Its result still changes with $x$, so the AND reading it must be $T$. The other argument of $T$ is constant or differs from this one by an affine form constant on $F=p$. Hence
+\[
+                              M=F\oplus r
+\]
+up to phase.
+
+Finally, both arguments of $M$ are constant on one level $M=q$. An affine form $L$ constant there is again constant everywhere. For $y\ne z$ we can attain the level for every $u,y,z$ by varying $x$. This leaves only the possible nonconstant part $y\oplus z$. But we also attain the level with $y=z$, since then $M=u\oplus y\oplus r$ up to phase and $r$ is at most one bit.
+
+Each argument of $M$ is $L$ or $N\oplus L$. In the first case that argument is constant. If both have the second form, their XOR is constant. In either case $M$ is affine at $x=b$, contrary to the displayed equation. This proves LA.
+
 \Chapter{ports}{17}{Tight restrictions of a primary and four-sign alternatives}{III}{Triangles and tight restrictions}
 
 See the \ChapLink{all}{1}{notation and statements of P and R}. We use the \ChapLink{prices}{3}{cost of positions} and the \ChapLink{free}{14}{replacement of a direct negative quadruple by one sign}.
@@ -1962,7 +2017,7 @@ In particular, the lemma applies to §5 with $P_0=-s_x$. In a violation of R wit
 The \ChapLink{all}{1}{main induction} still requires two cases of index four with $V=Q-6$. Neither contains triangles.
 
 \Point{\textbullet}For $f\ge6$ we have $k=4,\ Q=2f+8\ge20$. We prove P and R together.\par
-\Point{\textbullet}For $f=5$ we have a direct negative quadruple and two free signs, $c=0,\ Q=18$. Here we need only R.\par
+\Point{\textbullet}For $f=5$ we have a direct negative quadruple and two free signs, $c=0,\ Q=18$. By \hyperlink{section-six-4.2}{Chapter~16,~§4} LA holds under the condition on AND ports. Here we need R if that condition fails.\par
 
 Suppose there is a violation. Either P fails, meaning $c\ne0$ or there is an odd relation, or we have a critical problem with neither LA nor an obstruction. By \ChapLink{rank}{8}{read rank}
 \[
@@ -1974,7 +2029,7 @@ Thus ordinary circuits suffice. Indeed, \ChapLink{prices}{3}{expansion of the li
 
 For $f\ge6$ none of the three ways of obtaining a tight restriction of a primary in the \ChapLink{ports}{17}{analysis of ports}, §1, is possible. Indeed, in the absence of triangles a restriction costs four, leaving $Q'=Q-4\ge16$ and index three. By the \ChapLink{three}{10}{classification at index three}, equality would give $f-4\ge2$ direct triangles since the list has rank $f-1$ and $m-1=2f-5$ signs. In each, two primaries are read privately at one AND of the required phase. This contradicts the \ChapLink{ports}{17}{count for a single restriction}, §§1–2. We need only the stated properties of the projection, the absence of triangles in the original list and a nonconstant contribution from outside the quadruple in question.
 
-For $f=5$ fixing a free sign cannot give four deletions. A negative quadruple and one sign remain at $Q'=14$, requiring $V'\ge9$ by §4 \ChapLink{small}{4}{on small problems}. Fixing a sign of the negative quadruple leaves a direct triple and two singleton signs at $Q'=14$. With four units lost this is an exact optimum with two private names of the triple at one AND by the same §4. Hence the conditions of \ChapLink{ports}{17}{§§4–5 on reconstruction} hold since the quadruple is already known to be direct and the free signs give nonzero outside sums. Thus any tight blocking of a primary in cases 2–3 of that analysis gives an obstruction, which is excluded. Three positions of one sign give LA by §7 there with three independent bits remaining.
+For $f=5$ fixing a free sign cannot give four deletions. A negative quadruple and one sign remain at $Q'=14$, requiring $V'\ge9$ by §4 \ChapLink{small}{4}{on small problems}. Fixing a sign of the negative quadruple leaves a direct triple and two singleton signs at $Q'=14$. With four units lost this is an exact optimum with two private names of the triple at one AND by the same §4. Hence the conditions of \ChapLink{ports}{17}{§§4–5 on reconstruction} hold since the quadruple is already known to be direct and the free signs give nonzero outside sums. Thus any tight blocking of a primary in cases 2–3 of that analysis gives an obstruction, which is excluded. Three positions of one sign give LA by §7 there with three independent bits remaining. With neither of these possibilities, every primary at an AND is private and no AND reads two primaries. This is the port condition, so \hyperlink{section-six-4.2}{Chapter~16,~§4} gives LA. This finishes rank five.
 
 In particular, for later use at $Q'=18$ we record two properties of \textbf{every} critical equality case with $f=5,\ m=6$. On a direct negative quadruple the classification conditions just given apply to each such port separately, even if the graph already has an obstruction. In all other cases we have LA by the analysis of six signs.
 
@@ -1983,7 +2038,7 @@ In particular, for later use at $Q'=18$ we record two properties of \textbf{ever
 
 Indeed, for both types of ports blocking gives the exact cost four. In the four forms of obstruction the only private XOR at such a port is $R_0=x\oplus a$ before $K=b\land R_0$, with $J=x\land a$. In the switch $R_0$ branches.
 
-In both alleged violations each primary has at most two reads. With two ports both are at XORs, and at a direct input of an AND the primary is single-use and its partner is a branching gate. Indeed, otherwise one of the three tight restrictions would apply, in particular blocking by a twice-read primary partner or loss of the name of a private partner. There are no bottom ANDs on two primaries.
+For the rest of the chapter $f\ge6$. In either type of violation each primary has at most two reads. With two ports both are at XORs, and at a direct input of an AND the primary is single-use and its partner is a branching gate. Indeed, otherwise one of the three tight restrictions would apply, in particular blocking by a twice-read primary partner or loss of the name of a private partner. There are no bottom ANDs on two primaries.
 
 \Section{base-2}{2}{A basis of read names and full rank of the masks}{A basis of read names and full rank of the masks}
 
@@ -1991,25 +2046,15 @@ A bottom XOR cannot have two private primaries $x,y$. Otherwise a free shift of 
 
 The row $I=f+1$ means $\beta=1$. If a gate branches, there can be no first gate. Indeed, there is no bottom AND and each bottom XOR would require a branching primary. If a primary branches, no AND has a primary port and the tree has at most two bottom XORs, hence at most one AND. For this last count contract gates with one primary leaf. In a binary tree with at most two remaining leaves there is at most one place where two gates can join.
 
-Expand the XORs at the inputs of all ANDs, treating earlier ANDs as separate symbols. In each resulting expression take the linear part in the primaries as a direction on the underlying space. Any shift in the common kernel of these rows preserves all ANDs in order and thus changes the output by a constant bit. It is a period or an antiperiod. The kernel has dimension at most two since the period space has dimension at most one and any two antiperiods differ by a period. With one AND the rank is at most two, contradicting $f\ge5$. Thus only $I=f$ remains, with independent read names and $\beta=3$.
+Expand the XORs at the inputs of all ANDs, treating earlier ANDs as separate symbols. In each resulting expression take the linear part in the primaries as a direction on the underlying space. Any shift in the common kernel of these rows preserves all ANDs in order and thus changes the output by a constant bit. It is a period or an antiperiod. The kernel has dimension at most two since the period space has dimension at most one and any two antiperiods differ by a period. With one AND the rank is at most two, contradicting $f\ge6$. Thus only $I=f$ remains, with independent read names and $\beta=3$.
 
-Call these linear parts masks. In fact there are no antiperiods.
-
-For $f=5$ this holds since a quarter of the assignments are accepted. Indeed, on five independent bits after choosing phases the answer is
-\[
-                        [u=v=\mathrm{Maj}(x,a,b)],
-\]
-where $x,a,b$ come from the quadruple, $u,v$ are external and $\mathrm{Maj}$ denotes majority.
-
-For $f\ge6$ split the sum according to the alleged antiperiod into a part preserved and a part changing sign. Both parts are everywhere nonzero since exactly one of the two sums with opposite phases vanishes. Their potentials are at most ten by the spectral lemma and add up to at least $Q\ge20$. Thus $Q=20,\ f=6$, the spaces of the two parts are independent and both potentials equal ten. Each rank is at least three, so both parts have rank three and length four. In each the absence of a zero gives a negative quadruple. Indeed, any three signs are independent, and for positive product we can take two pluses and two minuses. This is a direct sum of two such groups. Each group has an everywhere nonzero contribution. Replacing one by a new sign by the \ChapLink{free}{14}{replacement rule}, §2, leaves rank four, a unique relation of length four and $V\le8$. We have already ruled this out.
+Call these linear parts masks. In fact there are no antiperiods. Split the sum according to the alleged antiperiod into a part preserved and a part changing sign. Both parts are everywhere nonzero since exactly one of the two sums with opposite phases vanishes. Their potentials are at most ten by the spectral lemma and add up to at least $Q\ge20$. Thus $Q=20,\ f=6$, the spaces of the two parts are independent and both potentials equal ten. Each rank is at least three, so both parts have rank three and length four. In each the absence of a zero gives a negative quadruple. Indeed, any three signs are independent, and for positive product we can take two pluses and two minuses. This is a direct sum of two such groups. Each group has an everywhere nonzero contribution. Replacing one by a new sign by the \ChapLink{free}{14}{replacement rule}, §2, leaves rank four, a unique relation of length four and $V\le8$. We have already ruled this out.
 
 Thus in the absence of LA the masks of the arguments of all ANDs have full rank. Otherwise any nonzero direction in their kernel is a period and hence a simultaneous flip, which gives precisely LA.
 
 \Section{base-3}{3}{No branching bottom XOR pair}{No branching bottom XOR pair}
 
 Suppose $D=x\oplus y$ up to phase has $u\ge2$ readers. Let $x,y$ have a total of $r\ge1$ positions outside $D$. All are at XORs and none is paired with $D$ itself since that would give a literal.
-
-\Subhead{Rank at least six}
 
 On both the $s_x=s_y$ and $s_x=-s_y$ sides we remove the XOR itself, at least two of its readers and at least one name. The two costs sum to twelve since the absence of triangles prevents $D$ from having a primary direction.
 
@@ -2024,10 +2069,6 @@ Thus both costs are six. On the side of opposite signs $x,y$ cancel. If the othe
 Consequently the common bit $t$ of this pair is free and does not affect the answer. We save at least seven. Indeed, setting the two signs to opposite constants gives at least six for two names, $D$ and $u+r$ positions. For $u=2,\ r=1$ a single blocking would give a seventh unit. Without it, setting only $D$ to a constant makes both its readers act as pass-throughs since the sole external port of the pair is at an XOR and is not paired with $D$. The three initial marks go to distinct gates and no new constant arises before the first blocking. Now $t$ still has a read. By the \ChapLink{free}{14}{free bit rule}, §1, we can remove at least two units for $t$ besides the two names, $D$ and its readers.
 
 This is impossible for $Q\ge22$. For $Q=20$ there are only two independent relations. If $j$ pairs in total have coincident directions, there are at least $j-1$ relations from the equal sums of disjoint pairs. With costs six the number of pairs is even, so there is exactly one other pair $a,b$. For $s_x=-s_y$ it survives. After deleting $x,y$ we have spent at most seven units of $V$ on five signs of rank four. By A their directions sum to zero. In particular, the common direction of $a,b$ is the sum of the four directions outside both pairs, which form a basis of the space of rank four. On the other side the same relation of directions holds and now the pair $a,b$ cancels. Its common bit is expressible through the four remaining signs with three XORs. These four are independent and the merged sign $x,y$ is free over them. Testing one residue on five independent signs takes at most $8-3+3=8$ gates, accounting for $G=f+2=8$ and the loss of $D$ and two of its readers. This contradicts A on the cube of rank five.
-
-\Subhead{A negative quadruple and two free signs}
-
-For $f=5$, if at least one argument is a free sign, merging equal signs loses two readers, the XOR and one name at cost four. A relation of length four and one outside sign remain, which is impossible by §4 on small problems regardless of the sign of the product. If both arguments are from the quadruple, set them opposite. The other two signs of the quadruple are equal. The common bit $t$ of the pair $x,y$ is now inessential and the other three independent inputs require three gates. Besides the XOR itself and its two readers the pair has at least one more position outside the XOR. With two such positions we have already removed five gates. With one, all four deletions on choosing a constant for $t$ must be tight, so setting only the XOR result to a constant makes both readers act as pass-throughs. Indeed, the external read of $t$ is at an XOR and is not paired with the bottom XOR itself since that would simplify to a literal. Thus the first single blocking would give an extra bonus. Now $t$ is still read and the \ChapLink{free}{14}{free position rule}, §1, gives two more deletions besides the three. This is a contradiction.
 
 \Section{base-4}{4}{Accounting for the three extra reads}{Accounting for the three extra reads}
 
@@ -2044,11 +2085,7 @@ If no linear XOR branches, the first AND has two private gate arguments by §1. 
 
 Thus at least two extra reads belong to primaries. By §1 each of the $p$ primaries at ANDs has a branching gate as its partner. Exactly one extra read remains for gates. Consequently exactly two primaries are read twice, exactly one gate $B$ branches, it has two reads and $p=1$ or $2$.
 
-\Subhead{A special possibility with five inputs}
-
-For $f=5$ denote the AND corresponding to each of the $p$ direct primaries by $N_i$. The signal $B$ at its second input cannot change on all assignments under simultaneous complementation. Indeed, the answer differs on some pair of assignments differing only in the primary in question. It then differs on the complementary pair as well. In the graph $B$ itself is independent of this primary and must enable $N_i$ on both pairs.
-
-For $p=2,\ A=3$ the repeated read of $B$ at ANDs gives $f\le5$. For $f=5$ neither $u$ nor $v$ can be a direct argument of an AND. If all paths from such a bit go through a single AND, the answer in the blocking phase of the partner must be zero since we cannot accept both values of $u$ or both values of $v$. Thus the partner cannot branch by the factor transfer argument in §1 \ChapLink{cubes}{13}{on independent signs}. Feeding the enabling constant to both reads and multiplying the result by the required literal of $B$ replaces two gates by one. Both direct primaries belong to the majority triple. If the remaining AND is an ancestor of $B$, the answer contains no product of the two direct primaries, whereas its mixed derivative in them is $1\oplus u\oplus v$. This follows from the expression $1\oplus u\oplus v\oplus uv\oplus (1\oplus u\oplus v)\mathrm{Maj}(x,a,b)$ and the quadratic polynomial for majority. If it is not an ancestor of $B$, then $B$ is linear and branches. The XOR tree of such a $B$ has at least three primaries, at most one private primary and only two twice-read primaries available in the entire circuit, so $B$ contains exactly three names. It flips under simultaneous complementation, which is excluded.
+If $p=2,\ A=3$, both direct primaries have the same partner $B$. The six AND ports therefore give at most five distinct masks, contradicting $f\ge6$.
 
 \Subhead{A full set of masks}
 
@@ -2059,11 +2096,6 @@ Each XOR reads at least one primary. Two ANDs would give a zero mask. Adding two
 Each other XOR has one primary. All these primaries together with $U_1,U_2$ and the $p$ direct names form independent uniform bits. Indeed, when the second argument is an AND, the XOR mask equals the direction of its primary. When the second argument is an XOR, it suffices to subtract the mask of $B$ already present. This transforms an independent system of $f$ rows into the rows of the indicated bits.
 
 Besides the first AND $M$ we have $p$ gates $N_i$ with direct primaries and the output. Indeed, none of these $N_i$ can be the output since blocking at a primary leaves a nonconstant function. In each such phase a list of potential at least fourteen remains. Hence $B=M$ or $B=M\oplus z$ for a primary $z$ up to phase. Before $B$ only $M$ is available and every XOR must feed an AND, so there cannot be two consecutive XORs before $B$. Both bottom XORs, hence also $M$, are invariant under complementation of all read bits.
-
-For $f=5$ this last fact excludes $B=M\oplus z$ by the property of $B$ above. Thus $B=M$.
-
-\Point{\textbullet}For $p=1$ there are two XORs besides the bottom ones. They feed the output AND and at least one of them is $M\oplus z$ with a primary $z$ since there is no room for two uses of the private $N_1$. This output argument changes under complementation, which is impossible since the answer is nonconstant and invariant.\par
-\Point{\textbullet}For $p=2$ each of $N_1,N_2$ feeds the output directly or via one XOR with a primary. Only one XOR remains, so one of the $N_i$ feeds it directly. Choose two assignments differing in the value of its primary and giving different answers. Take the assignment on which both arguments of the output AND have their enabling values. Flipping all bits preserves $M$ but changes this $N_i$, contradicting invariance of the answer.\par
 
 \Section{base-5}{5}{Two coefficients in rank at least six}{Two coefficients in rank at least six}
 
