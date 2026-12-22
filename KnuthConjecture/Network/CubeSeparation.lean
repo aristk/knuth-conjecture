@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Network.SwitchBoundary
 
 set_option autoImplicit false
@@ -150,7 +151,8 @@ theorem FullFace.weights (f : FullFace σ τ t b) (ht : BoolLinearForm t)
   have id (r s h A B C X Y Z D : Bool) :
       xor D (xor (r && xor X A) (xor (s && xor Y B) (h && xor Z C))) =
         cubic r s h (cubic r s h D X Y Z) A B C := by
-    cases r <;> cases s <;> cases h <;> simp [cubic,Bool.xor_left_comm,Bool.xor_comm]
+    unfold cubic
+    bool_ring
   rw [offset3,ph _ dom,ph _ hv,hl.map_xor,hl.map_xor,hl.map_xor,lx,ly,lz,← Bool.xor_assoc]
   exact id _ _ _ _ _ _ _ _ _ _
 

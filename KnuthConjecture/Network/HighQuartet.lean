@@ -80,8 +80,19 @@ theorem negative : triple τ u (a i) (a j) = !(xor (σ.sign (a q)) b) := by
     rw [h.chart]
     exact primary_coefficient h.fit.inst h.prim.real h.prim.pivot h.prim.odd b
   change e = _
-  cases b <;> cases hs' : σ.sign (a q) <;> cases he : e <;>
-    simp [wt37,hs',signZ,he] at hc hs ⊢ <;> omega
+  have coeff : (wt37 σ.sign (a q) * signZ b) % 3 = signZ (xor (σ.sign (a q)) b) % 3 := by
+    unfold wt37
+    cases σ.sign (a q)
+    · simp
+    · rw [Bool.true_xor, signZ_not]
+      simp only [ite_true]
+      omega
+  apply Classical.byContradiction
+  intro bad
+  have same : e = xor (σ.sign (a q)) b := by simpa using Bool.eq_not_of_ne bad
+  rw [← same] at coeff
+  have := signZ_pm e
+  omega
 
 theorem product {x} (hx : σ.Dom x) :
     xor (signBit σ x u) (xor (signBit σ x (a i)) (signBit σ x (a j))) =

@@ -76,12 +76,8 @@ theorem gate_reader_unique_of_outDeg_one
     simpa using this
   rw [hmem p hp hreadP', hmem q hq hreadQ']
 
-/-- No `xorLike` gate reads the same wire on both `lhs` and `rhs`. This is
-    an intended consequence of canonical minimality (a self-XOR gate is
-    always constant `false` and could be deleted), NOT derived here --
-    used only as a named hypothesis, matching the project's convention of
-    keeping every unproved structural fact explicit rather than folded
-    silently into a proof. -/
+/-- An XOR with identical inputs is constant up to phase and can be
+eliminated. See `L4R9ParityUpper.noSelfXor_of_lengthMinimal_MOD3_4`. -/
 def NoSelfXor (c : Circuit) : Prop :=
   ∀ k, k < c.length →
     ∀ a : Bool,

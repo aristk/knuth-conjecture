@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Network.SelectorCut
 import KnuthConjecture.Network.BlockNext
 
@@ -41,7 +42,7 @@ theorem block (hj : j ∈ n.X) (nj : j ≠ k) (nq : j ≠ q)
     rw [he,hj' _ hx,val x hx k h.aux,ite_eq_left (.inr rfl)]
     unfold c
     rw [ha]
-    cases d <;> cases u <;> cases n.v x k <;> cases n.v x j <;> rfl
+    bool_ring
   have hp := h.big
   let t := {n with v := n.v ∘ e}
   have run : Runs ρ.Dom (target ρ) t := h.run.sample e sub ans

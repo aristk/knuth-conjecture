@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.BranchFace
 
 set_option autoImplicit false
@@ -34,8 +35,8 @@ theorem short (hr : r ∈ I) (hw : r.length = 3) (ir : i ∈ r) (jr : j ∈ r)
     rw [par_perm pe.flatten,List.flatten_cons,par_append,par_perm hk] at eq
     change ((z i ^^ (z j ^^ (z k ^^ false))) ^^ parityOver (I.erase r).flatten z) = z i at eq
     rw [hz j (fun e => h.opt.run.lin.sep hj e rfl)] at eq
-    revert eq
-    cases z i <;> cases z k <;> cases parityOver (I.erase r).flatten z <;> decide
+    simp only [Bool.xor_false,Bool.false_xor] at eq
+    exact xor_residual eq
   obtain ⟨s,hs',le⟩ := h.selected hs deg
   have := (h.weight (List.mem_of_mem_erase hs')).1
   have cnt := h.one

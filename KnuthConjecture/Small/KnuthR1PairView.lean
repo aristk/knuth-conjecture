@@ -1,6 +1,34 @@
-import KnuthConjecture.Small.KnuthMenuLemmas
+import KnuthConjecture.Small.L3Permute
+import KnuthConjecture.Small.L4MODGraphProfile
+import KnuthConjecture.Small.R1BridgeClosed
 
 set_option autoImplicit false
+namespace L4R1PairView
+open R1Star
+
+def moveToBackInv (n i j : Nat) : Nat → Nat :=
+  fun t =>
+    swapIdx n i
+      (swapIdx (n + 1) (swapIdx n i j) t)
+
+theorem moveToBackInv_moveToBack
+    (n i j m : Nat) :
+    moveToBackInv n i j (moveToBack n i j m) = m := by
+  unfold moveToBackInv moveToBack
+  rw [swapIdx_involutive, swapIdx_involutive]
+
+structure MOD3PairViewData
+    (r : Nat) (c : Circuit)
+    (i j : Nat) where
+  kind : (Nat → Bool) → SliceKind
+  view : PairView c i j kind
+  zL : Nat → Bool
+  zM : Nat → Bool
+  left : kind zL = .left
+  middle : kind zM = .middle
+
+end L4R1PairView
+
 namespace KnuthR1PairView
 open R1Star L4R1PairView
 
@@ -41,48 +69,46 @@ theorem embed_complete (m i j : Nat) (hij : i ≠ j) (a : Nat → Bool) :
   obtain ⟨h0, h1⟩ := move_off m i j k hij hki hkj
   simp [embed, upd, h0, h1, moveToBackInv_moveToBack]
 
+/-- The extra weight is a number from 0 to 2. Exactly one of these
+three weights has the required residue. -/
 theorem MOD_top (m r : Nat) (x y : Bool) (z : Nat → Bool) :
     MOD 3 r (m + 2) (upd (upd z m x) (m + 1) y) =
       target (pairKind m r) x y z := by
-  unfold MOD target
-  rw [popcountBelow_two_top]
-  by_cases h0 : popcountBelow m z % 3 = r % 3
-  · have h1 := mod3_cycle0_ne_cycle1 _ _ h0
-    have h2 := mod3_cycle0_ne_cycle2 _ _ h0
-    cases x <;> cases y <;> simp [pairKind, h0, h1, h2, sliceF]
-  · by_cases h1 : (popcountBelow m z + 1) % 3 = r % 3
-    · have h2 := mod3_cycle1_ne_cycle2 _ _ h1
-      cases x <;> cases y <;> simp [pairKind, h0, h1, h2, sliceF]
-    · have h2 := mod3_cycle2_of_not_cycle0_not_cycle1 _ _ h0 h1
-      cases x <;> cases y <;> simp [pairKind, h0, h1, h2, sliceF]
+  let bit (b : Bool) : Nat := if b then 1 else 0
+  have one (b : Bool) : bit b = 1 ↔ b = true := by simp [bit]
+  have zero (b : Bool) : bit b = 0 ↔ b = false := by simp [bit]
+  have bound (b : Bool) : bit b ≤ 1 := by unfold bit; split <;> omega
+  have hx := bound x
+  have hy := bound y
+  unfold MOD target pairKind
+  rw [popcountBelow_two_top, Bool.eq_iff_iff, decide_eq_true_eq]
+  change (popcountBelow m z + bit x + bit y) % 3 = r % 3 ↔ _
+  split
+  · rw [sliceF, Bool.and_eq_true, Bool.not_eq_true', Bool.not_eq_true', ← zero, ← zero]
+    omega
+  · split
+    · rw [sliceF, show xor x y = (x != y) from rfl, bne_iff_ne, Ne, Bool.eq_iff_iff,
+        ← one, ← one]
+      omega
+    · rw [sliceF, Bool.and_eq_true, ← one, ← one]
+      omega
 
-theorem popcount_bits2 (m : Nat) (hm : 2 ≤ m) (a b : Bool) :
-    popcountBelow m (bits2 a b) = (if a then 1 else 0) + (if b then 1 else 0) := by
-  have heq : bits2 a b = upd (upd (fun _ => false) 0 a) 1 b := by
-    funext k
-    cases k with
-    | zero => simp [bits2, upd]
-    | succ k => cases k <;> simp [bits2, upd]
-  rw [heq]
-  have h0 := popcountBelow_upd_lt m 0 (by omega) a (fun _ => false)
-  have h1 := popcountBelow_upd_lt m 1 (by omega) b (upd (fun _ => false) 0 a)
-  simp [KnuthMenuLemmas.popcountBelow_false, upd] at h0 h1
-  omega
+/-- A prefix of ones realizes every required background weight. -/
+private theorem prefix_weight (w m : Nat) :
+    popcountBelow m (fun i => decide (i < w)) = min m w := by
+  induction m with
+  | zero => simp [popcountBelow]
+  | succ m ih =>
+      simp only [popcountBelow_succ, ih, decide_eq_true_eq]
+      split <;> omega
 
 theorem has_left_middle (m r : Nat) (hm : 2 ≤ m) :
     ∃ zL zM, pairKind m r zL = .left ∧ pairKind m r zM = .middle := by
-  have hr : r % 3 < 3 := Nat.mod_lt _ (by omega)
-  have hcases : r % 3 = 0 ∨ r % 3 = 1 ∨ r % 3 = 2 := by omega
-  rcases hcases with h | h | h
-  · exact ⟨bits2 false false, bits2 true true,
-      by simp [pairKind, popcount_bits2 m hm, h],
-      by simp [pairKind, popcount_bits2 m hm, h]⟩
-  · exact ⟨bits2 true false, bits2 false false,
-      by simp [pairKind, popcount_bits2 m hm, h],
-      by simp [pairKind, popcount_bits2 m hm, h]⟩
-  · exact ⟨bits2 true true, bits2 true false,
-      by simp [pairKind, popcount_bits2 m hm, h],
-      by simp [pairKind, popcount_bits2 m hm, h]⟩
+  refine ⟨fun i => decide (i < r % 3), fun i => decide (i < (r + 2) % 3), ?_, ?_⟩
+  · unfold pairKind
+    rw [prefix_weight, Nat.min_eq_right (by omega), Nat.mod_mod, ite_eq_left rfl]
+  · unfold pairKind
+    rw [prefix_weight, Nat.min_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
 
 noncomputable def of_computes (n r : Nat) (hn : 4 ≤ n) (c : Circuit)
     (hcomp : ∀ a, circuitOutput c a = MOD 3 r n a)

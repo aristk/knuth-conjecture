@@ -33,6 +33,9 @@ theorem target_iff (hi : Inst11 σ) (x : Bits) :
   have := term_sum σ x σ.Re
   omega
 
+theorem signZ_not (x : Bool) : signZ (!x) = -signZ x := by
+  cases x <;> rfl
+
 theorem signBit_eq (σ : State145) (i : Nat) : signBit σ x i = signBit σ y i ↔ x i = y i := by
   simp [signBit, xorDir]
 
@@ -69,7 +72,17 @@ theorem forced_sign (h : Inst37 σ) (hq : 10 < phi11 σ) (hi : i ∈ σ.Re)
 
 private theorem three_equal (u v w : Bool) (hs : (signZ u + (signZ v + signZ w)) % 3 = 0) :
     u = v ∧ v = w := by
-  cases u <;> cases v <;> cases w <;> simp [signZ] at *
+  constructor
+  · apply Classical.byContradiction
+    intro ne
+    rw [Bool.eq_not_of_ne ne, signZ_not] at hs
+    have := signZ_pm w
+    omega
+  apply Classical.byContradiction
+  intro ne
+  rw [Bool.eq_not_of_ne ne, signZ_not] at hs
+  have := signZ_pm u
+  omega
 
 /-- Once two of the five signs are forced to equal the bias, the
     remaining three sum to zero. Their common value is determined by

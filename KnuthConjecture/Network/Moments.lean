@@ -150,9 +150,16 @@ theorem target_cancel_coord (hi : Inst11 σ) (ht : TriangleFree σ) (hi' : i ∈
     sum_map_mul_left_int,sum_chiZ_allMasks t _ hl,ite_eq_left hne,Int.mul_zero,Int.add_zero] at hs'
   have eq : k t % 3 = 2 * (bias σ * c t) % 3 := linear_conv hi ht hi'
   unfold Cancels amplitude
-  rw [hs',Int.mul_emod,Int.mul_emod ((2 : Int)^d),eq,Int.mul_emod 2 (bias σ * c t),Int.mul_emod (bias σ)]
-  rcases two_pow_mod3 d with e | e <;> rw [e] <;> rcases res3_145 (c t) with e | e | e <;>
-    rw [e] <;> omega
+  have cancel (a b : Int) (ha : a % 3 ≠ 0) : a * b % 3 = 0 ↔ b % 3 = 0 := by
+    constructor
+    · intro h
+      rw [Int.mul_comm] at h
+      exact mul_emod_zero37 b a h ha
+    · intro h
+      rw [Int.mul_emod, h, Int.mul_zero, Int.zero_emod]
+  have pow : (2 : Int) ^ d % 3 ≠ 0 := by have := two_pow_mod3 d; omega
+  rw [hs', cancel 2 _ (by decide), cancel _ _ pow, eq,
+    cancel 2 _ (by decide), Int.mul_comm, cancel _ _ hc]
 
 #print axioms target_cancel_coord
 

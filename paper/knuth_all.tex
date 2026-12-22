@@ -470,15 +470,39 @@ For a nonempty set of directions $X$, possibly containing zero, write $L_X$ for 
 \]
 Here a nonzero constant counts as one term of direction zero.
 
-The square of the sum is identically one. Its constant coefficient gives $|X|\equiv1\bmod3$. The same holds for the support of every projection of the sum.
+\textbf{Proof.} Squaring the sum gives the constant one. Each term contributes one to the constant coefficient of the square and no cross term contributes to it. Hence $|X|\equiv1\pmod3$. This also holds for the support on either half of a hyperplane cut.
 
-We induct on $t=\dim L_X$. The claim is immediate for $t=0$. Otherwise take the sum $q$ of two distinct directions in $X$. On passing to the two halves defined by $q$, singleton terms survive and each pair of directions summing to $q$ contributes one term on one half and disappears on the other. Let $a,b$ pairs survive on the respective halves, with $a\ge b$. Then $3\mid(a-b)$. For the support $Y$ of the first projection and $t'=\dim L_Y$ we have
+Induct on $t=\dim L_X$. For $t=0$ there is nothing to prove. Multiplying by a character translates the support and preserves nonvanishing. Translate a point of $X$ to zero and choose $q\ne0$ in the translated support. The support now spans a space of dimension $t$.
+
+\Subhead{Two projections}
+
+On the two halves $\chi_q=\pm1$ the directions are taken modulo $\langle q\rangle$. Write $u,v$ for the coefficients of two directions differing by $q$, taking a missing coefficient to be zero. The new coefficients are $u+v$ and $u-v$. A singleton survives on both halves. If both coefficients are nonzero, they are equal or opposite, so the pair survives on just one half.
+
+Denote the two new supports by $Y,Z$, choosing $Y$ to contain zero. This fixes the order since $0,q$ form a pair. Write
 \[
-              t\le t'+b+1,\qquad |X|=|Y|+3b+(a-b).
+       s=|Y\cap Z|,\qquad a=|Y\setminus Z|,\qquad b=|Z\setminus Y|.
 \]
-Indeed, the projection of all of $X$ modulo $q$ has affine dimension $t-1$, and we need add only $Y$ points to $b$. If $t\le t'+b$ or $a>b$, the inductive bound for $Y$ suffices.
+Counting the original terms and applying the congruence to each half gives
+\[
+       |X|=s+2a+2b,\qquad a\ge1,\qquad a\equiv b\pmod3.
+\]
+Let $U=\langle Y\rangle$, $r=\dim U$ and $h=t-1-r$. Since $0\in Y$, induction gives $s+a\ge3r-2$. The union $Y\cup Z$ spans the quotient of dimension $t-1$. Thus the $b$ points added to $Y$ supply $h$ further dimensions.
 
-Suppose $a=b\ge1,\ t=t'+b+1$. Translate both supports by an element of $Y$, which amounts to multiplying both sums by a character. Now $Y$ spans $L_Y$, and all singleton terms lie in $L_Y$. The $b$ added directions are linearly independent modulo $L_Y$, since adding $b$ points increases the dimension by $b$. On the second half we can flip one of their signs while keeping all the others fixed. Thus the rest of the sum vanishes identically, since otherwise one of the two phases would make the whole sum zero. Independence of characters rules out any other terms. Hence $a=b=1$, there are no singleton terms and $|X|=4,\ t=2$. This proves the lemma.
+\Subhead{Directions outside $U$}
+
+Put $\ell=|Z\setminus U|$. We have $h\le\ell\le b$. We also need $\ell\ge2h-2$. To see this, set the $r$ coordinates corresponding to a basis of $U$ to zero on the second half. The $\ell$ directions outside $U$ project to nonzero directions spanning $h$ dimensions. Equal directions may now cancel. Suppose $p$ distinct nonzero directions of rank $d$ survive after collection. At least $h-d$ further directions have disappeared, each accounting for at least two of the original terms. Thus
+\[
+             \ell\ge p+2(h-d).
+\]
+For $d\le2$, $p\ge d\ge2d-2$. For $d\ge3$, induction gives $p\ge3d-5\ge2d-2$ when the constant term vanishes, since the nonzero directions have affine dimension at least $d-1$. If there is a constant term, induction even gives $p+1\ge3d-2$. In all cases $\ell\ge2h-2$.
+
+We have $|X|\ge3r-2+a+2b$, so it suffices to prove $a+2b\ge3h+3$. The left side is a multiple of three. For $h\ge4$ it is at least $1+2(2h-2)>3h$. For $0\le h\le3$, the conditions $a\ge1$, $b\ge\max(h,2h-2)$ and $a\equiv b\pmod3$ leave only the following possibilities with $a+2b\le3h$.
+
+\Point{1.}$(h,a,b)=(1,1,1)$. A single sign on the second half varies independently of all the others. Their sum must vanish identically, since otherwise one choice of the sign makes the total zero. Independence of characters gives $s=0$. Hence $Y=\{0\}$, $t=2$ and $|X|=4$.
+
+\Point{2.}$(h,a,b)=(2,2,2)$. The two terms outside $U$ vary independently. Whatever the other terms sum to, choose the first sign so that the partial sum is nonzero. The second sign can cancel it. This contradicts nonvanishing.
+
+\Point{3.}$(h,a,b)=(3,1,4)$. Since $Y\setminus Z=\{0\}$, the support $Z$ spans all $r+3$ dimensions. Its affine dimension is at least $r+2$. Induction gives $s+4\ge3(r+2)-2$, so $|X|=s+10\ge3t-2$. This proves the lemma.
 
 \textbf{Corollary.} If $H=c+\sum_{i\in T}s_i$ has no zeros, then $Q\le10$, and for $c\ne0$ we even have $Q\le6$. Indeed, when $c\ne0$ we get $m+1\ge3f-2$. When $c=0$ we have $\dim L_T\ge f-1$ and $m\ge3f-5$. At $Q=10$ with no accepting point we must have $c=0,\ \dim L_T=f-1$. A shift flipping all signs then exists, since it need only annihilate all directions in $L_T$ and flip one direction in $T$.
 
@@ -1536,7 +1560,7 @@ It remains that $Y$ is a primary up to phase. One side of $h$ gives three ones a
 
 In the \ChapLink{all}{1}{main induction} we prove P and R for four and five independent signs. This means that $G=3n-6$ implies $c=0$ and that all such circuits admit an LA labeling. By bound A every circuit under consideration has $I=n$ and minimum cost. We also need the three-independent-bit cases from §1 at the \ChapLink{all}{1}{start of the proof} and §§1–2 of the \ChapLink{small}{4}{small cases}.
 
-Sections~1--2 give a common argument for ordinary circuits. In Lean, \texttt{four\_independent} and \texttt{five\_independent} separate the price bound from the labeling argument. After eliminating the equations, the price bound invokes \texttt{kLower\_four} or \texttt{kLower\_five}. We give one of the four-input arguments at the end of §2. Section~3 explains what to do when equations remain.
+Sections~1--2 give a common argument for ordinary circuits. In Lean, \texttt{four\_independent} and \texttt{five\_independent} separate the price bound from the labeling argument. After eliminating the equations, the price bound invokes \texttt{kLower\_four} or \texttt{kLower\_five}. At the end of §2 we give the edge count used in both of these proofs and the formula argument for four inputs. Section~3 treats the remaining equations.
 
 \Section{cubes-1}{1}{Primaries feeding ANDs}{Primaries feeding ANDs}
 
@@ -1572,6 +1596,38 @@ Thus every XOR with no AND ancestors is a bottom gate. Otherwise a bottom XOR wo
 Take a shift that changes only the mask of $U$ among the basis masks. When $V$ blocks, every AND is preserved in computation order, and so is the answer. Here we use that among all XORs only $U$ changes its linear part and that it is private. Let $B$ be the sum of signs changing under the shift and $C$ the sum of the others together with $c$. Both groups of variables are nonempty since the mask of $U$ is even and changes. At $B\ne0,\ C\ne0$ the answer differs, so $V$ takes one value throughout this set. This is possible only if the input pair of $V$ is exactly one of the two groups of variables. Indeed, if its inputs lie in different groups, flipping all of group $B$ changes $V$. If both lie in a group with a third variable, for either choice of their signs we can obtain a nonzero sum by choosing the third sign.
 
 Thus the pair of $U$ shares exactly one sign with the pair of $V$, since the mask of $U$ changes. The common primary is read nowhere else since both allowed ports are occupied. Fix the two unshared signs of the pairs so that the inputs of the first AND are opposite for both values of the common primary. Its value will have no effect on the answer, yet we can choose the other two free signs to make the sum without this primary, including the constant, nonzero. This contradiction proves the claim for ordinary circuits.
+
+\Subhead{Counting branches in the formal proof}
+
+Here is the starting point of the two separate lower bounds in Lean. In a minimum ordinary circuit for $L(n,r)$, $n\ge4$, let $d_1$ be the number of primaries read once and $B_\oplus,B_\land$ the numbers of XORs and ANDs read at least twice. We claim that
+\[
+                        d_1\le 1+B_\oplus .
+\]
+
+Fix two primaries $x,y$ and call the other inputs $z$. For every $z$ the answer depends on both $x$ and $y$. Indeed, it tests whether $x+y$ is zero, one or two. In particular we can obtain both
+\[
+                     \neg x\land\neg y,\qquad x\oplus y
+\]
+by taking $z$ of weight $r$ or $r-1$ modulo three, respectively. In either case take the least nonnegative representative and put that many ones first. There are at least two spare coordinates. The coefficient of $xy$ over $\mathbb F_2$ is one in the first test and zero in the second.
+
+Starting from a primary read once, follow the path through private XORs. Stop at a branching XOR or at the first AND, whichever comes first. The path cannot end at the output without either event, since flipping the primary would then always flip the answer. Assign the primary to the branching XOR if it comes first.
+
+Two primaries $x,y$ cannot be assigned to the same XOR. All their paths to the output would pass through it. For fixed $z$ its value is affine in $x,y$, and the answer is a nonconstant unary function of that value. This excludes the first of the two tests.
+
+Suppose two primaries $x,y$ remain unassigned. At the first AND reached from $x$, the other operand $U$ is independent of $x$ and can attain its blocking value by minimality. It must depend on $y$. Otherwise at a setting of $z$ giving that blocking value, neither value of $y$ would allow $x$ to affect the answer. Thus the first AND reached from $y$ is no later than the one reached from $x$. Interchanging $x$ and $y$ shows that it is the very same gate.
+
+Both operands of this gate are affine in $x,y$ with coefficients of $x,y$ independent of $z$, since only XORs have occurred on the paths. The coefficient of $xy$ in their product is therefore independent of $z$. Once again all paths from the pair to the output pass through the gate. For fixed $z$ the answer can only preserve or complement its value, leaving this coefficient unchanged. The two tests contradict this. Hence at most one primary remains unassigned, proving the claim.
+
+Write $d(v)$ for the number of gates reading $v$, and put $E=\sum_v\max(0,d(v)-2)$ over all primaries and gate outputs. Put $q=1+B_\oplus-d_1$. Each gate has two distinct operands, and every gate other than the output is read at least once. Counting the $2G$ incoming edges at their sources gives
+\[
+\begin{aligned}
+           2G&=(2n-d_1)+(G-1)+B_\oplus+B_\land+E,\\
+            G&=2n-2+B_\land+E+q .
+\end{aligned}
+\]
+All three extra terms are nonnegative. At four inputs and six gates all vanish. Thus each signal has at most two readers and only XORs can branch among the gates.
+
+At five inputs a bottom gate must read a primary that is read again. Otherwise the two tests above would both factor through the same bit on the pair, up to complementation. Fix this repeated primary to leave a noncritical four-input test. Once the seven-gate bound for this test is known, the two deleted reads give $G\ge9$. At nine gates we have exactly one unit to distribute among $B_\land,E,q$.
 
 \Subhead{A four-input formula in the Lean proof}
 

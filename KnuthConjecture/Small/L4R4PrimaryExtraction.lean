@@ -7,8 +7,9 @@ open L4Parity
 open L4R4PrimaryTree
 open L4Canonical
 
-/-- The still-open semantic extraction: a no-input-AND canonical circuit
-    has a branching parity tree whose leaves are primary inputs. -/
+/-- A canonical circuit without an AND on two primaries has a branching
+parity tree on at least three primaries. Proved in
+`L4R4ConeANDResidualClosed.r4PrimaryExtraction40`. -/
 def R4PrimaryExtraction40 (c : Circuit) : Prop :=
   Canonical40 c → NoInputAND c →
     ∃ T : SelectedPrimaryParityTree c, 3 ≤ T.leaves.length

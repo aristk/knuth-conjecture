@@ -1,4 +1,4 @@
-import KnuthConjecture.Small.L3Permute
+import KnuthConjecture.Foundations.ModInSkn
 
 set_option autoImplicit false
 
@@ -6,6 +6,45 @@ set_option autoImplicit false
 
 Changing one coordinate changes the weight by the difference of the
 two bits. Reordering the coordinates preserves the weight. -/
+
+theorem upd_self (x : Nat → Bool) (i : Nat) : upd x i (x i) = x := by
+  funext k; unfold upd; by_cases h : k = i
+  · rw [ite_eq_left h, h]
+  · rw [ite_eq_right h]
+
+/-- Replacing one coordinate changes the weight by the difference of the two bits. -/
+theorem popcountBelow_upd_lt : ∀ (n i : Nat), i < n → ∀ (v : Bool) (x : Nat → Bool),
+    popcountBelow n (upd x i v) + (if x i then 1 else 0)
+      = popcountBelow n x + (if v then 1 else 0)
+  | 0, _, hi, _, _ => absurd hi (by omega)
+  | Nat.succ m, i, hi, v, x => by
+      rw [popcountBelow_succ, popcountBelow_succ]
+      by_cases him : i = m
+      · subst i
+        rw [popcountBelow_upd_ge m m (by omega) v x]
+        have hv : (upd x m v) m = v := by unfold upd; rw [ite_eq_left rfl]
+        rw [hv]
+        omega
+      · have hne : ¬ (m = i) := fun h => him h.symm
+        have hm : (upd x i v) m = x m := by unfold upd; rw [ite_eq_right hne]
+        have ih := popcountBelow_upd_lt m i (by omega) v x
+        rw [hm]
+        omega
+
+/-- Exchanging two values preserves the weight. -/
+theorem popcountBelow_upd_swap (N a b : Nat) (ha : a < N) (hb : b < N)
+    (hab : a ≠ b) (u v : Bool) (x : Nat → Bool) :
+    popcountBelow N (upd (upd x a u) b v) = popcountBelow N (upd (upd x a v) b u) := by
+  have hba : ¬ (b = a) := fun h => hab h.symm
+  have hxb : ∀ w : Bool, (upd x a w) b = x b := by
+    intro w; unfold upd; rw [ite_eq_right hba]
+  have h1 := popcountBelow_upd_lt N b hb v (upd x a u)
+  have h2 := popcountBelow_upd_lt N a ha u x
+  have h3 := popcountBelow_upd_lt N b hb u (upd x a v)
+  have h4 := popcountBelow_upd_lt N a ha v x
+  rw [hxb u] at h1
+  rw [hxb v] at h3
+  omega
 
 namespace KnuthMenuLemmas
 
@@ -40,6 +79,26 @@ theorem MOD3_essential (r m j : Nat) (hm : 2 ≤ m) (hj : j < m) :
   intro h
   have h' := decide_eq_decide.mp h
   split at h' <;> omega
+
+theorem MOD3_not_const (r m : Nat) (hm : 2 ≤ m) : ∀ b : Bool, ∃ x, MOD 3 r m x ≠ b := by
+  intro b
+  obtain ⟨x, y, _, hxy⟩ := MOD3_essential r m 0 hm (by omega)
+  by_cases hx : MOD 3 r m x = b
+  · exact ⟨y, fun hy => hxy (hx.trans hy.symm)⟩
+  · exact ⟨x, hx⟩
+
+theorem MOD3_not_proj (r m : Nat) (hm : 2 ≤ m) :
+    ∀ (i : Nat) (s : Bool), ∃ x, MOD 3 r m x ≠ xor (x i) s := by
+  intro i s
+  obtain ⟨j, hj, hij⟩ : ∃ j, j < m ∧ i ≠ j := by
+    by_cases hi : i = 0
+    · exact ⟨1, by omega, by omega⟩
+    · exact ⟨0, by omega, by omega⟩
+  obtain ⟨x, y, hagree, hxy⟩ := MOD3_essential r m j hm hj
+  by_cases hx : MOD 3 r m x = xor (x i) s
+  · refine ⟨y, fun hy => hxy ?_⟩
+    rw [hx, hy, hagree i hij]
+  · exact ⟨x, hx⟩
 
 end KnuthMenuLemmas
 

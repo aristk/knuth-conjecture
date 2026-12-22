@@ -75,9 +75,12 @@ theorem spec_translate37 (n : Nat) (c : List Bool → Int) (v : List Bool) (hv :
     simp [hd', h1]
 
 theorem mul_emod_zero37 (a b : Int) (h : a * b % 3 = 0) (hb : b % 3 ≠ 0) : a % 3 = 0 := by
-  rw [Int.mul_emod] at h
-  rcases res3_145 a with ha | ha | ha <;> rcases res3_145 b with hb' | hb' | hb' <;>
-    rw [ha, hb'] at h <;> omega
+  obtain ⟨s,e⟩ := signed_match145 b 1 hb (by decide)
+  have z : a * (b * signZ s) % 3 = 0 := by
+    rw [← Int.mul_assoc, Int.mul_emod, h, Int.zero_mul]
+    rfl
+  rw [Int.mul_emod, e] at z
+  simpa using z
 
 /-- For a period `v`: `A B = 0` pointwise mod `3`. -/
 theorem split_mul37 (n : Nat) (c : List Bool → Int) (v : List Bool) (hv : v ∈ allMasks n)

@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.Triad
 
 set_option autoImplicit false
@@ -67,7 +68,10 @@ theorem turned :
   simp only [Op,ite_true]
   refine ⟨true,true,Same.of_eq (fun w _ => ?_)⟩
   unfold allThree
-  cases signBit σ w (a x) <;> cases signBit σ w (a y) <;> cases signBit σ w (a z) <;> rfl
+  simp only [Bool.true_xor, xor_test]
+  apply Bool.eq_iff_iff.mpr
+  simp only [Bool.and_eq_true, beq_iff_eq]
+  exact ⟨fun ⟨h,k⟩ => ⟨h,h.symm.trans k⟩, fun ⟨h,k⟩ => ⟨h,h.trans k⟩⟩
 
 theorem rotated : ∃ m, Runs σ.Dom (target σ) m ∧ m.price = n.price ∧ m.X = n.X ∧
     (∀ u ∈ n.X, m.port u = n.port u) ∧ m.d y = n.d y + 1 := by

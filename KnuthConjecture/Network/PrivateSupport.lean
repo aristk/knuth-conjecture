@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.Branch
 
 set_option autoImplicit false
@@ -74,8 +75,8 @@ theorem no_mixed (h : MainCase σ n a) (pack : Packed n) (sm : SmallSaving n q)
     have hz' : parityOver W z = false :=
       par_zero (fun i hi => hz i (h.fit.run.lin.avoid (hx hi)))
     rw [hz'] at e
-    revert e
-    cases z q <;> cases z j <;> cases parityOver (I.erase r).flatten z <;> decide
+    simp only [Bool.xor_false] at e
+    exact xor_residual e
   have supp : SupportRows n j (I.erase r) (r::J) :=
     ⟨hy,hs.perm.trans ((hr.append_right J).trans List.perm_middle.symm),iso⟩
   obtain ⟨s,he,hw⟩ := h.selected pack supp

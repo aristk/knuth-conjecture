@@ -199,15 +199,14 @@ def fixThr (n r : Nat) (b : Bool) : Nat :=
 
 theorem knuthK_fix (m r : Nat) (b : Bool) (hm : 2 ≤ m) :
     knuthK m (r + 2 * bn b) + fixThr (m + 1) r b = knuthK (m + 1) r := by
-  cases b
-  · have e : bn false = 0 := rfl
-    unfold knuthK fixThr knuthDelta
-    rw [e]
-    split <;> split <;> split <;> omega
-  · have e : bn true = 1 := rfl
-    unfold knuthK fixThr knuthDelta
-    rw [e]
-    split <;> split <;> split <;> omega
+  have shift : (m + (r + 2 * bn b)) % 3 = 0 ↔
+      (m + 1 + r) % 3 = (1 + bn b) % 3 := by omega
+  unfold knuthK fixThr knuthDelta
+  simp only [shift]
+  have unit (p : Prop) [Decidable p] : (if p then 1 else 0 : Nat) ≤ 1 := by split <;> omega
+  have := unit ((m + 1 + r) % 3 = (1 + bn b) % 3)
+  have := unit ((m + 1 + r) % 3 = 0)
+  omega
 
 /-- A merge must remove three gates, whatever `n` and `r`. -/
 theorem knuthK_merge (m r : Nat) (hm : 2 ≤ m) :

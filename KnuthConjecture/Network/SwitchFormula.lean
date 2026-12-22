@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Network.SwitchMixer
 import KnuthConjecture.Network.SymbolicCodes
 
@@ -100,9 +101,11 @@ theorem bad_residue (α s : Bool) (k : Int)
     (bad : readsResidue k false (inCube (commonJ α false true true) false s s α)
       (inCube (commonK α false true true false true) false s s α)) : False := by
   have ha := bad false false false false true false
-    (by cases α <;> cases s <;> decide) (by cases α <;> cases s <;> decide)
+    (by simp only [inCube,commonJ,through_linear,cubic]; bool_ring)
+    (by simp only [inCube,commonK,through_linear,cubic]; bool_ring)
   have hb := bad true true true false true false
-    (by cases α <;> cases s <;> decide) (by cases α <;> cases s <;> decide)
+    (by simp only [inCube,commonJ,through_linear,cubic]; bool_ring)
+    (by simp only [inCube,commonK,through_linear,cubic]; bool_ring)
   rw [show fourSum false false false false = 4 from rfl,show fourSum false false true false = 0 from rfl] at ha
   rw [show fourSum false true true true = -4 from rfl,show fourSum false false true false = 0 from rfl] at hb
   omega

@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Network.Splice
 
 set_option autoImplicit false
@@ -72,11 +73,8 @@ theorem AtAnd.four (h : AtAnd σ τ n a q g p b) (ha : Aligned τ)
   rw [neg] at ph
   apply (@Bool.xor_right_inj (signBit σ v u) _ _).mp
   rw [ph]
-  generalize signBit σ v u = l
   unfold signBit xorDir input11
-  generalize σ.sign (a q) = s
-  generalize v (a q) = d
-  cases b <;> cases l <;> cases s <;> cases d <;> decide
+  bool_ring
 
 namespace Splice
 variable (h : Splice σ τ n m k a q g p b f u i j t A x y)

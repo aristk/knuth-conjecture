@@ -175,31 +175,6 @@ private theorem p_le_two_of_two_inputs_no_direct_and
     omega
   simpa [L4Parity.p, xs] using htrue
 
-private theorem degree_one_triple_of_d1_eq_three
-    (c : Circuit) (hd1 : d1 c = 3) :
-    ∃ i j k : Nat,
-      i < 4 ∧ j < 4 ∧ k < 4 ∧
-      i ≠ j ∧ i ≠ k ∧ j ≠ k ∧
-      inpOutDeg c i = 1 ∧
-      inpOutDeg c j = 1 ∧
-      inpOutDeg c k = 1 := by
-  rw [L4R1Complete.d1_flag_formula] at hd1
-  by_cases h0 : inpOutDeg c 0 = 1 <;>
-    by_cases h1 : inpOutDeg c 1 = 1 <;>
-    by_cases h2 : inpOutDeg c 2 = 1 <;>
-    by_cases h3 : inpOutDeg c 3 = 1
-  all_goals
-    first
-    | exact ⟨0, 1, 2, by omega, by omega, by omega,
-        by omega, by omega, by omega, h0, h1, h2⟩
-    | exact ⟨0, 1, 3, by omega, by omega, by omega,
-        by omega, by omega, by omega, h0, h1, h3⟩
-    | exact ⟨0, 2, 3, by omega, by omega, by omega,
-        by omega, by omega, by omega, h0, h2, h3⟩
-    | exact ⟨1, 2, 3, by omega, by omega, by omega,
-        by omega, by omega, by omega, h1, h2, h3⟩
-    | simp [h0, h1, h2, h3] at hd1
-
 private theorem no_two_direct_and_among_three_degree_one
     (c : Circuit) (hcan : Canonical40 c)
     {i j k : Nat}
@@ -493,44 +468,6 @@ theorem canonical40_p_ge_three_forces_gate0_mixed_branching_xor
       hum, hmPos, hmt, ht, hshape,
       hblock, hreadMT, hunique, hu2, hUxor⟩
 
-private theorem degree_one_pair_of_d1_eq_two
-    (c : Circuit) (hd1 : d1 c = 2) :
-    ∃ i j : Nat,
-      i < 4 ∧ j < 4 ∧ i ≠ j ∧
-      inpOutDeg c i = 1 ∧ inpOutDeg c j = 1 := by
-  rw [L4R1Complete.d1_flag_formula] at hd1
-  by_cases h0 : inpOutDeg c 0 = 1
-  · by_cases h1 : inpOutDeg c 1 = 1
-    · exact ⟨0, 1, by omega, by omega, by omega, h0, h1⟩
-    · by_cases h2 : inpOutDeg c 2 = 1
-      · exact ⟨0, 2, by omega, by omega, by omega, h0, h2⟩
-      · have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        exact ⟨0, 3, by omega, by omega, by omega, h0, h3⟩
-  · by_cases h1 : inpOutDeg c 1 = 1
-    · by_cases h2 : inpOutDeg c 2 = 1
-      · exact ⟨1, 2, by omega, by omega, by omega, h1, h2⟩
-      · have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        exact ⟨1, 3, by omega, by omega, by omega, h1, h3⟩
-    · have h2 : inpOutDeg c 2 = 1 := by
-        apply Classical.byContradiction
-        intro h2
-        have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        simp [h0, h1, h2, h3] at hd1
-      have h3 : inpOutDeg c 3 = 1 := by
-        apply Classical.byContradiction
-        intro h3
-        simp [h0, h1, h2, h3] at hd1
-      exact ⟨2, 3, by omega, by omega, by omega, h2, h3⟩
-
 private theorem p_le_three_of_one_input_no_direct_and
     (c : Circuit) {i : Nat} (hi : i < 4)
     (hpi : inputHasNonlinearConsumerB c i = false) :
@@ -589,7 +526,7 @@ theorem canonical40_p_ge_three_exact_profile
     intro hd1three
     obtain ⟨a, b, d, ha, hb, hd, hab, had, hbd,
         hda, hdb, hdd⟩ :=
-      degree_one_triple_of_d1_eq_three c hd1three
+      L4R1Complete.degree_one_triple c hd1three
     have hnotPair :=
       no_two_direct_and_among_three_degree_one
         c hcan ha hb hd hab had hbd hda hdb hdd
@@ -621,7 +558,7 @@ theorem canonical40_p_ge_three_exact_profile
   have hd1eq2 : d1 c = 2 := by omega
   have hBXeq1 : BX c = 1 := by omega
   obtain ⟨a, b, ha, hb, hab, hda, hdb⟩ :=
-    degree_one_pair_of_d1_eq_two c hd1eq2
+    L4R1Complete.degree_one_pair c hd1eq2
   have hnotBoth :=
     canonical40_two_degree_one_direct_and_impossible
       c hcan ha hb hab hda hdb
@@ -650,7 +587,7 @@ theorem canonical40_p_ge_three_has_degree_one_mixed
   have ⟨hd1, _hBX, hp⟩ :=
     canonical40_p_ge_three_exact_profile c hcan hno hp3
   obtain ⟨i, j, hi, hj, hij, hdi, hdj⟩ :=
-    degree_one_pair_of_d1_eq_two c hd1
+    L4R1Complete.degree_one_pair c hd1
   have hnotBoth :=
     canonical40_two_degree_one_direct_and_impossible
       c hcan hi hj hij hdi hdj
@@ -828,7 +765,7 @@ private theorem degree_one_other_of_d1_eq_two
     ∃ j : Nat,
       j < 4 ∧ j ≠ k ∧ inpOutDeg c j = 1 := by
   obtain ⟨a, b, ha, hb, hab, hda, hdb⟩ :=
-    degree_one_pair_of_d1_eq_two c hd1
+    L4R1Complete.degree_one_pair c hd1
   by_cases hka : k = a
   · subst k
     exact ⟨b, hb, Ne.symm hab, hdb⟩

@@ -21,12 +21,13 @@ def Distinguishes (d : Bool) (F G : CodeBit) : Prop :=
 theorem separate_residues (s t c m : Int)
     (hc : m % 3 ≠ (s + t - c) % 3) (he : (s + (c + m)) % 3 = 0 ↔ (t + (c + m)) % 3 = 0) :
     s % 3 = t % 3 := by
-  have residual (x : Int) : x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 := by omega
-  rw [Int.add_emod s,Int.add_emod t,Int.add_emod c] at he
-  rw [Int.sub_emod,Int.add_emod s] at hc
-  rcases residual s with ss|ss|ss <;> rcases residual t with tt|tt|tt <;>
-    rcases residual c with cc|cc|cc <;> rcases residual m with mm|mm|mm <;>
-    simp [ss,tt,cc,mm] at hc he ⊢
+  -- Two distinct nonzero residues would add up to zero.
+  have sum : (s + (c + m)) % 3 + (t + (c + m)) % 3 ≠ 3 := by
+    intro eq
+    apply hc
+    omega
+  have same : (s + (c + m)) % 3 = (t + (c + m)) % 3 := by omega
+  omega
 
 namespace IndependentFour
 variable (h : IndependentFour σ u i j q)

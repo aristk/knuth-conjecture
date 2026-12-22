@@ -22,10 +22,10 @@ theorem DecidesMajority.diagonal {w : Trial} (h : DecidesMajority n t w) (a : Bo
     n.v (w a false a) t.dst = n.v (w a true a) t.dst := by
   have e := h a false a (!a) false (!a)
   have f := h a true a (!a) false (!a)
-  generalize n.v (w a false a) t.dst = x at *
-  generalize n.v (w a true a) t.dst = y at *
-  generalize n.v (w (!a) false (!a)) t.dst = z at *
-  cases a <;> cases x <;> cases y <;> cases z <;> simp [major] at *
+  have diag (x y : Bool) : major x y x = x := by cases x <;> simp [major]
+  have ne : a ≠ !a := by simp
+  exact (Bool.eq_not_of_ne (fun h => ne (by simpa only [diag] using e h))).trans
+    (Bool.eq_not_of_ne (fun h => ne (by simpa only [diag] using f h))).symm
 
 namespace SplitFeed
 variable (h : SplitFeed σ τ n m k a q g p b f u i j t A x y B)

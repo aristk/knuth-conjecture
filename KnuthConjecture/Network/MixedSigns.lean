@@ -48,10 +48,15 @@ theorem mixed_direction (ho : Oriented τ b c) (hl : BoolLinearForm l)
       simp only [List.map_cons,List.sum_cons,ite_true] at ih ⊢
       rw [ih]
       unfold term oriented
-      cases signBit τ x j <;> simp [signZ] <;> omega
+      rw [Bool.true_xor, signZ_not]
+      omega
   rw [mixed,decide_eq_true_eq,sum,eq]
   unfold Oriented at ho
-  cases b <;> cases c <;> cases xor (l x) d <;> simp [signZ] at ho ⊢ <;> omega
+  cases b
+  · simp only [Bool.false_xor, Bool.false_eq_true, ite_false] at ho ⊢
+    omega
+  · simp only [Bool.true_xor, signZ_not, ite_true] at ho ⊢
+    omega
 
 namespace ReducedThree
 variable (h : ReducedThree σ τ n a q l p i j k U W)

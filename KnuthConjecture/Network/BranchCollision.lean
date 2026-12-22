@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.CollisionRead
 
 set_option autoImplicit false
@@ -24,8 +25,8 @@ theorem SupportRows.less (hs : SupportRows n q I J) (run : Lin n.X n.Y n.R n.P)
   rw [par_perm perm.flatten,List.flatten_cons,par_append,par_perm hp] at e
   change xor (xor (z q) (xor (z i) (xor (z u) false))) _ = z q at e
   rw [hz i (run.avoid hx)] at e
-  revert e
-  cases z q <;> cases z u <;> cases parityOver (I.erase r).flatten z <;> decide
+  simp only [Bool.xor_false,Bool.false_xor] at e
+  exact xor_residual e
 
 theorem MainCase.lone_wide (h : MainCase σ n a) (pack : Packed n)
     (hs : SupportRows n q I J) (hd : 3 ≤ n.d q) (hr : r ∈ I) (hw : 4 ≤ rowWeight n r)

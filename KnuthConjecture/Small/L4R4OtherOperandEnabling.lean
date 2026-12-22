@@ -1,3 +1,4 @@
+import KnuthConjecture.Small.InputWeight
 import KnuthConjecture.Small.L4R4BranchCofactorCore
 import KnuthConjecture.Small.L4R4OtherOperandDegenerate
 import KnuthConjecture.Small.L4R4PrivateBranching
@@ -94,31 +95,7 @@ private theorem popcountBelow4_eq_named
     (hrj : r ≠ j) (hrk : r ≠ k) (hjk : j ≠ k) :
     popcountBelow 4 x =
       bitCount (x i) + bitCount (x r) + bitCount (x j) + bitCount (x k) := by
-  have hcases (v : Nat) (hv : v < 4) : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
-  have hpop :
-      popcountBelow 4 x =
-        bitCount (x 0) + bitCount (x 1) + bitCount (x 2) + bitCount (x 3) := by
-    calc
-      popcountBelow 4 x = popcountBelow 3 x + (if x 3 then 1 else 0) := by
-        simpa only [show 4 = 3 + 1 from rfl] using popcountBelow_succ 3 x
-      _ = popcountBelow 2 x + (if x 2 then 1 else 0) +
-            (if x 3 then 1 else 0) := by
-        rw [show 3 = 2 + 1 from rfl, popcountBelow_succ]
-      _ = popcountBelow 1 x + (if x 1 then 1 else 0) +
-            (if x 2 then 1 else 0) + (if x 3 then 1 else 0) := by
-        rw [show 2 = 1 + 1 from rfl, popcountBelow_succ]
-      _ = bitCount (x 0) + bitCount (x 1) + bitCount (x 2) +
-            bitCount (x 3) := by
-        rw [show 1 = 0 + 1 from rfl, popcountBelow_succ]
-        simp [popcountBelow, bitCount]
-  rcases hcases i hi with rfl | rfl | rfl | rfl <;>
-  rcases hcases r hr with rfl | rfl | rfl | rfl <;>
-  rcases hcases j hj with rfl | rfl | rfl | rfl <;>
-  rcases hcases k hk with rfl | rfl | rfl | rfl <;>
-  all_goals
-    first
-    | omega
-    | (simp_all [bitCount, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] <;> omega)
+  exact KnuthBits.count_four x (KnuthBits.perm_four hi hr hj hk hir hij hik hrj hrk hjk)
 
 private theorem mod40CountFlips
     (w : Nat) (v : Bool)

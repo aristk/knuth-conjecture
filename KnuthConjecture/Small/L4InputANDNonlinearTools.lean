@@ -395,10 +395,14 @@ theorem reader_eq_of_deg_two (c : Circuit) {t q1 q2 q : Nat}
   have hlen : (L4FormulaUnrollBridge.readersOfWire c (.inp t)).length = 2 := by
     rw [L4FormulaUnrollBridge.readers_input_length_eq_outDeg, hdeg]
   generalize L4FormulaUnrollBridge.readersOfWire c (.inp t) = rs at m1 m2 m hlen
-  match rs, hlen with
-  | [u, v], _ =>
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at m1 m2 m
-      rcases m1 with rfl | rfl <;> rcases m2 with rfl | rfl <;>
-        rcases m with rfl | rfl <;> simp_all
+  by_cases eq : q = q1
+  · exact Or.inl eq
+  right
+  have one : (rs.erase q1).length = 1 := by rw [List.length_erase_of_mem m1,hlen]
+  have a := (List.mem_erase_of_ne (Ne.symm h12)).mpr m2
+  have b := (List.mem_erase_of_ne eq).mpr m
+  obtain ⟨i,hi⟩ := List.length_eq_one_iff.mp one
+  rw [hi, List.mem_singleton] at a b
+  exact b.trans a.symm
 
 end L4InputANDNonlinearTools

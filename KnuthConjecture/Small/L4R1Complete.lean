@@ -1,281 +1,69 @@
-import KnuthConjecture.Small.L4R1Counting
+import KnuthConjecture.Small.KnuthR1Branching
 
 set_option autoImplicit false
 namespace L4R1Complete
-open R1Star
-open CircuitTwoBadBridge
-open L4R1Extraction
-open L4R1Counting
 open L4GraphReducedMinimal
 open L4MODGraphProfile
 open L4Canonical
 
-theorem d1_flag_formula (c : Circuit) :
-    L4Parity.d1 c =
-      (if inpOutDeg c 0 = 1 then 1 else 0) +
-      (if inpOutDeg c 1 = 1 then 1 else 0) +
-      (if inpOutDeg c 2 = 1 then 1 else 0) +
-      (if inpOutDeg c 3 = 1 then 1 else 0) := by
-  have hrange : List.range 4 = [0, 1, 2, 3] := by
-    decide
-  by_cases h0 : inpOutDeg c 0 = 1 <;>
-    by_cases h1 : inpOutDeg c 1 = 1 <;>
-    by_cases h2 : inpOutDeg c 2 = 1 <;>
-    by_cases h3 : inpOutDeg c 3 = 1 <;>
-    simp [L4Parity.d1, hrange, h0, h1, h2, h3]
+/-- The filtered list gives the distinct degree-one inputs in increasing order. -/
+private theorem degree_one_inputs (c : Circuit) :
+    ∃ xs : List Nat, xs.length = L4Parity.d1 c ∧ xs.Nodup ∧
+      ∀ i ∈ xs, i < 4 ∧ inpOutDeg c i = 1 :=
+  ⟨(List.range 4).filter (fun i => decide (inpOutDeg c i = 1)), rfl,
+    List.nodup_range.filter _, fun i hi => by simpa using hi⟩
+
+theorem degree_one_pair (c : Circuit) (hd : L4Parity.d1 c = 2) :
+    ∃ i j, i < 4 ∧ j < 4 ∧ i ≠ j ∧ inpOutDeg c i = 1 ∧ inpOutDeg c j = 1 := by
+  obtain ⟨xs, len, nd, mem⟩ := degree_one_inputs c
+  have a : 0 < xs.length := by omega
+  have b : 1 < xs.length := by omega
+  obtain ⟨hi, di⟩ := mem _ (List.getElem_mem a)
+  obtain ⟨hj, dj⟩ := mem _ (List.getElem_mem b)
+  exact ⟨xs[0], xs[1], hi, hj, List.pairwise_iff_getElem.mp nd _ _ a b (by omega), di, dj⟩
+
+theorem degree_one_triple (c : Circuit) (hd : L4Parity.d1 c = 3) :
+    ∃ i j k, i < 4 ∧ j < 4 ∧ k < 4 ∧ i ≠ j ∧ i ≠ k ∧ j ≠ k ∧
+      inpOutDeg c i = 1 ∧ inpOutDeg c j = 1 ∧ inpOutDeg c k = 1 := by
+  obtain ⟨xs, len, nd, mem⟩ := degree_one_inputs c
+  have a : 0 < xs.length := by omega
+  have b : 1 < xs.length := by omega
+  have d : 2 < xs.length := by omega
+  obtain ⟨hi, di⟩ := mem _ (List.getElem_mem a)
+  obtain ⟨hj, dj⟩ := mem _ (List.getElem_mem b)
+  obtain ⟨hk, dk⟩ := mem _ (List.getElem_mem d)
+  have ne := List.pairwise_iff_getElem.mp nd
+  exact ⟨xs[0], xs[1], xs[2], hi, hj, hk, ne _ _ a b (by omega),
+    ne _ _ a d (by omega), ne _ _ b d (by omega), di, dj, dk⟩
+
+/-- Two distinct inputs outside the list leave at most two inside it. -/
+theorem d1_le_two (c : Circuit) {i j : Nat} (hi : i < 4) (hj : j < 4) (ne : i ≠ j)
+    (di : inpOutDeg c i ≠ 1) (dj : inpOutDeg c j ≠ 1) : L4Parity.d1 c ≤ 2 := by
+  let p (k : Nat) := decide (inpOutDeg c k = 1)
+  let rest := (List.range 4).filter (fun k => decide (¬p k))
+  have large := L4R1Counting.list_length_ge_two_of_mem_ne
+    (show i ∈ rest by simp [rest, p, hi, di]) (show j ∈ rest by simp [rest, p, hj, dj]) ne
+  have h := List.length_eq_countP_add_countP (l := List.range 4) p
+  simp only [List.length_range, List.countP_eq_length_filter] at h
+  change 4 = L4Parity.d1 c + rest.length at h
+  omega
+
+theorem other_degree_one (c : Circuit) (hd : L4Parity.d1 c = 3)
+    {i j : Nat} (hi : i < 4) (di : inpOutDeg c i = 2) (hj : j < 4) (ne : j ≠ i) :
+    inpOutDeg c j = 1 := by
+  apply Classical.byContradiction
+  intro dj
+  have := d1_le_two c hi hj ne.symm (by omega) dj
+  omega
 
 theorem r1_degree_one_branching_MOD3_4
     (r : Nat)
-    (hr : r < 3)
+    (_hr : r < 3)
     (c : Circuit)
     (hmin :
       LengthMinimalFor (MOD 3 r 4) c) :
     L4Parity.d1 c ≤ L4Parity.BX c + 1 := by
-  have hwf : WF c := by
-    simpa [WF] using hmin.wf
-  by_cases h0 : inpOutDeg c 0 = 1
-  ·
-    by_cases h1 : inpOutDeg c 1 = 1
-    ·
-      by_cases h2 : inpOutDeg c 2 = 1
-      ·
-        by_cases h3 : inpOutDeg c 3 = 1
-        ·
-          have hgood :=
-            four_degree_one_have_three_good
-              r hr c hmin h0 h1 h2 h3
-          have hBX : 3 ≤ L4Parity.BX c := by
-            rcases hgood with h | h | h | h <;>
-              exact
-                BX_ge_three_of_three_good
-                  r hr c hmin.computes hwf
-                  (by omega) (by omega) (by omega)
-                  (by omega) (by omega) (by omega)
-                  h.1 h.2.1 h.2.2
-          have hd1 :
-              L4Parity.d1 c = 4 := by
-            unfold L4Parity.d1
-            have hrange : List.range 4 = [0, 1, 2, 3] := by
-              decide
-            rw [hrange]
-            simp [h0, h1, h2, h3]
-          omega
-        ·
-          have hgood :=
-            three_degree_one_have_two_good
-              r hr c hmin
-              (i := 0) (j := 1) (k := 2)
-              (by omega) (by omega) (by omega)
-              (by omega) (by omega) (by omega)
-              h0 h1 h2
-          have hBX : 2 ≤ L4Parity.BX c := by
-            rcases hgood with h | h | h <;>
-              exact
-                BX_ge_two_of_two_good
-                  r hr c hmin.computes hwf
-                  (by omega) (by omega) (by omega)
-                  h.1 h.2
-          have hd1 :
-              L4Parity.d1 c = 3 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-      ·
-        by_cases h3 : inpOutDeg c 3 = 1
-        ·
-          have hgood :=
-            three_degree_one_have_two_good
-              r hr c hmin
-              (i := 0) (j := 1) (k := 3)
-              (by omega) (by omega) (by omega)
-              (by omega) (by omega) (by omega)
-              h0 h1 h3
-          have hBX : 2 ≤ L4Parity.BX c := by
-            rcases hgood with h | h | h <;>
-              exact
-                BX_ge_two_of_two_good
-                  r hr c hmin.computes hwf
-                  (by omega) (by omega) (by omega)
-                  h.1 h.2
-          have hd1 :
-              L4Parity.d1 c = 3 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-        ·
-          have hgood :=
-            two_degree_one_have_good
-              r hr c hmin
-              (i := 0) (j := 1)
-              (by omega) (by omega) (by omega)
-              h0 h1
-          have hBX : 1 ≤ L4Parity.BX c := by
-            rcases hgood with hg | hg <;> exact BX_ge_one_of_good c hg
-          have hd1 :
-              L4Parity.d1 c = 2 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-    ·
-      by_cases h2 : inpOutDeg c 2 = 1
-      ·
-        by_cases h3 : inpOutDeg c 3 = 1
-        ·
-          have hgood :=
-            three_degree_one_have_two_good
-              r hr c hmin
-              (i := 0) (j := 2) (k := 3)
-              (by omega) (by omega) (by omega)
-              (by omega) (by omega) (by omega)
-              h0 h2 h3
-          have hBX : 2 ≤ L4Parity.BX c := by
-            rcases hgood with h | h | h <;>
-              exact
-                BX_ge_two_of_two_good
-                  r hr c hmin.computes hwf
-                  (by omega) (by omega) (by omega)
-                  h.1 h.2
-          have hd1 :
-              L4Parity.d1 c = 3 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-        ·
-          have hgood :=
-            two_degree_one_have_good
-              r hr c hmin
-              (i := 0) (j := 2)
-              (by omega) (by omega) (by omega)
-              h0 h2
-          have hBX : 1 ≤ L4Parity.BX c := by
-            rcases hgood with hg | hg <;> exact BX_ge_one_of_good c hg
-          have hd1 :
-              L4Parity.d1 c = 2 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-      ·
-        by_cases h3 : inpOutDeg c 3 = 1
-        ·
-          have hgood :=
-            two_degree_one_have_good
-              r hr c hmin
-              (i := 0) (j := 3)
-              (by omega) (by omega) (by omega)
-              h0 h3
-          have hBX : 1 ≤ L4Parity.BX c := by
-            rcases hgood with hg | hg <;> exact BX_ge_one_of_good c hg
-          have hd1 :
-              L4Parity.d1 c = 2 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-        ·
-          have hd1 :
-              L4Parity.d1 c = 1 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-  ·
-    by_cases h1 : inpOutDeg c 1 = 1
-    ·
-      by_cases h2 : inpOutDeg c 2 = 1
-      ·
-        by_cases h3 : inpOutDeg c 3 = 1
-        ·
-          have hgood :=
-            three_degree_one_have_two_good
-              r hr c hmin
-              (i := 1) (j := 2) (k := 3)
-              (by omega) (by omega) (by omega)
-              (by omega) (by omega) (by omega)
-              h1 h2 h3
-          have hBX : 2 ≤ L4Parity.BX c := by
-            rcases hgood with h | h | h <;>
-              exact
-                BX_ge_two_of_two_good
-                  r hr c hmin.computes hwf
-                  (by omega) (by omega) (by omega)
-                  h.1 h.2
-          have hd1 :
-              L4Parity.d1 c = 3 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-        ·
-          have hgood :=
-            two_degree_one_have_good
-              r hr c hmin
-              (i := 1) (j := 2)
-              (by omega) (by omega) (by omega)
-              h1 h2
-          have hBX : 1 ≤ L4Parity.BX c := by
-            rcases hgood with hg | hg <;> exact BX_ge_one_of_good c hg
-          have hd1 :
-              L4Parity.d1 c = 2 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-      ·
-        by_cases h3 : inpOutDeg c 3 = 1
-        ·
-          have hgood :=
-            two_degree_one_have_good
-              r hr c hmin
-              (i := 1) (j := 3)
-              (by omega) (by omega) (by omega)
-              h1 h3
-          have hBX : 1 ≤ L4Parity.BX c := by
-            rcases hgood with hg | hg <;> exact BX_ge_one_of_good c hg
-          have hd1 :
-              L4Parity.d1 c = 2 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-        ·
-          have hd1 :
-              L4Parity.d1 c = 1 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-    ·
-      by_cases h2 : inpOutDeg c 2 = 1
-      ·
-        by_cases h3 : inpOutDeg c 3 = 1
-        ·
-          have hgood :=
-            two_degree_one_have_good
-              r hr c hmin
-              (i := 2) (j := 3)
-              (by omega) (by omega) (by omega)
-              h2 h3
-          have hBX : 1 ≤ L4Parity.BX c := by
-            rcases hgood with hg | hg <;> exact BX_ge_one_of_good c hg
-          have hd1 :
-              L4Parity.d1 c = 2 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-        ·
-          have hd1 :
-              L4Parity.d1 c = 1 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-      ·
-        by_cases h3 : inpOutDeg c 3 = 1
-        ·
-          have hd1 :
-              L4Parity.d1 c = 1 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
-        ·
-          have hd1 :
-              L4Parity.d1 c = 0 := by
-            rw [d1_flag_formula]
-            simp [h0, h1, h2, h3]
-          omega
+  exact KnuthR1.r1_degree_one_branching 4 r (by omega) c hmin
 
 theorem lengthMinimal_MOD3_4_ge_six
     (r : Nat)

@@ -51,8 +51,14 @@ theorem source (hi : i ∈ m.X) (he : e ∈ n.U ++ ids n.G) (ei : f e = some i) 
   have aq := h.gate ha (by rw [ei];exact fun e => ne (Option.some.inj e.symm))
   have hh := h.action _ ha
   have hit : A.receives f i := by
-    rcases aq with rfl | rfl <;> cases ea : f A.a <;> cases eb : f A.b <;>
-      have := h.marked <;> simp [Box.step,Box.receives,ea,eb,ei] at hh this ⊢ <;> grind
+    unfold Box.step at hh
+    split at hh
+    · exact (ne (Option.some.inj (hh.symm.trans ei))).elim
+    · left
+      exact Eq.trans (by assumption) ((hh.resolve_right (by simp [ei])).symm.trans ei)
+    · right
+      exact Eq.trans (by assumption) ((hh.resolve_right (by simp [ei])).symm.trans ei)
+    · simp [ei] at hh
   obtain ⟨l,hl,lf⟩ := hit.name
   exact .inr ⟨_,ha,rfl,aq,h.simple hi ha aq hl lf ▸ hl⟩
 

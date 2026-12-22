@@ -16,60 +16,6 @@ open R1Star
 open L4FormulaUnrollBridge
 open L4R4ConeANDSemanticEscape
 
-private theorem d1_le_two_of_two_degree_two
-    (c : Circuit) {i j : Nat}
-    (hi : i < 4) (hj : j < 4) (hij : i ≠ j)
-    (hdi : inpOutDeg c i = 2)
-    (hdj : inpOutDeg c j = 2) :
-    d1 c ≤ 2 := by
-  have hiCases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
-  have hjCases : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
-  by_cases h0 : inpOutDeg c 0 = 1
-  all_goals by_cases h1 : inpOutDeg c 1 = 1
-  all_goals by_cases h2 : inpOutDeg c 2 = 1
-  all_goals by_cases h3 : inpOutDeg c 3 = 1
-  all_goals
-    rcases hiCases with rfl | rfl | rfl | rfl <;>
-      rcases hjCases with rfl | rfl | rfl | rfl <;>
-      simp_all [L4R1Complete.d1_flag_formula]
-
-theorem d1_eq_two_has_two_inputs
-    (c : Circuit) (hd1 : d1 c = 2) :
-    ∃ u v : Nat,
-      u < 4 ∧ v < 4 ∧ u ≠ v ∧
-      inpOutDeg c u = 1 ∧ inpOutDeg c v = 1 := by
-  rw [L4R1Complete.d1_flag_formula] at hd1
-  by_cases h0 : inpOutDeg c 0 = 1
-  · by_cases h1 : inpOutDeg c 1 = 1
-    · exact ⟨0, 1, by omega, by omega, by omega, h0, h1⟩
-    · by_cases h2 : inpOutDeg c 2 = 1
-      · exact ⟨0, 2, by omega, by omega, by omega, h0, h2⟩
-      · have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        exact ⟨0, 3, by omega, by omega, by omega, h0, h3⟩
-  · by_cases h1 : inpOutDeg c 1 = 1
-    · by_cases h2 : inpOutDeg c 2 = 1
-      · exact ⟨1, 2, by omega, by omega, by omega, h1, h2⟩
-      · have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        exact ⟨1, 3, by omega, by omega, by omega, h1, h3⟩
-    · have h2 : inpOutDeg c 2 = 1 := by
-        apply Classical.byContradiction
-        intro h2
-        have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        simp [h0, h1, h2, h3] at hd1
-      have h3 : inpOutDeg c 3 = 1 := by
-        apply Classical.byContradiction
-        intro h3
-        simp [h0, h1, h2, h3] at hd1
-      exact ⟨2, 3, by omega, by omega, by omega, h2, h3⟩
 
 private theorem private_xor_path_to_input_eq
     {c : Circuit} {u v : Nat}
@@ -114,13 +60,13 @@ theorem certified_two_leaf_root_not_both_escaping
   have hBXpos : 1 ≤ BX c :=
     L4R4ThreeLeafEquality.selected_primary_tree_root_mem_BX c T
   have hd1le : d1 c ≤ 2 :=
-    d1_le_two_of_two_degree_two c hi hj hij hdi hdj
+    L4R1Complete.d1_le_two c hi hj hij (by omega) (by omega)
   have hd1eq :=
     L4R4ThreeLeafDegreeOneBound.canonical40_d1_eq_BX_add_one c hcan
   have hBX : BX c = 1 := by omega
   have hd1 : d1 c = 2 := by omega
   obtain ⟨u, v, hu, hv, huv, hdu, hdv⟩ :=
-    d1_eq_two_has_two_inputs c hd1
+    L4R1Complete.degree_one_pair c hd1
   have hmin : L4GraphReducedMinimal.LengthMinimalFor (MOD 3 0 4) c :=
     L4SixGateActualSlack.lengthMinimalFor_of_sixGateMOD3_4
       0 (by omega) c hcan.1
@@ -209,24 +155,6 @@ private theorem retained_root_mem_bxPositions
   apply List.mem_filter.2
   refine ⟨List.mem_range.2 hroot, ?_⟩
   simp [L4Parity.isXorGateB, hfn', hdeg]
-
-private theorem degree_one_other_of_d1_three_and_degree_two_local
-    (c : Circuit) (hd1 : d1 c = 3)
-    {i j : Nat}
-    (hi : i < 4) (hdi : inpOutDeg c i = 2)
-    (hj : j < 4) (hji : j ≠ i) :
-    inpOutDeg c j = 1 := by
-  have hiCases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
-  have hjCases : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
-  rcases hiCases with rfl | rfl | rfl | rfl <;>
-    rcases hjCases with rfl | rfl | rfl | rfl <;>
-    simp_all [L4R1Complete.d1_flag_formula]
-  all_goals
-    by_cases h0 : inpOutDeg c 0 = 1
-    all_goals by_cases h1 : inpOutDeg c 1 = 1
-    all_goals by_cases h2 : inpOutDeg c 2 = 1
-    all_goals by_cases h3 : inpOutDeg c 3 = 1
-    all_goals simp_all
 
 private theorem other_member_of_nodup_length_two
     {α : Type} (xs : List α) (a : α)
@@ -676,10 +604,10 @@ theorem and_second_reader_root_pos_forces_BX_one
       L4R4ThreeLeafDegreeOneBound.canonical40_d1_eq_BX_add_one c hcan
     have hd1 : d1 c = 3 := by omega
     have hi0Deg : inpOutDeg c i0 = 1 :=
-      degree_one_other_of_d1_three_and_degree_two_local
+      L4R1Complete.other_degree_one
         c hd1 hu huDeg hi0 hi0neU
     have hj0Deg : inpOutDeg c j0 = 1 :=
-      degree_one_other_of_d1_three_and_degree_two_local
+      L4R1Complete.other_degree_one
         c hd1 hu huDeg hj0 hj0neU
     have hmin : L4GraphReducedMinimal.LengthMinimalFor
         (MOD 3 0 4) c :=

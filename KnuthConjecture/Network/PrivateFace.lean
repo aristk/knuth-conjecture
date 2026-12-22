@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.BottomCollapse
 
 set_option autoImplicit false
@@ -137,8 +138,8 @@ theorem no_pair_aux (hy : y ∈ n.Y) (ne : i ≠ y) (yr : y ∈ r)
     rw [par_perm pe.flatten,List.flatten_cons,par_append,par_perm hL] at eq
     change ((z i ^^ (z y ^^ parityOver L z)) ^^ parityOver (I.erase r).flatten z) = z i at eq
     rw [zero] at eq
-    revert eq
-    cases z i <;> cases z y <;> cases parityOver (I.erase r).flatten z <;> decide
+    simp only [Bool.xor_false] at eq
+    exact xor_residual eq
   have hd : 3 ≤ n.d y := by
     apply h.basic.normal.branch _ hy
     rw [h.rows.perm.flatten.count_eq,List.flatten_append,List.count_append]

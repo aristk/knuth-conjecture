@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.BranchDegree
 
 set_option autoImplicit false
@@ -113,8 +114,8 @@ theorem quartet (hr : r ∈ I) (ir : i ∈ r) (ix : i ∈ n.X) (jr : j ∈ r) (j
     rw [par_perm hI.flatten,List.flatten_cons,par_append,par_perm perm] at e
     change xor (xor (z q) (xor (z i) (xor (z j) (xor (z u) false)))) _ = z q at e
     rw [hz i (h.fit.run.lin.avoid ix),hz j (h.fit.run.lin.avoid jx)] at e
-    revert e
-    cases z q <;> cases z u <;> cases parityOver (I.erase r).flatten z <;> decide
+    simp only [Bool.xor_false,Bool.false_xor] at e
+    exact xor_residual e
   have sup : SupportRows n u (I.erase r) (r::J) :=
     ⟨uy,hs.perm.trans ((hI.append_right J).trans List.perm_middle.symm),iso⟩
   have hd := hs.degree h.basic hd uy (List.mem_flatten.mpr ⟨_,hr,ur⟩)

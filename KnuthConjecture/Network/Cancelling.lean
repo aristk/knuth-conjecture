@@ -87,7 +87,8 @@ theorem diff (hi : Inst37 σ) (v z : Bits) :
     unfold term signBit xorDir
     change signZ (xor _ (xor _ _)) = -1 * signZ (xor _ (xor _ (xor (z i) (A.contains i))))
     rw [ht]
-    cases σ.sign i <;> cases v i <;> cases z i <;> decide
+    rw [Bool.xor_true, Bool.xor_not, Bool.xor_not, signZ_not]
+    omega
   rw [score,score,sum_map_perm_int145 _ hb,sum_map_perm_int145 (term σ (xorDir v w)) hb,
     List.map_append,List.map_append,List.sum_append,List.sum_append,List.map_congr_left rest,
     List.map_congr_left changed,sum_map_mul_left_int]

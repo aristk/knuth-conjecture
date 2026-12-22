@@ -208,25 +208,34 @@ theorem Distinguishes.zero_slice {F G : CodeBit} (hf : Distinguishes δ F G)
     (hg : ∀ i j, G i j false = false) :
     xor (F false false false) (F false true false) ≠
       xor (F true false false) (F true true false) := by
-  have hh (i j k l) (he : F i j false = F k l false) :=
-    hf i j false k l false he ((hg i j).trans (hg k l).symm)
-  -- For positive product 00 is the unique exceptional pair. For
-  -- negative product it is 11. The other three bits must agree.
-  cases δ
-  · have ne (i j) (x : fourSum false false false false ≠ fourSum false i j false) :
-        F i j false ≠ F false false false := fun e => x (hh _ _ _ _ e.symm)
-    have b := ne false true (by decide)
-    have c := ne true false (by decide)
-    have d := ne true true (by decide)
-    rw [same_other c d,Bool.xor_self]
-    exact fun e => b (bxor_false145 e).symm
-  have ne (i j) (x : fourSum true i j false ≠ fourSum true true true false) :
-      F i j false ≠ F true true false := fun e => x (hh _ _ _ _ e)
-  have a := ne false false (by decide)
-  have b := ne false true (by decide)
-  have c := ne true false (by decide)
-  rw [same_other a b,Bool.xor_self]
-  exact fun e => c (bxor_false145 e.symm)
+  -- The exceptional sum occurs exactly at (δ,δ). Its row changes
+  -- value, while the other row is constant because F is a bit.
+  have unique (i j) (he : F i j false = F δ δ false) : i = δ ∧ j = δ := by
+    have hs := hf i j false δ δ false he ((hg i j).trans (hg δ δ).symm)
+    cases δ
+    · by_cases h : Restriction.agree3 i j false = true
+      · simp [Restriction.agree3] at h
+        exact ⟨h.1.trans h.2, h.2⟩
+      rw [fourSum.positive, fourSum.positive, ite_eq_right h] at hs
+      simp [Restriction.agree3, signZ] at hs
+    · by_cases h : major i j false = true
+      · simpa [major] using h
+      rw [fourSum.major, fourSum.major, Bool.eq_false_iff.mpr h] at hs
+      simp [major, signZ] at hs
+  have off (j) : F (!δ) j false ≠ F δ δ false :=
+    fun e => (show (!δ) ≠ δ by simp) (unique _ _ e).1
+  let D (i : Bool) := xor (F i false false) (F i true false)
+  have flat : D (!δ) = false := by
+    unfold D
+    rw [same_other (off true) (off false), Bool.xor_self]
+  have along (u : Bool → Bool) (e : u false = u true) : u δ = u (!δ) := by
+    cases δ
+    · exact e
+    · exact e.symm
+  intro eq
+  have constant := bxor_false145 ((along D eq).trans flat)
+  have bad := along (fun j => F δ j false) constant
+  exact (show (!δ) ≠ δ by simp) (unique _ _ bad.symm).2
 
 theorem flat_slice (r s h e α β γ : Bool) :
     let F := fun x a => α && xor β (xor (cubic r s h e x a false) (xor x (γ && a)))

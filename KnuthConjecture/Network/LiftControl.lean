@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Network.SwapInput
 
 set_option autoImplicit false
@@ -35,7 +36,7 @@ theorem align (hz : σ.Dom z) :
     rw [eq]
     simp only [xorDir,toggleBit,h.first.first,h.first.second,h.second.first,h.second.second,
       h.rest h.swap.input h.ne.symm,h.swap.rest h.input h.ne,l,r]
-    cases signBit σ z (a i) <;> cases signBit σ z (a j) <;> cases signBit σ z u <;> decide
+    constructor <;> bool_ring
   intro t hx hy
   have move {v b} {z : Bits} (hz : σ.Dom z) (ha : ∀ w, σ.Dom w → t w = t (xorDir w v)) :
       t z = t (xorDir z (toggleBit v b)) := by

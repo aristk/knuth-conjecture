@@ -9,6 +9,29 @@ theorem hdec_never3_145 (h r : Nat) (f : List Bool → Int) (hNf : Never3_145 (h
     rw [List.length_append, mem_allMasks_iff145.mp hz, length_zerosM145]))
   omega
 
+/-- Multiplication by a sign sends a nonzero residue to either nonzero residue. -/
+theorem signed_match145 (a b : Int) (ha : a % 3 ≠ 0) (hb : b % 3 ≠ 0) :
+    ∃ s, (a * signZ s) % 3 = b % 3 := by
+  by_cases same : a % 3 = b % 3
+  · exact ⟨false, by simpa [signZ] using same⟩
+  have sum : a % 3 + b % 3 = 3 := by omega
+  refine ⟨true, ?_⟩
+  simp [signZ]
+  omega
+
+/-- Choose the first sign so that the residual target is nonzero.
+The second sign can then meet it. -/
+theorem signed_pair145 (a b c r : Int) (ha : a % 3 ≠ 0) (hb : b % 3 ≠ 0) :
+    ∃ p q, (c + (a * signZ p + b * signZ q)) % 3 = r % 3 := by
+  obtain ⟨p,hp⟩ : ∃ p, (r - c - a * signZ p) % 3 ≠ 0 := by
+    by_cases h : (r - c - a) % 3 = 0
+    · refine ⟨true, ?_⟩
+      simp only [show signZ true = -1 from rfl, Int.mul_neg, Int.mul_one]
+      omega
+    exact ⟨false,by simpa [signZ] using h⟩
+  obtain ⟨q,hq⟩ := signed_match145 b _ hb hp
+  exact ⟨p,q,by omega⟩
+
 /-- Two hidden classes whose hidden parts span `F_2^2` cannot occur: the four sign patterns of
     the two characters all occur, and `kappa ± p ± q` takes every residue mod `3`. -/
 theorem e2_false145 (r : Nat) (f : List Bool → Int) (hNf : Never3_145 (2 + r) f)
@@ -41,26 +64,13 @@ theorem e2_false145 (r : Nat) (f : List Bool → Int) (hNf : Never3_145 (2 + r) 
         · cases e
     have hsurj := fun (t : List Bool) (ht : t ∈ allMasks 2) =>
       phi_surj145 2 [w₁.take 2, w₂.take 2] hB hAnn rfl ht
-    obtain ⟨y1, hy1, e1⟩ := hsurj [false, false] (by decide)
-    obtain ⟨y2, hy2, e2⟩ := hsurj [false, true] (by decide)
-    obtain ⟨y3, hy3, e3⟩ := hsurj [true, false] (by decide)
-    obtain ⟨y4, hy4, e4⟩ := hsurj [true, true] (by decide)
-    have n1 := hdec y1 hy1
-    have n2 := hdec y2 hy2
-    have n3 := hdec y3 hy3
-    have n4 := hdec y4 hy4
-    have p1 := m1.2.2
-    have p2 := m2.2.2
-    simp only [phi145, List.map_cons, List.map_nil, List.cons.injEq, and_true] at e1 e2 e3 e4
-    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Int.add_zero] at n1 n2 n3 n4
-    unfold chiZ signZ at n1 n2 n3 n4
-    simp [e1.1, e1.2] at n1
-    simp [e2.1, e2.2] at n2
-    simp [e3.1, e3.2] at n3
-    simp [e4.1, e4.2] at n4
-    rcases res3_145 (kap145 2 r f) with hk | hk | hk <;>
-      rcases res3_145 (f w₁) with hp | hp | hp <;>
-      rcases res3_145 (f w₂) with hq | hq | hq <;> omega
+    obtain ⟨p,q,sum⟩ := signed_pair145 (f w₁) (f w₂) (kap145 2 r f) 0 m1.2.2 m2.2.2
+    obtain ⟨y,hy,e⟩ := hsurj [p,q] (mem_allMasks_iff145.mpr rfl)
+    simp only [phi145, List.map_cons, List.map_nil, List.cons.injEq, and_true] at e
+    rw [Int.zero_emod] at sum
+    apply hdec y hy
+    simpa only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Int.add_zero,
+      chiZ, e.1, e.2] using sum
   · simp at hl
 
 /-- The spectrum of `f_0 + s f_1` with `f_1` supported (mod `3`) at one point `α₁`. -/
@@ -133,18 +143,22 @@ theorem e1_slice145 (r : Nat) (f : List Bool → Int) (hNf : Never3_145 (1 + r) 
       simp [mem_allMasks_iff145.mp hu]))
     rw [spec_split145 r f x u] at h1
     have h2 := spec_two145 r (fun w => f (false :: w)) (fun w => f (true :: w)) (signZ x)
-      (by cases x <;> simp [signZ]) α₁ hα₁mem hsingle u
+      (signZ_pm x) α₁ hα₁mem hsingle u
     omega
   have hp : f (true :: α₁) % 3 ≠ 0 := hm.2.2
   have hk : ∀ u ∈ allMasks r, spec145 r (fun w => f (false :: w)) u % 3 = 0 := by
     intro u hu
-    have n1 := hsp false u hu
-    have n2 := hsp true u hu
-    unfold signZ at n1 n2
-    simp only [Bool.false_eq_true, ite_false, ite_true] at n1 n2
-    rcases chiZ_pm α₁ u with e | e <;> rw [e] at n1 n2 <;>
-      rcases res3_145 (spec145 r (fun w => f (false :: w)) u) with hk | hk | hk <;>
-      rcases res3_145 (f (true :: α₁)) with hq | hq | hq <;> omega
+    apply Classical.byContradiction
+    intro nz
+    let d := f (true :: α₁) * chiZ α₁ u
+    have nd : d % 3 ≠ 0 := by
+      unfold d
+      rcases chiZ_pm α₁ u with eq | eq <;> rw [eq] <;> omega
+    obtain ⟨p,m⟩ := signed_match145 d (-spec145 r (fun w => f (false :: w)) u) nd (by omega)
+    apply hsp p u hu
+    rw [Int.mul_comm (signZ p)]
+    unfold d at m
+    omega
   exact spec_zero145 r (fun w => f (false :: w)) hk
 
 theorem ann0_of_span145 (n : Nat) (G L : List (List Bool)) (hG : ∀ g ∈ G, g.length = n)
@@ -287,16 +301,14 @@ theorem supp_g145 (n : Nat) (g f : List Bool → Int) :
   unfold supp145 nS145 nA145
   apply countP_add145
   intro x _
-  rcases res3_145 (g x) with h1 | h1 | h1 <;> rcases res3_145 (f x) with h2 | h2 | h2 <;>
-    simp [h1, h2]
+  by_cases hf : f x % 3 = 0 <;> simp [hf]
 
 theorem supp_f145 (n : Nat) (g f : List Bool → Int) :
     supp145 n f = nS145 n g f + nC145 n g f := by
   unfold supp145 nS145 nC145
   apply countP_add145
   intro x _
-  rcases res3_145 (g x) with h1 | h1 | h1 <;> rcases res3_145 (f x) with h2 | h2 | h2 <;>
-    simp [h1, h2]
+  by_cases hg : g x % 3 = 0 <;> simp [hg]
 
 theorem unitM_ne_zeros145 : ∀ (n j : Nat), j < n → unitM145 n j ≠ zerosM145 n
   | 0, j, h => by omega
@@ -625,8 +637,25 @@ theorem supp_two_cpm145 (M : Nat) (c0 c1 : List Bool → Int) :
   apply countP_two145
   intro w _
   simp only [decide_eq_true_eq]
-  rcases res3_145 (c0 w) with h0 | h0 | h0 <;> rcases res3_145 (c1 w) with h1 | h1 | h1 <;>
-    (repeat' split) <;> omega
+  -- A singleton survives on both halves. A pair of nonzero
+  -- coefficients survives on exactly one of them.
+  generalize c0 w = a
+  generalize c1 w = b
+  by_cases ha : a % 3 = 0
+  · have hp : (a + b) % 3 = 0 ↔ b % 3 = 0 := by omega
+    have hm : (a - b) % 3 = 0 ↔ b % 3 = 0 := by omega
+    simp [ha, ne_eq, hp, hm]
+  by_cases hb : b % 3 = 0
+  · have hp : (a + b) % 3 ≠ 0 := by omega
+    have hm : (a - b) % 3 ≠ 0 := by omega
+    simp [ha, hb, hp, hm]
+  by_cases same : a % 3 = b % 3
+  · have hp : (a + b) % 3 ≠ 0 := by omega
+    have hm : (a - b) % 3 = 0 := by omega
+    simp [ha, hb, hp, hm]
+  have hp : (a + b) % 3 = 0 := by omega
+  have hm : (a - b) % 3 ≠ 0 := by omega
+  simp [ha, hb, hp, hm]
 
 /-- The step of the induction for a function whose last unit vector is supported. -/
 theorem step_core145 (M : Nat) (hIH : ∀ N, N ≤ M → PC145 N) (c : List Bool → Int)
@@ -643,12 +672,8 @@ theorem step_core145 (M : Nat) (hIH : ∀ N, N ≤ M → PC145 N) (c : List Bool
     exact hz
   obtain ⟨t, ht⟩ : ∃ t : Bool,
       (c (zerosM145 M ++ [false]) - signZ t * c (zerosM145 M ++ [true])) % 3 = 0 := by
-    by_cases hab : (c (zerosM145 M ++ [false]) - c (zerosM145 M ++ [true])) % 3 = 0
-    · exact ⟨false, by simpa [signZ] using hab⟩
-    · refine ⟨true, ?_⟩
-      show (c (zerosM145 M ++ [false]) - (-1) * c (zerosM145 M ++ [true])) % 3 = 0
-      rcases res3_145 (c (zerosM145 M ++ [false])) with h1 | h1 | h1 <;>
-        rcases res3_145 (c (zerosM145 M ++ [true])) with h2 | h2 | h2 <;> omega
+    obtain ⟨s,hs⟩ := signed_match145 _ _ hl hz0
+    exact ⟨s, by rw [Int.mul_comm (signZ s)]; omega⟩
   have hst : signZ t = 1 ∨ signZ t = -1 := by cases t <;> simp [signZ]
   have hnt : signZ (!t) = - signZ t := by cases t <;> simp [signZ]
   -- the two functions

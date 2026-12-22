@@ -2461,46 +2461,6 @@ private theorem cut_input_count_eq_degree_of_no_cut_readers
     _ = (readersOfWire c (.inp i)).length := hsum
     _ = inpOutDeg c i := readers_input_length_eq_outDeg c i
 
-/-- Concrete extraction of two distinct degree-one inputs from `d1 = 2`.
-    This is only a four-flag Boolean split, not circuit enumeration. -/
-private theorem d1_eq_two_has_two_inputs
-    (c : Circuit) (hd1 : d1 c = 2) :
-    ∃ u v : Nat,
-      u < 4 ∧ v < 4 ∧ u ≠ v ∧
-      inpOutDeg c u = 1 ∧ inpOutDeg c v = 1 := by
-  rw [L4R1Complete.d1_flag_formula] at hd1
-  by_cases h0 : inpOutDeg c 0 = 1
-  · by_cases h1 : inpOutDeg c 1 = 1
-    · exact ⟨0, 1, by omega, by omega, by omega, h0, h1⟩
-    · by_cases h2 : inpOutDeg c 2 = 1
-      · exact ⟨0, 2, by omega, by omega, by omega, h0, h2⟩
-      · have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        exact ⟨0, 3, by omega, by omega, by omega, h0, h3⟩
-  · by_cases h1 : inpOutDeg c 1 = 1
-    · by_cases h2 : inpOutDeg c 2 = 1
-      · exact ⟨1, 2, by omega, by omega, by omega, h1, h2⟩
-      · have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        exact ⟨1, 3, by omega, by omega, by omega, h1, h3⟩
-    · have h2 : inpOutDeg c 2 = 1 := by
-        apply Classical.byContradiction
-        intro h2
-        have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        simp [h0, h1, h2, h3] at hd1
-      have h3 : inpOutDeg c 3 = 1 := by
-        apply Classical.byContradiction
-        intro h3
-        simp [h0, h1, h2, h3] at hd1
-      exact ⟨2, 3, by omega, by omega, by omega, h2, h3⟩
-
 /-- Positive leaves of a root-cut formula are supported on the root signal
     and four named, pairwise-distinct primary inputs. -/
 private theorem cutAtRoot_support_of_four_inputs
@@ -2714,7 +2674,7 @@ private theorem distinct_leaf_case_false
       c child i j r hchildL hchildR hri hrj
 
   obtain ⟨u, v, hu, hv, huv, hdu, hdv⟩ :=
-    d1_eq_two_has_two_inputs c hd1
+    L4R1Complete.degree_one_pair c hd1
   have hmin : L4GraphReducedMinimal.LengthMinimalFor (MOD 3 0 4) c :=
     L4SixGateActualSlack.lengthMinimalFor_of_sixGateMOD3_4
       0 (by omega) c hcan.1

@@ -717,9 +717,8 @@ theorem disjoint_fix_last (r : Nat) {C : Circuit}
       (getWire x _ (fixInputWire 3 false (fixInputWire 4 true (C.getD Q GATE_DEFAULT).lhs)))
       (getWire x _ (fixInputWire 3 false (fixInputWire 4 true (C.getD Q GATE_DEFAULT).rhs))) = _
     rw [hfQ]
-    revert hsb
     rcases hQr with ⟨hl, hr⟩ | ⟨hl, hr⟩ <;> rw [hl, hr, e3, e4] <;>
-      cases sQ <;> cases bb <;> intro hsb <;> first | rfl | exact absurd rfl hsb
+      simp [getWire, evalGate, Bool.eq_not_of_ne hsb]
   have hvH : ∀ x, (runCircuitAux x [] c1).getD H false = γ := by
     intro x
     rw [gate_value hwf1 (by omega) x, fix2_getD true false hH]

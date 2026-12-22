@@ -66,16 +66,16 @@ theorem Reads.cherry_period (ha : Reads σ n a) (hi : Inst37 σ) (hb : Balanced 
     intro u v
     refine ⟨xor v w, ?_⟩
     simp [Ne.symm hn]
-    cases u <;> cases v <;> cases w <;> simp_all only [Bool.false_xor, Bool.true_xor,
-      Bool.not_false, Bool.not_true]
+    have line (x : Bool) : f x w = f true w := by cases x <;> simp [hw]
+    exact (line _).trans (line _).symm
   by_cases hrow : ∃ u, f u false = f u true
   · obtain ⟨w, hw⟩ := hrow
     apply step j j hj' hj' (.inr rfl) (.inr rfl)
     intro u v
     refine ⟨xor u w, ?_⟩
     simp [hn]
-    cases u <;> cases v <;> cases w <;> simp_all only [Bool.false_xor, Bool.true_xor,
-      Bool.not_false, Bool.not_true]
+    have line (x : Bool) : f w x = f w true := by cases x <;> simp [hw]
+    exact (line _).trans (line _).symm
   apply step i j hi' hj' (.inl rfl) (.inr rfl)
   intro u v
   refine ⟨false, ?_⟩

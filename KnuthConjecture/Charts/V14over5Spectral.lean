@@ -138,8 +138,6 @@ theorem sum_indicator_nat145 {α : Type} [DecidableEq α] (L : List α) (hL : L.
       rw [ih hnd.2 huL]
       omega
 
-theorem res3_145 (x : Int) : x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 := by omega
-
 theorem countP_add145 {α : Type} (L : List α) (p q r : α → Bool)
     (h : ∀ x ∈ L, (if p x = true then 1 else 0)
       = (if q x = true then 1 else 0) + (if r x = true then 1 else 0)) :

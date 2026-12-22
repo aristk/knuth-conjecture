@@ -6,17 +6,21 @@ namespace LSmallExact
 open L3StructuralLower
 
 theorem tableEval_xor (u v : Bool) : tableEval false true true false u v = xor u v := by
-  cases u <;> cases v <;> rfl
+  rw [tableEval_anf]
+  bool_ring
 
 theorem tableEval_xnor (u v : Bool) : tableEval true false false true u v = !(xor u v) := by
-  cases u <;> cases v <;> rfl
+  rw [tableEval_anf]
+  bool_ring
 
 theorem tableEval_and (u v : Bool) : tableEval false false false true u v = (u && v) := by
-  cases u <;> cases v <;> rfl
+  rw [tableEval_anf]
+  bool_ring
 
 /-- `u ∧ ¬v`. -/
 theorem tableEval_and_not (u v : Bool) : tableEval false false true false u v = (u && !v) := by
-  cases u <;> cases v <;> rfl
+  rw [tableEval_anf]
+  bool_ring
 
 theorem bitN_le (b : Bool) : bitN b ≤ 1 := by
   cases b <;> simp [bitN]
@@ -28,7 +32,10 @@ theorem MOD3_3_eq (r : Nat) (x : Nat → Bool) :
 
 /-- Two bits agree iff their `bitN` values do. -/
 theorem xnor_eq_decide (a b : Bool) : (!(xor a b)) = decide (bitN a = bitN b) := by
-  cases a <;> cases b <;> decide
+  rw [Bool.eq_iff_iff, Bool.not_eq_true', decide_eq_true_eq,
+    show xor a b = (a != b) from rfl, bne_eq_false_iff_eq]
+  have code (x : Bool) : bitN x = 1 ↔ x = true := by simp [bitN]
+  exact ⟨fun h => congrArg bitN h, fun h => Bool.eq_iff_iff.mpr (by rw [← code, ← code, h])⟩
 
 theorem witness_r0_output (x : Nat → Bool) :
     witness_r0.output x = MOD 3 0 3 x := by

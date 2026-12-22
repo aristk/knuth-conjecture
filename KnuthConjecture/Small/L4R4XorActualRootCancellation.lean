@@ -2340,23 +2340,27 @@ private def gateTwoPairRaised (w k v : Nat) (b : Bool) : Nat → Bool :=
 private theorem gateTwoPairBase_weight
     {w : Nat} (hw : w < 4) (b : Bool) :
     popcountBelow 4 (gateTwoPairBase w b) = if b then 1 else 0 := by
-  have hwCases : w = 0 ∨ w = 1 ∨ w = 2 ∨ w = 3 := by omega
-  rw [L4R9PortLower.popcountBelow4]
-  rcases hwCases with rfl | rfl | rfl | rfl <;>
-    cases b <;> simp [gateTwoPairBase]
+  have e := popcountBelow_upd_lt 4 w hw b (fun _ => false)
+  change popcountBelow 4 (gateTwoPairBase w b) + 0 = 0 + (if b then 1 else 0) at e
+  simpa using e
 
 private theorem gateTwoPairRaised_weight
     {w k v : Nat} (hw : w < 4) (hk : k < 4) (hv : v < 4)
     (hwk : w ≠ k) (hwv : w ≠ v) (hkv : k ≠ v) (b : Bool) :
     popcountBelow 4 (gateTwoPairRaised w k v b) = if b then 3 else 2 := by
-  have hwCases : w = 0 ∨ w = 1 ∨ w = 2 ∨ w = 3 := by omega
-  have hkCases : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by omega
-  have hvCases : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
-  rw [L4R9PortLower.popcountBelow4]
-  rcases hwCases with rfl | rfl | rfl | rfl <;>
-    rcases hkCases with rfl | rfl | rfl | rfl <;>
-    rcases hvCases with rfl | rfl | rfl | rfl <;>
-    cases b <;> simp_all [gateTwoPairRaised, gateTwoPairBase]
+  let base := gateTwoPairBase w b
+  have step := popcountBelow_upd_lt 4 k hk true base
+  have last := popcountBelow_upd_lt 4 v hv true (upd base k true)
+  have start : popcountBelow 4 base = if b then 1 else 0 := gateTwoPairBase_weight hw b
+  have one : base k = false := by simp [base,gateTwoPairBase,hwk.symm]
+  have two : upd base k true v = false := by
+    simp [upd,hkv.symm,base,gateTwoPairBase,hwv.symm]
+  have eq : gateTwoPairRaised w k v b = upd (upd base k true) v true := by
+    funext t
+    by_cases e : t = v <;> simp [e,gateTwoPairRaised,upd,base]
+  rw [eq]
+  simp only [one,two,Bool.false_eq_true,ite_false,ite_true] at step last
+  split <;> rename_i hb <;> simp [hb] at start <;> omega
 
 private theorem MOD40_pair_flip_root_block_eq_off
     {u w k v : Nat}
@@ -2420,25 +2424,25 @@ private theorem gateTwoSingleBase_weight
     {w v : Nat} (hw : w < 4) (hv : v < 4) (hwv : w ≠ v)
     (b : Bool) :
     popcountBelow 4 (gateTwoSingleBase w v b) = if b then 2 else 0 := by
-  have hwCases : w = 0 ∨ w = 1 ∨ w = 2 ∨ w = 3 := by omega
-  have hvCases : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
-  rw [L4R9PortLower.popcountBelow4]
-  rcases hwCases with rfl | rfl | rfl | rfl <;>
-    rcases hvCases with rfl | rfl | rfl | rfl <;>
-    cases b <;> simp_all [gateTwoSingleBase]
+  have eq : gateTwoSingleBase w v b = upd (gateTwoPairBase w b) v b := by
+    funext t
+    by_cases e : t = v <;> simp [e,gateTwoSingleBase,upd,gateTwoPairBase]
+  rw [eq]
+  have h := popcountBelow_upd_lt 4 v hv b (gateTwoPairBase w b)
+  have z : gateTwoPairBase w b v = false := by simp [gateTwoPairBase, hwv.symm]
+  rw [z, gateTwoPairBase_weight hw] at h
+  cases b <;> simp_all
 
 private theorem gateTwoSingleRaised_weight
     {w v k : Nat} (hw : w < 4) (hv : v < 4) (hk : k < 4)
     (hwv : w ≠ v) (hwk : w ≠ k) (hvk : v ≠ k) (b : Bool) :
     popcountBelow 4 (gateTwoSingleRaised w v k b) = if b then 3 else 1 := by
-  have hwCases : w = 0 ∨ w = 1 ∨ w = 2 ∨ w = 3 := by omega
-  have hvCases : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
-  have hkCases : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by omega
-  rw [L4R9PortLower.popcountBelow4]
-  rcases hwCases with rfl | rfl | rfl | rfl <;>
-    rcases hvCases with rfl | rfl | rfl | rfl <;>
-    rcases hkCases with rfl | rfl | rfl | rfl <;>
-    cases b <;> simp_all [gateTwoSingleRaised, gateTwoSingleBase]
+  change popcountBelow 4 (upd (gateTwoSingleBase w v b) k true) = _
+  have h := popcountBelow_upd_lt 4 k hk true (gateTwoSingleBase w v b)
+  have z : gateTwoSingleBase w v b k = false := by
+    simp [gateTwoSingleBase,hwk.symm,hvk.symm]
+  rw [z, gateTwoSingleBase_weight hw hv hwv] at h
+  cases b <;> simp_all
 
 private theorem MOD40_single_flip_root_block_eq_off
     {u w k v : Nat}

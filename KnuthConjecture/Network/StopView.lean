@@ -105,6 +105,21 @@ theorem Equality.fixed_even (h : Equality σ n a) (ev : EvenPort σ n q)
     exact Bool.xor_right_inj.mp (this.trans (flip i hi).symm)
   exact eq ▸ hs x hx
 
+/-- If each of two sources can supply at most one name, three names
+from these sources must contain a repetition. -/
+theorem two_sources {α : Type} {P Q : α → Prop} {x y z : α}
+    (p : ∀ {i j}, P i → P j → i = j) (q : ∀ {i j}, Q i → Q j → i = j)
+    (hx : P x ∨ Q x) (hy : P y ∨ Q y) (hz : P z ∨ Q z) :
+    x = y ∨ x = z ∨ y = z := by
+  by_cases same : x = y
+  · exact .inl same
+  right
+  rcases hx with a | b
+  · have c := hy.resolve_left (fun d => same (p a d))
+    exact hz.imp (p a) (q c)
+  have c := hy.resolve_right (fun d => same (q b d))
+  exact hz.symm.imp (q b) (p c)
+
 def NewFeed (σ : State145) (n : Net) (q : Nat) (g : Box) (H : Program) (f : Wiring)
     (i : Nat) : Prop := Continuation g H f i ∨ ∃ e, Adjustable σ n q e ∧ f e = some i
 
@@ -189,10 +204,9 @@ theorem one_reader (hi : Continuation g H f i) (hj : Continuation g H f j) : i =
 
 theorem two (hi : NewFeed σ n q g H f i) (hj : NewFeed σ n q g H f j)
     (hu : NewFeed σ n q g H f u) : i = j ∨ i = u ∨ j = u := by
-  rcases hi with hi|hi <;> rcases hj with hj|hj <;> rcases hu with hu|hu <;>
-    first | exact .inl (h.one_reader hi hj) | exact .inl (h.one_extra (.inl hi) (.inl hj))
-          | exact .inr (.inl (h.one_reader hi hu)) | exact .inr (.inl (h.one_extra (.inl hi) (.inl hu)))
-          | exact .inr (.inr (h.one_reader hj hu)) | exact .inr (.inr (h.one_extra (.inl hj) (.inl hu)))
+  exact two_sources (P := Continuation g H f)
+    (Q := fun l => ∃ e, Adjustable σ n q e ∧ f e = some l)
+    h.one_reader (fun a b => h.one_extra (.inl a) (.inl b)) hi hj hu
 
 end StopView
 

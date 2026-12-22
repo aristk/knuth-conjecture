@@ -38,6 +38,14 @@ lake env leanchecker --fresh KnuthConjecture
 
 Lake has no third-party package dependencies. The single-threaded build limits peak memory use. The [audit](scripts/Audit.lean) checks the public statements and the transitive axiom dependencies of project declarations. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. The last command asks the Lean kernel to replay the proofs in a fresh environment.
 
+The [dependency report](scripts/Dependencies.lean) lists the project declarations used by the two public theorems. Generate it after the build with
+
+```sh
+lake env lean scripts/Dependencies.lean > dependencies.tsv
+```
+
+For each root, follow the `used_by` column from a declaration back to that root. These links give one shortest path through the statements and proof terms. The [guide to the small cases](docs/proof.md#from-finite-checks-to-structural-lemmas) explains the arguments that replaced finite searches. Checking the axiom list alone cannot distinguish these two proof methods.
+
 ## Selected intermediate results
 
 | Scope | Lean result |

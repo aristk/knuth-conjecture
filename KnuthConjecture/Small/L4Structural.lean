@@ -36,15 +36,9 @@ def HasInputANDXorConsumer (c : Circuit) : Prop :=
       refsGateB (c.get ⟨q, hq⟩) p ∧
       (c.get ⟨q, hq⟩).fn = GateFn.xorLike aq
 
-/--
-An input-AND gate all of whose direct consumers are themselves nonlinear
-(`andLike`) -- the case the earlier draft of this file did not account
-for. `HasInputAND c ↔ HasInputANDXorConsumer c ∨ HasInputANDNonlinearOnly c`
-is NOT proved here (an input-AND gate could also be entirely unread, or be
-the circuit's own output -- those degenerate sub-cases still need sorting
-into one side or excluding separately); this definition only names the
-case `InputANDThreeGateCut`'s exact profile does not cover.
--/
+/-- An AND of two primaries with no XOR reader. This includes the case
+of no readers. `L4Lower7.inputAndCoverage` separates this case from
+the one with an XOR reader. -/
 def HasInputANDNonlinearOnly (c : Circuit) : Prop :=
   ∃ (p : Nat) (hp : p < c.length) (a b cc : Bool) (i j : Nat),
     (c.get ⟨p, hp⟩).fn = GateFn.andLike a b cc ∧

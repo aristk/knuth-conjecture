@@ -330,24 +330,9 @@ theorem range_a37 (n : Nat) (c : List Bool → Int) (w1 w2 : List Bool)
     rw [spec_emod145 n c c3 hmod y, hspec3 y]
     unfold chiZ
     rw [hye.1, hye.2]
-  have hfin : (c (zerosM145 n) + (c w1 * 1 + c w2 * 1)) % 3 = r % 3 ∨
-      (c (zerosM145 n) + (c w1 * 1 + c w2 * (-1))) % 3 = r % 3 ∨
-      (c (zerosM145 n) + (c w1 * (-1) + c w2 * 1)) % 3 = r % 3 ∨
-      (c (zerosM145 n) + (c w1 * (-1) + c w2 * (-1))) % 3 = r % 3 := by
-    have e1 : c w1 % 3 = 1 ∨ c w1 % 3 = 2 := by omega
-    have e2 : c w2 % 3 = 1 ∨ c w2 % 3 = 2 := by omega
-    rcases e1 with e1 | e1 <;> rcases e2 with e2 | e2 <;>
-      rcases res3_145 (c (zerosM145 n)) with e0 | e0 | e0 <;>
-      rcases res3_145 r with er | er | er <;> omega
-  rcases hfin with h | h | h | h
-  · obtain ⟨y, hy, hv⟩ := key false false
-    exact ⟨y, hy, by rw [hv]; simpa [signZ] using h⟩
-  · obtain ⟨y, hy, hv⟩ := key false true
-    exact ⟨y, hy, by rw [hv]; simpa [signZ] using h⟩
-  · obtain ⟨y, hy, hv⟩ := key true false
-    exact ⟨y, hy, by rw [hv]; simpa [signZ] using h⟩
-  · obtain ⟨y, hy, hv⟩ := key true true
-    exact ⟨y, hy, by rw [hv]; simpa [signZ] using h⟩
+  obtain ⟨p,q,hit⟩ := signed_pair145 _ _ (c (zerosM145 n)) r h1 h2
+  obtain ⟨y,hy,e⟩ := key p q
+  exact ⟨y,hy,e.trans hit⟩
 
 /-- Lemma `nz` in spectral form: a function that never vanishes mod `3` has `Q(H) <= 10`. -/
 theorem nz_spec37 (n : Nat) (c : List Bool → Int) (hN : Never3_145 n c) : Q37 n c ≤ 10 := by

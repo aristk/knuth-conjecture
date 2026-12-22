@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Network.ReadOnce
 
 set_option autoImplicit false
@@ -66,13 +67,18 @@ private theorem rows (f : Bool → Bool → Bool) :
   · exact .inl h
   have ne (b : Bool) : f b false ≠ f b true := by
     intro he
-    exact h ⟨b, fun u v => by cases u <;> cases v <;> simp [he]⟩
+    have same (u : Bool) : f b u = f b false := by cases u <;> simp [he]
+    exact h ⟨b, fun u v => (same u).trans (same v).symm⟩
   have eq (b : Bool) : f b true = !(f b false) := Bool.eq_not_of_ne (Ne.symm (ne b))
   right
   refine ⟨xor (f false false) (f true false), ?_⟩
   intro b u
-  cases h0 : f false false <;> cases h1 : f true false <;> cases b <;> cases u <;>
-    simp [eq, h0, h1]
+  have line (x y : Bool) : f x y = xor (f x false) y := by
+    cases y <;> simp [eq]
+  have flip : xor (f b false) (f (!b) false) = xor (f false false) (f true false) := by
+    cases b <;> simp [Bool.xor_comm]
+  rw [← flip, line b u, line (!b)]
+  bool_ring
 
 theorem Spans.block_of_pair (h : Spans σ n a) (hi : Inst37 σ) (ha : Reads σ n a)
     (hd : n.X.length = σ.Fp.length) (hk : σ.Re.length + 3 ≤ 2 * σ.Fp.length)

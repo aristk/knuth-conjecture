@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.SignView
 
@@ -33,9 +34,20 @@ theorem Relates.formula (h : Relates σ [u,i,j]) (hi : Inst37 σ)
     rw [h.signs (base σ) hx]
     simp [parityOver]
   rw [target_iff (inst11_of_inst37 hi),sum_map_perm_int145 _ hw]
-  simp only [List.map_cons,List.sum_cons,term,he]
-  cases signBit σ x i <;> cases signBit σ x j <;> cases signBit σ x u <;>
-    simp [signZ] <;> omega
+  simp only [List.map_cons,List.sum_cons,term]
+  have pair : xor (signBit σ x u) (signBit σ x j) = xor (signBit σ x i) (triple σ u i j) := by
+    rw [he]
+    bool_ring
+  split
+  next eq =>
+    rw [eq,Bool.xor_self] at pair
+    rw [bxor_false145 pair,eq]
+    omega
+  next ne =>
+    rw [Bool.eq_not_of_ne ne,Bool.not_xor_self] at pair
+    rw [Bool.eq_not_of_ne ((xor_diff _ _).mp pair), Bool.eq_not_of_ne ne,
+      signZ_not, signZ_not]
+    omega
 
 /-- After fixing the first sign, the second is a free coordinate.
     On the inexpensive side it occurs with reversed sign. -/

@@ -264,74 +264,6 @@ private theorem p_le_one_of_three_inputs_without_direct_and
       hab had hbd hna hnb hnd
   simpa [L4Parity.p] using h
 
-private theorem d1_eq_three_has_three_degree_one_inputs
-    (c : Circuit) (hd1 : d1 c = 3) :
-    ∃ i j k : Nat,
-      i < 4 ∧ j < 4 ∧ k < 4 ∧
-      i ≠ j ∧ i ≠ k ∧ j ≠ k ∧
-      inpOutDeg c i = 1 ∧
-      inpOutDeg c j = 1 ∧
-      inpOutDeg c k = 1 := by
-  rw [L4R1Complete.d1_flag_formula] at hd1
-  by_cases h0 : inpOutDeg c 0 = 1
-  · by_cases h1 : inpOutDeg c 1 = 1
-    · by_cases h2 : inpOutDeg c 2 = 1
-      · exact ⟨0, 1, 2, by omega, by omega, by omega,
-          by omega, by omega, by omega, h0, h1, h2⟩
-      · have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        exact ⟨0, 1, 3, by omega, by omega, by omega,
-          by omega, by omega, by omega, h0, h1, h3⟩
-    · by_cases h2 : inpOutDeg c 2 = 1
-      · have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        exact ⟨0, 2, 3, by omega, by omega, by omega,
-          by omega, by omega, by omega, h0, h2, h3⟩
-      · by_cases h3 : inpOutDeg c 3 = 1
-        · simp [h0, h1, h2, h3] at hd1
-        · simp [h0, h1, h2, h3] at hd1
-  · by_cases h1 : inpOutDeg c 1 = 1
-    · by_cases h2 : inpOutDeg c 2 = 1
-      · have h3 : inpOutDeg c 3 = 1 := by
-          apply Classical.byContradiction
-          intro h3
-          simp [h0, h1, h2, h3] at hd1
-        exact ⟨1, 2, 3, by omega, by omega, by omega,
-          by omega, by omega, by omega, h1, h2, h3⟩
-      · by_cases h3 : inpOutDeg c 3 = 1
-        · simp [h0, h1, h2, h3] at hd1
-        · simp [h0, h1, h2, h3] at hd1
-    · by_cases h2 : inpOutDeg c 2 = 1
-      · by_cases h3 : inpOutDeg c 3 = 1
-        · simp [h0, h1, h2, h3] at hd1
-        · simp [h0, h1, h2, h3] at hd1
-      · by_cases h3 : inpOutDeg c 3 = 1
-        · simp [h0, h1, h2, h3] at hd1
-        · simp [h0, h1, h2, h3] at hd1
-
-private theorem degree_one_other_of_d1_three_and_degree_two
-    (c : Circuit) (hd1 : d1 c = 3)
-    {i j : Nat}
-    (hi : i < 4) (hdi : inpOutDeg c i = 2)
-    (hj : j < 4) (hji : j ≠ i) :
-    inpOutDeg c j = 1 := by
-  have hiCases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
-  have hjCases : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
-  rcases hiCases with rfl | rfl | rfl | rfl <;>
-    rcases hjCases with rfl | rfl | rfl | rfl <;>
-    simp_all [L4R1Complete.d1_flag_formula]
-  all_goals apply Classical.byContradiction
-  all_goals intro hjNot
-  all_goals by_cases h0 : inpOutDeg c 0 = 1
-  all_goals by_cases h1 : inpOutDeg c 1 = 1
-  all_goals by_cases h2 : inpOutDeg c 2 = 1
-  all_goals by_cases h3 : inpOutDeg c 3 = 1
-  all_goals simp_all
-
 private theorem canonical40_input_degree_one_or_two
     (c : Circuit) (hcan : Canonical40 c)
     {i : Nat} (hi : i < 4) :
@@ -602,15 +534,15 @@ private theorem contradiction_from_one_two_split
       · exact L4R4LeafPaths.two_degree_one_primary_leaves_impossible
           c hcan T hrMemT hiMemT hri hdr1 hdi1
       · have hdj1 : inpOutDeg c j = 1 :=
-          degree_one_other_of_d1_three_and_degree_two
+          L4R1Complete.other_degree_one
             c hd1 hi hdi2 hj (by exact fun h => hij h.symm)
         exact L4R4LeafPaths.two_degree_one_primary_leaves_impossible
           c hcan T hrMemT hjMemT hrj hdr1 hdj1
     · have hdi1 : inpOutDeg c i = 1 :=
-        degree_one_other_of_d1_three_and_degree_two
+        L4R1Complete.other_degree_one
           c hd1 hr hdr2 hi (by exact fun h => hri h.symm)
       have hdj1 : inpOutDeg c j = 1 :=
-        degree_one_other_of_d1_three_and_degree_two
+        L4R1Complete.other_degree_one
           c hd1 hr hdr2 hj (by exact fun h => hrj h.symm)
       exact L4R4LeafPaths.two_degree_one_primary_leaves_impossible
         c hcan T hiMemT hjMemT hij hdi1 hdj1
@@ -664,11 +596,11 @@ private theorem contradiction_from_one_two_split
       L4SixGateActualSlack.canonical40_inputOutDeg_le_two c hcan hi
     have hrepDeg : inpOutDeg c i = 2 := by omega
     have hotherDeg : inpOutDeg c j = 1 :=
-      degree_one_other_of_d1_three_and_degree_two
+      L4R1Complete.other_degree_one
         c hd1 hi hrepDeg hj (by exact fun h => hij h.symm)
 
     obtain ⟨u, v, z, hu, hv, hz, huv, huz, hvz, hdu, hdv, hdz⟩ :=
-      d1_eq_three_has_three_degree_one_inputs c hd1
+      L4R1Complete.degree_one_triple c hd1
     have hmin : LengthMinimalFor (MOD 3 0 4) c :=
       L4SixGateActualSlack.lengthMinimalFor_of_sixGateMOD3_4
         0 (by omega) c hcan.1
@@ -744,11 +676,11 @@ private theorem contradiction_from_one_two_split
       L4SixGateActualSlack.canonical40_inputOutDeg_le_two c hcan hj
     have hrepDeg : inpOutDeg c j = 2 := by omega
     have hotherDeg : inpOutDeg c i = 1 :=
-      degree_one_other_of_d1_three_and_degree_two
+      L4R1Complete.other_degree_one
         c hd1 hj hrepDeg hi hij
 
     obtain ⟨u, v, z, hu, hv, hz, huv, huz, hvz, hdu, hdv, hdz⟩ :=
-      d1_eq_three_has_three_degree_one_inputs c hd1
+      L4R1Complete.degree_one_triple c hd1
     have hmin : LengthMinimalFor (MOD 3 0 4) c :=
       L4SixGateActualSlack.lengthMinimalFor_of_sixGateMOD3_4
         0 (by omega) c hcan.1

@@ -36,16 +36,29 @@ theorem flip_of_three (hi : Inst37 σ) (hl : σ.Re.length ≤ σ.Fp.length + 1)
         exact hm.imp_right (fun h => h.imp_right Or.inl)
       exact .inr (.inr (.inr (off _ hm)))
     change xor (z i) (xor (z j) (xor (z u) false)) = false at e
-    cases ei : z i <;> cases ej : z j <;> cases eu : z u <;> simp [ei,ej,eu] at e
-    · exact hz.zero_of_real hi (fun p hp => by rcases cover _ hp with rfl|rfl|rfl|h <;> assumption)
-    · exact (hn (.inr (.inr ⟨z,hz,ej,eu,fun p hp pj pu =>
-        ((cover _ hp).imp_right (fun h => ((h.resolve_left pj).resolve_left pu))).elim
-          (fun e => e.symm ▸ ei) id⟩))).elim
-    · exact (hn (.inr (.inl ⟨z,hz,ei,eu,fun p hp pi pu =>
+    -- Even parity leaves either no changed sign or a pair.
+    rw [Bool.xor_false] at e
+    have ij := bxor_false145 e
+    by_cases eu : z u = false
+    · rw [eu, Bool.xor_false] at ij
+      by_cases ej : z j = false
+      · have ei := ij.trans ej
+        exact hz.zero_of_real hi (fun p hp => by rcases cover _ hp with rfl|rfl|rfl|h <;> assumption)
+      have ej' : z j = true := by simpa using ej
+      exact (hn (.inl ⟨z,hz,ij.trans ej',ej',fun p hp pi pj =>
+        (((cover _ hp).resolve_left pi).resolve_left pj).elim (fun e => e.symm ▸ eu) id⟩)).elim
+    have eu' : z u = true := by simpa using eu
+    rw [eu', Bool.xor_true] at ij
+    by_cases ej : z j = false
+    · have ei : z i = true := by simp [ij,ej]
+      exact (hn (.inr (.inl ⟨z,hz,ei,eu',fun p hp pi pu =>
         ((cover _ hp).resolve_left pi).elim (fun e => e.symm ▸ ej)
           (fun h => h.resolve_left pu)⟩))).elim
-    exact (hn (.inl ⟨z,hz,ei,ej,fun p hp pi pj =>
-      (((cover _ hp).resolve_left pi).resolve_left pj).elim (fun e => e.symm ▸ eu) id⟩)).elim)
+    have ej' : z j = true := by simpa using ej
+    have ei : z i = false := by simp [ij,ej']
+    exact (hn (.inr (.inr ⟨z,hz,ej',eu',fun p hp pj pu =>
+      ((cover _ hp).imp_right (fun h => ((h.resolve_left pj).resolve_left pu))).elim
+        (fun e => e.symm ▸ ei) id⟩))).elim)
   have := perm.length_eq
   simp only [List.length_append,List.length_cons,List.length_nil,List.length_map] at rank this
   omega

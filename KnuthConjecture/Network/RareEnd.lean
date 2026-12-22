@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.SevenSensitive
 
 set_option autoImplicit false
@@ -164,7 +165,8 @@ theorem Box.opposite_block (ho : g.ok D v) (hc : g.conj = true) (gq : g.reads q)
   rintro x ⟨hx,he⟩
   change v x g.dst = _
   rw [hh x hx]
-  cases c <;> cases d <;> cases eq : v x q <;> cases ee : v x e <;> simp [eq,ee] at he ⊢
+  rw [xor_opposite _ _ _ _ he]
+  simp
 
 namespace RarePair
 variable (h : RarePair σ n a q i j r p g e s₁ W)

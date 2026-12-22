@@ -1,30 +1,10 @@
-import KnuthConjecture.Small.InputWeight
+import KnuthConjecture.Small.L4MODGraphProfile
 import KnuthConjecture.Small.KnuthMenu
 
 set_option autoImplicit false
 namespace KnuthMenuLemmas
 open KnuthMenu
 open L4GraphReducedMinimal
-
-theorem MOD3_not_const (r m : Nat) (hm : 2 ≤ m) : ∀ b : Bool, ∃ x, MOD 3 r m x ≠ b := by
-  intro b
-  obtain ⟨x, y, _, hxy⟩ := MOD3_essential r m 0 hm (by omega)
-  by_cases hx : MOD 3 r m x = b
-  · exact ⟨y, fun hy => hxy (hx.trans hy.symm)⟩
-  · exact ⟨x, hx⟩
-
-theorem MOD3_not_proj (r m : Nat) (hm : 2 ≤ m) :
-    ∀ (i : Nat) (s : Bool), ∃ x, MOD 3 r m x ≠ xor (x i) s := by
-  intro i s
-  obtain ⟨j, hj, hij⟩ : ∃ j, j < m ∧ i ≠ j := by
-    by_cases hi : i = 0
-    · exact ⟨1, by omega, by omega⟩
-    · exact ⟨0, by omega, by omega⟩
-  obtain ⟨x, y, hagree, hxy⟩ := MOD3_essential r m j hm hj
-  by_cases hx : MOD 3 r m x = xor (x i) s
-  · refine ⟨y, fun hy => hxy ?_⟩
-    rw [hx, hy, hagree i hij]
-  · exact ⟨x, hx⟩
 
 /-- The body of `MenuStep n` for one circuit. -/
 def MenuWitness (n r : Nat) (c : Circuit) : Prop :=
@@ -329,15 +309,6 @@ theorem inpOutDeg_swap (i m : Nat) (c : Circuit) :
     | gate q => rfl
     | const b => rfl
   simp only [refsInpB, relabelGate, hw]
-
-theorem MOD3_profile (r n : Nat) (hn : 2 ≤ n) : GraphTargetProfile n (MOD 3 r n) :=
-  { not_const := MOD3_not_const r n hn
-    not_proj := MOD3_not_proj r n hn
-    essential := fun i hi => MOD3_essential r n i hn hi
-    ignores_above := by
-      intro i hi x b
-      unfold MOD
-      rw [popcountBelow_upd_ge n i hi b x] }
 
 /-- **`δ = 1`.** Unless the menu fires, input `m` is read by exactly one gate,
     and that gate is XOR-like. -/

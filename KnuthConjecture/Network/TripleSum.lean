@@ -20,9 +20,6 @@ def fourth (d i j q : Bool) : Bool := xor d (xor i (xor j q))
 def fourSum (d i j q : Bool) : Int :=
   signZ (fourth d i j q) + (signZ i + (signZ j + signZ q))
 
-theorem signZ_not (x : Bool) : signZ (!x) = -signZ x := by
-  cases x <;> rfl
-
 theorem fourth.neg (a b c d : Bool) (eq : xor b c = xor a (!d)) : a = fourth true b c d := by
   rw [fourth, ← Bool.xor_assoc b c d, eq]
   simp

@@ -21,9 +21,12 @@ private theorem covers_three {x y z u i j : Nat}
     (hu : u ∈ [x,y,z]) (hi : i ∈ [x,y,z]) (hj : j ∈ [x,y,z])
     (hd : [u,i,j].Nodup) (v : Bits) :
     xor (xor (v x) (v y)) (v z) = xor (v u) (xor (v i) (v j)) := by
-  simp at hu hi hj hd
-  rcases hu with rfl|rfl|rfl <;> rcases hi with rfl|rfl|rfl <;> rcases hj with rfl|rfl|rfl <;>
-    first | solve | simp [Bool.xor_comm,Bool.xor_left_comm] | grind
+  have perm : [u,i,j].Perm [x,y,z] := perm_of_nodup_subset145 _ _ hd (by
+    intro t ht
+    simp at ht
+    rcases ht with rfl|rfl|rfl <;> assumption) (by simp)
+  have e := par_perm perm v
+  simpa [parityOver,Bool.xor_assoc] using e.symm
 
 theorem _root_.KnuthChart.FullFace.positive_free (f : FullFace σ τ t b)
     (hf : IndependentFour τ u i j w) (hp : p ∈ σ.Fp)

@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.TripleSum
 
 set_option autoImplicit false
@@ -48,7 +49,27 @@ theorem negative (c w : Bool) (hc : w = false ∨ c = false) :
   unfold test4
   rw [fourSum.major]
   generalize major (X t) (Y t) (Z t) = u
-  cases w <;> cases c <;> simp at hc ⊢ <;> cases u <;> rfl
+  -- The bias determines the phase. The majority bit must be opposite to it.
+  let p := xor (!c) w
+  have balance : ((if c then 1 else 0 : Int) + signZ w + signZ p) % 3 = 0 := by
+    cases c
+    · simp [p, signZ_not]
+      omega
+    · have := hc.resolve_right (by decide)
+      subst w
+      rfl
+  change decide (((if c then 1 else 0 : Int) + signZ w + 2 * signZ u) % 3 = 0) = xor p u
+  rw [Bool.eq_iff_iff, decide_eq_true_eq, xor_diff]
+  have := signZ_pm p
+  by_cases same : u = p
+  · rw [same]
+    constructor
+    · intro eq
+      exfalso
+      omega
+    · exact fun h => False.elim (h rfl)
+  rw [Bool.eq_not_of_ne same,signZ_not]
+  exact ⟨fun _ => by simp, fun _ => by omega⟩
 
 theorem needs_control {g : Quad → Bool} (x y z : Bool)
     (h : g (false,x,y,z) ≠ g (true,x,y,z)) : ¬Determines g [A,B,C] :=

@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4ActualGraphCounts
 import KnuthConjecture.Small.L4R3OutputBypass
 
@@ -250,28 +251,13 @@ theorem evalGate_diagonal
         ∀ t : Bool, evalGate fn t t = xor t s) := by
   cases fn with
   | xorLike a =>
-      left
-      refine ⟨a, ?_⟩
-      intro t
-      cases a <;> cases t <;> rfl
+      exact Or.inl ⟨a, fun t => by simp [evalGate]⟩
   | andLike a b c =>
-      cases a <;> cases b
-      · right
-        refine ⟨xor false c, ?_⟩
-        intro t
-        cases c <;> cases t <;> decide
-      · left
-        refine ⟨c, ?_⟩
-        intro t
-        cases c <;> cases t <;> decide
-      · left
-        refine ⟨c, ?_⟩
-        intro t
-        cases c <;> cases t <;> decide
-      · right
-        refine ⟨xor true c, ?_⟩
-        intro t
-        cases c <;> cases t <;> decide
+      by_cases h : a = b
+      · exact Or.inr ⟨xor b c, fun t => by simp [evalGate, h]⟩
+      · refine Or.inl ⟨c, fun t => ?_⟩
+        rw [Bool.eq_not_of_ne h, evalGate]
+        bool_ring
 
 theorem duplicate_operand_degenAllX
     {c : Circuit}

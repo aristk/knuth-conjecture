@@ -87,9 +87,7 @@ theorem conv_coeff37 (n : Nat) (c1 c2 : List Bool → Int)
   exact h y hy
 
 theorem mul_ne_zero_emod37 (a b : Int) (ha : a % 3 ≠ 0) (hb : b % 3 ≠ 0) : (a * b) % 3 ≠ 0 := by
-  rw [Int.mul_emod]
-  rcases res3_145 a with h1 | h1 | h1 <;> rcases res3_145 b with h2 | h2 | h2 <;>
-    rw [h1, h2] <;> omega
+  exact fun h => ha (mul_emod_zero37 a b h hb)
 
 /-- If `spec c1 * spec c2` vanishes mod `3`, then for every pair of supported frequencies
     `(alpha, beta)` there is a second `beta' != beta` with `c2 beta' != 0` and

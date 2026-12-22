@@ -140,16 +140,10 @@ theorem getWire_z_stable (x : Nat → Bool) (z : Wire) (p : Nat)
     simp only [getWire]
     rw [getD_append_lt prior v false k (by omega)]
 
-/-- **Elimination-step machinery, phase "after `p`".** Once the
-    recursion has passed position `p` (`p < prior.length`, so `prior`
-    already carries gate `p`'s true value), rewiring every later
-    reference to `p` onto `z` (absorbing `s`) changes nothing — proved
-    by structural induction on the remaining gate list, using
-    `evalGate_rewireGate` at each gate and `getWire_z_stable` to carry
-    the "value" hypothesis forward as `prior` grows. No `WF` needed here
-    (that's only used to justify the hypothesis itself, and by callers
-    establishing the "before `p`" phase — not yet done, see file
-    header). -/
+/-- Once `prior` contains the value at position `p`, we can redirect
+each subsequent reference to the wire `z` with phase `s`. The induction
+uses `getWire_z_stable` to preserve this equality as the list grows.
+The earlier positions are handled by `rewireCircuit_take_eq`. -/
 theorem rewireCircuit_after (p : Nat) (z : Wire) (s : Bool) (x : Nat → Bool)
     (hz : ∀ k, z = Wire.gate k → k ≤ p) :
     ∀ (prior : List Bool) (c : Circuit),

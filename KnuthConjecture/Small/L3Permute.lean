@@ -1,48 +1,6 @@
+import KnuthConjecture.Small.InputWeight
 import KnuthConjecture.Foundations.CircuitCanonical
 import KnuthConjecture.Small.L3Extremal
-
-theorem upd_self (x : Nat → Bool) (i : Nat) : upd x i (x i) = x := by
-  funext k; unfold upd; by_cases h : k = i
-  · rw [ite_eq_left h, h]
-  · rw [ite_eq_right h]
-
-/-- Rewriting a position BELOW the bound moves the count by the difference
-    of the two bits.  Stated additively: `Nat` subtraction here would need
-    a case split on `x i` at every use. -/
-theorem popcountBelow_upd_lt : ∀ (n i : Nat), i < n → ∀ (v : Bool) (x : Nat → Bool),
-    popcountBelow n (upd x i v) + (if x i then 1 else 0)
-      = popcountBelow n x + (if v then 1 else 0)
-  | 0, _, hi, _, _ => absurd hi (by omega)
-  | Nat.succ m, i, hi, v, x => by
-      rw [popcountBelow_succ, popcountBelow_succ]
-      by_cases him : i = m
-      · subst i
-        rw [popcountBelow_upd_ge m m (by omega) v x]
-        have hv : (upd x m v) m = v := by unfold upd; rw [ite_eq_left rfl]
-        rw [hv]
-        omega
-      · have hne : ¬ (m = i) := fun h => him h.symm
-        have hm : (upd x i v) m = x m := by unfold upd; rw [ite_eq_right hne]
-        have ih := popcountBelow_upd_lt m i (by omega) v x
-        rw [hm]
-        omega
-
-/-- Exchanging the values stored at two positions does not change the
-    count.  This is the whole of permutation invariance, once a swap is
-    rewritten as a double `upd`. -/
-theorem popcountBelow_upd_swap (N a b : Nat) (ha : a < N) (hb : b < N)
-    (hab : a ≠ b) (u v : Bool) (x : Nat → Bool) :
-    popcountBelow N (upd (upd x a u) b v) = popcountBelow N (upd (upd x a v) b u) := by
-  have hba : ¬ (b = a) := fun h => hab h.symm
-  have hxb : ∀ w : Bool, (upd x a w) b = x b := by
-    intro w; unfold upd; rw [ite_eq_right hba]
-  have h1 := popcountBelow_upd_lt N b hb v (upd x a u)
-  have h2 := popcountBelow_upd_lt N a ha u x
-  have h3 := popcountBelow_upd_lt N b hb u (upd x a v)
-  have h4 := popcountBelow_upd_lt N a ha v x
-  rw [hxb u] at h1
-  rw [hxb v] at h3
-  omega
 
 /-- `x` composed with a transposition is `x` with two stored values
     exchanged. -/

@@ -53,26 +53,6 @@ theorem positive_root_xor_second_reader_other_leaf_degree_one
       exact hnotBoth ⟨hi2, hj2⟩
     omega
 
-/-- Arithmetic only: among four inputs, when exactly three have degree one,
-any input other than a given degree-two input has degree one.  The finite
-case split is over the two INPUT INDICES, not circuit gates or wirings. -/
-private theorem xor_second_other_input_degree_one_of_d1_three
-    (c : Circuit) (hd1 : d1 c = 3)
-    {u v : Nat} (hu : u < 4) (hdu : inpOutDeg c u = 2)
-    (hv : v < 4) (hvu : v ≠ u) :
-    inpOutDeg c v = 1 := by
-  have huCases : u = 0 ∨ u = 1 ∨ u = 2 ∨ u = 3 := by omega
-  have hvCases : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
-  rcases huCases with rfl | rfl | rfl | rfl <;>
-    rcases hvCases with rfl | rfl | rfl | rfl <;>
-    simp_all [L4R1Complete.d1_flag_formula]
-  all_goals
-    by_cases h0 : inpOutDeg c 0 = 1
-    all_goals by_cases h1 : inpOutDeg c 1 = 1
-    all_goals by_cases h2 : inpOutDeg c 2 = 1
-    all_goals by_cases h3 : inpOutDeg c 3 = 1
-    all_goals simp_all
-
 /-- If the circuit has a second branching XOR, the retained escaping input's
 actual XOR second reader is necessarily GATE ZERO.  If that reader is not
 zero, the retained root is the unique branching XOR. -/
@@ -165,10 +145,10 @@ theorem positive_root_xor_second_reader_zero_or_BX_one
         c hcan
     have hd1 : d1 c = 3 := by omega
     have hi0Deg : inpOutDeg c i0 = 1 :=
-      xor_second_other_input_degree_one_of_d1_three
+      L4R1Complete.other_degree_one
         c hd1 (by omega) huDeg hi0 hi0neU
     have hj0Deg : inpOutDeg c j0 = 1 :=
-      xor_second_other_input_degree_one_of_d1_three
+      L4R1Complete.other_degree_one
         c hd1 (by omega) huDeg hj0 hj0neU
     have hmin : L4GraphReducedMinimal.LengthMinimalFor
         (MOD 3 0 4) c :=
@@ -364,7 +344,7 @@ theorem positive_root_xor_second_reader_BX_two_raw_input_cut
     L4R4ThreeLeafDegreeOneBound.canonical40_d1_eq_BX_add_one c hcan
   have hd1 : d1 c = 3 := by omega
   have hvDegree : inpOutDeg c v = 1 :=
-    xor_second_other_input_degree_one_of_d1_three
+    L4R1Complete.other_degree_one
       c hd1 hu huDeg hv hvNeU
   have hvNeI : v ≠ i := by
     intro hvi
@@ -766,7 +746,7 @@ private theorem other_degree_one_input_is_bad_outside_tree
     have heq := L4R4ThreeLeafDegreeOneBound.canonical40_d1_eq_BX_add_one c hcan
     omega
   obtain ⟨a, b, ha, hb, hab, hda, hdb⟩ :=
-    L4R4TwoLeafFirstRootEscape.d1_eq_two_has_two_inputs c hd1
+    L4R1Complete.degree_one_pair c hd1
   by_cases haw : a = w
   · have hbw : b ≠ w := by
       intro h

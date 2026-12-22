@@ -51,8 +51,8 @@ theorem on_equal (hl : BoolLinearForm l)
     have eq := h _ (hw.add hz) (by simp [xorDir,Bool.eq_not_of_ne nd,Bool.eq_not_of_ne e])
     rw [hl.map_xor] at eq
     unfold xorDir at eq
-    revert ne nd e eq
-    cases z i <;> cases z j <;> cases l z <;> cases w i <;> cases w j <;> cases l w <;> decide
+    rw [Bool.eq_not_of_ne ne, Bool.eq_not_of_ne e, Bool.xor_not, Bool.not_xor] at eq
+    exact Bool.xor_left_inj.mp (Bool.not_inj eq)
   exact .inl fun z hz => Classical.byContradiction fun e => hv ⟨_,hz,e⟩
 
 namespace TripleComparison

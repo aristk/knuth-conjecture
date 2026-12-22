@@ -78,17 +78,7 @@ private theorem fourth_coordinate
     (hi : i < 4) (hj : j < 4) (hk : k < 4)
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     ∃ r : Nat, r < 4 ∧ r ≠ i ∧ r ≠ j ∧ r ≠ k := by
-  have hcases (v : Nat) (hv : v < 4) :
-      v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
-  rcases hcases i hi with rfl | rfl | rfl | rfl <;>
-  rcases hcases j hj with rfl | rfl | rfl | rfl <;>
-  rcases hcases k hk with rfl | rfl | rfl | rfl <;>
-  first
-  | omega
-  | exact ⟨0, by omega, by omega, by omega, by omega⟩
-  | exact ⟨1, by omega, by omega, by omega, by omega⟩
-  | exact ⟨2, by omega, by omega, by omega, by omega⟩
-  | exact ⟨3, by omega, by omega, by omega, by omega⟩
+  exact ⟨6 - (i+j+k), by omega, by omega, by omega, by omega⟩
 
 private theorem privatePath_to_member_gate
     {c : Circuit} {i : Nat} {w : Wire}

@@ -158,14 +158,12 @@ theorem unforced (hf : IndependentFour τ u j w c) (ex : a i ∉ [u,j,w,c]) (inX
 theorem two (hx : l₁ ∈ k.X) (hy : l₂ ∈ k.X) (hz : j ∈ k.X)
     (cx : PairChange n g q f l₁) (cy : PairChange n g q f l₂) (cz : PairChange n g q f j) :
     l₁ = l₂ ∨ l₁ = j ∨ l₂ = j := by
-  rcases cx with a|⟨_,a⟩ <;> rcases cy with b|⟨_,b⟩ <;> rcases cz with c|⟨_,c⟩
-  all_goals first
-    | exact .inl (h.only a b)
-    | exact .inr (.inl (h.only a c))
-    | exact .inr (.inr (h.only b c))
-    | exact .inl (h.unique_start hx hy a b).1
-    | exact .inr (.inl (h.unique_start hx hz a c).1)
-    | exact .inr (.inr (h.unique_start hy hz b c).1)
+  apply two_sources (P := Continuation g (n.G.erase g) f)
+    (Q := fun l => l ∈ k.X ∧ ∃ e, StartFeed n f q l e)
+    h.only _ (cx.imp_right (fun r => ⟨hx,r⟩))
+    (cy.imp_right (fun r => ⟨hy,r⟩)) (cz.imp_right (fun r => ⟨hz,r⟩))
+  rintro r s ⟨hr,_,fr⟩ ⟨hs,_,fs⟩
+  exact (h.unique_start hr hs fr fs).1
 
 theorem original (hj : j ∈ k.X) (ej : f e = some j) (hr : e ∈ refs (n.G.erase g) n.o)
     (no : ¬PairChange n g q f j) : e = j := by

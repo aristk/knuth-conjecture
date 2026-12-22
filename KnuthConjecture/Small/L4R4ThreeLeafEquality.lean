@@ -13,8 +13,8 @@ open L4R4ThreeLeafRoot
 open L4R4NonlinearConsumer
 open L4R4PrimaryExtraction
 
-/-- Context-correct form of the three-leaf degree-one obligation.  This is
-    a proposition-valued interface, not an unproved theorem. -/
+/-- If the selected tree has three leaves, the number of degree-one
+inputs is at most the number of branching XORs. See `canonical40_three_leaf_degree_one_bound`. -/
 def Canonical40ThreeLeafDegreeOneBound (c : Circuit) : Prop :=
   Canonical40 c →
     NoInputAND c →

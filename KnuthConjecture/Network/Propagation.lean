@@ -68,8 +68,13 @@ private theorem Box.ok.force (h : g.ok D v)
   by_cases he : (f g.a = none ∨ f g.b = none) ∧ Fixed D (wire v g.dst)
   · refine ⟨none,he.2.same (Fixed.const D false),?_,fun _ _ => rfl⟩
     intro t ht hu hz
-    rcases he.1 with h | h <;> cases ha : f g.a <;> cases hb : f g.b <;>
-      simp_all [Box.step]
+    unfold Box.step
+    rw [ht,hu,hz]
+    rcases he.1 with left | right
+    · rw [left]
+      cases f g.b <;> simp
+    · rw [right]
+      cases f g.a <;> simp
   obtain ⟨z,hz,hh⟩ := h.extend
     (a.resolve_right fun e => he ⟨.inl e.1,e.2⟩) (b.resolve_right fun e => he ⟨.inr e.1,e.2⟩)
   exact ⟨z,hz,hh,fun hf hg => (he ⟨hf,hg⟩).elim⟩

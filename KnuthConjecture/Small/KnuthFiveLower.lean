@@ -142,7 +142,8 @@ theorem no_menu_of_lt {r : Nat} {c : Circuit} (hlen : c.length < knuthK 5 r) :
     · exact kLower_four s d hwf hcomp
   omega
 
-/-- Exact necessary conditions for the still-open nine-gate case. -/
+/-- A noncritical counterexample would have nine gates and one unit of slack.
+    The four alternatives for its AND inputs are excluded in `KnuthFiveExact.five_false`. -/
 theorem counterexample_structure (r : Nat) (hr : (5 + r) % 3 ≠ 0)
     (c : Circuit) (hmin : LengthMinimalFor (MOD 3 r 5) c) (hlen : c.length ≤ 9) :
     c.length = 9 ∧ BAActual c + QActual 5 c + qN 5 c = 1 ∧
