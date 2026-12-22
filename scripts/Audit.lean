@@ -41,6 +41,11 @@ example : KnuthEquality.Knuth := conjecture_iff.mp conjecture
 
 example : KnuthNet.MainStep := KnuthNet.main_step
 
+example {n : Nat} (hn : 3 ≤ n) : KnuthMenu.KLower n :=
+  lower_of_main KnuthNet.main_step hn
+
+example (h : KnuthNet.MainStep) : Conjecture := conjecture_of_main h
+
 example {σ : State145} (h : Inst37 σ) : KnuthNet.RankClaims σ :=
   KnuthNet.main_step.claims h
 

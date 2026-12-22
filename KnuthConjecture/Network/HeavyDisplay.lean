@@ -6,7 +6,7 @@ set_option autoImplicit false
 
 namespace KnuthNet
 
-open KnuthMatrix KnuthChart TableSearch KnuthEquality
+open KnuthMatrix KnuthChart KnuthEquality
 
 open Heavy
 

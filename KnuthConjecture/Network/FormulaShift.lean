@@ -1,5 +1,5 @@
 import KnuthConjecture.Network.AndMoment
-import KnuthConjecture.Network.TableSearch
+import KnuthConjecture.Network.Active
 
 set_option autoImplicit false
 
@@ -13,7 +13,7 @@ the output. The leaves here can be an affine basis of a chart.
 
 namespace KnuthNet.Formula
 
-open KnuthMatrix KnuthChart TableSearch
+open KnuthMatrix KnuthChart
 
 variable {σ : State145} {f g k l s : Sig} {z w : Bits} {b : Bool}
 

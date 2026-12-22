@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.TriadFlip
 
 set_option autoImplicit false
@@ -60,8 +61,7 @@ theorem odd (hw : σ.Re.Perm (a x::a y::a z::W)) :
     have e := ((he.dom w).mp hm).2.1
     unfold signBit xorDir at e
     unfold coord
-    exact (by have aux : ∀ a b c d : Bool, xor b d = xor a c → xor c d = xor a b := by decide
-              exact aux _ _ _ _ e)
+    exact ((xor_balance _ _ _ _).mp e).symm
   have fg : Fixed τ.Dom (n.port g.dst) := by
     apply (h.logic.restrict sub).fixed
     refine ⟨true,fun w hm => ?_⟩

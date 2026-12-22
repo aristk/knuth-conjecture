@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.SignView
 
 set_option autoImplicit false
@@ -86,8 +87,7 @@ theorem Direct.slice (h : Direct σ u i j) (hi : Inst37 σ) (hp : 12 < phi11 σ)
     simp only [List.length_cons]; omega
   have dom (x) : τ.Dom x ↔ σ.Dom x ∧ signBit σ x i = b := by
     rw [ht.points,hd]
-    have eq (a u v : Bool) : u = xor a v ↔ xor a u = v := by decide +revert
-    rw [eq]
+    rw [xor_move]
     rfl
   refine ⟨τ,ht.clean (by omega),ht.real,by rw [ht.rank]; exact hr,hv,
     ⟨fun _ hm => old (List.mem_cons_of_mem _ hm),by rw [ht.real]; exact List.subset_cons_of_subset _ (fun _ e => e),

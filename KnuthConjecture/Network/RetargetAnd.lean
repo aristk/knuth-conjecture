@@ -28,7 +28,11 @@ theorem Box.and_shift {D : Domain} (h : g.ok D n.v) (hc : g.conj = true)
   obtain ⟨d,hd⟩ := same.phase
   refine ⟨a,xor b (xor d (!a)),Same.of_phase (b := c) (fun v hv => ?_)⟩
   have eq (a b c d q x : Bool) : xor c (xor a q && xor b (xor d (xor q x))) =
-      xor c (xor a q && xor (xor b (xor d (!a))) x) := by decide +revert
+      xor c (xor a q && xor (xor b (xor d (!a))) x) := by
+    by_cases h : a = q
+    · simp [h]
+    rw [Bool.eq_not_of_ne (Ne.symm h)]
+    simp only [Bool.xor_assoc]
   change n.v v g.dst = _
   rw [hh _ hv,show n.v v e = _ from hd v hv]
   exact eq _ _ _ _ _ _

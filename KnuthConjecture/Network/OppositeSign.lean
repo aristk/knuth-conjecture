@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.BlockMotion
 
 set_option autoImplicit false
@@ -41,9 +42,7 @@ theorem IsolatedCut.sensitive (h : IsolatedCut σ τ t b) (ht : t ∈ σ.Re)
   change σ.Dom x at hx
   change signBit σ x t = !b at hb
   have bit (l) (hl : w l = r l) : signBit σ x l = d := by
-    have eq (s x w v d : Bool) : w = xor (xor s (xor x v)) d →
-        xor s (xor (xor x w) v) = d := by decide +revert
-    exact eq (σ.sign l) (a l) (w l) (v l) d hl
+    exact xor_section (σ.sign l) (a l) (w l) (v l) d hl
   have hi := bit _ ei
   have hj := bit _ ej
   have sum (l) (hl : l ∈ L) : term σ x l = signed (xorDir σ.sign v) a l := by

@@ -37,8 +37,6 @@ theorem one_extra (h : Moves f L) (ex : Exposes f L) (len : 2 ≤ L.length) :
     Restriction.Lower f L (L.length+1) :=
   by_change len ex (fun _ _ _ => changed_price h ex len)
 
-open TableSearch
-
 /-- After fixing x at e, the value does not depend on y. -/
 def Blocks (F : Sig) (x : Nat) (e : Bool) (R : List Nat) :=
   ∀ s t, s x = e → t x = e → (∀ j ∈ R, s j = t j) → F s = F t

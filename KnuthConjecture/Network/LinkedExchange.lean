@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.LinkedTriangle
 
 set_option autoImplicit false
@@ -152,7 +153,8 @@ theorem exchange (ht : t ∈ W) (hp : 20 ≤ phi11 σ) :
     have eq : term σ x i = -term σ x t := by
       have hh := (dom _ hx).2
       have lemma' (p q a b : Bool) (e : xor a b = !(xor p q)) :
-          signZ (xor p a) = -signZ (xor q b) := by decide +revert
+          signZ (xor p a) = -signZ (xor q b) := by
+          rw [xor_opposite _ _ _ _ e,signZ_not]
       exact lemma' _ _ _ _ hh
     apply Bool.eq_iff_iff.mpr
     rw [hp'.test,target_iff (inst11_of_inst37 h.inst),sum_map_perm_int145 _ h.perm,

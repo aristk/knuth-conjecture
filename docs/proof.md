@@ -2,7 +2,7 @@
 
 The public module is `KnuthConjecture`. The table lists names in the namespace `KnuthConjecture`. Importing it also loads the auxiliary theorems in `KnuthNet`, `KnuthChart` and `KnuthEquality`.
 
-Start with [MainTheorem](../KnuthConjecture/MainTheorem.lean). The only hypothesis of `knuth` is $3\le n$. For arbitrary $n,r$, `(conjecture n r).lower` applies to every circuit satisfying `Realizes`, and `(conjecture n r).attained` supplies a witness. The proof of the network inequality used in both results is `KnuthNet.main_step.network`.
+Start with [MainTheorem](../KnuthConjecture/MainTheorem.lean). The only hypothesis of `knuth` is $3\le n$. For arbitrary $n,r$, `(conjecture n r).lower` applies to every circuit satisfying `Realizes`, and `(conjecture n r).attained` supplies a witness. The proof of `conjecture_of_main` takes `KnuthNet.main_step` as its input. It applies the rank induction directly to the independent list.
 
 | File | Names to inspect | Meaning |
 | --- | --- | --- |
@@ -15,19 +15,21 @@ Start with [MainTheorem](../KnuthConjecture/MainTheorem.lean). The only hypothes
 | [Induction](../KnuthConjecture/Induction.lean) | `conjecture_iff_cube`, `conjecture_iff_no_candidate` | Two equivalent formulations of the full conjecture. |
 | [MainTheorem](../KnuthConjecture/MainTheorem.lean) | `knuth`, `conjecture` | The formula for $n\ge3$ and the exact minimum for every length. |
 
-## From circuits to the equality case
+## From the full cube to the exact count
 
 A gate can use any truth table on two bits. Source wires can be constants, input bits or outputs of earlier gates. A wire can feed several gates. Complementing an intermediate signal is absorbed into the truth tables of its readers. The free phase on the designated output also handles the one-bit complement without a gate.
 
 For $n\ge3$ put $\delta=[n+r\equiv0\pmod3]$. The construction uses $3n-5-\delta$ gates. The exact degree over $\mathbb F_2$ is $n-\delta$. This constrains the number of nonlinear gates, leaving the total count to be proved separately.
 
-[CubeStep](../KnuthConjecture/Small/KnuthEquality.lean) says that any normalized circuit of size exactly $3n-6$ for $n\ge7$ must compute the critical residue. The induction proves that a smallest counterexample would have precisely this size. This uses the already established small cases. The alternative `Candidate` statement uses the first length at which the conjecture fails. Complementation reduces the search to $(n+r)\bmod3=1$.
+For three inputs [kLower_three](../KnuthConjecture/Small/KnuthMenu.lean) gives the two lower bounds directly. For $n\ge4$ [lower_of_main](../KnuthConjecture/MainTheorem.lean) uses [cube_inst, cube_phi and cube_reads](../KnuthConjecture/Small/KnuthEquality.lean). A circuit of $G$ gates gives an independent list of potential $4n$. The optimized network from [best_chart](../KnuthConjecture/Network/Transfer.lean) has price at most $G+n$. Estimate A gives $4n-6\le G+n$, since the exceptional list has potential 14. If $n+r\not\equiv 0\pmod3$, the list is noncritical by `cube_balance` and triangle-free by `cube_triangleFree`. Then `MainStep.network` gives $4n-5\le G+n$.
+
+[KnuthTiny.absorb](../KnuthConjecture/Small/KnuthTiny.lean) absorbs the free output phase without increasing the gate count. Together with `construction` and the three short lengths this proves `conjecture`. The two formulations in [Induction](../KnuthConjecture/Induction.lean) via a first counterexample or a size-$3n-6$ circuit for $n\ge7$ remain available independently.
 
 ## Network argument
 
 In a normalized affine chart, $f$ denotes the dimension and $m$ the number of real, distinct nonzero forms. In a chart without auxiliary forms the potential is $Q=6f-2m$. With $a$ auxiliary forms the potential decreases by $6a$. The price $V$ adds the number of primary inputs to the gate count. Linear equations of width $w$ contribute $w-2$ to the latter. The network represents a reversible system of linear equations followed by an acyclic ordinary circuit.
 
-[NetworkStep](../KnuthConjecture/Network/Transfer.lean) states $Q\le V+5$ on accepting, triangle-free, noncritical charts with $Q\ge16$, for networks minimized as in [Best](../KnuthConjecture/Network/Best.lean). The transfer theorem `knuth_of_network` takes this inequality as an argument. [PairEnd](../KnuthConjecture/Network/PairEnd.lean) and [MainInduction](../KnuthConjecture/Network/MainInduction.lean) supply its proof.
+[NetworkStep](../KnuthConjecture/Network/Transfer.lean) states $Q\le V+5$ on accepting, triangle-free, noncritical charts with $Q\ge16$, for networks minimized as in [Best](../KnuthConjecture/Network/Best.lean). It is the noncritical inequality used in `lower_of_main`. [PairEnd](../KnuthConjecture/Network/PairEnd.lean) and [MainInduction](../KnuthConjecture/Network/MainInduction.lean) supply its proof.
 
 The proof of estimate A in chapter 6 starts from the weaker $Q\le V+6$. The [exception](../KnuthConjecture/Network/Descent.lean) allows $Q\le V+7$ when $f=4$, $m=5$, the five directions sum to zero and exactly one point is accepted.
 
@@ -50,6 +52,8 @@ For a triangle with two read signs, fixing either one to the transmitting phase 
 ### Small cases
 
 The structural arguments below replace all circuit and sign searches in the [earlier inventory](https://github.com/aristk/knuth-conjecture/blob/9968672b7047d1eadd6d8c39cc307ebfc6d0e6dd/paper/README.md#finite-checks-in-lean).
+
+A live program and the bound on its input count are defined in [Active](../KnuthConjecture/Network/Active.lean). [XorIdentities](../KnuthConjecture/Network/XorIdentities.lean) gives phase cancellation and transport, [TripleSum](../KnuthConjecture/Network/TripleSum.lean) expresses the signed sum of a quadruple by agreement or majority, and [PairAt](../KnuthConjecture/Network/PairAt.lean) proves the change of coefficients modulo three.
 
 * **Five signs.** [FiveOddPrice](../KnuthConjecture/Network/FiveOddPrice.lean) uses [OddSeven](../KnuthConjecture/Network/OddSeven.lean) for four inputs and [OddTight](../KnuthConjecture/Network/OddTight.lean) for five. These bounds replace the two searches in `FiveOddTable`.
 * **Six signs of rank five.** [SixSigns](../KnuthConjecture/Network/SixSigns.lean) splits the proof by the length of the unique relation. [SixThree](../KnuthConjecture/Network/SixThree.lean) restricts a triangle, [SixFour](../KnuthConjecture/Network/SixFour.lean) separates a quartet and two free signs, [SixFive](../KnuthConjecture/Network/SixFive.lean) separates one free sign, and [SixFull](../KnuthConjecture/Network/SixFull.lean) treats a relation of length six. These arguments replace the search in `SixChecks`.

@@ -13,7 +13,7 @@ at most two changes in an optimal majority circuit. -/
 
 namespace KnuthNet.Restriction.Odd
 
-open KnuthMatrix KnuthChart Edit TableSearch
+open KnuthMatrix KnuthChart Edit
 
 theorem at_zero (i : Trio) : (!one (false,i)) = maj i := by
   change (!test4 false true false (X i) (Y i) (Z i)) = major (X i) (Y i) (Z i)

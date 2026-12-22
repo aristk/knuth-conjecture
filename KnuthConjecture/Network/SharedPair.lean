@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.ClosePair
 
 set_option autoImplicit false
@@ -225,8 +226,8 @@ theorem phase (hw : σ.Re.Perm (a i::a j::a u::W)) (z) (hz : Shift σ z)
     have he := hw.mem_iff.mpr (by simp [hl] : l ∈ a i::a j::a u::W)
     simp [xorDir,off _ hl,cr _ he ne nj,dr _ he ne nu]
   · rw [xorDir,xorDir,ci,di]
-    exact (by have aux : ∀ x y z : Bool, xor y z ≠ x → xor x (xor (!y) (!z)) = true := by decide
-              exact aux _ _ _ hn)
+    rw [Bool.not_xor_not]
+    exact (xor_diff _ _).mpr (Ne.symm hn)
   · simp [xorDir,cj,dr _ h.real.2.1 ij.symm ju]
   · simp [xorDir,du,cr _ h.real.2.2 iu.symm ju.symm]
 
@@ -253,8 +254,7 @@ theorem impossible : False := by
   have eq (x) (hx : τ.Dom x) : xor11 (a i) (a j) x = xor (σ.sign (a i)) (σ.sign (a j)) ∧
       xor11 (a i) (a u) x = xor (σ.sign (a i)) (σ.sign (a u)) := by
     obtain ⟨_,hj,hu⟩ := (he.dom x).mp hx
-    have aux : ∀ a b c d : Bool, xor b d = xor a c → xor c d = xor a b := by decide
-    exact ⟨aux _ _ _ _ hj,aux _ _ _ _ hu⟩
+    exact ⟨((xor_balance _ _ _ _).mp hj).symm,((xor_balance _ _ _ _).mp hu).symm⟩
   have fq := (h.value.restrict sub).fixed ⟨_,fun x hx => (eq x hx).1⟩
   have fg : Fixed τ.Dom (n.port g.dst) := Fixed.of_eq fun x hx y hy =>
     h.compare (sub _ hx) (sub _ hy) ((eq _ hx).1.trans (eq _ hy).1.symm)

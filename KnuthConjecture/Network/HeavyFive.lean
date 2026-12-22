@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 namespace KnuthNet.Heavy
 
-open KnuthMatrix KnuthChart KnuthEquality Restriction TableSearch
+open KnuthMatrix KnuthChart KnuthEquality Restriction
 
 open Degree
 

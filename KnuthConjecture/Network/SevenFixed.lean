@@ -11,8 +11,6 @@ namespace KnuthNet.Seven
 
 open KnuthMatrix KnuthChart KnuthEquality Restriction
 
-open TableSearch
-
 variable {β : Type} {a b f : Quint → Bool} {R : List (Quint → Bool)}
 
 theorem Cheap.one (h : Cheap f) (pm : quint.Perm (a :: R)) (t : β → Quint)

@@ -74,7 +74,9 @@ theorem partner : ∃ s δ, (∃ w, g.reads w ∧ w ≠ q ∧ Same σ.Dom s (n.p
   refine ⟨fun x => xor r (n.v x w),l,⟨_,gw,wn,
     Same.of_phase (b := r) fun _ _ => rfl⟩,fun x hx => ?_⟩
   have id (d o b x : Bool) (h : xor d (xor o b) = false) :
-      xor d (xor o x) = xor x b := by decide +revert
+      xor d (xor o x) = xor x b := by
+    rw [← Bool.xor_assoc] at h ⊢
+    rw [bxor_false145 h,Bool.xor_comm]
   rw [he _ hx,show n.v x q = xor o (t x) from ho _ hx,id d o b _ act]
 
 theorem right_value (hs : Follows σ.Dom n.v P' n.G) (hx : σ.Dom x)

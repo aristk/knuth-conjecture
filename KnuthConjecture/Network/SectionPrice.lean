@@ -103,7 +103,7 @@ theorem swap_price (hi : Inst11 σ) (hl : BoolLinearForm l) (hp : p ∈ σ.Fp)
       (base (cut11 (L (!d)) l r b))
     obtain ⟨hx,he⟩ := (cut_dom11 hi ha hq hq' (!d) _).mp mem.1
     have := hd _ ((cut_dom11 hi hl hp ho b _).mpr ⟨hx,mem.2⟩)
-    exact (show ∀ x : Bool, (!x) ≠ x by decide) d (he.symm.trans this)
+    exact (Bool.not_eq_self d).mp (he.symm.trans this)
   obtain ⟨j,hj,e⟩ := (atom_iff.mp (sub.atoms _ (atom_iff.mpr (Or.inr
     ⟨_,hu,Same.refl _ (coord i)⟩)))).resolve_left vary
   obtain ⟨c,hc⟩ := e.phase

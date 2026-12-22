@@ -138,7 +138,7 @@ theorem formula : ∃ α side d v z,
   refine ⟨α,side,d,v,z,h,hside,hv,change,fun hz => ⟨hv.mpr (h.straight (.inr (hu hz))),
     h.main_xor h.sel.input h.main (.inl (hu hz))⟩,?_,?_⟩
   · intro x hx tx
-    have id (a b : Bool) : (a && !xor a b) = (a && b) := by decide +revert
+    have id (a b : Bool) : (a && !xor a b) = (a && b) := by cases a <;> simp
     rw [(hp _ hx tx).1,id,hs _ hx tx]
     rfl
   intro x hx tx

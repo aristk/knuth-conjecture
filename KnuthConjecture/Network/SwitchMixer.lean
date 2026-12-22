@@ -209,7 +209,9 @@ theorem x_signal :
   obtain ⟨α,side,eq,act⟩ := h.gate_action
   obtain ⟨d,hd⟩ := h.left_offset (.inl rfl)
   have id (a d stop side E x : Bool) : xor d (through a stop side E x) =
-      through (xor d a) stop (xor (stop && d) side) E x := by decide +revert
+      through (xor d a) stop (xor (stop && d) side) E x := by
+    cases E <;> simp [through,controlBit]
+    split <;> simp_all only [Bool.true_and,Bool.false_and,Bool.false_xor,Bool.xor_left_comm]
   exact ⟨xor d α,xor (M.conj && d) side,fun e => by simp [e,eq e],fun x hx tx => by
     rw [hd _ hx tx,act _ hx tx,id]⟩
 

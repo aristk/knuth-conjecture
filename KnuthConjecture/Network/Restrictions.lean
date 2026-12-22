@@ -12,7 +12,7 @@ This lets us use the same bound on a face and on a diagonal.
 
 namespace KnuthNet.Restriction
 
-open KnuthMatrix TableSearch
+open KnuthMatrix
 
 variable {α β : Type} {D : Domain} {s : Sig} {v : Values} {U V : List Nat}
   {o i j d k : Nat} {G : Program} {f a b : α → Bool} {L R : List (α → Bool)}

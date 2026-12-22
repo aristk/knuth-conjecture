@@ -67,7 +67,7 @@ theorem control_value (pack : Packed n) (hs : VisibleSelector τ k a u x y z' c 
   have tests : TestsBoth (selectorJ a₁ b₁ s r) (selectorK a₂ b₂ s' r' d') :=
     h.tests hs.group ne hs.outputs (by simpa only [Bool.and_true,encodes,selectorJ] using jg) kg
   obtain ⟨rfl,rfl⟩ := tests.selector
-  have norm (d e : Bool) : controlBit false false d e = e := by decide +revert
+  have norm (d e : Bool) : controlBit false false d e = e := by cases d <;> simp [controlBit]
   simp only [norm] at vj
   exact ⟨aux rfl,vj.trans ((h.signed_input (h.before hs.input).1).xor
     (h.signed_input (h.before hs.left).1)).symm⟩

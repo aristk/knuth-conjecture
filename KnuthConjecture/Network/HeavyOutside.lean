@@ -6,7 +6,7 @@ set_option autoImplicit false
 
 namespace KnuthNet.Heavy
 
-open KnuthMatrix KnuthChart KnuthEquality Restriction TableSearch
+open KnuthMatrix KnuthChart KnuthEquality Restriction
 
 variable {σ τ ρ : State145} {n : Net} {a : Nat → Nat} {W T R : List Nat}
     {u q s d o : Nat} {v : Values} {G : Program}

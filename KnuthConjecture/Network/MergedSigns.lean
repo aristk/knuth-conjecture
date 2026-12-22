@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.SignCut
 
 set_option autoImplicit false
@@ -32,8 +33,7 @@ theorem SeparateTriangle.merge (h : SeparateTriangle σ i j u) (hi : Inst37 σ)
   have cut : SignCut σ η i b := by
     intro x
     rw [hd]
-    have eq (a u v : Bool) : u = xor a v ↔ xor a u = v := by decide +revert
-    rw [eq]
+    rw [xor_move]
     rfl
   have hn := hw.nodup_iff.mp hi.normal.Renodup
   simp only [List.nodup_cons,List.mem_cons,not_or] at hn

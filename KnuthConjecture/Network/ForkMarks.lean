@@ -107,9 +107,9 @@ theorem apart (h : Fork σ n a g G p) : Apart (marked g) G := by
     intro x hx
     rw [Bool.xor_assoc d e]
     exact (hd x hx).trans (congrArg (xor d) (hs x hx))
-  have left (a b c : Bool) : xor (xor c (xor a b)) a = xor c b := by decide +revert
-  have right (a b c : Bool) : xor (xor c (xor a b)) b = xor c a := by decide +revert
-  have back (a b c : Bool) : xor a b = xor c (xor c (xor a b)) := by decide +revert
+  have left (a b c : Bool) : xor (xor c (xor a b)) a = xor c b := by simp [Bool.xor_comm,Bool.xor_left_comm]
+  have right (a b c : Bool) : xor (xor c (xor a b)) b = xor c a := by simp
+  have back (a b c : Bool) : xor a b = xor c (xor c (xor a b)) := by simp
   have hl := List.mem_cons_of_mem g.dst h.left
   have hr := List.mem_cons_of_mem g.dst h.right
   rcases ha with ha | ha | ha <;> rcases hb with hb | hb | hb

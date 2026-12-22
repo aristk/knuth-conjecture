@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.EvenMixer
 
 set_option autoImplicit false
@@ -49,8 +50,7 @@ private theorem substitute_pair (nd : r.Nodup) (di : d ≠ i) (dj : d ≠ j)
 private theorem parity_corrections (ev : parityOver [q,e,i] x = false)
     (dv : parityOver [q,d,j] x = false) : xor (x e) (x d) = xor (x i) (x j) := by
   simp [parityOver] at ev dv
-  have key (a b c d : Bool) (eq : xor a b = xor c d) : xor a c = xor b d := by decide +revert
-  exact key _ _ _ _ (ev.symm.trans dv)
+  exact (xor_balance _ _ _ _).mp (dv.symm.trans ev)
 
 namespace TwinPivot
 variable (h : TwinPivot σ n a q t p r m k f)

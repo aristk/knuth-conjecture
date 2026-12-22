@@ -13,37 +13,15 @@ open KnuthMatrix
 variable {U : List Nat} {G : Program} {o q : Nat} {v : Values} {D : Domain}
   {g t : Box} {n : Net} {A : Sig → Prop} {s : Sig}
 
-private theorem possibilities (a b c d : Bool) :
-    let F (x y : Bool) := if x then (if y then d else c) else (if y then b else a)
-    (∃ e, ∀ x y, F x y = xor e false) ∨
-    (∃ e, ∀ x y, F x y = xor e x) ∨ (∃ e, ∀ x y, F x y = xor e y) ∨
-    (∃ e, ∀ x y, F x y = xor e (xor x y)) ∨
-    (∃ e u w, ∀ x y, F x y = xor e (xor u x && xor w y)) := by decide +revert
-
 theorem Box.of_table (ha : g.a ∈ U) (hb : g.b ∈ U) {i : Nat} {F : Bool → Bool → Bool}
     (h : Same D (wire v i) (fun x => F (v x g.a) (v x g.b))) :
     ∃ r : Box, r.dst = i ∧ r.a ∈ U ∧ r.b ∈ U ∧ r.ok D v := by
-  let a := F false false
-  let b := F false true
-  let c := F true false
-  let d := F true true
-  have he : F = fun x y => if x then (if y then d else c) else (if y then b else a) := by
-    funext x y
-    cases x <;> cases y <;> rfl
-  have hh := possibilities a b c d
-  rw [← he] at hh
-  rcases hh with ⟨e,he⟩ | ⟨e,he⟩ | ⟨e,he⟩ | ⟨e,he⟩ | ⟨e,u,w,he⟩
-  · refine ⟨⟨_,g.a,g.a,false⟩,rfl,ha,ha,h.trans (Same.of_phase (b := e) ?_)⟩
-    intro x _
-    simp [he,wire]
-  · refine ⟨⟨_,g.a,g.a,true⟩,rfl,ha,ha,false,false,h.trans (Same.of_phase (b := e) ?_)⟩
-    intro x _
-    simp [he,wire]
-  · refine ⟨⟨_,g.b,g.b,true⟩,rfl,hb,hb,false,false,h.trans (Same.of_phase (b := e) ?_)⟩
-    intro x _
-    simp [he,wire]
-  · exact ⟨⟨_,g.a,g.b,false⟩,rfl,ha,hb,h.trans (Same.of_phase (b := e) fun _ _ => he _ _)⟩
-  exact ⟨⟨_,g.a,g.b,true⟩,rfl,ha,hb,u,w,h.trans (Same.of_phase (b := e) fun _ _ => he _ _)⟩
+  obtain ⟨p,hp⟩ := h.phase
+  rcases Restriction.Edit.binary_op (w := wire v i) (u := wire v g.a) (v := wire v g.b)
+    (fun x y => xor p (F x y)) hp with ⟨k,hk⟩ | ⟨k,hk⟩ | ⟨k,hk⟩
+  · exact ⟨⟨i,g.a,g.a,k⟩,rfl,ha,ha,hk⟩
+  · exact ⟨⟨i,g.b,g.b,k⟩,rfl,hb,hb,hk⟩
+  exact ⟨⟨i,g.a,g.b,k⟩,rfl,ha,hb,hk⟩
 
 private theorem combine (h : Chain U (g :: G) o) (hs : Sound D v (g :: G))
     (ht : t ∈ G) (hg : g.reads q) (hr : t.reads g.dst) (hq : t.reads q)

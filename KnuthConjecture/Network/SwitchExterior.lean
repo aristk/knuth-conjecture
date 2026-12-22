@@ -26,7 +26,8 @@ theorem full_four : IndependentFour σ u (a i) (a j) (a w) := by
   have eq := h.sign_product hx
   rw [h.negative,ite_self] at eq
   have id (a b c d : Bool) (eq : a = fourth true b c d) : xor b c = xor a (!d) := by
-    decide +revert
+    rw [eq,fourth,← Bool.xor_assoc b]
+    simp [Bool.xor_comm,Bool.xor_left_comm]
   exact id _ _ _ _ eq
 
 theorem choose_outputs (hx : σ.Dom x) :

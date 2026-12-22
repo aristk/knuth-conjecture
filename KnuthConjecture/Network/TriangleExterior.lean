@@ -34,7 +34,7 @@ theorem Slice.exterior (h : Slice σ τ W u i j b)
     rw [dom,h.dom,and_assoc]
     have eq : signBit τ x j = !signBit σ x j := by
       simp only [signBit,xorDir,h.reversed,Bool.not_xor]
-    have neg (b c : Bool) : (!b) = c ↔ b = !c := by decide +revert
+    have neg (b c : Bool) : (!b) = c ↔ b = !c := Bool.not_eq_eq_eq_not
     rw [eq,neg]
   refine ⟨ρ,hρ,real,by have := h.rank; omega,by omega,he,hd,bias',?_⟩
   intro x hx

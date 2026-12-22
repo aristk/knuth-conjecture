@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.CarryTable
 
 set_option autoImplicit false
@@ -97,17 +98,15 @@ theorem layout : ∃ X Y, Layout σ t u (a i) (a j) π s X Y ∧
     · intro l hl off
       simp at off
       simp [xorDir,rz _ hl off.2.1 off.1,rw' _ hl off.2.2 off.1]
-    · have undo (s v p a : Bool) : xor (xor s (xor v (xor (xor (xor s v) p) a))) p = a := by
-        decide +revert
-      simp only [mismatch,signBit,xorDir,zi,rw' _ mob.real.2.1 mob.distinct.2.2 mob.distinct.1,
-        Bool.xor_false,undo]
-    · have undo (s v p a : Bool) : xor (xor s (xor v (xor (xor (xor s v) p) a))) p = a := by
-        decide +revert
-      simp only [mismatch,signBit,xorDir,wj,rz _ mob.real.2.2 mob.distinct.2.2.symm mob.distinct.2.1,
-        Bool.false_xor,undo]
+    · simp only [mismatch,signBit,xorDir,zi,rw' _ mob.real.2.1 mob.distinct.2.2 mob.distinct.1,
+        Bool.xor_false,xor_restore]
+    · simp only [mismatch,signBit,xorDir,wj,rz _ mob.real.2.2 mob.distinct.2.2.symm mob.distinct.2.1,
+        Bool.false_xor,xor_restore]
     have id (r v X Y a b c e : Bool) :
         xor r (xor v (xor (X && xor a c) (Y && xor b e))) =
-          slopeBit X Y (slopeBit X Y (xor r v) a b) c e := by decide +revert
+          slopeBit X Y (slopeBit X Y (xor r v) a b) c e := by
+      rw [slopeBit,slopeBit,Bool.and_xor_distrib_left,Bool.and_xor_distrib_left,
+        xor_exchange (X && a),← Bool.xor_assoc,← Bool.xor_assoc]
     unfold d
     rw [hr _ hy,hl.map_xor,hl.map_xor,lz,lw,hr _ hx]
     exact id _ _ _ _ _ _ _ _

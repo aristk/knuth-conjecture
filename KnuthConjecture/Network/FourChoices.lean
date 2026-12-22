@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.ThreeInputs
 import KnuthConjecture.Network.IndependentFour
 
@@ -12,11 +13,15 @@ variable {σ τ ρ η : State145} {n m k : Net} {a : Nat → Nat} {q p i j u x y
   {g t A B : Box} {f : Wiring} {b d : Bool} {v z : Bits} {W : List Nat}
 
 theorem major.not_all (x y z : Bool) : major (!x) (!y) (!z) = !(major x y z) := by
-  decide +revert
+  by_cases h : x = y
+  · subst y
+    cases x <;> simp [major]
+  rw [Bool.eq_not_of_ne h]
+  cases y <;> simp [major]
 
 theorem major.xor (b x y z : Bool) :
     major (Bool.xor b x) (Bool.xor b y) (Bool.xor b z) = Bool.xor b (major x y z) := by
-  decide +revert
+  cases b <;> simp [major.not_all]
 
 def sides (σ : State145) (v : Bits) (i j q : Nat) :=
   major (signBit σ v i) (signBit σ v j) (signBit σ v q)
@@ -39,7 +44,7 @@ theorem choose (hi : Inst37 σ) (hv : σ.Dom v) (a b c : Bool) :
   have mi := mem i (by simp)
   have mj := mem j (by simp)
   have mq := mem q (by simp)
-  have undo (s v a : Bool) : xor s (xor v (xor (xor s v) a)) = a := by decide +revert
+  have undo (s v a : Bool) : xor s (xor v (xor (xor s v) a)) = a := xor_unshift _ _ _
   refine ⟨_,dom_translate hv ((hx.add hy).add hl),?_,?_,?_,?_⟩
   · simp only [signBit,xorDir,xi,ry _ mi (by grind) (by grind),rl _ mi (by grind) (by grind),Bool.xor_false,undo]
   · simp only [signBit,xorDir,yj,rx _ mj (by grind) (by grind),rl _ mj (by grind) (by grind),Bool.xor_false,Bool.false_xor,undo]
@@ -51,7 +56,9 @@ theorem choose (hi : Inst37 σ) (hv : σ.Dom v) (a b c : Bool) :
 theorem total (hv : σ.Dom v) :
     term σ v u + (term σ v i + (term σ v j + term σ v q)) = 2 * signZ (sides σ v i j q) := by
   have id (a b c d : Bool) (eq : xor b c = xor a (!d)) :
-      signZ a + (signZ b + (signZ c + signZ d)) = 2 * signZ (major b c d) := by decide +revert
+      signZ a + (signZ b + (signZ c + signZ d)) = 2 * signZ (major b c d) := by
+    rw [fourth.neg _ _ _ _ eq]
+    exact fourSum.major _ _ _
   exact id _ _ _ _ (h.negative _ hv)
 
 theorem answer (hi : Inst37 σ) (hv : σ.Dom v) (hz : σ.Dom z)

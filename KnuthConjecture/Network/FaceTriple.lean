@@ -54,7 +54,11 @@ theorem Face.frequency (h : Face σ τ l b) (hi : i ∈ σ.Re) (hj : j ∈ σ.Re
   have hh := he _ (h.on_plane (hz.add hd) (by rw [h.linear.map_xor,eq,hl];rfl))
   unfold xorDir at hh
   rw [xor_exchange, Bool.eq_not_of_ne hn] at hh
-  have swap (a b c : Bool) : xor a (!c) = xor b c → a = xor b true := by decide +revert
+  have swap (a b c : Bool) : xor a (!c) = xor b c → a = xor b true := by
+    intro e
+    rw [Bool.xor_not, Bool.not_eq_eq_eq_not, ← Bool.not_xor] at e
+    rw [Bool.xor_true]
+    exact Bool.xor_left_inj.mp e
   exact swap _ _ _ hh
 
 theorem Face.phase (h : Face σ τ l b) (hr : Relates τ [u,i,j]) (hx : τ.Dom x)

@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.PairProjection
 
 set_option autoImplicit false
@@ -191,10 +192,14 @@ theorem matched {χ : Bits → Bits} (ch : ActiveChart σ ρ (a q) b s χ)
   have step : xor (n.v x A.dst) (n.v z A.dst) = true := by
     rw [ph _ hx,ph _ hz,eq,hb]
     simp only [Bool.xor_not, Bool.xor_self,Bool.not_false,Bool.true_and]
-    exact (by decide : ∀ d e t i j u v : Bool, xor i u = true → xor j v = true →
-      xor e i ≠ xor t j →
-      xor (xor d (!(xor e i) && xor t j)) (xor d (!(xor e u) && xor t v)) = true)
-      _ _ _ _ _ _ _ vi vj ne
+    have swap (d e t i j u v : Bool) (x : xor i u = true) (y : xor j v = true)
+        (different : xor e i ≠ xor t j) :
+        xor (xor d (!(xor e i) && xor t j)) (xor d (!(xor e u) && xor t v)) = true := by
+      rw [xor_cancel_phase,Bool.eq_not_of_ne ((xor_diff _ _).mp x).symm,
+        Bool.eq_not_of_ne ((xor_diff _ _).mp y).symm,Bool.xor_not,Bool.xor_not,
+        Bool.eq_not_of_ne different]
+      simp
+    exact swap _ _ _ _ _ _ _ vi vj ne
   exact Bool.false_ne_true ((ch.disjoint _ _ hx hz hb (eq.trans hb) diff hit).symm.trans
     ((res step).symm.trans hit))
 

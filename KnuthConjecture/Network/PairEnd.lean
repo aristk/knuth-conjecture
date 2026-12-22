@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.PairWords
 
 set_option autoImplicit false
@@ -31,10 +32,8 @@ theorem bit (dep : ∀ x, D x → ∀ y, D y → S₁ x = S₁ y → S₂ x = S�
     refine ⟨S₂ y,fun z hz => ?_⟩
     by_cases e : S₁ z = S₁ y
     · exact dep _ hz _ hy e
-    have two : ∀ a b c : Bool, a ≠ b → c ≠ b → c = a := by decide
-    exact (dep _ hz _ hx (two _ _ _ eq e)).trans same
-  have xor_ne : ∀ a b : Bool, a ≠ b → xor a b = true := by decide
-  rw [xor_ne _ _ ne,xor_ne _ _ eq]
+    exact (dep _ hz _ hx (same_other eq e)).trans same
+  rw [(xor_diff _ _).mpr ne,(xor_diff _ _).mpr eq]
 
 theorem link (mem : e ∈ [i,j,u]) (dep : ∀ x, D x → ∀ y, D y → v x w = v y w → v x e = v y e) :
     Same D (wire v e) (signal v (tieOutputs D v f i j u w e)) := by

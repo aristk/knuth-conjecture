@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.BlockedBalance
 
 set_option autoImplicit false
@@ -59,12 +60,8 @@ theorem choose_pair (hd : Direct τ u i j) (hx : σ.Dom x) (π a c : Bool) :
     have mem := h.perm.mem_iff.mp hl
     simp at off
     simp [xorDir,rz _ mem off.2.1 off.1,rw _ mem off.2.2 off.1]
-  · have eq (s v π a : Bool) : xor (xor s (xor v (xor (xor (xor s v) π) a))) π = a := by
-      decide +revert
-    simp only [mismatch,signBit,xorDir,zi,rw _ hs.2.1 hn.2.2 hn.1,Bool.xor_false,eq]
-  have eq (s v π c : Bool) : xor (xor s (xor v (xor (xor (xor s v) π) c))) π = c := by
-    decide +revert
-  simp only [mismatch,signBit,xorDir,wj,rz _ hs.2.2 hn.2.2.symm hn.2.1,Bool.false_xor,eq]
+  · simp only [mismatch,signBit,xorDir,zi,rw _ hs.2.1 hn.2.2 hn.1,Bool.xor_false,xor_restore]
+  simp only [mismatch,signBit,xorDir,wj,rz _ hs.2.2 hn.2.2.symm hn.2.1,Bool.false_xor,xor_restore]
 
 theorem three_score (hr : Relates τ [u,i,j]) (hw : σ.Re.Perm (u::i::j::W))
     (hx : σ.Dom x) (hs : xor (t x) b = d) :
@@ -72,7 +69,22 @@ theorem three_score (hr : Relates τ [u,i,j]) (hw : σ.Re.Perm (u::i::j::W))
       (if Selected σ (triple τ u i j) d i j x then 0 else -signZ (xor (triple τ u i j) d))) % 3 = 0 := by
   have id (a c e π d : Bool) (he : xor e (xor a c) = xor π d) :
       (signZ e + signZ a + signZ c) % 3 =
-      (if selectPair d (xor a π) (xor c π) then 0 else -signZ (xor π d)) % 3 := by decide +revert
+      (if selectPair d (xor a π) (xor c π) then 0 else -signZ (xor π d)) % 3 := by
+    let k := xor π d
+    have fst : e = fourth false k a c := by
+      unfold k
+      rw [fourth,Bool.false_xor,← he]
+      simp
+    have sel : selectPair d (xor a π) (xor c π) = Restriction.agree3 k a c := by
+      apply Bool.eq_iff_iff.mpr
+      simp only [selectPair,Restriction.agree3,Bool.and_eq_true,beq_iff_eq,
+        Bool.xor_comm a π,Bool.xor_comm c π, ← xor_move]
+      exact ⟨fun ⟨u,v⟩ => ⟨u.symm,u.trans v.symm⟩,fun ⟨u,v⟩ => ⟨u.symm,(u.trans v).symm⟩⟩
+    have sum := fourSum.positive k a c
+    rw [fourSum,← fst] at sum
+    rw [sel]
+    change _ = (if Restriction.agree3 k a c then 0 else -signZ k) % 3
+    split <;> split at sum <;> first | contradiction | omega
   have ph := h.sign_phase hr (fun _ hl => h.signs _ (hr.real _ hl)) hx
   rw [hs] at ph
   have he := id _ _ _ _ _ ph

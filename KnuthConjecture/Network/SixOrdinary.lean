@@ -17,8 +17,6 @@ variable {σ : State145} {n : Net} {a : Nat → Nat} {q : Nat} {A V : List Nat}
     {v : Values} {b c : Bool}
 variable {i j : Nat} {g : Box}
 
-open TableSearch
-
 structure Ordinary (σ : State145) (n : Net) (a : Nat → Nat) : Prop where
   inst : Inst37 σ
   dim : σ.Fp.length = 5

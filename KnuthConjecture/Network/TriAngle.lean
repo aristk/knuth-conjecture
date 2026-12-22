@@ -7,7 +7,7 @@ set_option autoImplicit false
 
 namespace KnuthNet.Restriction.Three
 
-open KnuthMatrix KnuthChart TableSearch
+open KnuthMatrix KnuthChart
 
 variable {D : Domain} {s : Sig} {v : Values} {U : List Nat} {G : Program}
     {o i j : Nat} {a b c : Group} {k : Int} {g : Box}

@@ -10,7 +10,7 @@ namespace KnuthNet.Restriction.Majority
 
 open KnuthMatrix KnuthChart
 
-open Block TableSearch
+open Block
 
 variable {D : Domain} {s : Sig} {n : Net} {i j k : Nat} {N M T g : Box}
     {r : Model D s n.v n.X (Block.neg false) quint}

@@ -10,7 +10,7 @@ successive changes and changes shared between different readers. -/
 
 namespace KnuthNet.Restriction.Edit
 
-open KnuthMatrix TableSearch
+open KnuthMatrix
 
 variable {α β : Type} {L R : List (Twin α)} {E F : Marks α} {a b d : Twin α}
     {U : List Nat} {G : Program} {o i : Nat} {V : Nat → Twin α}

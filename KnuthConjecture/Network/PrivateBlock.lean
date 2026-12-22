@@ -9,8 +9,6 @@ namespace KnuthNet.Restriction
 
 open KnuthMatrix KnuthChart
 
-open TableSearch
-
 variable {α β : Type} {D : Domain} {s : Sig} {v : Values} {U T : List Nat}
     {L R : List (α → Bool)} {a b f : α → Bool} {i j o k : Nat} {g : Box} {G : Program}
     {t : β → α}

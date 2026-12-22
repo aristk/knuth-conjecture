@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.SwitchCore
 import KnuthConjecture.Network.SymbolicCodes
 
@@ -209,19 +210,34 @@ theorem Distinguishes.zero_slice {F G : CodeBit} (hf : Distinguishes δ F G)
       xor (F true false false) (F true true false) := by
   have hh (i j k l) (he : F i j false = F k l false) :=
     hf i j false k l false he ((hg i j).trans (hg k l).symm)
-  have id (d a b c e : Bool)
-      (ab : a = b → fourSum d false false false = fourSum d false true false)
-      (ac : a = c → fourSum d false false false = fourSum d true false false)
-      (ae : a = e → fourSum d false false false = fourSum d true true false)
-      (be : b = e → fourSum d false true false = fourSum d true true false)
-      (ce : c = e → fourSum d true false false = fourSum d true true false) :
-      xor a b ≠ xor c e := by decide +revert
-  exact id δ _ _ _ _ (hh _ _ _ _) (hh _ _ _ _) (hh _ _ _ _) (hh _ _ _ _) (hh _ _ _ _)
+  -- For positive product 00 is the unique exceptional pair. For
+  -- negative product it is 11. The other three bits must agree.
+  cases δ
+  · have ne (i j) (x : fourSum false false false false ≠ fourSum false i j false) :
+        F i j false ≠ F false false false := fun e => x (hh _ _ _ _ e.symm)
+    have b := ne false true (by decide)
+    have c := ne true false (by decide)
+    have d := ne true true (by decide)
+    rw [same_other c d,Bool.xor_self]
+    exact fun e => b (bxor_false145 e).symm
+  have ne (i j) (x : fourSum true i j false ≠ fourSum true true true false) :
+      F i j false ≠ F true true false := fun e => x (hh _ _ _ _ e)
+  have a := ne false false (by decide)
+  have b := ne false true (by decide)
+  have c := ne true false (by decide)
+  rw [same_other a b,Bool.xor_self]
+  exact fun e => c (bxor_false145 e.symm)
 
 theorem flat_slice (r s h e α β γ : Bool) :
     let F := fun x a => α && xor β (xor (cubic r s h e x a false) (xor x (γ && a)))
     xor (F false false) (F false true) = xor (F true false) (F true true) := by
-  decide +revert
+  intro F
+  have diff (x) : xor (F x false) (F x true) = (α && xor s γ) := by
+    unfold F cubic
+    rw [← Bool.and_xor_distrib_left,xor_cancel_phase,xor_exchange,
+      xor_cancel_phase,xor_cancel_phase,xor_cancel_phase]
+    simp
+  rw [diff,diff]
 
 theorem no_depends_a (d α : Bool) {F G : CodeBit} (hf : Distinguishes d F G)
     (left : ∀ x a b, xor α a = true → F x a b = false)
@@ -231,8 +247,15 @@ theorem no_depends_a (d α : Bool) {F G : CodeBit} (hf : Distinguishes d F G)
     apply hf
     · rw [left _ _ _ e,left _ _ _ e]
     rw [right _ _ _ e,right _ _ _ e]
-  have no (d α : Bool) :
-      ¬(∀ b, fourSum d false (!α) b = fourSum d true (!α) b) := by decide +revert
-  exact no d α eq
+  have value (a : Bool) :
+      fourSum d a (!α) (xor d (!α)) =
+        signZ a + (signZ a + (signZ (!α) + signZ (xor d (!α)))) := by
+    have same : fourth d a (!α) (xor d (!α)) = a := by
+      simp [fourth,Bool.xor_left_comm,Bool.xor_comm]
+    rw [fourSum,same]
+  have clash := eq (xor d (!α))
+  rw [value,value] at clash
+  have ne : signZ false ≠ signZ true := by decide
+  omega
 
 end KnuthNet

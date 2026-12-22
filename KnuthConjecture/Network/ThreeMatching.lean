@@ -47,7 +47,7 @@ end KnuthChart
 
 namespace KnuthNet.Three
 
-open KnuthMatrix KnuthChart TableSearch
+open KnuthMatrix KnuthChart
 
 variable {σ : State145} {n : Net} {a : Nat → Nat} {G : Program} {o i j : Nat}
   {v : Values}

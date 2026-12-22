@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.PairTransfer
 
 set_option autoImplicit false
@@ -105,7 +106,13 @@ private theorem three_words {L R : Prop} {a b c d e f : Bool}
     (ab : ¬((L → a = c) ∧ (R → b = d))) (ac : ¬((L → a = e) ∧ (R → b = f)))
     (bc : ¬((L → c = e) ∧ (R → d = f))) :
     L ∧ R ∧ ((a = c ∨ b = d) ∨ (a = e ∨ b = f)) := by
-  have two : ∀ x y z : Bool, x = y ∨ x = z ∨ y = z := by decide
+  have two : ∀ x y z : Bool, x = y ∨ x = z ∨ y = z := by
+    intro x y z
+    by_cases h : x = y
+    · exact .inl h
+    by_cases e : x = z
+    · exact .inr (.inl e)
+    exact .inr (.inr (same_other (Ne.symm e) (Ne.symm h)))
   have := two a c e
   have := two b d f
   grind
@@ -192,14 +199,16 @@ theorem visible (hm : g.dst ∈ refs G n.o) : A.dst ∈ refs G n.o ∧ B.dst ∈
       h.fiveSigns.large true e true false e false
     have := sep (h.section_agree hx hy same (fun r => (no r).elim)
       (fun _ => he.eq ⟨hx,xb⟩ ⟨hy,yb⟩))
-    exact (show ∀ b : Bool, fourSum true true b true ≠ fourSum true false b false by decide) e this
+    rw [fourSum.major,fourSum.major] at this
+    simp [major,signZ] at this
   apply Classical.byContradiction
   intro no
   obtain ⟨x,y,hx,hy,same,_,_,xa,_,_,ya,sep⟩ := hf.realize h.cut.clean
     h.fiveSigns.large true true d false false d
   have := sep (h.section_agree hx hy same (fun _ => hd.eq ⟨hx,xa⟩ ⟨hy,ya⟩)
     (fun r => (no r).elim))
-  exact (show ∀ b : Bool, fourSum true true true b ≠ fourSum true false false b by decide) d this
+  rw [fourSum.major,fourSum.major] at this
+  simp [major,signZ] at this
 
 theorem private_choice (hm : g.dst ∈ refs G n.o) (one : n.d q = 1) :
     PairChoice σ n a q i g b X A B G [a q,a i] := by

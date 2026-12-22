@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.CarrySlope
 
 set_option autoImplicit false
@@ -89,7 +90,11 @@ theorem witness (layout : Layout σ t u (a i) (a j) π s X' Y')
   apply Classical.byContradiction
   intro off
   have alt (x y v w : Bool) (xy : x ≠ y) (vw : v ≠ w) :
-      (x = v ∧ y = w) ∨ (x = w ∧ y = v) := by decide +revert
+      (x = v ∧ y = w) ∨ (x = w ∧ y = v) := by
+    by_cases h : x = v
+    · subst v
+      exact .inl ⟨rfl,same_other vw.symm xy.symm⟩
+    exact .inr ⟨same_other vw.symm h,same_other (Ne.symm h) xy.symm⟩
   have hf : F x x := ⟨hx,hx,rfl,fun _ _ _ => rfl⟩
   rcases alt _ _ _ _ hn off with ⟨ev,ew⟩ | ⟨ew,ev⟩
   · exact diff ((both hf hv ev).trans (ee.trans (both hy hw ew).symm))

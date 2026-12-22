@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.DoubleDefect
 
 set_option autoImplicit false
@@ -173,8 +174,7 @@ theorem cover (hx : σ.Dom x) : τ.Dom x ∨ ρ.Dom x := by
   by_cases eq : n.v x q = n.v τ.x0 q
   · exact .inl ((h.face.dom _).mpr ⟨hx,(h.value.symm.agree hx h.left_dom eq).trans
       (((h.face.dom _).mp (base τ)).2)⟩)
-  have eq' : n.v x q = n.v ρ.x0 q := (by decide :
-    ∀ a b c : Bool, a ≠ b → b ≠ c → a = c) _ _ _ eq h.opposite
+  have eq' : n.v x q = n.v ρ.x0 q := same_other h.opposite.symm eq
   exact .inr ((h.side.face.dom _).mpr ⟨hx,(h.side.value.symm.agree hx h.side.left_dom eq').trans
     (((h.side.face.dom _).mp (base ρ)).2)⟩)
 

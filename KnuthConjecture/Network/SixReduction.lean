@@ -7,7 +7,7 @@ set_option autoImplicit false
 
 namespace KnuthNet
 
-open KnuthMatrix KnuthChart TableSearch KnuthEquality
+open KnuthMatrix KnuthChart KnuthEquality
 
 variable {n : Net} {s : Sig} {D : Domain} {A : Sig → Prop}
 

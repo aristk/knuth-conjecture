@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.MajorityTest
 
 set_option autoImplicit false
@@ -43,7 +44,8 @@ theorem together :
     change n.port x _ = r
     rw [hp _ (hw.dom _ _ _),hw.third,hw.left]
     have undo (a d s p r : Bool) : xor p (xor (xor s (xor (xor (xor p r) (xor d s)) a)) (xor d a)) = r := by
-      decide +revert
+      rw [Bool.xor_assoc (xor p r),Bool.xor_left_comm s,← Bool.xor_assoc s,← Bool.xor_assoc s]
+      simp [Bool.xor_comm,Bool.xor_left_comm]
     exact undo _ _ _ _ _
   have eq := test false false (xor c false) true true (xor c true) (by
     simp only [ht _ (hw.dom _ _ _),xx,Bool.xor_self,Bool.false_and])
@@ -81,7 +83,13 @@ theorem final_and : B.conj = true := by
       generalize n.v (w a false a) g.dst = e' at *
       have undo (v r d' l p e' e : Bool) :
           xor v (xor r d' && xor l (xor p (xor e' (xor e false)))) =
-          xor v (xor r d' && xor l (xor p (xor e' (xor e true)))) → d' = r := by decide +revert
+          xor v (xor r d' && xor l (xor p (xor e' (xor e true)))) → d' = r := by
+        intro he
+        apply Classical.byContradiction
+        intro ne
+        rw [(xor_diff _ _).mpr (Ne.symm ne)] at he
+        simp only [Bool.true_and, Bool.xor_right_inj] at he
+        contradiction
       exact undo _ _ _ _ _ _ _ same
     have := test false false false true false true (by
       simp only [ht _ (hw.dom _ _ _),xx,Bool.xor_self,Bool.false_and])

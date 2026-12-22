@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.RepeatedAnd
 import KnuthConjecture.Network.Identify
 
@@ -59,9 +60,13 @@ theorem positive (hn : ¬NegativeFour σ u i j t) {x} (hx : σ.Dom x) :
   have eq := h.relation _ (difference_direction hx hy)
   have ex (a b c d e f g k : Bool) (hx : xor a b ≠ xor c d)
       (he : xor (xor a e) (xor b f) = xor (xor c g) (xor d k)) : xor e f = xor g (!k) :=
-    by decide +revert
+    by
+      rw [xor_exchange, xor_exchange c g, Bool.eq_not_of_ne hx, Bool.not_xor,
+        ← Bool.xor_not, Bool.xor_right_inj] at he
+      rw [Bool.xor_not, ← Bool.not_eq_eq_eq_not]
+      exact he
   apply ex _ _ _ _ _ _ _ _ ne
-  have id (s k t : Bool) : xor (xor s k) (xor s t) = xor k t := by decide +revert
+  have id (s k t : Bool) : xor (xor s k) (xor s t) = xor k t := xor_cancel_phase _ _ _
   unfold signBit xorDir
   simp only [id]
   exact eq
@@ -163,7 +168,7 @@ theorem merge (hp : 16 ≤ phi11 σ) (hu : ¬Balanced σ) (hn : ¬NegativeFour �
   intro x hx
   obtain ⟨hx',eq⟩ := sub _ hx
   have ei : signBit σ x i = signBit σ x t := by
-    have lemma' (s v a b : Bool) : xor a b = xor s v → xor s a = xor v b := by decide +revert
+    have lemma' (s v a b : Bool) : xor a b = xor s v → xor s a = xor v b := (xor_balance _ _ _ _).mp
     exact lemma' _ _ _ _ eq
   have eu : signBit σ x u = signBit σ x j := by
     have e := h.positive hn hx'

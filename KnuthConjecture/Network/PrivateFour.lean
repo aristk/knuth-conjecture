@@ -19,7 +19,8 @@ theorem _root_.KnuthChart.NegativeFour.single (h : NegativeFour σ u i j q)
   simp only [signBit,xorDir,hu,hj,hq,Bool.xor_false] at eq old
   rw [← old] at eq
   have aux (a b c d : Bool) (e : xor (xor a (xor b c)) d = xor (xor a b) d) : c = false := by
-    revert e;decide +revert
+    have eq := Bool.xor_right_inj.mp (Bool.xor_left_inj.mp e)
+    exact Bool.xor_right_inj.mp (eq.trans (Bool.xor_false b).symm)
   exact aux _ _ _ _ eq
 
 

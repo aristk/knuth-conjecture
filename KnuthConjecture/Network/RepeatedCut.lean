@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.PrivateTail
 
 set_option autoImplicit false
@@ -66,8 +67,7 @@ theorem sample (pr : BlockTrace τ n m k a q g f) (hm : Mounted τ k a u i j)
   · apply ((h.reads i (old pr hm.left).1).2.sample sub).trans
     apply Same.trans _ ((h.prim.same.sample sub).symm)
     refine ⟨xor (σ.sign (a i)) (σ.sign (a q)),fun x hx => ?_⟩
-    have eq (s t u v : Bool) : xor s u = xor t v → xor u v = xor s t := by decide +revert
-    exact eq _ _ _ _ (he x hx).1.2.2.2
+    exact (xor_balance _ _ _ _).mpr (he x hx).1.2.2.2
   intro r hm' hi hj
   exact ((h.reads r hm').2.sample sub).trans (Same.of_eq (fun x hx =>
     (he x hx).1.2.2.1 _ (h.exterior pr hm hw hm' hi hj)))

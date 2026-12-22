@@ -9,7 +9,7 @@ namespace KnuthNet.Restriction.Control
 
 open KnuthMatrix KnuthChart
 
-open Agreement TableSearch
+open Agreement
 
 variable {D : Domain} {s : Sig} {v : Values} {U : List Nat} {G : Program}
     {o i j : Nat} {g : Box}

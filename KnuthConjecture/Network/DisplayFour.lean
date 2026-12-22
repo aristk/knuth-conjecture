@@ -13,8 +13,6 @@ variable {σ : State145} {n : Net} {a : Nat → Nat} {q : Nat} {A V : List Nat}
     {v : Values} {b c : Bool}
 variable {i j : Nat} {g : Box}
 
-open TableSearch
-
 open Block
 
 def Outside (a : Nat → Nat) (m : Model σ.Dom (target σ) n.v n.X (task b c) quint) :=

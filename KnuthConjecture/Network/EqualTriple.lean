@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.Relist
 
 set_option autoImplicit false
@@ -69,8 +70,7 @@ private theorem planes (h : Mobile σ l u i j) (hi : Inst37 σ) :
   refine ⟨τ,ht,by omega,?_,?_⟩
   · intro x
     rw [hd',hd,and_assoc]
-    have eq (s t a b : Bool) : xor a b = xor s t ↔ xor s a = xor t b := by decide +revert
-    rw [eq,eq (σ.sign j)]
+    rw [xor_balance,xor_balance (σ.sign j)]
     rfl
   intro w
   rw [hs',hs,and_assoc]

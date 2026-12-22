@@ -55,7 +55,7 @@ theorem no_linear (pack : Packed n) (hp : PairedShape τ₀ k a u i j l c e A B)
   have bits := (h.signed hi).xor (h.signed hj)
   obtain ⟨a₂,b₂,kg⟩ := h.and_code hg im hp.conj gz gd fz fd hp.xy.symm ph'
     (vk.trans ((Same.refl _ _).xor bits))
-  have norm (s d t : Bool) : controlBit false s d t = xor (d && s) t := by decide +revert
+  have norm (s d t : Bool) : controlBit false s d t = xor (d && s) t := by cases d <;> simp [controlBit]
   have res := h.tests (F := comparisonAnd a₁ b₁) (G := selectorK a₂ b₂ false s sh)
     pack hp.group hi ⟨_,ha,ac,ai⟩ (.inl di) hp.output jg
     (by simpa only [TwinCode,selectorK,norm] using kg)

@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.MergedPorts
 
 set_option autoImplicit false
@@ -78,8 +79,7 @@ theorem outside (hp : 10 < phi11 σ) (hn : ¬HasDirect σ) (hf : FlipPair σ i j
   have cut : SignCut σ η i (!d) := by
     intro x
     rw [hd]
-    have eq (a u v : Bool) : u = xor a v ↔ xor a u = v := by decide +revert
-    rw [eq]
+    rw [xor_move]
     rfl
   have ext (v) (hv : Shift σ v) : ∃ w, Shift η w ∧ ∀ t ∈ W, w t = v t := by
     cases e : v i

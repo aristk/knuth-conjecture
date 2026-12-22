@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.UnreadTriple
 import KnuthConjecture.Network.SparseSigns
 
@@ -91,8 +92,7 @@ theorem section_exists : ∃ τ, HiddenSection σ τ W u i j := by
   have cut : SignCut σ η i (!d) := by
     intro x
     rw [hd]
-    have eq (a u v : Bool) : u = xor a v ↔ xor a u = v := by decide +revert
-    rw [eq]
+    rw [xor_move]
     rfl
   have hw : ([u,i,j] ++ W).Nodup := h.perm.nodup_iff.mp h.inst.normal.Renodup
   have nd := List.nodup_append.mp hw

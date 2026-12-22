@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.PrivateRemainder
 
 set_option autoImplicit false
@@ -177,8 +178,8 @@ theorem confused (hx : τ.Dom x)
   have off : xor θ (n.v z j) = false := by
     rw [h.odd] at vi
     rw [Bool.eq_not_of_ne hi] at eq
-    exact (by decide : ∀ a b t d : Bool, xor a b = true → xor t a = xor d (!d) →
-      xor t b = false) _ _ _ _ vi eq
+    rw [Bool.xor_not_self] at eq
+    rw [same_other ((xor_diff _ _).mp vi).symm ((xor_diff _ _).mp eq),Bool.xor_self]
   have hz' := h.inactive hz zi off
   have neg : term σ z (a i) = -term σ x (a i) := by
     unfold term signBit xorDir
@@ -209,13 +210,13 @@ theorem literal_on (hx : τ.Dom x) :
     omega
   have all (v) (hv : ρ.Dom v) (hit : test v = true) : target ρ v = true := by
     have hz := (pr.points _).mp hv
-    have off := h.confused hz (by apply bxor_false145;exact (by decide : ∀ b : Bool, (!b) = true → b = false) _ hit)
+    have off := h.confused hz (by apply bxor_false145;simpa only [test,Bool.not_eq_true'] using hit)
     have sm : (τ.Re.erase (a i)).map (fun i => signZ (xor (w i) (v i))) =
         (τ.Re.erase (a i)).map (term σ v) := by
       exact List.map_congr_left (fun _ hm => by simp [w,(h.outside hm).2.2,term,signBit,xorDir])
     have neg : signZ (xor (w (a i)) (v (a i))) = -term σ v (a i) := by
       simp only [w,ite_true,term,signBit,xorDir]
-      cases σ.sign (a i) <;> cases v (a i) <;> decide
+      rw [Bool.not_xor,signZ_not]
     rw [pr.test,sum_map_perm_int145 _ (List.perm_cons_erase h.in_section),List.map_cons,
       List.sum_cons,sm,neg]
     omega
@@ -225,8 +226,9 @@ theorem literal_on (hx : τ.Dom x) :
     refine ⟨l,hl,Same.trans (Same.of_phase (b := !(xor θ d)) ?_)
       (e.restrict (fun _ hv => h.face.sub.dom _ ((pr.points _).mp hv)))⟩
     intro v hv
-    exact (by decide : ∀ t d j i : Bool, (!(xor (xor t j) (xor d i))) =
-      xor (!(xor t d)) (xor j i)) _ _ _ _
+    unfold test
+    rw [xor_exchange,Bool.not_xor]
+    rfl
   have := no_full_plane hi hk aff all ((pr.points _).mpr hx)
   unfold test at this
   exact Bool.eq_not_of_ne (by intro eq;rw [eq,Bool.xor_self] at this;contradiction)

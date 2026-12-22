@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.Comparison
 
 set_option autoImplicit false
@@ -65,9 +66,7 @@ theorem sensitive (hd : Direct τ u i j) (len : 5 < σ.Re.length) :
     rw [h.linear.map_xor,eq,show xor11 v w v' = true from
       bne_iff_ne.mpr h.different,Bool.xor_true]
   have bit (l) (hl : e l = r l) : signBit σ x l = d := by
-    have eq (s x w v d : Bool) : w = xor (xor s (xor x v)) d →
-        xor s (xor (xor x w) v) = d := by decide +revert
-    exact eq (σ.sign l) (a l) (e l) (v' l) d hl
+    exact xor_section (σ.sign l) (a l) (e l) (v' l) d hl
   have hi := bit _ ei
   have hj := bit _ ej
   have sum (l) (hl : l ∈ L) : term σ x l = signed (xorDir σ.sign v') a l := by

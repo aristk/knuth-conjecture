@@ -1,4 +1,5 @@
-import KnuthConjecture.Network.SignTable
+import KnuthConjecture.Network.Active
+import KnuthConjecture.Network.SignSum
 import KnuthConjecture.Network.Independent
 
 set_option autoImplicit false
@@ -142,37 +143,5 @@ theorem Relates.three_le (hr : Relates σ L) (hi : Inst37 σ) (hn : L ≠ []) : 
       (hi.normal.realSub i (hr.real _ (by simp))) j (hi.normal.realSub j (hr.real _ (by simp))) hne
     exact (he (bxor_false145 (by simpa [parityOver] using hr.zero p hp))).elim
   | _ :: _ :: _ :: _ => simp
-
-open TableSearch
-
-/-- Each column is a signed coordinate. Once each row can be realized,
-    the finite search applies to every gate of the actual program. -/
-theorem Oriented.table (h : Oriented σ b c) (hi : Inst11 σ) (f : Nat → Nat)
-    (hp : L.Perm (σ.Re.map f))
-    (hr : ∀ i, i < 2048 → ∃ x, σ.Dom x ∧
-      ∀ j ∈ σ.Re, oriented σ b x j = (f j).testBit i) :
-    ∃ e : Samples σ.Dom (KnuthNet.target σ) (goal c L), ∀ j ∈ σ.Re, Shows e (coord j) (f j) := by
-  have hh (i : Nat) : ∃ x, σ.Dom x ∧
-      (i < 2048 → ∀ j ∈ σ.Re, oriented σ b x j = (f j).testBit i) := by
-    by_cases h : i < 2048
-    · obtain ⟨x, hx, hr'⟩ := hr i h
-      exact ⟨x, hx, fun _ => hr'⟩
-    exact ⟨_, base σ, fun he => (h he).elim⟩
-  let row i := Classical.choose (hh i)
-  have he (i) := (Classical.choose_spec (hh i)).1
-  have hv (i) (hi : i < 2048) := (Classical.choose_spec (hh i)).2 hi
-  refine ⟨samples c L row he (fun i hl => ?_), fun j hj => ⟨xor (σ.sign j) b, ?_⟩⟩
-  · rw [h.target hi, total, sum_map_perm_int145 _ hp, List.map_map,
-      List.map_congr_left (show ∀ j ∈ σ.Re,
-        signZ (oriented σ b (row i) j) = signZ ((f j).testBit i) from
-        fun j hj => congrArg signZ (hv i hl j hj))]
-    rfl
-  · intro i hl
-    change row i j = _
-    rw [← hv i hl j hj]
-    change row i j = xor _ (oriented σ b (row i) j)
-    simp [oriented, signBit, xorDir]
-
-#print axioms Oriented.table
 
 end KnuthChart

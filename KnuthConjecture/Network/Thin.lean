@@ -12,7 +12,7 @@ the new input can then be the distinguished leaf.
 -/
 
 namespace KnuthNet.Restriction
-open KnuthMatrix TableSearch
+open KnuthMatrix
 
 variable {α β : Type} {L R T P : List (α → Bool)} {a b c f : α → Bool}
 

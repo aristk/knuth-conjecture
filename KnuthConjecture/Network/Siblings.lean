@@ -1,4 +1,4 @@
-import KnuthConjecture.Network.TableSearch
+import KnuthConjecture.Network.Active
 
 set_option autoImplicit false
 

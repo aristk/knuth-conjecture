@@ -16,7 +16,7 @@ primary is a leaf of a read-once formula. See Chapter 13, §3.
 
 namespace KnuthNet
 
-open KnuthMatrix KnuthChart TableSearch KnuthEquality KnuthMenu
+open KnuthMatrix KnuthChart KnuthEquality KnuthMenu
 
 variable {σ : State145} {n : Net} {a : Nat → Nat}
 

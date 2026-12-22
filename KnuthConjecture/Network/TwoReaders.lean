@@ -68,7 +68,7 @@ theorem two_errors (hs : LA k) :
       w l.dst = true ∧ ∃ x, l.reads x ∧ w x = true := by
     obtain ⟨x,hx,nx⟩ := Box.reads.other hr (h.diff _ hl)
     have one : w x = true := by
-      apply (show ∀ x : Bool, x ≠ false → x = true by decide)
+      apply Bool.ne_false_iff.mp
       intro e
       refine ne ⟨prop _ hl,fun _ => ?_⟩
       rcases Box.inputs hx hr nx with ⟨a,b⟩ | ⟨a,b⟩ <;> simp [a,b,e,even]

@@ -9,8 +9,6 @@ namespace KnuthNet.Restriction.Block
 
 open KnuthMatrix KnuthChart
 
-open TableSearch
-
 variable {D : Domain} {s : Sig} {v : Values} {U : List Nat} {i j o : Nat}
     {g : Box} {G : Program} {c : Bool}
 variable {k : Nat} {t : Box}

@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.SelectorSignals
 
 set_option autoImplicit false
@@ -95,7 +96,8 @@ theorem selector_input (pack : Packed n) (hs : VisibleSelector τ k a u x y z' c
   simp only [Bool.and_true]
   have val := h.difference_eq.symm.trans h.signal
   refine (val.xor (Same.refl _ _)).trans (Same.of_eq (fun v _ => ?_))
-  have undo (a b c : Bool) : xor (xor a b) (xor c a) = xor c b := by decide +revert
+  have undo (a b c : Bool) : xor (xor a b) (xor c a) = xor c b := by
+    rw [Bool.xor_comm c a,xor_cancel_phase,Bool.xor_comm]
   exact undo _ _ _
 
 end PairTrace

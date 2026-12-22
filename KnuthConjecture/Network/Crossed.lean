@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.CollisionSides
 
 set_option autoImplicit false
@@ -111,8 +112,7 @@ theorem plane :
     simp [xorDir,off _ (h.sub he) nt nc]
   intro x hx
   obtain ⟨hx',eq⟩ := (dom _).mp hx
-  have lift (s t a b : Bool) : xor a b = xor s t → xor s a = xor t b := by decide +revert
-  exact ⟨hx',lift _ _ _ _ eq⟩
+  exact ⟨hx',(xor_balance _ _ _ _).mp eq⟩
 
 end Crossed
 end KnuthNet

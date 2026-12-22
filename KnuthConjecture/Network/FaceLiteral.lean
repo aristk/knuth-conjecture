@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.ThreeSigns
 
 set_option autoImplicit false
@@ -92,7 +93,11 @@ theorem literal {r s : Bool}
   intro x hx
   rw [form x hx,mismatch]
   have eq (r l d p a : Bool) (he : xor r (xor l (xor d p)) = true) :
-      xor r (xor l (xor d a)) = !xor a p := by decide +revert
+      xor r (xor l (xor d a)) = !xor a p := by
+    rw [← Bool.xor_assoc, ← Bool.xor_assoc] at he ⊢
+    rw [Bool.xor_comm _ p] at he
+    rw [← (xor_move _ _ _).mp he.symm]
+    simp [Bool.xor_comm]
   exact eq _ _ _ _ _ en
 
 end Inlet

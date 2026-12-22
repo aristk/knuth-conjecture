@@ -49,7 +49,10 @@ theorem reverse (hz : Shift σ v) (hi : v i = v j) (hj : v i = v k)
       unfold allThree signBit xorDir
       rw [← hi,← hj]
       simp only [← Bool.xor_assoc]
-      have eq : ∀ a b c : Bool, (a == b) = (xor a c == xor b c) := by decide
+      have eq : ∀ a b c : Bool, (a == b) = (xor a c == xor b c) := by
+        intro a b c
+        apply Bool.eq_iff_iff.mpr
+        simp only [beq_iff_eq,Bool.xor_left_inj]
       rw [← eq,← eq]
     rcases List.mem_cons.mp ht with rfl | ht
     · exact h.paid.agree hw hh (by rw [h.linear.map_xor,he,Bool.xor_false])

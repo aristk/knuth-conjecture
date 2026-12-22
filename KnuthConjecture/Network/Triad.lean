@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.InnerBlock
 
 set_option autoImplicit false
@@ -96,7 +97,12 @@ theorem signed (hx : x ∈ n.X) (hy : y ∈ n.X) (hr : r.Perm [i,x,y])
   rw [hv w hw]
   rw [hv _ (off _ (base τ)).1] at h0
   have rule : ∀ (c d x y x' y' u v : Bool), xor c (xor d (xor x y)) = false →
-      xor u x ≠ xor v y → xor c (xor d (xor x' y')) = (xor u x' == xor v y') := by decide
+      xor u x ≠ xor v y → xor c (xor d (xor x' y')) = (xor u x' == xor v y') := by
+    intro c d x y x' y' u v hz diff
+    rw [← Bool.xor_assoc] at hz ⊢
+    have ne' : xor x y ≠ xor u v := fun h => diff ((xor_balance _ _ _ _).mp h)
+    rw [bxor_false145 hz, Bool.eq_not_of_ne ne', Bool.not_xor,xor_exchange,
+      xor_test]
   exact rule c d _ _ _ _ _ _ h0 ne
 
 end PaidDuo

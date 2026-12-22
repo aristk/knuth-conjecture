@@ -57,7 +57,10 @@ theorem impossible : False := by
   have he : Same ρ.Dom (coord (a j)) (coord (a i)) := by
     apply Same.of_phase (b := xor (σ.sign (a i)) (σ.sign (a j)))
     intro x hx
-    have lift (s t a b : Bool) : xor s a = xor t b → b = xor (xor s t) a := by decide +revert
+    have lift (s t a b : Bool) : xor s a = xor t b → b = xor (xor s t) a := by
+      intro h
+      rw [Bool.xor_comm s t,Bool.xor_assoc,h]
+      simp
     exact lift _ _ _ _ (sub _ hx).2
   have hp := h.big
   obtain ⟨k,hr,hx,hv,fee,_⟩ := run.identify h.left h.right ne

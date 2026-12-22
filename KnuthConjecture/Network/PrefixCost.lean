@@ -59,7 +59,7 @@ private theorem unary_op (r : Bool → Bool) (e : ∀ x, D x → w x = r (u x)) 
   refine ⟨true,false,false,b,fun x hx => ?_⟩
   simp [e x hx,hb]
 
-private theorem binary_op (q : Bool → Bool → Bool)
+theorem binary_op (q : Bool → Bool → Bool)
     (e : ∀ t, D t → w t = q (u t) (v t)) :
     (∃ k, Op D k u u w) ∨ (∃ k, Op D k v v w) ∨ ∃ k, Op D k u v w := by
   rcases binary_shape q with ⟨r,h⟩|⟨r,h⟩|⟨p,h⟩|⟨a,b,p,h⟩

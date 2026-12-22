@@ -27,6 +27,12 @@ theorem fourth.neg (a b c d : Bool) (eq : xor b c = xor a (!d)) : a = fourth tru
   rw [fourth, ← Bool.xor_assoc b c d, eq]
   simp
 
+theorem fourth.shift (a b c d e f g : Bool) :
+    xor (fourth true (xor a e) (xor b f) (xor c g)) d =
+      fourth (!(xor d (xor e (xor f g)))) a b c := by
+  simp only [fourth, Bool.true_xor, Bool.not_xor]
+  simp only [Bool.xor_comm, Bool.xor_left_comm]
+
 theorem fourSum.major (a b c : Bool) :
     fourSum true a b c = 2 * signZ (KnuthChart.major a b c) := by
   by_cases h : a = b

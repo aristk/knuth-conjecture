@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.EvenPivot
 
 set_option autoImplicit false
@@ -16,7 +17,10 @@ variable {l : Sig} {s : Nat}
 theorem negative_iff :
     NegativeFour σ u i j q ↔ ∀ v, σ.Dom v → parityOver [u,i,j,q] (signBit σ v) = true := by
   have aux (a b c d : Bool) :
-      xor b c = xor a (!d) ↔ xor a (xor b (xor c (xor d false))) = true := by decide +revert
+      xor b c = xor a (!d) ↔ xor a (xor b (xor c (xor d false))) = true := by
+    rw [xor_move, Bool.xor_false, ← Bool.xor_assoc b, ← Bool.xor_assoc,
+      Bool.xor_comm _ d]
+    rw [← Bool.xor_true d, xor_move, Bool.xor_assoc a, Bool.xor_left_comm d a]
   exact forall_congr' fun v => forall_congr' fun _ => aux _ _ _ _
 
 namespace IndependentFour

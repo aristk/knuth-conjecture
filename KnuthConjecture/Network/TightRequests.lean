@@ -195,7 +195,9 @@ theorem merged_opposite (hi : Inst11 σ) (hp : p ∈ σ.Fp) (ho : l (σ.dir p) =
 
 private theorem gam_one (s u w : Bool) :
     decide ((if xor u w then 2 * (if s then 2 else 1) else (if s then 2 else 1)) % 3 = 2) =
-      xor s (xor u w) := by decide +revert
+      xor s (xor u w) := by
+  rw [PairAt.gam_phase]
+  split <;> simp_all
 
 theorem section_sign (hi : Inst11 σ) (hp : p ∈ σ.Fp) (hu : u ∈ σ.Re)
     (hw : w ∈ (cut11 σ l p b).Re) (e : Same (cut11 σ l p b).Dom (coord u) (coord w))

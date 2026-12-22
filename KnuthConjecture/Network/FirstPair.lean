@@ -12,7 +12,7 @@ With only n−1 gates both operands are private.
 
 namespace KnuthNet.Restriction
 
-open KnuthMatrix TableSearch
+open KnuthMatrix
 
 variable {α β : Type} {D : Domain} {s : Sig} {v : Values} {U T : List Nat}
   {o i j : Nat} {G : Program} {g : Box} {f a b : α → Bool} {L R : List (α → Bool)}

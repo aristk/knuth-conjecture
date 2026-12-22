@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 namespace KnuthNet
 
-open KnuthMatrix KnuthChart TableSearch KnuthEquality KnuthMenu
+open KnuthMatrix KnuthChart KnuthEquality KnuthMenu
 
 variable {σ : State145} {n : Net} {a : Nat → Nat}
 

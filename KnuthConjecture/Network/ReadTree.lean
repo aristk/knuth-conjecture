@@ -12,7 +12,7 @@ unfolds to a tree with precisely the given leaf counts.
 
 namespace KnuthNet.Restriction
 
-open KnuthMatrix TableSearch
+open KnuthMatrix
 
 variable {α β : Type} {L R T : List (α → Bool)} {a b c f : α → Bool} {k d : Nat}
 

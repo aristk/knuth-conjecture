@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.ActivePrice
 
 set_option autoImplicit false
@@ -200,8 +201,12 @@ theorem masked (ch : ActiveChart σ ρ (a q) b s χ) :
   have gate : xor (!(xor ε θ)) (xor (v x i) (v x j)) =
       decide (xor ε (n.v z i) = xor θ (n.v z j)) := by
     rw [hi,hj]
-    exact (by decide : ∀ a b i j s : Bool, xor (!(xor a b)) (xor (xor i s) (xor j s)) =
-      decide (xor a i = xor b j)) _ _ _ _ _
+    have pair (a b i j s : Bool) : xor (!(xor a b)) (xor (xor i s) (xor j s)) =
+        decide (xor a i = xor b j) := by
+      rw [xor_exchange i s,Bool.xor_self,Bool.xor_false,Bool.not_xor,xor_exchange,xor_test]
+      apply Bool.eq_iff_iff.mpr
+      rw [beq_iff_eq,decide_eq_true_iff]
+    exact pair _ _ _ _ _
   rw [ch.target_eq _ hx,gate]
   by_cases same : xor ε (n.v z i) = xor θ (n.v z j)
   · have matchA : u z A.dst = n.v z A.dst := by rw [cst,ph _ hz,hb,same];simp

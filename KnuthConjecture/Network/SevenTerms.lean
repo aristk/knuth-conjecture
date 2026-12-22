@@ -11,8 +11,6 @@ namespace KnuthNet.Seven
 
 open KnuthMatrix KnuthChart KnuthEquality Restriction
 
-open TableSearch
-
 /-- A signed product. The phase is the sign at the all-positive input. -/
 structure Extra where
   phase : Bool

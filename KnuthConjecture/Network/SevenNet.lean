@@ -9,8 +9,6 @@ namespace KnuthNet.Seven
 
 open KnuthMatrix KnuthChart KnuthEquality Restriction
 
-open TableSearch
-
 variable {σ : State145} {B A C : List Nat} {u v : Nat} {x : Bits}
 variable {n : Net} {a : Nat → Nat}
 

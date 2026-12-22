@@ -8,8 +8,6 @@ namespace KnuthNet.Restriction.Block
 
 open KnuthMatrix KnuthChart
 
-open TableSearch
-
 theorem differs (p b : Bool) :
     table p b (!b,xor p b,false,false) ≠ table p b (!b,xor p b,true,true) := by
   have act (z : Bool) :

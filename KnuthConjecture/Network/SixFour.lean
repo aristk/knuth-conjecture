@@ -12,8 +12,6 @@ variable {σ : State145} {n : Net} {a : Nat → Nat} {q : Nat} {A V : List Nat}
     {v : Values} {b c : Bool}
 variable {i j : Nat} {g : Box}
 
-open TableSearch
-
 theorem Run.measured {α : Type} {L : List (α → Bool)} {f : α → Bool} {d : Nat}
     (r : Run σ n a n.v n.G n.o) (m : Model σ.Dom (target σ) n.v n.X f L)
     (low : d ≤ n.G.length) : L.length + d ≤ n.price := by

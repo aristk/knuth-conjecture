@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.ActiveRow
 
 set_option autoImplicit false
@@ -214,7 +215,7 @@ theorem sum (h : CycleEdges σ n a q I J) :
   change xor (n.v x i) (xor (n.v x j) (par n.v (tags n r) x)) =
     xor (n.v y i) (xor (n.v y j) (par n.v (tags n r) y)) at eq
   rw [← Bool.xor_assoc,← Bool.xor_assoc] at eq
-  exact (show ∀ a b c d : Bool, xor a b = xor c d → xor a c = xor b d by decide) _ _ _ _ eq
+  exact ((xor_balance _ _ _ _).mp eq.symm)
 
 end CycleEdge
 

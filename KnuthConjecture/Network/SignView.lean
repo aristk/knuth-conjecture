@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.Solo
 
 set_option autoImplicit false
@@ -100,8 +101,7 @@ theorem Solo.drop (h : Solo σ i z) (hi : Inst37 σ) (hp : 14 < phi11 σ)
     omega
   have dom (x) : τ.Dom x ↔ σ.Dom x ∧ signBit σ x i = b := by
     rw [ht.points,hd]
-    have eq (a u v : Bool) : u = xor a v ↔ xor a u = v := by decide +revert
-    rw [eq]
+    rw [xor_move]
     rfl
   refine ⟨τ,ht.clean (by omega),ht.real,by rw [ht.rank]; exact hr,hv,
     ⟨old,by rw [ht.real]; exact fun _ e => e,fun _ _ => by rw [ht.signs],

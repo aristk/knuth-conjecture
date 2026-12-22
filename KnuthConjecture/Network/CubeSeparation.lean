@@ -178,7 +178,9 @@ theorem opposite_fourth (ht : BoolLinearForm t) (hp : p ∈ σ.Fp) (ho : t (σ.d
   rw [step u (by simp),step i (by simp),step j (by simp),step q (by simp)] at hh
   have id (a b c d e f g h : Bool)
       (he : xor a e = fourth true (xor b f) (xor c g) (xor d h)) :
-      a = fourth (!(xor e (xor f (xor g h)))) b c d := by decide +revert
+      a = fourth (!(xor e (xor f (xor g h)))) b c d := by
+    rw [← fourth.shift, ← he]
+    simp
   exact id _ _ _ _ _ _ _ _ hh
 
 theorem opposite_sum (ht : BoolLinearForm t) (hp : p ∈ σ.Fp) (ho : t (σ.dir p) = true)

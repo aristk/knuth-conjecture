@@ -194,7 +194,11 @@ We call addition of bits up to complementation an XOR, and conjunction with poss
 
 The phase of an AND input that makes the output constant is its blocking phase. In the other, enabling phase, the AND passes the second argument through, possibly negated. An XOR does this for either setting of one input. A first AND is any AND with no AND among its ancestors. A bottom gate is a gate fed by two primary inputs. These definitions refer to the wires in the given graph. When blocking makes part of the graph redundant, we count readers before simplification unless otherwise stated.
 
-By \ChapLink{lower}{6}{bound A} below, for $n\ge3$ we always have $L(n,r)\ge3n-6$. For $n\ge4$ it will remain to show that equality implies $c=0$. Assertion P in §3 will give this implication. For $n=3$ and $c\ne0$ the test, up to input negations, asks whether exactly one bit is set. Every variable is essential, and fixing any one of them leaves both others essential. The truth table has odd weight. In the polynomial over $\mathbb F_2$ the coefficient of the product of all three variables is the sum of all function values, so the degree is three. This requires at least two ANDs, since one AND gives degree at most two.
+For $n\ge4$, \ChapLink{lower}{6}{bound A} gives $L(n,r)\ge3n-6$. Assertion P in §3 will show that equality implies $c=0$. We deal with three inputs separately.
+
+For $n=3$ and $c=0$ the test asks whether the three bits are equal. A circuit of at most two gates would have to combine two bits into one before reading the third. But the first pair can impose three distinct requirements on the last bit. The pair $00$ requires $0$, the pair $11$ requires $1$, and the pair $01$ rules out both values. One bit cannot distinguish all three requirements.
+
+For $n=3$ and $c\ne0$ the test, up to input negations, asks whether exactly one bit is set. Every variable is essential, and fixing any one of them leaves both others essential. The truth table has odd weight. In the polynomial over $\mathbb F_2$ the coefficient of the product of all three variables is the sum of all function values, so the degree is three. This requires at least two ANDs, since one AND gives degree at most two.
 
 With two or three gates, all needed for the output, there is at most one extra read. Indeed, of the $2G$ ports at least $3+(G-1)$ are occupied, one for each input and each intermediate result. In any AND on primaries, one input would be read once and would disappear when the other input blocks the gate. This is impossible. The first gate is therefore an XOR. One of its two inputs must occur again, since otherwise flipping the pair together would preserve the answer. This already forces $G=3$. The second gate, an AND, must read the XOR output and a primary. Blocking on that primary hides the single-use input of the XOR, again impossible. This proves the small case $c\ne0$ directly.
 
@@ -308,11 +312,11 @@ Conversely, every displayed configuration violates the condition on AND ports. I
 
 \Section{all-4}{4}{Consequence for independent inputs}{Consequence for independent inputs}
 
-Take any circuit for the original test. This is the special case of §2 with empty matrix, $m=f=n$, $k=n$ and $Q=4n$. The exception in A is impossible. For $n\ge3$, A gives
+For $n\ge4$ take a circuit with $G$ gates for the original test. Its list has $m=f=k=n$, empty matrix and $Q=4n$. Among networks for this list choose one of minimum price $V$. The given circuit uses at most $n$ primaries, so $V\le G+n$. The exception in A has $Q=14$, whereas $4n\ge16$. Thus
 \[
-          G\ \ge\ 4n-6-I\ \ge\ 3n-6 .
+                        4n-6\ \le\ V\ \le\ G+n .
 \]
-Equality forces $I=n$ and $V=Q-6$. If $n\ge4$, then $Q\ge16$ and P applies. An independent list has no triangles, so the balance identity in P gives $c=0$. For $n=3$ we reached the same conclusion in §1. Thus the two classes with $c\ne0$ require $G\ge3n-5$. The construction in §1 attains both bounds.
+This gives $G\ge3n-6$. Equality forces $V=Q-6$, so P applies. An independent list has no triangles. The balance identity in P therefore gives $c=0$. If $c\ne0$, we need $G\ge3n-5$. Together with the three-input argument and the construction in §1 this proves the formula.
 
 Assertion R gives a further conclusion. Every optimal circuit on independent inputs with $n\ge4,\ c=0$ has an LA labeling, since no direct quadruple is possible. This also holds for three inputs by §1 of the \ChapLink{small}{4}{small-case lemma}. We need this stronger conclusion within the induction. Consider an AND on two primaries and block it by fixing one of them. If a critical optimum remains, knowing its function alone does not tell us how to pass to the opposite phase. An LA labeling lets us study changes in the internal signals for any choice of phases. In dependent projections this property has exceptions. For each exception R specifies every port of a particular circuit fragment.
 
@@ -415,11 +419,7 @@ The theorem \texttt{KnuthConjecture.knuth} proves the formula in §1 for every $
 
 The proof of \texttt{KnuthNet.main\_step} excludes the counterexample of §6. The induction \texttt{MainStep.claims} then gives the four assertions of §3. The theorem \texttt{KnuthNet.manuscript} collects A, B, Rank, P and R. It applies to the given normalized network. The three alternatives for a fragment in R are recorded in \texttt{Fragment} by the inputs, the gates and their connections. The chapter guide in \texttt{paper/README.md} links each part of the argument to its Lean files.
 
-Only one inequality is needed to transfer the result to ordinary circuits. On an accepting list without triangles, if $Q\ge16$ and the list is noncritical, then
-\[
-                               V\ge Q-5 .
-\]
-Indeed A gives $V\ge Q-6$ and Balance excludes equality. Applying this to a minimum network gives \texttt{NetworkStep}. The passage from that statement to the exact gate count is \texttt{knuth\_of\_network}.
+The proof of \texttt{lower\_of\_main} follows §4. It uses \texttt{kLower\_three} for three inputs. For $n\ge4$, \texttt{cube\_inst} puts the circuit on the full cube and \texttt{best\_chart} supplies a minimum network with $V\le G+n$. For the critical residue A gives $V\ge4n-6$. For the other two residues \texttt{MainStep.network} gives $V\ge4n-5$, since equality in A would force $n+r\equiv0\pmod3$ by \texttt{cube\_balance}. Finally \texttt{conjecture\_of\_main} combines the lower bound with the construction and the cases $n=0,1,2$.
 
 \Subhead{Small cases in the formal proof}
 

@@ -7,7 +7,7 @@ set_option autoImplicit false
 
 namespace KnuthNet.Restriction
 
-open KnuthMatrix KnuthChart TableSearch
+open KnuthMatrix KnuthChart
 
 def ordered := [A,B,C,W]
 

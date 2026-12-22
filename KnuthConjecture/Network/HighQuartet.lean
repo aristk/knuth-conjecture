@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.HighGate
 
 set_option autoImplicit false
@@ -103,9 +104,16 @@ theorem product {x} (hx : σ.Dom x) :
   have step (e f g t d v w y z : Bool)
       (h0 : xor e (xor f g) = !(xor t d))
       (h1 : xor (xor w f) (xor y g) = xor (xor v e) (xor z (xor t d))) :
-      xor v (xor w y) = !z := by decide +revert
+      xor v (xor w y) = !z := by
+    have opposite : xor f g = !(xor e (xor t d)) := by
+      rw [← Bool.xor_not,xor_move]
+      exact h0
+    rw [xor_exchange, xor_exchange v e, opposite, Bool.xor_not,
+      ← Bool.not_xor, Bool.xor_left_inj] at h1
+    rw [← Bool.not_eq_eq_eq_not, ← Bool.xor_not, h1]
+    simp
   apply step _ _ _ _ _ _ _ _ _ init
-  have id (s k t : Bool) : xor (xor s k) (xor s t) = xor k t := by decide +revert
+  have id (s k t : Bool) : xor (xor s k) (xor s t) = xor k t := xor_cancel_phase _ _ _
   rw [← eq']
   unfold signBit xorDir
   simp only [id]

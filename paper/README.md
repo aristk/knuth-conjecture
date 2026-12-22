@@ -10,7 +10,7 @@ Chapter 1, §3 and [RankClaims](../KnuthConjecture/Network/MainInduction.lean) c
 
 [KnuthNet.manuscript](../KnuthConjecture/Network/Manuscript.lean) collects A, B, Rank, P and the alternative R for the given normalized network. B and Rank follow from A. For R, a critical equality has an LA labeling if each AND reads at most one primary and each primary at an AND is private. Otherwise the proof identifies a four-sign [fragment](../KnuthConjecture/Network/Fragment.lean). This explains why the full list of obstructions is absent from the induction hypothesis.
 
-The last two chapters exclude the critical and noncritical cases of `MainCase`. [main_step](../KnuthConjecture/Network/PairEnd.lean) and [MainStep.network](../KnuthConjecture/Network/MainInduction.lean) give the network inequality used in the [transfer to ordinary circuits](../KnuthConjecture/Network/Transfer.lean). See the [proof guide](../docs/proof.md) for the intermediate results.
+The last two chapters exclude the critical and noncritical cases of `MainCase`. From [main_step](../KnuthConjecture/Network/PairEnd.lean), [MainStep.claims and MainStep.network](../KnuthConjecture/Network/MainInduction.lean) give the two price bounds used in [lower_of_main](../KnuthConjecture/MainTheorem.lean). On the full cube they yield Chapter 1, §4 directly. See the [proof guide](../docs/proof.md) for the intermediate results.
 
 ## Chapter guide
 
@@ -18,7 +18,7 @@ The links identify the formal results used for each chapter. The [note on finite
 
 | Chapter | Argument and scope of the formal result | Lean modules |
 | --- | --- | --- |
-| 1 | The circuit model, construction and exact minimum | [Circuits](../KnuthConjecture/Circuits.lean), [Complexity](../KnuthConjecture/Complexity.lean), [MainTheorem](../KnuthConjecture/MainTheorem.lean) |
+| 1 | The circuit model, construction, independent list and exact minimum | [Circuits](../KnuthConjecture/Circuits.lean), [Complexity](../KnuthConjecture/Complexity.lean), [KnuthEquality](../KnuthConjecture/Small/KnuthEquality.lean), [MainTheorem](../KnuthConjecture/MainTheorem.lean) |
 | 2 | Character sums, acceptance and shifts preserving or reversing the answer | [SignSum](../KnuthConjecture/Network/SignSum.lean), [Spectrum](../KnuthConjecture/Network/Spectrum.lean), [Labels](../KnuthConjecture/Network/Labels.lean) |
 | 3 | Price under substitution, normalization and linear labels | [Normalize](../KnuthConjecture/Network/Normalize.lean), [Rebuild](../KnuthConjecture/Network/Rebuild.lean), [Labels](../KnuthConjecture/Network/Labels.lean) |
 | 4 | Small potentials, the equality test and the exceptional list at $Q=14$. The proof of the equality bound works for any number of independent inputs. | [DeficitRank](../KnuthConjecture/Network/DeficitRank.lean), [ShortFace](../KnuthConjecture/Network/ShortFace.lean), [AgreementPrice](../KnuthConjecture/Network/AgreementPrice.lean), [Fourteen](../KnuthConjecture/Network/Fourteen.lean) |

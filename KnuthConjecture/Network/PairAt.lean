@@ -98,11 +98,31 @@ theorem members11 (h : PairAt σ l i j) (hi : Inst11 σ) (hp : p ∈ σ.Fp)
   rw [mcoef145, sum_map_erase145 _ _ i hm, hu, ← hj]
   simp
 
+/-- A reversed coordinate doubles its coefficient modulo three, exchanging 1 and 2. -/
+theorem gam_phase (s p : Bool) :
+    (if p then 2 * (if s then 2 else 1) else (if s then 2 else 1)) % 3 =
+      if xor s p then 2 else 1 := by
+  by_cases hp : p = true
+  · rw [ite_eq_left hp, hp, Bool.xor_true]
+    by_cases hs : s = true <;> simp [hs]
+  rw [ite_eq_right hp, Bool.eq_false_iff.mpr hp, Bool.xor_false]
+  split <;> rfl
 
 private theorem gam_cancel (s t u v w : Bool) :
     ((if xor u w then 2 * (if s then 2 else 1) else (if s then 2 else 1)) +
      (if xor v w then 2 * (if t then 2 else 1) else (if t then 2 else 1))) % 3 = 0 ↔
-      xor s u ≠ xor t v := by decide +revert
+      xor s u ≠ xor t v := by
+  rw [Nat.add_mod, gam_phase, gam_phase, ← Bool.xor_assoc, ← Bool.xor_assoc]
+  have cancel (a b : Bool) :
+      ((if a then 2 else 1) + (if b then 2 else 1)) % 3 = 0 ↔ a ≠ b := by
+    by_cases e : a = b
+    · subst a
+      split <;> simp
+    rw [Bool.eq_not_of_ne e]
+    have pair : (if !b then 2 else 1) + (if b then 2 else 1) = 3 := by cases b <;> rfl
+    rw [pair]
+    simp
+  rw [cancel, ne_eq, ne_eq, Bool.xor_left_inj]
 
 theorem cancels11 (h : PairAt σ l i j) (hi : Inst11 σ) (hp : p ∈ σ.Fp)
     (ho : l (σ.dir p) = true) {x : Bits} (hx : (cut11 σ l p b).Dom x) :

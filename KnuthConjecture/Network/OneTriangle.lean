@@ -126,8 +126,6 @@ theorem Equality.unique_triangle (h : Equality σ n a) (hp : 18 ≤ phi11 σ)
 
 #print axioms Equality.unique_triangle
 
-open TableSearch
-
 structure Unfolded (σ : State145) (n : Net) (a : Nat → Nat) (G : Program) (v : Values)
     (o : Nat) : Prop where
   active : Active σ.Dom (target σ) n.X G v o

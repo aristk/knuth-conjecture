@@ -9,7 +9,7 @@ namespace KnuthNet.Restriction
 
 open KnuthMatrix KnuthChart
 
-open Degree TableSearch Agreement
+open Degree Agreement
 
 variable {α : Type} {D : Domain} {s : Sig} {v : Values} {U : List Nat} {G : Program}
     {o i j k : Nat} {g : Box} {L : List (α → Bool)} {f : α → Bool}

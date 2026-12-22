@@ -6,7 +6,7 @@ set_option autoImplicit false
 
 namespace KnuthNet
 
-open KnuthMatrix TableSearch
+open KnuthMatrix
 
 theorem Chain.trim_live {D : Domain} {s : Sig} {U : List Nat} {G : Program}
     {v : Values} {o : Nat} (hc : Chain U G o)

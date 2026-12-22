@@ -12,7 +12,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      # Each finite search can use several GiB during kernel reduction.
+      # Limit peak memory during elaboration and kernel replay.
       LEAN_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4

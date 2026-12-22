@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.CubeSeparation
 
 set_option autoImplicit false
@@ -301,7 +302,10 @@ theorem four : IndependentFour τ u (a i) (a j) (a w) := by
   refine ⟨⟨_,hw.trans (((List.Perm.swap _ _ _).cons _ |>.trans
     (List.Perm.swap _ _ _)).cons _)⟩,hf.third,hf.left,hf.right,?_⟩
   intro x hx
-  have id (a b c d : Bool) (he : xor b c = xor a (!d)) : xor d b = xor a (!c) := by decide +revert
+  have id (a b c d : Bool) (he : xor b c = xor a (!d)) : xor d b = xor a (!c) := by
+    rw [Bool.xor_not, ← Bool.not_xor] at he ⊢
+    rw [Bool.xor_comm b c] at he
+    exact ((xor_balance _ _ _ _).mp he).symm
   exact id _ _ _ _ (hf.negative _ hx)
 
 theorem varies_control : ¬Fixed τ.Dom (mixBit σ (a i) (a j)) := by

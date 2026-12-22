@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.BinaryTest
 
 set_option autoImplicit false
@@ -19,7 +20,11 @@ theorem IndependentFour.assign (hf : IndependentFour σ u i j q) (hi : Inst37 σ
   have he := hf.fourth_eq hy
   rw [yi,yj,yq] at he
   refine ⟨y,hy,?_,rest⟩
-  have id : ∀ a b c d : Bool, xor a (xor b (xor c d)) = true → fourth true b c d = a := by decide
+  have id : ∀ a b c d : Bool, xor a (xor b (xor c d)) = true → fourth true b c d = a := by
+    intro a b c d h
+    rw [Bool.xor_comm a] at h
+    rw [fourth, Bool.xor_comm true]
+    exact (xor_move _ _ _).mp h.symm
   simp only [parityOver,List.foldr_cons,List.foldr_nil,Bool.xor_false] at eq
   have yu := he.trans (id _ _ _ _ eq)
   intro t ht

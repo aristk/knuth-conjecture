@@ -76,7 +76,9 @@ theorem Opt.one_defect (h : Opt σ.Dom (target σ) (Input σ) n) (inst : Inst37 
         Bool.eq_not_of_ne (by intro e;simp [e] at iy)
       rw [flip']
       have lemma (d b x : Bool) (h : d ≠ xor (xor d b) x) :
-          xor d true = xor (xor d b) (xor (!x) true) := by decide +revert
+          xor d true = xor (xor d b) (xor (!x) true) := by
+        rw [Bool.xor_true,Bool.xor_true,Bool.not_not]
+        exact (Bool.eq_not_of_ne h.symm).symm
       exact lemma _ _ _ good
     exact ⟨x,false,fun e => (hx e).elim⟩
   let e x := Classical.choose (ex x)

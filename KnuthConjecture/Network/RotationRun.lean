@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.RotationMatrix
 
 set_option autoImplicit false
@@ -73,8 +74,7 @@ theorem and_ok : g.ok σ.Dom (N).v := by
     rw [h.value]
     refine (h.second.signal h.fit.run).trans (Same.symm ?_)
     refine (key.xor (Same.refl _ _)).trans (Same.of_eq (fun v _ => ?_))
-    have undo (a b c : Bool) : xor (xor a b) (xor b c) = xor a c := by decide +revert
-    exact undo _ _ _
+    exact xor_cancel_mid _ _ _
   have ok := Box.and_shift (t := (N).port β) (h.fit.run.sound _ h.gate) h.conj
     h.arg h.arg' nd.2.1.1 same
   have ne : g.dst ≠ β := fun e => h.fit.run.chain.sep (List.mem_append_right _ h.right_aux)

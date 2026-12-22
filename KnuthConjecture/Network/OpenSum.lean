@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.PairRest
 
 set_option autoImplicit false
@@ -37,7 +38,11 @@ theorem swap : OpenSum σ n a q j i r p b := by
   refine ⟨_,hs.clean,hs.balanced,hs.perm.trans (.swap _ _ _),hs.rank,hs.price,?_,by rw [eq];exact hs.answer⟩
   intro v
   rw [eq,hs.dom]
-  have iff (w x e d : Bool) : xor w x = e ∧ w = xor d e ↔ xor w x = e ∧ x = d := by decide +revert
+  have iff (w x e d : Bool) : xor w x = e ∧ w = xor d e ↔ xor w x = e ∧ x = d := by
+    apply and_congr_right
+    intro eq
+    rw [← eq, Bool.xor_comm w x, xor_move]
+    exact Bool.xor_left_inj.trans eq_comm
   exact and_congr_right (fun _ => iff _ _ _ _)
 
 theorem cost (hr : PairRest σ ρ (a i) (a j) b d) (fit : Fit ρ m) :

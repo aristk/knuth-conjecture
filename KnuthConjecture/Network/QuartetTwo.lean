@@ -8,7 +8,7 @@ namespace KnuthNet.Six
 
 open KnuthMatrix KnuthChart KnuthEquality Restriction
 
-open TableSearch Restriction.Block
+open Restriction.Block
 
 variable {σ : State145} {n : Net} {a : Nat → Nat} {i j : Nat} {g t : Box} {G : Program}
     {p : Bool} (h : Ordinary σ n a)

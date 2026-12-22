@@ -34,7 +34,7 @@ theorem across_trial (hf : IndependentFour τ u i j q) (ne : x ∉ [u,i,j,q])
   · rw [move q (by simp) ne.2.2.2,wq];simp
   rw [move u (by simp) ne.1,hf.fourth_eq hw,wi,wj,wq]
   have id (e f g a c d l : Bool) : xor (fourth true (xor a f) (xor c g) (xor d l)) e =
-      fourth (!(xor e (xor f (xor g l)))) a c d := by decide +revert
+      fourth (!(xor e (xor f (xor g l)))) a c d := fourth.shift _ _ _ _ _ _ _
   exact id _ _ _ _ _ _ _
 
 theorem on_other_side (hf : IndependentFour τ u i j q) (ne : x ∉ [u,i,j,q])

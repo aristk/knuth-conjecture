@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.MergedSigns
 
 set_option autoImplicit false
@@ -91,9 +92,7 @@ theorem outer_sum {L : List Nat} (hd : Direct τ t k r) (wl : W.Perm (t::k::r::L
   obtain ⟨w,hw,ek,er,rest⟩ := hd.choose (b k) (b r)
   obtain ⟨hy,hb⟩ := other _ (dom_translate hx hw)
   have bit (l) (hl : w l = b l) : signBit σ (xorDir (xorDir x w) v) l = d := by
-    have eq (s x w v d : Bool) : w = xor (xor s (xor x v)) d →
-        xor s (xor (xor x w) v) = d := by decide +revert
-    exact eq (σ.sign l) (x l) (w l) (v l) d hl
+    exact xor_section (σ.sign l) (x l) (w l) (v l) d hl
   refine ⟨_,hy,hb,bit _ ek,bit _ er,?_⟩
   have same (l) (hl : l ∈ L) :
       term σ (xorDir (xorDir x w) v) l = signed (xorDir σ.sign v) x l := by

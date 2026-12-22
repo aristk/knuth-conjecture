@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.NewSum
 
 set_option autoImplicit false
@@ -36,8 +37,7 @@ theorem shift {D : Domain} (hr : Runs D t n) {l : Sig}
     Same D (n.port d) (fun v => xor (n.v v e) (l v)) := by
   refine (h.right.signal hr).trans (((h.left.signal hr).xor val).trans
     (Same.of_eq (fun v _ => ?_))).symm
-  have eq (a b c : Bool) : xor (xor a b) (xor b c) = xor a c := by decide +revert
-  exact eq _ _ _
+  exact xor_cancel_mid _ _ _
 
 end ShiftedPair
 

@@ -12,7 +12,7 @@ would collapse a pair that the formula distinguishes.
 
 namespace KnuthNet.Formula
 
-open KnuthMatrix KnuthChart TableSearch
+open KnuthMatrix KnuthChart
 
 variable {σ : State145} {s f g k : Sig} {v : Values} {z : Bits}
   {U R : List Nat} {i j r o : Nat} {G : Program} {a : Box} {b : Bool}

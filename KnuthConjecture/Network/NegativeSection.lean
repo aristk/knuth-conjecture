@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.TwoRelays
 
 set_option autoImplicit false
@@ -50,9 +51,8 @@ theorem prescribe (x : Bits) (hx : σ.Dom x) (d : Bool) :
   refine ⟨_,dom_translate hx (ha.add hb),rest,?_,?_⟩
   · rw [(signBit_eq σ t).mpr (rest _ h.main)]
     have hi' := h2 i h.mobile.real.2.1 h.mobile.distinct.2.2 h.mobile.distinct.1
-    have eq (s u v : Bool) : xor s (xor u (xor (xor s u) v)) = v := by decide +revert
     simp only [signBit,xorDir,hi,hi',Bool.xor_false,c]
-    exact eq _ _ _
+    exact xor_unshift _ _ _
   have hj' := h1 j h.mobile.real.2.2 h.mobile.distinct.2.2.symm h.mobile.distinct.2.1
   simp [xorDir,hj,hj',e]
 
@@ -110,8 +110,8 @@ theorem cancel (hp : 16 < phi11 σ) (hu : ¬Balanced σ) (hn : NegativeFour σ u
   have no : signBit σ y u = !signBit σ y j := by
     have e := hn _ hy
     rw [eq] at e
-    have flip (a b c : Bool) : xor a b = xor c (!a) → c = !b := by decide +revert
-    exact flip _ _ _ e
+    rw [Bool.xor_comm _ (!_),Bool.not_xor,← Bool.xor_not,Bool.xor_right_inj] at e
+    exact (Bool.not_eq_eq_eq_not.mp e.symm)
   have neg (l) (hl : l ∈ W.erase t) : signZ (xor (s l) (x l)) = term σ y l := by
     obtain ⟨ne,hl⟩ := (List.Nodup.mem_erase_iff (List.nodup_append.mp h.nd).2.1).mp hl
     simp [term,signBit,xorDir,rest _ hl,s,ne]

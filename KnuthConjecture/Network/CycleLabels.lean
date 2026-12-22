@@ -133,8 +133,7 @@ theorem second (perm : r.Perm (e::i::u::W)) (l : CycleEdge n q I i j r₂)
     refine (h.exit.parity h.fit.run perm hx hy).trans (Eq.trans ?_ (parityOver_xor _ _ _))
     change xor (z i) (xor (z u) (parityOver W z)) = xor (z w) (xor (z c) (parityOver W z))
     rw [← hl,← hm]
-    exact (show ∀ a b c d : Bool, xor a (xor (xor b c) d) =
-      xor c (xor (xor a b) d) by decide) _ _ _ _
+    simp only [Bool.xor_assoc, Bool.xor_comm, Bool.xor_left_comm]
   exact h.third sub off eq (by rw [perm.length_eq];simp) (List.mem_cons_of_mem _ List.mem_cons_self)
     (h.new_tag l (perm.mem_iff.mpr (by simp)) ct) (mem_tags.mp ct).2 (h.twice _ cv)
 
@@ -386,7 +385,7 @@ theorem paired (perm : (places n.X I).Perm (i::j::W)) (b : Bool) :
         exact ⟨x,hx,fun ne => (ne eq).elim⟩
       exact ⟨_,base τ,fun _ => ⟨!b,fun y hy => by
         have hn : n.port q y ≠ b := fun e => good ⟨_,hy,e⟩
-        exact (show ∀ a b : Bool, a ≠ b → a = !b by decide) _ _ hn⟩⟩
+        exact Bool.eq_not_of_ne hn⟩⟩
     obtain ⟨ρ,c,hρ,plan,fix,hd⟩ := select_singles ht.sub.inst (tail.sub ht.sub) nw x hx
     obtain ⟨η,fee,fj,stay⟩ := single_request hρ.inst (hρ.atoms _ (ht.sub.atoms _ (h.fit.atoms j jx)))
     have hh : MeasuredPlan σ η n.v (places n.X I) c 1 :=

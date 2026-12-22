@@ -114,7 +114,9 @@ theorem control_gate (he : e₁ ∈ n.U) (hc : C ∈ k.G) (ed : C.dst = c)
   obtain ⟨γ,η,sx⟩ := h.input_correction he h.sel.left ds
   have id (α β γ η y x a : Bool) :
       xor (xor (xor α (β && y)) x) (xor (xor γ (η && y)) a) =
-        through (xor α γ) false (xor β η) y (xor x a) := by decide +revert
+        through (xor α γ) false (xor β η) y (xor x a) := by
+    rw [xor_exchange,xor_exchange α,← Bool.and_xor_distrib_right]
+    cases y <;> simp [through,controlBit,Bool.xor_left_comm,Bool.xor_comm]
   refine ⟨left.trans (eq (h.pK.mem _) h.pK.send).symm,xor α γ,false,xor β η,fun x hx tx => ?_⟩
   rw [left,h.sent_control_mixer ed conj dr ds hx,tuned.shift τ n r σ _ δ,
     tuned.shift τ n s σ _ δ,rx _ hx tx,sx _ hx tx,mixBit.eq σ _ _ false]

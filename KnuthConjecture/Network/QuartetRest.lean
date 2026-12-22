@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.XorIdentities
 import KnuthConjecture.Network.SwitchPositive
 
 set_option autoImplicit false
@@ -33,8 +34,7 @@ theorem restrict_three (hi : Inst37 σ) (d : Bool) :
   have hz'' := (sr _).mpr ⟨hz',rz _ mj (by grind) (by grind)⟩
   obtain ⟨τ,ht,dt,et,_⟩ := impose hr hz'' (coordinateEvaluation_boolLinear q) zq (xor (σ.sign q) d)
   refine ⟨_,ht,by omega,fun x => ?_⟩
-  have id (a b c : Bool) : b = xor a c ↔ xor a b = c := by decide +revert
-  rw [et,er,ee,id (σ.sign i),id (σ.sign j),id (σ.sign q),and_assoc,and_assoc]
+  rw [et,er,ee,xor_move (σ.sign i),xor_move (σ.sign j),xor_move (σ.sign q),and_assoc,and_assoc]
   rfl
 
 theorem restrict_extend (hi : Inst37 σ) (hw : σ.Re.Perm (u::i::j::q::W))

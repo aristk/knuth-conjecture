@@ -56,7 +56,7 @@ theorem paired_gate (pack : Packed n) : ¬SeparateAnd k := by
   obtain ⟨s',vk⟩ := h.control_phase pack hc hs.input hs.left hs.linear (jd.refs hJ _) df
   obtain ⟨a₂,b₂,kg⟩ := h.and_code hJ im' hs.second jz jd lz df hs.xj.symm ph'
     (vk.trans ((Same.refl _ _).xor bits))
-  have norm (s d t : Bool) : controlBit false s d t = xor (d && s) t := by decide +revert
+  have norm (s d t : Bool) : controlBit false s d t = xor (d && s) t := by cases d <;> simp [controlBit]
   have res := h.tests (F := selectorJ a₁ b₁ false s) (G := selectorK a₂ b₂ false s' sh)
     pack hs.group hs.input ⟨_,hs.gate,hs.first,hs.arg⟩ (.inl hs.twice) hs.outputs
     (by simpa only [TwinCode,selectorJ,norm,Bool.and_true] using jg)

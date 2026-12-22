@@ -13,8 +13,6 @@ variable {σ : State145} {n : Net} {a : Nat → Nat} {q : Nat} {A V : List Nat}
     {v : Values} {b c : Bool}
 variable {G : Program} {o : Nat}
 
-open TableSearch
-
 structure Run (σ : State145) (n : Net) (a : Nat → Nat) (v : Values) (G : Program) (o : Nat)
     extends Active σ.Dom (target σ) n.X G v o where
   read : Read σ n a v

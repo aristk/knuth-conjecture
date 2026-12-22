@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 namespace KnuthNet.Restriction.Three
 
-open KnuthMatrix KnuthChart TableSearch
+open KnuthMatrix KnuthChart
 
 open Degree
 

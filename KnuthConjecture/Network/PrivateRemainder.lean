@@ -143,7 +143,8 @@ omit h in
 theorem active_terms (hq : z (a q) = !b) (hi : z (a i) = !(partnerBit σ (a q) (a i) b)) :
     term σ z (a q) = -signZ (xor (σ.sign (a q)) b) ∧
     term σ z (a i) = -signZ (xor (σ.sign (a q)) b) := by
-  have id (a d : Bool) : signZ (xor a (!d)) = -signZ (xor a d) := by decide +revert
+  have id (a d : Bool) : signZ (xor a (!d)) = -signZ (xor a d) := by
+    rw [Bool.xor_not,signZ_not]
   simp only [term,signBit,xorDir,hq,hi,id]
   simp [partnerBit]
 

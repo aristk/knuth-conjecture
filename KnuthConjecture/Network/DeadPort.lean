@@ -31,8 +31,12 @@ theorem Box.unary (g : Box) (F : Bool → Bool) (i : Nat) :
   let k := xor (F false) (F true)
   refine ⟨⟨g.dst,i,i,k⟩,rfl,rfl,rfl,⟨false,false,c⟩,fun P hp v => ?_⟩
   rw [Box.evalAt,hp]
-  simp only [k,c]
-  cases v <;> cases F false <;> cases F true <;> rfl
+  cases v
+  · simp [c]
+  change xor c (if k then true else false) = F true
+  have bit (b : Bool) : (if b then true else false) = b := by cases b <;> rfl
+  rw [bit]
+  exact Bool.bne_self_left _ _
 
 theorem MainCase.keep_reader (h : MainCase σ n a) (hg : g ∈ n.G) (cg : g.conj = true)
     (hq : q ∈ n.U) (gq : g.reads q) (sub : H ⊆ n.G) (ch : Chain (g.dst :: n.U) H n.o)
