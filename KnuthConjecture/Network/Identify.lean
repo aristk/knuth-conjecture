@@ -10,8 +10,6 @@ open KnuthMatrix
 
 variable {n : Net} {D : Domain} {s : Sig} {q i : Nat} {A : Sig → Prop}
 
-def replaceName (q i t : Nat) := if t = i then q else t
-
 def replaceBox (q i : Nat) (g : Box) : Box :=
   {g with a := replaceName q i g.a, b := replaceName q i g.b}
 

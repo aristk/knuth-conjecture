@@ -19,7 +19,7 @@ theorem quint_assign (T : List Bool) (l : T.length = 5) :
   | [a,b,c,d,e] => exact ⟨(a,b,c,d,e),rfl⟩
   | [] | [_] | [_,_] | [_,_,_] | [_,_,_,_] | _ :: _ :: _ :: _ :: _ :: _ :: _ => simp at l
 
-theorem assign {l : Nat → Quint → Bool} (h : L.Perm (U.map l)) (z : Bits)
+theorem assign {α : Type} {L : List (α → Bool)} {l : Nat → α → Bool} (h : L.Perm (U.map l)) (z : Bits)
     (hi : ∀ T, (U.map z).Perm T → T.length = L.length → ∃ t, L.map (fun a => a t) = T) :
     ∃ t, ∀ i ∈ U, l i t = z i := by
   obtain ⟨T,pm,eq⟩ := permute_read h (V := U.map z) (by simp)

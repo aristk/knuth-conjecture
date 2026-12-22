@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.GateFacts
 import KnuthConjecture.Network.Guard
 
 set_option autoImplicit false
@@ -10,26 +11,6 @@ open KnuthMatrix KnuthChart
 
 variable {U : List Nat} {G : Program} {o p q : Nat} {D : Domain} {g : Box} {v : Values}
   {x y z : Bits} {σ : State145} {n : Net} {a : Nat → Nat} {s : Sig}
-
-/-- Before the unique reader, every other signal is unchanged. -/
-theorem Sole.before (h : Sole G o q g) (hc : Chain U G o) (hs : Sound D v G)
-    (hx : D x) (hy : D y) (hi : ∀ t ∈ U, t ≠ q → v x t = v y t)
-    (hg : g ∈ G) (hp : g.reads p) (hne : p ≠ q) : v x p = v y p := by
-  induction G generalizing U with
-  | nil => contradiction
-  | cons b G ih =>
-    by_cases he : g = b
-    · subst b
-      exact hi p (hp.elim (fun e => e.symm ▸ hc.1) (fun e => e.symm ▸ hc.2.1)) hne
-    have hn : ¬b.reads q := fun hm => he (h.only b List.mem_cons_self hm).symm
-    obtain ⟨ha,hb⟩ := not_or.mp hn
-    refine ih ⟨h.out,fun k hk => h.only _ (List.mem_cons_of_mem _ hk)⟩ hc.2.2.2 hs.tail ?_
-      ((List.mem_cons.mp hg).resolve_left he)
-    intro i hm ne
-    rcases List.mem_cons.mp hm with rfl | hm
-    · obtain ⟨_,hh⟩ := Box.table hs.head
-      exact hh.agree hx hy (by rw [hi _ hc.1 (Ne.symm ha),hi _ hc.2.1 (Ne.symm hb)])
-    exact hi _ hm ne
 
 theorem Lin.other_wires (h : Lin n.X n.Y n.R n.P) (hq : q ∈ n.X) (hr : q ∉ n.R.flatten)
     (hh : ∀ r ∈ n.R, parityOver r x = parityOver r y)

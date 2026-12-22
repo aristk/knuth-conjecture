@@ -21,11 +21,11 @@ def Realizes (D : Domain) (x y : Bits) (v : Values) (U : List Nat) (G : Program)
   ∀ z, Holds C z → ∀ u, D u → (∀ i ∈ U, Follow x y v z u i) →
     ∀ i ∈ U ++ ids G, Follow x y v z u i
 
-private theorem build (ch : Chain U G o) (snd : Sound D v G) (hx : D x) (hy : D y) :
+theorem build (ch : Chain U G o) (snd : Sound D v G) (hx : D x) (hy : D y) :
     ∃ C, Realizes D x y v U G C ∧
       (C.flatMap names).length + ((refs G o).filter (stays x y v)).length ≤
         2 * G.length + ((ids G).filter (moves x y v)).length + 1 ∧
-      (C.filter one).length ≤ (G.filter (fun g => !g.conj)).length +
+      (C.filter linked).length ≤ (G.filter (crossing x y v)).length +
         ((ids G).filter (moves x y v)).length ∧
       (C.filter triple).length ≤ ((ids G).filter (moves x y v)).length ∧
       C.flatMap names ⊆ (U ++ ids G).filter (moves x y v) := by
@@ -52,7 +52,7 @@ private theorem build (ch : Chain U G o) (snd : Sound D v G) (hx : D x) (hy : D 
         List.length_cons,ids,List.map_cons,next]
       unfold stays ids at *
       omega
-    · rw [List.filter_append,List.length_append,next (fun t : Box => !t.conj),
+    · rw [List.filter_append,List.length_append,next (crossing x y v),
         ids,List.map_cons,next (moves x y v)]
       unfold ids at *
       omega
@@ -72,6 +72,21 @@ private theorem build (ch : Chain U G o) (snd : Sound D v G) (hx : D x) (hy : D 
     simp only [ids,List.map_cons,List.mem_append,List.mem_cons] at b ⊢
     exact b.elim (fun h => h.elim (fun h => .inr (.inl h)) .inl) (fun h => .inr (.inr h))
 
+theorem sub_count {α : Type} {L : List α} {p q : α → Bool} (h : ∀ a, p a = true → q a = true) :
+    (L.filter p).length ≤ (L.filter q).length := by
+  have eq : (L.filter q).filter p = L.filter p := by
+    rw [List.filter_filter]
+    congr 1
+    funext a
+    cases e : p a
+    · simp
+    simp [h _ e]
+  rw [← eq]
+  exact List.length_filter_le _ _
+
+theorem cross_le : (G.filter (crossing x y v)).length ≤ (G.filter (fun g => !g.conj)).length := by
+  exact sub_count (fun _ h => (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1).1)
+
 theorem system (ch : Chain U G o) (nd : U.Nodup) (live : Live G o)
     (snd : Sound D v G) (hx : D x) (hy : D y) :
     ∃ C, Realizes D x y v U G C ∧
@@ -81,7 +96,9 @@ theorem system (ch : Chain U G o) (nd : U.Nodup) (live : Live G o)
       (C.filter triple).length ≤ ((ids G).filter (moves x y v)).length ∧
       C.flatMap names ⊆ (U ++ ids G).filter (moves x y v) := by
   obtain ⟨C,ev,l,u,t,s⟩ := build ch snd hx hy
-  refine ⟨_,ev,?_,u,t,s⟩
+  have sub : (C.filter one).length ≤ (C.filter linked).length := by
+    exact sub_count (by intro r; cases r <;> simp [one,linked])
+  refine ⟨_,ev,?_,Nat.le_trans sub (Nat.le_trans u (Nat.add_le_add_right cross_le _)),t,s⟩
   let f := stays x y v
   have nc : (ids G).Nodup := (List.nodup_append.mp (ch.names nd)).2.1
   have le : ((ids G).filter f).length ≤ ((refs G o).filter f).length := by

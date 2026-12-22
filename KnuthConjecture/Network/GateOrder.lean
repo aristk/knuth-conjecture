@@ -18,22 +18,6 @@ variable {T A B : Box} {w : Bits} {c : Nat} {s : Row}
 
 variable {U : List Nat} {G : Program} {o : Nat}
 
-def Before (G : Program) (g T : Box) : Prop :=
-  ∃ L R, G = L ++ g :: R ∧ T ∈ R
-
-theorem before_or (hg : g ∈ G) (ht : T ∈ G) (ne : g ≠ T) :
-    Before G g T ∨ Before G T g := by
-  induction G with
-  | nil => contradiction
-  | cons a G ih =>
-    rcases List.mem_cons.mp hg with rfl | hg
-    · exact .inl ⟨[],G,rfl,(List.mem_cons.mp ht).resolve_left ne.symm⟩
-    rcases List.mem_cons.mp ht with rfl | ht
-    · exact .inr ⟨[],G,rfl,by assumption⟩
-    rcases ih hg ht with ⟨L,R,e,mem⟩ | ⟨L,R,e,mem⟩
-    · exact .inl ⟨a :: L,R,by rw [e];rfl,mem⟩
-    exact .inr ⟨a :: L,R,by rw [e];rfl,mem⟩
-
 theorem Chain.forwards (h : Chain U G o) (hb : Before G g T) : ¬g.reads T.dst := by
   obtain ⟨L,R,rfl,ht⟩ := hb
   induction L generalizing U with

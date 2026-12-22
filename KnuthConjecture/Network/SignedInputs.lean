@@ -44,16 +44,16 @@ theorem product_map (p : Bool) (l : Nat → α → Bool) (x : α) :
 
 /-- An assignment of signed coordinates induces the corresponding
     primary signals. The output is read up to phase as usual. -/
-theorem signed {D : Domain} (hi : Inst11 σ) (hc : Oriented σ b c) (l : Nat → α → Bool)
+theorem signed_model {D : Domain} (hi : Inst11 σ) (hc : Oriented σ b c) (l : Nat → α → Bool)
     (hp : L.Perm (σ.Re.map l)) (hq : R.Perm ((U.map a).map l))
     (hr : ∀ i ∈ U, a i ∈ σ.Re ∧ Same D (wire v i) (coord (a i)))
     (hs : ∀ t, ∃ x, D x ∧ ∀ j ∈ σ.Re, oriented σ b x j = l j t) :
-    Nonempty (Model D (target σ) v U (sumTest c L) R) := by
+    ∃ m : Model D (target σ) v U (sumTest c L) R, m.label = l ∘ a := by
   let row t := Classical.choose (hs t)
   have valid t : D (row t) := (Classical.choose_spec (hs t)).1
   have eq t j (hj : j ∈ σ.Re) : oriented σ b (row t) j = l j t :=
     (Classical.choose_spec (hs t)).2 j hj
-  refine ⟨⟨row, valid, l ∘ a, by rwa [List.map_map] at hq, ?_, false, ?_⟩⟩
+  refine ⟨⟨row, valid, l ∘ a, by rwa [List.map_map] at hq, ?_, false, ?_⟩, rfl⟩
   · intro i hi'
     obtain ⟨real, same⟩ := hr _ hi'
     obtain ⟨p, hx⟩ := same.phase
@@ -69,6 +69,14 @@ theorem signed {D : Domain} (hi : Inst11 σ) (hc : Oriented σ b c) (l : Nat →
     congrArg signZ (eq _ _ hj)
   rw [List.map_congr_left e]
   rfl
+
+theorem signed {D : Domain} (hi : Inst11 σ) (hc : Oriented σ b c) (l : Nat → α → Bool)
+    (hp : L.Perm (σ.Re.map l)) (hq : R.Perm ((U.map a).map l))
+    (hr : ∀ i ∈ U, a i ∈ σ.Re ∧ Same D (wire v i) (coord (a i)))
+    (hs : ∀ t, ∃ x, D x ∧ ∀ j ∈ σ.Re, oriented σ b x j = l j t) :
+    Nonempty (Model D (target σ) v U (sumTest c L) R) := by
+  obtain ⟨m,_⟩ := signed_model hi hc l hp hq hr hs
+  exact ⟨m⟩
 
 theorem dependent (hi : Inst37 σ) (hp : σ.Re.Perm (u :: B)) (hr : Relates σ (u :: T))
     (hd : B.length = σ.Fp.length) (ht : ∃ V, B = T ++ V)

@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.GateFacts
 import KnuthConjecture.Network.InputContact
 import KnuthConjecture.Network.EarlyXor
 
@@ -11,13 +12,6 @@ open KnuthMatrix
 
 variable {U : List Nat} {G : Program} {o q : Nat} {v : Values} {D : Domain}
   {g t : Box} {n : Net} {A : Sig → Prop} {s : Sig}
-
-theorem Box.reads.mem (h : g.reads q) (ha : g.a ∈ U) (hb : g.b ∈ U) : q ∈ U :=
-  h.elim (fun e => e.symm ▸ ha) (fun e => e.symm ▸ hb)
-
-theorem Box.inputs {i j : Nat} (hi : g.reads i) (hj : g.reads j) (ne : i ≠ j) :
-    (g.a = i ∧ g.b = j) ∨ (g.a = j ∧ g.b = i) := by
-  rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> simp_all
 
 private theorem possibilities (a b c d : Bool) :
     let F (x y : Bool) := if x then (if y then d else c) else (if y then b else a)

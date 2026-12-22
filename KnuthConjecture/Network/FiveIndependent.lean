@@ -1,6 +1,6 @@
 import KnuthConjecture.Network.CycleSignals
 import KnuthConjecture.Network.CycleTable
-import KnuthConjecture.Network.SixBasis
+import KnuthConjecture.Network.SignedInputs
 import KnuthConjecture.Small.KnuthFiveExact
 
 set_option autoImplicit false

@@ -166,6 +166,11 @@ private theorem control_case (c : Bool) : Diagonal (control c) W A [B,C] 3 := by
     cases c <;> cases r <;> exact Ne.symm Bool.false_ne_true
   exact ⟨fun t => (X t,X t,Y t,Z t), rfl, ctrl_hard c⟩
 
+theorem control_essential (c : Bool) : Essential (control c) quad :=
+  essential_of_pairs (by decide) fun _ _ _ hp =>
+    (symmetric_four (control.swap c) (control.last c) (data_case c) (control_case c)
+      _ _ _ hp).left.essential
+
 theorem control_lower (c : Bool) : Lower (control c) quad 5 :=
   by_diagonal (L := quad) (d := 3) rfl (by decide)
     (symmetric_four (control.swap c) (control.last c) (data_case c) (control_case c))

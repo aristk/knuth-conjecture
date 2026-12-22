@@ -71,7 +71,7 @@ theorem Outside.display (h : Outside σ ρ W u (a q) (a s))
         (by rw [h.real,hl,hd]) hc.zero)).elim
     rfl
   subst c
-  obtain ⟨f,hf⟩ := Six.label_list (V := Seven.five) (perm.nodup_iff.mp h.clean.normal.Renodup)
+  obtain ⟨f,hf⟩ := Restriction.index_list (V := Seven.five) (perm.nodup_iff.mp h.clean.normal.Renodup)
     (by rw [len]; rfl)
   have free := FreeOn.of_span (W := ρ.Re) h.clean (by rw [h.real,hl,hd])
     (fun _ hz => hz.zero_of_real h.clean)

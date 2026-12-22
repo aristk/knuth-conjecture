@@ -1368,11 +1368,21 @@ $d=1$ & majority with input phases & zero \\
 $d=0$ & truth table of weight three & equality with input phases \\
 \bottomrule\end{tabular}\end{center}
 
-Then at least seven gates are necessary. Suppose six suffice. If both $d,v$ are private they have no common reader since four different rows are needed. Moreover, setting $d=v=1$ together puts two marks and can remove only two gates by the cost of majority. Thus both are private and their distinct readers $T,U$ pass their second arguments through. Of these, $U$ reading $v$ is an AND, since otherwise a single phase change in an optimal majority circuit would give a constant in cell $d=1,v=0$.
+At least seven gates are necessary. We first record what an equality test on a face costs.
 
-At $d=v=0$ the equality test remains and requires three gates. Two initial marks and the first single-input blocking exhaust the budget. If $T$ is also an AND, both gates block, so one must send its only constant mark directly into the other. The first gate has only one reader. Then when the second gate is blocked, the control input corresponding to the first is inessential. This is impossible both on $v=0$ and on $d=0$.
+\textbf{Two changing operands.} Suppose a function of $m$ essential bits restricts to equality of three bits, up to phases and output complementation, when the other $m-3$ bits are fixed. Compare the two equal words on this face. In a circuit with at most $m+1$ gates, at least two XORs have both operands changing between these words.
 
-Thus $T$ is an XOR. If the sole reader of $U$ is $T$, then for any $v,w$ we can give $d$ either value by changing $T$. There is no other path from $v$. Thus the weights of the two restrictions by $d$ sum to the same number for both settings of $v$, yet these sums are seven and two. Hence the sole reader of $U$ differs from $T$. Uniqueness follows from the limit of three deletions at $d=v=0$. Thus at $v=0$ we remove $U$, its reader passing the other input through, and the XOR on $d$. At $d=1$ the same three-gate graph remains up to phases. Two independent comparisons and an AND cannot give a constant, a contradiction.
+Indeed, use the choice bits of \hyperlink{section-small-2.2}{Chapter~4,~§2}. If $t$ gate outputs change, there are $N=3+t$ choice bits. The two constant choices are the only solutions since every mixed choice of the three primaries changes the answer. In a minimum circuit the $m-3$ fixed primaries and the $G-t-1$ fixed gate outputs other than the answer all have readers. Thus
+\[
+             W\le 2G+t-(m-3)-(G-t-1)\le 2N-1 .
+\]
+The deletion argument of that section gives at least $N-1$ constraints other than implications. Indeed, while $N>1$ there is a variable occurring only once. Its constraint cannot be an implication, and deleting the variable with its constraint preserves $W<2N$. At most $t$ of these constraints come from changing outputs. The remaining two or more come from XORs with two changing operands.
+
+\textbf{Applying the count.} A function of odd weight on $m$ bits has degree $m$ over $\mathbb F_2$, so it needs at least $m-1$ ANDs. With the equality face above it therefore needs at least $m+1$ gates. At equality every XOR has both operands changing.
+
+The row $d=0$ has odd weight $3+2=5$ on four bits and the required equality face. It needs five gates. The row $d=1$ also needs five, since fixing the essential bit $v$ to one leaves majority. Thus in a circuit of six gates the bit $d$ is read only once and its reader must be an XOR. Blocking an AND there would also remove a reader of its output.
+
+The whole table has odd weight $4+0+3+2=9$ on five bits. On the equality face $d=v=0$, both operands of every XOR must therefore change. The bit $d$ is fixed on that face, a contradiction.
 \Chapter{fivebits}{12}{Two problems on five signs}{II}{Base cases and the start of the induction}
 
 We give two small-case bounds allowing every choice of names read. This chapter concerns ordinary circuits. We will apply both bounds when six signs have a single relation.
@@ -1726,7 +1736,13 @@ In the other two cases fixing any sign $s$ gives $c+s\ne\gamma s$, so the five r
 
 Now suppose the dependence has length five and the sixth sign $z$ is independent. For $c\ne0$ set $z=-c$. After choosing phases we get the weight-four test on five bits of even parity. By §1 on five signs neither five gates with five names nor six with four suffice.
 
-For $c=0$ normalize the product of the five to one. Setting any sign read among the five to plus leaves a positive quadruple with one outside sign and a nonzero constant. By §2 on five signs this takes six gates. Thus $G=7,\ I=5$ and four signs of the five are private. The sign $z$ is also private, since at $z=-1$ we need $V'\ge10$ by §3 of the small cases. But in this basis every pair gives at least three rows. At $z=1$ all four must be plus. At $z=-1$ one or two of the four read must be minus. For a pair among the five it suffices to take $z=-1$ and shift the accepting weights by zero, one and two. For a pair involving $z$ the setting $z=1$ gives the empty set and a single point, and $z=-1$ also gives a layer of several points. A bottom gate on two private inputs cannot distinguish three rows.
+For $c=0$ normalize the product of the five signs to one. Setting $z=-1$ leaves the test in \hyperlink{section-small-3.2}{Chapter~4,~§3}. It costs at least six gates on four names and five on all five. Setting a sign of the five to plus leaves a positive quadruple and a free sign. By \hyperlink{section-fivebits-2.2}{Chapter~12,~§2} the same bounds suffice. In either case every read is private, since at most one gate can be lost.
+
+\textbf{Five names.} The four signs read from the group are independent. At $z=1$ all four must be plus. At $z=-1$ exactly one or two of them must be minus. For a pair of the four signs, taking zero, one or two minuses in the pair gives three different rows. For a pair consisting of $z$ and one other sign, $z=1$ gives a singleton and an empty row, and $z=-1$ gives a row with several entries. A gate on a private pair cannot distinguish three rows.
+
+\textbf{Six names.} Suppose the first gate combines $z$ with a sign $s$ of the group. It cannot be an AND since for either value of $s$ the answer can depend on $z$. Setting $z=s$ fixes their XOR. The pair now contributes $-s$ modulo three, so the five remaining signs, including $-s$, have product $-1$. The test on the other four names needs seven gates by \hyperlink{section-fivebits-1.2}{Chapter~12,~§1}.
+
+If the first gate combines two signs of the group, it must distinguish two pluses from two minuses when all other signs are plus. Thus it is an AND recognizing one of these two pairs, up to phase. Fix one input at the blocking value. The gate and a reader disappear. At a plus sign the remaining test takes at least five gates as above. At a minus sign the remaining quadruple is negative and the test is a conjunction of a literal of $z$ with a majority of three bits up to phase. It too takes at least five gates. In either case only four gates remain.
 
 \Section{six-3}{3}{One quadruple and two free signs}{One quadruple and two free signs}
 

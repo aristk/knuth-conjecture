@@ -19,10 +19,13 @@ def triple : Rule → Bool
   | .meet .. => true
   | _ => false
 
+def crossing (x y : Bits) (v : Values) (g : Box) : Bool :=
+  !g.conj && moves x y v g.a && moves x y v g.b
+
 def Step (x y : Bits) (D : Domain) (v : Values) (g : Box) (C : List Rule) : Prop :=
   (C.flatMap names).length + (!moves x y v g.a).toNat + (!moves x y v g.b).toNat ≤
     2 + (moves x y v g.dst).toNat ∧
-  (C.filter one).length ≤ (!g.conj).toNat + (moves x y v g.dst).toNat ∧
+  (C.filter linked).length ≤ (crossing x y v g).toNat + (moves x y v g.dst).toNat ∧
   (C.filter triple).length ≤ (moves x y v g.dst).toNat ∧
   (C.flatMap names ⊆ [g.a,g.b,g.dst].filter (moves x y v)) ∧
   ∀ z, Holds C z → ∀ u, D u → Follow x y v z u g.a → Follow x y v z u g.b →
@@ -73,7 +76,7 @@ private theorem double (h : g.ok D v) (hx : D x) (hy : D y)
         rw [d,m,n,same]
         simp
       refine ⟨[.meet g.a g.b g.dst a],by simp [names,l,r,change],
-        by simp [one],by simp [List.filter_cons,triple,change],by simp [names,l,r,change],?_⟩
+        by simp [linked,List.filter_cons,change],by simp [List.filter_cons,triple,change],by simp [names,l,r,change],?_⟩
       intro z yes u hu left right
       have eq : z g.dst = merge a (z g.a) (z g.b) := yes _ List.mem_cons_self
       apply e.agree hu (inside hx hy (z g.dst))
@@ -86,7 +89,7 @@ private theorem double (h : g.ok D v) (hx : D x) (hy : D y)
     have ne := Bool.eq_not_of_ne same
     let f := if a then Rule.imp g.b g.a else Rule.imp g.a g.b
     refine ⟨[f],by cases ha : a <;> simp [f,ha,names,l,r],
-      by cases ha : a <;> simp [f,ha,one],by cases ha : a <;> simp [f,ha,triple],?_,?_⟩
+      by cases ha : a <;> simp [f,ha,linked],by cases ha : a <;> simp [f,ha,triple],?_,?_⟩
     · cases ha : a <;> simp [f,ha,names,List.subset_def,l,r]
     intro z yes u hu left right
     have eq : Rule.ok z f := yes _ List.mem_cons_self
@@ -98,7 +101,7 @@ private theorem double (h : g.ok D v) (hx : D x) (hy : D y)
     have inv : b = !a := by simp [ne]
     rw [inv]
     cases ha : a <;> simp [f,ha,Rule.ok] at eq ⊢ <;> rcases eq with eq|eq <;> simp [eq]
-  refine ⟨[.copy g.a g.b],by simp [names,l,r],by simp [List.filter_cons,one,k],
+  refine ⟨[.copy g.a g.b],by simp [names,l,r],by simp [List.filter_cons,linked,k,crossing,l,r],
     by simp [triple],by simp [names,List.subset_def,l,r],?_⟩
   intro z yes u hu left right
   have eq : z g.a = z g.b := yes _ List.mem_cons_self
@@ -138,13 +141,13 @@ theorem step (h : g.ok D v) (hx : D x) (hy : D y) : ∃ C, Step x y D v g C := b
   rcases pos with a|b
   · have b : moves x y v g.b = true := by simpa [a] using lone
     refine ⟨[.copy g.b g.dst],by simp [names,a,b,f],
-      by simp [one,List.filter_cons,f],by simp [triple],by simp [names,a,b,f],?_⟩
+      by simp [linked,List.filter_cons,f],by simp [triple],by simp [names,a,b,f],?_⟩
     intro z yes u hu l r
     have e : z g.b = z g.dst := yes _ List.mem_cons_self
     exact gate_agree h hu (inside hx hy (z g.dst)) (l.trans (stay a _ _)) (e ▸ r)
   have a : moves x y v g.a = true := by simpa [b] using lone
   refine ⟨[.copy g.a g.dst],by simp [names,a,b,f],
-    by simp [one,List.filter_cons,f],by simp [triple],by simp [names,a,b,f],?_⟩
+    by simp [linked,List.filter_cons,f],by simp [triple],by simp [names,a,b,f],?_⟩
   intro z yes u hu l r
   have e : z g.a = z g.dst := yes _ List.mem_cons_self
   exact gate_agree h hu (inside hx hy (z g.dst)) (e ▸ l) (r.trans (stay b _ _))

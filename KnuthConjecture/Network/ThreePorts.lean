@@ -31,7 +31,7 @@ theorem Reading.five_match (h : Reading σ n a G V o)
   let q := xor b (triple σ v r s)
   let A := neg p (column 0 ^^^ column 1)
   let C := neg q (column 2 ^^^ column 3)
-  obtain ⟨f, hf⟩ := Six.label_list (he.nodup_iff.mp h.inst.normal.Renodup)
+  obtain ⟨f, hf⟩ := Restriction.index_list (he.nodup_iff.mp h.inst.normal.Renodup)
     (V := A :: C :: Seven.five) rfl
   have hr : (Seven.signs 0 2 2 p q).Perm (σ.Re.map f) := by
     apply List.Perm.trans _ (he.map f).symm
@@ -72,7 +72,7 @@ theorem Reading.six_match (h : Reading σ n a G V o)
   let p := xor b (triple σ u i j)
   let q := xor b (triple σ v r s)
   let z := xor b (triple σ w d t)
-  obtain ⟨f, hf⟩ := Six.label_list (he.nodup_iff.mp h.inst.normal.Renodup)
+  obtain ⟨f, hf⟩ := Restriction.index_list (he.nodup_iff.mp h.inst.normal.Renodup)
     (V := signs p q z) rfl
   have hr : (signs p q z).Perm (σ.Re.map f) := by
     apply List.Perm.trans _ (he.map f).symm

@@ -167,7 +167,7 @@ theorem products {n : Net} {a : Nat → Nat} (hi : Inst37 σ)
   let U := neg p (codeXor (X.take (k+d)))
   let V := neg q (codeXor (X.take k ++ (X.drop (k+d)).take r))
   have perm := hp.trans ((hT.cons _).cons _)
-  obtain ⟨f, he⟩ := Six.label_list (perm.nodup_iff.mp hi.normal.Renodup)
+  obtain ⟨f, he⟩ := Restriction.index_list (perm.nodup_iff.mp hi.normal.Renodup)
     (V := U :: V :: X) (by simp [← perm.length_eq,hm,lx])
   simp only [List.map_cons, List.cons.injEq] at he
   obtain ⟨fu, fv, ft⟩ := he

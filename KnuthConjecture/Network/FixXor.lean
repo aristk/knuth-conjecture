@@ -24,29 +24,6 @@ def SavesThree (D : Domain) (v : Values) (V : List Nat) (G : Program) (o : Nat) 
     (∀ i ∈ V, wire w i = wire v i) ∧ Chain V H r ∧ Sound E w H ∧
     Same E (wire v o) (wire w r) ∧ H.length + 3 ≤ G.length
 
-theorem Chain.redirect_input (h : Chain U G o) (hs : Sound D v G) (hq : q ∈ U)
-    (hv : ∀ i, i ∈ V ↔ i ∈ U ∧ i ≠ q) (hi : i ∈ V) (he : Same D (wire v q) (wire v i)) :
-    ∃ H r, Chain V H r ∧ Sound D v H ∧ Same D (wire v o) (wire v r) ∧ H.length ≤ G.length := by
-  let f (u) := some (replaceName i q u)
-  have ok (u) : Same D (wire v u) (wire v (replaceName i q u)) := by
-    unfold replaceName
-    split
-    · subst u;exact he
-    exact Same.refl _ _
-  have act : Action f G := by
-    intro g hg
-    have nd : g.dst ≠ q := fun e => h.sep hq (mem_ids.mpr ⟨_,hg,e⟩)
-    simp [Box.step,f,replaceName,nd]
-  have arr : Arrives f U V := by
-    intro t ht r hr
-    rw [← Option.some.inj hr]
-    unfold replaceName
-    split
-    · exact hi
-    exact (hv _).mpr ⟨ht,by assumption⟩
-  exact ⟨_,_,h.rewrite_ok act arr (fun _ hm => h.sep ((hv _).mp hm).1) rfl,
-    h.rewrite_sound hs (fun t _ => ok t),ok _,List.length_filterMap_le _ _⟩
-
 theorem FreeAt.first_xor (hf : FreeAt D (wire v o) v V q)
     (hs : Sound D v (g::G)) (hg : g.conj = false) (hq : g.reads q) (hi : g.reads i)
     (ne : q ≠ i) (iv : i ∈ V) :

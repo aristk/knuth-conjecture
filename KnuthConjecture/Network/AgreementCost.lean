@@ -46,10 +46,15 @@ private theorem low_degree (h : (C.flatMap names).length < 2 * U.length) (nd : U
   rw [← count_over_subset nd,excess_count _ _ 2 two] at this
   omega
 
-theorem Rigid.cost (h : Rigid C U) (nd : U.Nodup) :
+def linked : Rule → Bool
+  | .imp .. => false
+  | _ => true
+
+theorem Rigid.prices (h : Rigid C U) (nd : U.Nodup) :
     2 * U.length ≤ (C.flatMap names).length + 2 ∧
     (2 * U.length = (C.flatMap names).length + 2 →
-      U.length ≤ (C.filter one).length + 1) := by
+      U.length ≤ (C.filter one).length + 1) ∧
+    ((C.flatMap names).length < 2 * U.length → U.length ≤ (C.filter linked).length + 1) := by
   induction lenU : U.length using Nat.strongRecOn generalizing U C with
   | ind n ih =>
     subst n
@@ -75,16 +80,32 @@ theorem Rigid.cost (h : Rigid C U) (nd : U.Nodup) :
           simpa [set,show a ≠ i from fun f => nd.not_mem_erase (f ▸ ha),
             show b ≠ i from fun f => nd.not_mem_erase (f ▸ hb)] using e
         have l := List.length_erase_of_mem mi
-        obtain ⟨le,tight⟩ := ih (U.erase i).length (by omega) smaller (nd.erase _) rfl
+        obtain ⟨le,tight,more⟩ := ih (U.erase i).length (by omega) smaller (nd.erase _) rfl
         have u := (pm.map (fun r => (names r).length)).sum_nat
         rw [← List.length_flatMap,← List.length_flatMap,List.flatMap_cons,List.length_append] at u
-        refine ⟨by omega,fun he => ?_⟩
-        have := tight (by omega)
-        have e := (pm.filter one).length_eq
-        rw [List.filter_cons,ite_eq_left (eq (by omega)),List.length_cons] at e
+        refine ⟨by omega,?_,?_⟩
+        · intro he
+          have := tight (by omega)
+          have e := (pm.filter one).length_eq
+          rw [List.filter_cons,ite_eq_left (eq (by omega)),List.length_cons] at e
+          omega
+        intro he
+        have := more (by omega)
+        have lin : linked r = true := by
+          cases r with
+          | imp i j => exact (Bool.false_ne_true (eq rfl)).elim
+          | _ => rfl
+        have e := (pm.filter linked).length_eq
+        rw [List.filter_cons,ite_eq_left lin,List.length_cons] at e
         omega
-      exact ⟨by omega,by omega⟩
-    exact ⟨by omega,by omega⟩
+      exact ⟨by omega,by omega,by omega⟩
+    exact ⟨by omega,by omega,by omega⟩
+
+theorem Rigid.cost (h : Rigid C U) (nd : U.Nodup) :
+    2 * U.length ≤ (C.flatMap names).length + 2 ∧
+    (2 * U.length = (C.flatMap names).length + 2 →
+      U.length ≤ (C.filter one).length + 1) :=
+  ⟨(h.prices nd).1,(h.prices nd).2.1⟩
 
 #print axioms Rigid.cost
 

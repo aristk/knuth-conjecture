@@ -15,17 +15,6 @@ variable {D : Domain} {G : Program} {U : List Nat} {o c : Nat} {v : Values} {x y
 
 open KnuthEquality
 
-theorem Box.and_phases (h : g.ok D v) (hc : g.conj = true) (hq : g.reads q) (hi : g.reads i)
-    (ne : q ≠ i) : ∃ a b d : Bool, ∀ x, D x →
-      v x g.dst = xor d (xor a (v x q) && xor b (v x i)) := by
-  have op : Op D true (wire v q) (wire v i) (wire v g.dst) := by
-    rw [Box.ok,hc] at h
-    rcases Box.inputs hq hi ne with ⟨eq,eq'⟩ | ⟨eq,eq'⟩ <;> rw [eq,eq'] at h
-    · exact h
-    exact h.swap
-  obtain ⟨a,b,he⟩ := op
-  exact ⟨a,b,he.phase⟩
-
 theorem Opt.no_duplicate {A : Sig → Prop} (h : Opt D t A n) (ho : ¬Fixed D t)
     (hg : g ∈ n.G) (hi : g.reads i)
     (src : ∀ l ∈ n.X, Same D (wire v l) (n.port l)) (rows : Holds D v n.R)

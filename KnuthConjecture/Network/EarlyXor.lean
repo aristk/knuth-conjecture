@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.ReadOrder
 import KnuthConjecture.Network.ExactPrimary
 
 set_option autoImplicit false
@@ -33,12 +34,6 @@ theorem Chain.early (h : Chain U G o) (hg : g ∈ G) (ha : g.a ∈ U) (hb : g.b 
     · exact fun e => h.2.2.1 ((List.mem_cons.mp e).resolve_left (Ne.symm ne.1))
     intro he
     simp only [List.filter_cons,hf he]
-
-theorem refs_perm (h : G.Perm H) (o : Nat) : (refs G o).Perm (refs H o) := by
-  have eq (J : Program) : (J.map fun r => [r.a,r.b]).flatten ++ [o] = refs J o := by
-    induction J <;> simp_all [refs]
-  rw [← eq,← eq]
-  exact ((h.map _).flatten).append_right _
 
 def Packed (n : Net) : Prop :=
   ∀ g ∈ n.G, g.a ∈ n.U → g.b ∈ n.U → g.conj = true

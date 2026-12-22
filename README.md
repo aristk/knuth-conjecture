@@ -56,7 +56,7 @@ Lake has no third-party package dependencies. Several finite searches each use a
 
 [Sixteen.lean](KnuthConjecture/Network/Sixteen.lean) proves the step for A at $Q=16$ and at $Q=18$ in rank six. On a read basis, a blocking phase saves four units of price. [ShortFace.lean](KnuthConjecture/Network/ShortFace.lean) excludes a rank-five blocking phase of price seven using the parallel section. [Independent.lean](KnuthConjecture/Network/Independent.lean) transfers the four-input circuit bound to networks, including its equality case.
 
-[SixSigns.lean](KnuthConjecture/Network/SixSigns.lean) proves both assertions for six signs in rank five, completing the induction step for A at every $Q<20$. [TableSearch.lean](KnuthConjecture/Network/TableSearch.lean) proves that a live program must pass a finite search over pairs of rows with different answers. The [inventory of finite checks](paper/README.md#finite-checks-in-lean) gives each calculation and its use in the proof.
+[SixSigns.lean](KnuthConjecture/Network/SixSigns.lean) proves both assertions for six signs in rank five, completing the induction step for A at every $Q<20$. The unique relation involves three, four, five or six signs. [SixFour.lean](KnuthConjecture/Network/SixFour.lean) combines the corresponding price bounds. The [inventory of finite checks](paper/README.md#finite-checks-in-lean) gives each calculation and its use in the proof.
 
 [RankFive.lean](KnuthConjecture/Network/RankFive.lean) excludes equality at $Q=14$ in rank five. As a result, a triangle-free list with index $k=2f-m=3$ and $Q\ge18$ satisfies the strict bound $V\ge Q-5$ under the lower-bound hypotheses.
 

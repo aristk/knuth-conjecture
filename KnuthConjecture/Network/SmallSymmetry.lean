@@ -79,7 +79,7 @@ private theorem check_six (hd : σ.Fp.length = 5) (hm : σ.Re.length = 6)
     have := perm.length_eq
     change σ.Re.length = B.length + 1 at this
     omega
-  obtain ⟨f,hf⟩ := Six.label_list (perm.nodup_iff.mp h.inst.normal.Renodup)
+  obtain ⟨f,hf⟩ := Restriction.index_list (perm.nodup_iff.mp h.inst.normal.Renodup)
     (V := six p) (by rw [← perm.length_eq,hm]; rfl)
   have he : (six p).Perm (σ.Re.map f) := hf ▸ (perm.map f).symm
   have hd' : f u = neg p (codeXor (Seven.five.take 3)) ∧ B.map f = Seven.five :=
