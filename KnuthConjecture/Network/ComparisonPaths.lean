@@ -34,9 +34,9 @@ theorem common (he : e ∈ n.U) (ex : merged f i j e = some x) :
   by_cases eq : l = j
   · subst l
     have same : Same τ.Dom (n.port i) (n.port j) := by rw [h.cmp.chart];exact h.clash b
-    simp only [replaceName,if_true]
+    simp only [replaceName,ite_true]
     exact ⟨List.mem_append_left _ (by rw [h.rename.inputs,h.old];exact (List.mem_erase_of_ne h.ne).mpr h.left),Same.trans hs same.symm⟩
-  rw [replaceName,if_neg eq]
+  rw [replaceName,ite_eq_right eq]
   refine ⟨?_,hs⟩
   rw [Net.U,h.rename.inputs,h.rename.aux,List.mem_append,List.mem_erase_of_ne eq]
   exact List.mem_append.mp hl

@@ -58,18 +58,18 @@ theorem Routes.with_fixed (h : Routes D v v P Q) (hc : Clear D v Q)
     ∃ B, Routes D v v L B ∧ B.Perm Q := by
   obtain ⟨f,rfl,hf⟩ := h
   have he : ∃ t : Wiring, t i = (none : Option Nat) ∧ ∀ j ∈ P, t j = f j := by
-    refine ⟨fun j => if j = i then none else f j,if_pos rfl,?_⟩
+    refine ⟨fun j => if j = i then none else f j,ite_eq_left rfl,?_⟩
     intro j hj
     by_cases ne : j = i
     · subst j
-      simp only [if_true]
+      simp only [ite_true]
       cases e : f i with
       | none => rfl
       | some b =>
         have hv := hf i hj
         rw [e] at hv
         exact (hc b (List.mem_filterMap.mpr ⟨_,hj,e⟩) (hv.symm.fixed hi)).elim
-    exact if_neg ne
+    exact ite_eq_right ne
   obtain ⟨t,ht,eq⟩ := he
   refine ⟨L.filterMap t,⟨t,rfl,?_⟩,?_⟩
   · intro j hj

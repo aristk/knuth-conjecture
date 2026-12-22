@@ -37,7 +37,7 @@ theorem linear : ¬AndInput n k := by
   let m := {n with v := n.v ∘ e}
   have run : Runs ρ.Dom (target ρ) m := h.run.sample e sub ans
   have fixed (x) (hx : ρ.Dom x) : n.v (e x) k = b := by
-    rw [val x hx k h.aux,if_pos (.inr rfl),show n.v x k = d from hd _ hx]
+    rw [val x hx k h.aux,ite_eq_left (.inr rfl),show n.v x k = d from hd _ hx]
     simp
   have reads (i) (hi : i ∈ m.X) (ne : i ≠ k) :
       a i ∈ ρ.Re ∧ Same ρ.Dom (m.port i) (coord (a i)) := by

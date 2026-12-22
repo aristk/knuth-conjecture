@@ -181,7 +181,7 @@ theorem deg_sum (h : CritAt 4 1 D) (hX : Xcount D = 4) :
     cases hfn : (D.getD q GATE_DEFAULT).fn with
     | xorLike s =>
         obtain ⟨a, b, ha, hb, hab, hl, hr⟩ := xor_reads_inputs h hX hq' hfn
-        simp only [refsInpB_inp hl hr, count_two a b hab 5, if_pos ha, if_pos hb, isSumFn,
+        simp only [refsInpB_inp hl hr, count_two a b hab 5, ite_eq_left ha, ite_eq_left hb, isSumFn,
           bitNat]
         rfl
     | andLike α β γ =>

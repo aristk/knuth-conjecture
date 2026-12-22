@@ -24,7 +24,7 @@ theorem popcount_asg3 (n i j k : Nat) (hi : i < n) (hj : j < n) (hk : k < n)
   rw [e2] at h2
   rw [e3] at h3
   rw [KnuthMenuLemmas.popcountBelow_false] at h1
-  simp only [Bool.false_eq_true, if_false] at h1 h2 h3
+  simp only [Bool.false_eq_true, ite_false] at h1 h2 h3
   simp only [bn]
   omega
 
@@ -39,14 +39,14 @@ theorem sep_weights (r w w' : Nat) (hw : w ≤ 2) (hw' : w' ≤ 2) (hne : w ≠ 
     ∃ cc : Bool, decide ((w + bn cc) % 3 = r % 3) ≠ decide ((w' + bn cc) % 3 = r % 3) := by
   by_cases h : w % 3 = r % 3 ∨ w' % 3 = r % 3
   · refine ⟨false, ?_⟩
-    simp only [bn, Bool.false_eq_true, if_false, Nat.add_zero]
+    simp only [bn, Bool.false_eq_true, ite_false, Nat.add_zero]
     intro heq
     have := decide_eq_decide.mp heq
     rcases h with h | h
     · have := this.mp h; omega
     · have := this.mpr h; omega
   · refine ⟨true, ?_⟩
-    simp only [bn, if_true]
+    simp only [bn, ite_true]
     intro heq
     have := decide_eq_decide.mp heq
     have hr : (w + 1) % 3 = r % 3 ∨ (w' + 1) % 3 = r % 3 := by omega

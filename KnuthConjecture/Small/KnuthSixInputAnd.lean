@@ -231,7 +231,7 @@ theorem merged_refs6 {D : Circuit} {p : Nat} (p' : GateDef) {t : Nat} (ht : t < 
     (htp : t ≠ p) (k : Nat) :
     refsGateB ((L4R3ReplaceGateAt.replaceGateAt p p' (mergeLast (4 + 1) D)).getD t
       GATE_DEFAULT) k = refsGateB (D.getD t GATE_DEFAULT) k := by
-  rw [replaceGateAt_getD _ p p' t (by simpa using ht), if_neg htp, mergeLast6_getD ht,
+  rw [replaceGateAt_getD _ p p' t (by simpa using ht), ite_eq_right htp, mergeLast6_getD ht,
     KnuthMenuLemmas.refsGateB_negGate, refsGateB_relabelGate]
 
 theorem merged_dead6 {D : Circuit} {p : Nat} (p' : GateDef) (hp'l : ∀ k, p'.lhs ≠ .gate k)
@@ -254,7 +254,7 @@ theorem merged_dead6 {D : Circuit} {p : Nat} (p' : GateDef) (hp'l : ∀ k, p'.lh
     · exact KnuthCritical.refsGateB_of_lhs h
     · exact KnuthCritical.refsGateB_of_rhs h
   by_cases htp : t = p
-  · rw [htp, replaceGateAt_getD _ p p' p (by rw [← htp]; simpa using htD), if_pos rfl] at hr
+  · rw [htp, replaceGateAt_getD _ p p' p (by rw [← htp]; simpa using htD), ite_eq_left rfl] at hr
     rcases reads_of_refsGateB hr with h | h
     · exact hp'l q0 h
     · exact hp'r q0 h
@@ -281,7 +281,7 @@ theorem merged_G_degen6 {D : Circuit} (hwf : WFFrom 0 D) {G p : Nat} (hG : G < D
       (L4R3ReplaceGateAt.replaceGateAt p p' (mergeLast (4 + 1) D))).get ⟨G, hG4⟩ =
       negGate 4 (relabelGate (mergeMap (4 + 1)) (D.getD G GATE_DEFAULT)) := by
     rw [KnuthConstify.constify_get_not_mem val _ hG3 hGP, ← getD_eq_get_of_lt _ G hG3,
-      replaceGateAt_getD _ p p' G (by simpa using hG), if_neg (Ne.symm hpG), mergeLast6_getD hG]
+      replaceGateAt_getD _ p p' G (by simpa using hG), ite_eq_right (Ne.symm hpG), mergeLast6_getD hG]
   apply KnuthMixedReaders.degen_of_same_input (KnuthConstify.WFFrom_constify P val _ hwf3)
     hG4 (i := 4)
   · rw [hget]
@@ -443,7 +443,7 @@ theorem chain_merge_false6 (r : Nat) (hδ : (6 + r) % 3 ≠ 0) {D : Circuit}
     · right
       refine ⟨false, ?_⟩
       rw [← getD_eq_get_of_lt _ p hp3, replaceGateAt_getD _ p p' p (by simpa using hp),
-        if_pos rfl]
+        ite_eq_left rfl]
   · exact ⟨hG, merged_G_degen6 hwf hG hGl hGr hpG p' trivial trivial [q] _
       (by simp only [List.mem_cons, List.not_mem_nil, or_false]; omega)⟩
 

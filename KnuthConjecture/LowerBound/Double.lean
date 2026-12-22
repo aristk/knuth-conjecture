@@ -36,12 +36,12 @@ theorem Min11.privateCut11 {σ : State145} (h : Min11 σ) {i j p g : Nat} (a : B
   have hρi : cleanSub145 (sc11 σ i j p e) i
       = (some (rep145 (sc11 σ i j p e) i), kappa145 (sc11 σ i j p e) i) := by
     unfold cleanSub145
-    rw [if_pos hiP, hnvi]
+    rw [ite_eq_left hiP, hnvi]
     rfl
   have hρj : cleanSub145 (sc11 σ i j p e) j
       = (some (rep145 (sc11 σ i j p e) i), kappa145 (sc11 σ i j p e) j) := by
     unfold cleanSub145
-    rw [if_pos hjP, hnvj, hrep]
+    rw [ite_eq_left hjP, hnvj, hrep]
     rfl
   have hlen : (cut11 σ (xor11 i j) p e).c.length = σ.c.length := subCircuit_length145 _ _
   have hget : (cut11 σ (xor11 i j) p e).c[g]'(by omega)

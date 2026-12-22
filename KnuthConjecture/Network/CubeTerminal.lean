@@ -34,7 +34,7 @@ theorem Masks.output (m : Masks n a b) (hi : Inst37 σ) (ha : Reads σ n a)
     b g.a z = false ∧ b g.b z = false := by
   have sub : G ⊆ n.G := fun _ h => eq.symm ▸ List.mem_append_left _ h
   have hc := run.sound g (by rw [eq];simp)
-  rw [Box.ok, Op, if_pos hand,out] at hc
+  rw [Box.ok, Op, ite_eq_left hand,out] at hc
   obtain ⟨p,q,f⟩ := hc
   obtain ⟨c,phase⟩ := (f.symm.trans run.result.symm).phase
   obtain ⟨x,hx,h1,h2⟩ := even_overlap hi hd hb (by omega) (by omega) even (!c)

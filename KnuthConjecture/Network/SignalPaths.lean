@@ -30,7 +30,7 @@ theorem sole_of_count (hg : g ∈ G) (hr : g.reads i) (hi : (refs G o).count i =
       intro hm
       have := List.count_pos_iff.mpr hm
       rw [refs,List.count_cons,List.count_cons] at hi
-      rcases he with rfl | rfl <;> simp only [beq_self_eq_true,if_true] at hi <;> omega
+      rcases he with rfl | rfl <;> simp only [beq_self_eq_true,ite_true] at hi <;> omega
     rcases List.mem_cons.mp hg with rfl | hg
     · refine ⟨fun e => h' hr (e.symm ▸ answer_ref G o), fun b hb he => ?_⟩
       exact (List.mem_cons.mp hb).resolve_right (fun hb' => h' hr (dec b hb' he))

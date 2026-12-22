@@ -50,7 +50,7 @@ theorem Mounted.transmits (h : Mounted σ n a u i j) (he : Equality σ n a)
       (nd.2.2 _ (by simp) _ hs).symm
     simp [term,signBit,xorDir,eq]
   apply Bool.eq_iff_iff.mpr
-  rw [hr.formula he.inst hw hx,hr.formula he.inst hw hy,List.map_congr_left same,ei,if_neg e,if_neg e]
+  rw [hr.formula he.inst hw hx,hr.formula he.inst hw hy,List.map_congr_left same,ei,ite_eq_right e,ite_eq_right e]
 
 #print axioms Mounted.transmits
 end KnuthNet

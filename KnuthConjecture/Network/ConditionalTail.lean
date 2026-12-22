@@ -50,7 +50,7 @@ theorem unused_e : e ∉ refs (n.G.erase g) n.o := by
     (refs_perm (List.perm_cons_erase h.pair.gate.gate) _).count_eq,refs,
     List.count_cons,List.count_cons] at he
   apply List.count_eq_zero.mp
-  rcases h.pair.one with e | e <;> simp only [← e,beq_self_eq_true,if_true] at he <;> omega
+  rcases h.pair.one with e | e <;> simp only [← e,beq_self_eq_true,ite_true] at he <;> omega
 
 theorem refs_mem {l} (hl : l ∈ refs (n.G.erase g) n.o) : l ∈ refs n.G n.o :=
   (refs_perm (List.perm_cons_erase h.pair.gate.gate) _).mem_iff.mpr

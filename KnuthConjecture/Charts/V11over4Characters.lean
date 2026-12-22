@@ -129,7 +129,7 @@ theorem chiZ_mul (w v m : List Bool) (hw : w.length = v.length) :
         simp only [chiZ] at ih' ⊢
         cases z
         · simpa [dotB] using ih'
-        · simp only [List.zipWith_cons_cons, dotB, if_true, signZ_xor]
+        · simp only [List.zipWith_cons_cons, dotB, ite_true, signZ_xor]
           rw [← ih']
           exact pm_mul4_int _ _ _ _ (signZ_pm x) (signZ_pm y)
 

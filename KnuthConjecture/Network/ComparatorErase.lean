@@ -39,7 +39,7 @@ theorem remove {L : List Nat} {s : Sig} {d : Nat}
       (∀ t ∈ U, n.v (e w) t = n.v w t) ∧
       (∀ i ∈ [p,q], i ∉ L → n.v (e w) i = b i) ∧
       ∀ g ∈ n.G, g.a ∈ L ∨ g.b ∈ L → n.v (e w) g.dst = b g.dst := by
-    simp only [e,dif_pos hw]; exact Classical.choose_spec (choose _ hw)
+    simp only [e,dite_eq_left hw]; exact Classical.choose_spec (choose _ hw)
   have run := h.run.sample (s := s) e (fun w hw => (he w hw).1) (fun w hw => (he w hw).2.1)
   have hm : [p,q] ⊆ n.U := by
     intro w hw

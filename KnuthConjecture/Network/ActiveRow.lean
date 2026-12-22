@@ -200,7 +200,7 @@ theorem higher (gl : RowGlue (n.recast e r X) m) (hm : i ∈ m.U) (hi : i ∈ X)
     List.count_eq_zero.mpr nr]
   have := List.count_pos_iff.mpr hi
   simp only [Net.recast,Net.P,Net.U,List.flatten_cons,List.count_append,List.count_cons,beq_iff_eq,
-    ne,if_false]
+    ne,ite_false]
   omega
 
 theorem third (sub : X ⊆ n.R.flatten) (off : e ∉ X)

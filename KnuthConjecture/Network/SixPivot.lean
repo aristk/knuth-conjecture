@@ -63,7 +63,7 @@ theorem restrict (b) : let τ := cut11 σ t p b
     rw [tr.inputs]
     change omitNames [q] (q :: _) = _
     simp only [omitNames,List.filter_cons,List.contains_cons,beq_self_eq_true,
-      Bool.true_or,Bool.not_true,if_false,Bool.false_eq_true]
+      Bool.true_or,Bool.not_true,ite_false,Bool.false_eq_true]
     exact List.filter_eq_self.mpr fun k hk => by
       simp [show k ≠ q from h.opt.run.lin.sep (List.mem_filter.mp hk).1 h.aux]
   have fit := (h.reads_after b hx tr.val).fit ht.inst tr.run

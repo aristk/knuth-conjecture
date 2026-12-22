@@ -28,9 +28,9 @@ private theorem gateMass {τ : State145} {T : List S} {z : S}
     have he : mass τ (u :: T) = wt τ u + mass τ T := by simp [mass]
     rw [he, List.length_cons]
     by_cases hz : Fixed τ z
-    · simp only [if_pos hz, wt, if_pos (gateFixed (ht u (.head _)) hz), Nat.zero_add] at hm ⊢
+    · simp only [ite_eq_left hz, wt, ite_eq_left (gateFixed (ht u (.head _)) hz), Nat.zero_add] at hm ⊢
       exact hm
-    · simp only [if_neg hz] at hm ⊢
+    · simp only [ite_eq_right hz] at hm ⊢
       unfold wt
       split <;> omega
 
@@ -55,7 +55,7 @@ theorem Bill.gateOut {σ τ : State145} {A E : List S} {x y z : S} {n : Nat} {d 
       · exact .inr ⟨v, .tail _ (.tail _ hv), refl v⟩
     · by_cases hf : Fixed τ u
       · simp [wt, hf, gateFixed he hf]
-      · rw [show wt τ u = 1 from if_neg hf]
+      · rw [show wt τ u = 1 from ite_eq_right hf]
         exact unit z
   by_cases hx : Fixed τ x
   · obtain ⟨a, ha⟩ := hx
@@ -76,7 +76,7 @@ theorem Bill.gateOut {σ τ : State145} {A E : List S} {x y z : S} {n : Nat} {d 
     refine .inr ⟨u, ?_, refl u⟩
     exact List.mem_cons.mpr ((List.mem_cons.mp hu).imp_right fun h => .tail _ (.tail _ h))
   · have := unit z
-    rw [show wt τ x = 1 from if_neg hx, show wt τ y = 1 from if_neg hy] at hc
+    rw [show wt τ x = 1 from ite_eq_right hx, show wt τ y = 1 from ite_eq_right hy] at hc
     omega
 
 theorem Bill.pass {σ τ : State145} {A : List S} {E L : List Pin} {x y : Pin} {z : S}
@@ -99,7 +99,7 @@ theorem Bill.pass {σ τ : State145} {A : List S} {E L : List Pin} {x y : Pin} {
     have hpos : 0 < (vals L).length := by simpa [vals] using List.length_pos_iff.mpr hl
     simp only [mass, List.map_cons, List.sum_cons, List.length_cons, List.map_append,
       List.sum_append, List.length_append, wt] at hb hc ⊢
-    by_cases hf : Fixed τ z <;> simp only [hf, if_true, if_false] at hb hc ⊢ <;> omega
+    by_cases hf : Fixed τ z <;> simp only [hf, ite_true, ite_false] at hb hc ⊢ <;> omega
 
 theorem Pay.pass {σ : State145} {A : List S} {E L : List Pin} {x y : Pin} {z : S}
     {n : Nat} {d : Int} (h : Pay σ A (x.val :: y.val :: vals E) n d)
@@ -136,7 +136,7 @@ private theorem Pay.fixGate {σ : State145} {A E : List S} {z : S} {n N : Nat} {
     · exact hf
     obtain ⟨b, hfix⟩ := ha u hu
     exact ⟨b, fun v hv => hfix v (hr.dom v hv)⟩
-  · rw [show wt τ z = 1 from if_neg hz] at hc
+  · rw [show wt τ z = 1 from ite_eq_right hz] at hc
     unfold mass at hb ⊢
     omega
 
@@ -180,7 +180,7 @@ theorem Pay.repeatGate {σ : State145} {A E K L : List Pin} {x y : Pin} {z : S} 
     · exact .inl (gateFixed (he u hu) hz)
     · exact .inr ⟨u, hu, false, fun _ _ => (Bool.xor_false _).symm⟩
   · have hb := gateMass he
-    rw [if_pos hz] at hb
+    rw [ite_eq_left hz] at hb
     simp only [mass, List.map_append, List.sum_append, List.length_append,
       show (vals L).length = L.length from List.length_map _] at hb hc ⊢
     omega

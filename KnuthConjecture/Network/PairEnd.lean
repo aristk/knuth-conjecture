@@ -38,7 +38,7 @@ theorem bit (dep : ∀ x, D x → ∀ y, D y → S₁ x = S₁ y → S₂ x = S�
 
 theorem link (mem : e ∈ [i,j,u]) (dep : ∀ x, D x → ∀ y, D y → v x w = v y w → v x e = v y e) :
     Same D (wire v e) (signal v (tieOutputs D v f i j u w e)) := by
-  rw [tieOutputs,if_pos mem]
+  rw [tieOutputs,ite_eq_left mem]
   split
   next fix => exact fix.same (Fixed.const D false)
   next vary => exact bit dep vary
@@ -197,7 +197,7 @@ theorem ties :
     obtain ⟨hu,hr⟩ := old hl mem
     rw [keep _ (List.mem_append_left _ hu)]
     unfold f' tieOutputs
-    rw [if_neg mem]
+    rw [ite_eq_right mem]
     cases eq : f l with
     | none =>
       rcases h.marks hr eq with e|e

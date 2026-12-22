@@ -82,14 +82,14 @@ theorem sum_indicator145 (keys : List Nat) (hk : keys.Nodup) (a : Nat) (ha : a �
       have hzero : (keys.map (fun k => if a = k then v else 0)).sum = 0 := by
         refine sum_map_zero145 _ _ (fun k hk' => ?_)
         have : a ≠ k := fun h => (List.nodup_cons.mp hk).1 (h ▸ hk')
-        rw [if_neg this]
-      rw [if_pos rfl, hzero]
+        rw [ite_eq_right this]
+      rw [ite_eq_left rfl, hzero]
       omega
     · have haK : a ∈ keys := by
         rcases List.mem_cons.mp ha with h | h
         · exact absurd h hab
         · exact h
-      rw [if_neg hab, ih (List.nodup_cons.mp hk).2 haK]
+      rw [ite_eq_right hab, ih (List.nodup_cons.mp hk).2 haK]
       omega
 
 theorem sum_map_add145 (L : List Nat) (f g : Nat → Nat) :
@@ -117,8 +117,8 @@ theorem sum_by_key145 (key : Nat → Nat) (f : Nat → Nat) (keys : List Nat) (h
       apply List.map_congr_left
       intro k _
       by_cases h : key a = k
-      · rw [List.filter_cons_of_pos (by simp [h]), List.map_cons, List.sum_cons, if_pos h]
-      · rw [List.filter_cons_of_neg (by simp [h]), if_neg h]
+      · rw [List.filter_cons_of_pos (by simp [h]), List.map_cons, List.sum_cons, ite_eq_left h]
+      · rw [List.filter_cons_of_neg (by simp [h]), ite_eq_right h]
         omega
     rw [hsplit, sum_map_add145, sum_indicator145 keys hk (key a) (hmem a List.mem_cons_self),
       List.map_cons, List.sum_cons, ih (fun j hj => hmem j (List.mem_cons_of_mem _ hj))]
@@ -617,13 +617,13 @@ theorem exists_max145 (K0 K : List Nat) (hsub : ∀ k ∈ K0, k ∈ K) :
       · subst h
         have : exchangeDirection dir p i i = dir p := by
           unfold exchangeDirection
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
         rw [this]
         exact h0 p hp hpK0 k0 hk0
       · have hiF : i ∈ F := List.mem_of_mem_erase h
         have hik : i ≠ k := fun e => hkF (e ▸ hiF)
         unfold exchangeDirection pivotDirection
-        rw [if_neg hik]
+        rw [ite_eq_right hik]
         have h1 := h0 i hiF hiK0 k0 hk0
         have h2 := h0 p hp hpK0 k0 hk0
         split
@@ -864,11 +864,11 @@ theorem dom_colEq145 {σ : State145} (hchart : DirectionChart σ.Fp σ.dir) {y :
 theorem val_cleanSub145 {σ : State145} (hchart : DirectionChart σ.Fp σ.dir) {y : Nat → Bool}
     (hy : σ.Dom y) {i : Nat} (hi : i ∈ σ.S) : val145 (cleanSub145 σ) y i = y i := by
   unfold val145 cleanSub145
-  rw [if_pos hi]
+  rw [ite_eq_left hi]
   cases hz : zeroCol145 σ.Fp σ.dir i
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     exact (dom_colEq145 hchart hy (rep_colEq145 σ hi).2).symm
-  · simp only [if_true]
+  · simp only [ite_true]
     exact (dom_zeroCol145 hchart hy hz).symm
 
 theorem output_clean145 {σ : State145} (h : σ.Pre) {y : Nat → Bool} (hy : σ.Dom y) :
@@ -905,7 +905,7 @@ theorem ite_xor145 (b k : Bool) (c : Nat) :
   · have h1 := ite_not_add145 b c
     have h2 := ite_mul145 b 2 c
     rw [Bool.xor_true]
-    simp only [if_true]
+    simp only [ite_true]
     omega
 
 theorem wsum_clean145 {σ : State145} (h : σ.Pre) {y : Nat → Bool} (hy : σ.Dom y) :
@@ -922,12 +922,12 @@ theorem wsum_clean145 {σ : State145} (h : σ.Pre) {y : Nat → Bool} (hy : σ.D
     have hjS := h.realSub j hj
     unfold wcontrib
     cases hz : zeroCol145 σ.Fp σ.dir j
-    · simp only [Bool.false_eq_true, if_false, Bool.not_false, if_true]
+    · simp only [Bool.false_eq_true, ite_false, Bool.not_false, ite_true]
       have e := dom_colEq145 h.chart hy (rep_colEq145 σ hjS).2
       have e' : y j = xor (y (rep145 σ j)) (kappa145 σ j) := e
       rw [e']
       exact ite_xor145 (y (rep145 σ j)) (kappa145 σ j) (coeff145 σ.sign j)
-    · simp only [if_true, Bool.not_true, Bool.false_eq_true, if_false, Nat.add_zero]
+    · simp only [ite_true, Bool.not_true, Bool.false_eq_true, ite_false, Nat.add_zero]
       rw [dom_zeroCol145 h.chart hy hz]
       rfl
   have hreg : (σ.Re.map (fun j => if !zeroCol145 σ.Fp σ.dir j
@@ -958,7 +958,7 @@ theorem wsum_clean145 {σ : State145} (h : σ.Pre) {y : Nat → Bool} (hy : σ.D
       rw [this]
       unfold mcoef145
       cases y k
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         induction mem145 σ k with
         | nil => rfl
         | cons _ _ ih => simpa using ih
@@ -980,9 +980,9 @@ theorem wsum_cleanRe145 (σ : State145) (y : Nat → Bool) :
   apply sum_map_mod3_145
   intro k _
   by_cases hm : mcoef145 σ k % 3 = 0
-  · rw [if_neg (by simpa using hm)]
+  · rw [ite_eq_right (by simpa using hm)]
     split <;> omega
-  · rw [if_pos (by simpa using hm)]
+  · rw [ite_eq_left (by simpa using hm)]
     unfold wcontrib
     show (if y k then (if decide (mcoef145 σ k % 3 = 2) then 2 else 1) else 0) % 3 = _
     cases y k
@@ -999,10 +999,10 @@ theorem clean145_pre {σ : State145} (h : σ.Pre) : (clean145 σ).Pre := by
     obtain ⟨i, b, hr, hρ⟩ := referencesInput_sub145 _ _ k hk
     have hiS := h.covers i hr
     unfold cleanSub145 at hρ
-    rw [if_pos hiS] at hρ
+    rw [ite_eq_left hiS] at hρ
     cases hz : zeroCol145 σ.Fp σ.dir i
     · rw [hz] at hρ
-      simp only [Bool.false_eq_true, if_false, Prod.mk.injEq, Option.some.injEq] at hρ
+      simp only [Bool.false_eq_true, ite_false, Prod.mk.injEq, Option.some.injEq] at hρ
       show k ∈ reps145 σ
       rw [← hρ.1]
       exact rep_mem_reps145 σ ((mem_nz145 σ i).mpr ⟨hiS, hz⟩)
@@ -1052,7 +1052,7 @@ theorem reads_clean145 {σ : State145} (h : σ.Pre) (K : List Nat) (hK : K.Nodup
     h.covers hKread ?_
   intro i hi
   unfold cleanSub145
-  rw [if_pos (h.covers i (hKread i hi)), if_pos (hKzero i hi)]
+  rw [ite_eq_left (h.covers i (hKread i hi)), ite_eq_left (hKzero i hi)]
 
 /-- Cut the domain by `ell y = b`, eliminating the pivot `p`. -/
 def sect145 (σ : State145) (ell : (Nat → Bool) → Bool) (p : Nat) (b : Bool) : State145 :=

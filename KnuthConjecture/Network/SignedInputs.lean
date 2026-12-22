@@ -28,7 +28,7 @@ theorem index_list {β : Type} [Inhabited β] {V : List β} (hn : U.Nodup) (hl :
       obtain ⟨hi, hn⟩ := List.nodup_cons.mp hn
       obtain ⟨f, hf⟩ := ih hn (by simpa using hl)
       let g u := if u = i then j else f u
-      have eq : U.map g = U.map f := List.map_congr_left (fun u hu => if_neg
+      have eq : U.map g = U.map f := List.map_congr_left (fun u hu => ite_eq_right
         (fun e : u = i => hi (e ▸ hu)))
       exact ⟨g, by rw [List.map_cons, eq, hf]; simp [g]⟩
 

@@ -12,13 +12,13 @@ theorem flipBelow_swap (n a b : Nat) (ha : a < n) (hb : b < n)
   funext i
   by_cases hi : i < n
   · have hsi := swapIdx_lt_of_lt ha hb hi
-    simp only [flipBelow, if_pos hi, if_pos hsi, swapIdx_involutive]
+    simp only [flipBelow, ite_eq_left hi, ite_eq_left hsi, swapIdx_involutive]
   · have hsi : ¬ swapIdx a b i < n := by
       intro hlt
       have := swapIdx_lt_of_lt ha hb hlt
       rw [swapIdx_involutive] at this
       exact hi this
-    simp only [flipBelow, if_neg hi, if_neg hsi, swapIdx_involutive]
+    simp only [flipBelow, ite_eq_right hi, ite_eq_right hsi, swapIdx_involutive]
 
 /-- MOD3 shift identities are invariant under input transpositions. -/
 theorem shift_swap (n r a b : Nat) (ha : a < n) (hb : b < n)

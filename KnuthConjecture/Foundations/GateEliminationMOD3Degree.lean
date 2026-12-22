@@ -10,7 +10,7 @@ theorem MOD_updAt_true (m r : Nat) (x : Nat → Bool) :
   have hpc : popcountBelow m (upd x m true) = popcountBelow m x :=
     popcountBelow_upd_ge m m (by omega) true x
   rw [hpc]
-  simp only [if_true]
+  simp only [ite_true]
   apply decide_eq_decide.mpr
   omega
 

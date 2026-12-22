@@ -160,7 +160,7 @@ theorem unused_port (side : AbsorbGate σ τ n a q t p b g e)
       have ee : e ∈ n.U := List.mem_append_right _ hi
       unfold Net.d Net.L at this
       rw [List.count_append,perm.flatten.count_eq,side.ports_eq.count_eq] at this
-      simp only [L,R,List.count_append,if_pos ee,List.count_cons,beq_self_eq_true,if_true,
+      simp only [L,R,List.count_append,ite_eq_left ee,List.count_cons,beq_self_eq_true,ite_true,
         List.count_nil] at this ⊢
       omega
     rw [eq _ ne]

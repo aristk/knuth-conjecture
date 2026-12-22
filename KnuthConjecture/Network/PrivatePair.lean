@@ -134,7 +134,7 @@ theorem Runs.freeze {D : Domain} {u : Sig} (run : Runs D u n) {r : Row} (hr : r 
   change n.L.count s = 1 at hds
   change n.L.count t = 1 at hdt
   rw [pf.count_eq, List.count_cons, List.count_cons] at hds hdt
-  simp only [beq_self_eq_true, if_true] at hds hdt
+  simp only [beq_self_eq_true, ite_true] at hds hdt
   have ns : s ∉ (c ++ L.flatten) ++ n.P := List.count_eq_zero.mp (by omega)
   have nt : t ∉ (c ++ L.flatten) ++ n.P := List.count_eq_zero.mp (by omega)
   let m := n.freeze s t
@@ -209,7 +209,7 @@ theorem Opt.front_repeat (opt : Opt σ.Dom (target σ) (Input σ) n)
       i ∉ n.R.flatten ∧ i ∉ refs G n.o := by
     have hd : n.d i < 2 := by rcases he with rfl | rfl <;> omega
     rw [n.degree (List.mem_append_left _ hi), hg, refs, List.count_cons, List.count_cons] at hd
-    rcases he with rfl | rfl <;> simp only [beq_self_eq_true, if_true] at hd <;>
+    rcases he with rfl | rfl <;> simp only [beq_self_eq_true, ite_true] at hd <;>
       exact ⟨List.count_eq_zero.mp (by omega), List.count_eq_zero.mp (by omega)⟩
   obtain ⟨ar, atail⟩ := priv _ ha (.inl rfl)
   obtain ⟨br, btail⟩ := priv _ hb (.inr rfl)

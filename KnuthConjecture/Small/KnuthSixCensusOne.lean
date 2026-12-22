@@ -162,11 +162,11 @@ theorem censusI5 (r : Nat) (hδ : (6 + r) % 3 ≠ 0) {D : Circuit}
     have hg := hGc x
     rcases h.opsT with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [hfT, h1, h2]
-      simp only [evalGate, fixInputWire, getWire, if_neg hz5] at hg ⊢
+      simp only [evalGate, fixInputWire, getWire, ite_eq_right hz5] at hg ⊢
       rw [hg]
       cases x z <;> cases γ <;> cases sT0 <;> rfl
     · rw [hfT, h1, h2]
-      simp only [evalGate, fixInputWire, getWire, if_neg hz5] at hg ⊢
+      simp only [evalGate, fixInputWire, getWire, ite_eq_right hz5] at hg ⊢
       rw [hg]
       cases x z <;> cases γ <;> cases sT0 <;> rfl
   have hfixV : fixInputWire 5 bb V = V := by
@@ -492,13 +492,13 @@ theorem outDeg_relabel (σ : Nat → Nat) (C : Circuit) (k : Nat) :
 theorem swap5_lt {i z : Nat} (hi : i < 6) (hz : z < 6) : swapIdx i 5 z < 6 := by
   unfold swapIdx
   by_cases h1 : z = i
-  · rw [if_pos h1]
+  · rw [ite_eq_left h1]
     omega
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : z = 5
-    · rw [if_pos h2]
+    · rw [ite_eq_left h2]
       exact hi
-    · rw [if_neg h2]
+    · rw [ite_eq_right h2]
       exact hz
 
 /-- **Census of profile (i) at any input** (`censusI5` after moving `i` last). -/

@@ -148,11 +148,11 @@ theorem ReadTriangle.cube_table (h : ReadTriangle σ n a W u q s)
   let B := (n.X.erase q).erase s
   have eq : (n.X.erase q).map F |>.Perm (c :: (B.map a).map f) := by
     have perm := (List.perm_cons_erase right).map F
-    rw [List.map_cons,show F s = c from if_pos rfl] at perm
+    rw [List.map_cons,show F s = c from ite_eq_left rfl] at perm
     rw [List.map_map]
     apply perm.trans
     apply List.Perm.cons
-    exact List.Perm.of_eq (List.map_congr_left (fun i hi => show F i = f (a i) from if_neg
+    exact List.Perm.of_eq (List.map_congr_left (fun i hi => show F i = f (a i) from ite_eq_right
       (((hc.nd.erase q).mem_erase_iff.mp hi).1)))
   have use {d : Nat} {K : List Nat} (perm : (B.map a).Perm K) (le : J.length ≤ d) :=
     selection hj sound (result.trans result') nc (hc.nd.erase _) le showF

@@ -76,7 +76,7 @@ theorem lin : Lin n.X n.Y ([d,i,j]::R) n.P := by
     intro L hl
     rcases List.mem_cons.mp hl with rfl | hl
     · simp [parityOver,z,qj,Ne.symm qd,zero hj]
-    rw [par_congr (y := w) (fun l hm => if_neg (show l ≠ d from
+    rw [par_congr (y := w) (fun l hm => ite_eq_right (show l ≠ d from
       fun e => h.clear.away (List.mem_flatten.mpr ⟨_,hl,e ▸ hm⟩)))]
     exact he _ (List.mem_cons_of_mem _ hl)
   intro l

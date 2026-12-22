@@ -107,7 +107,7 @@ theorem outside (hp : 10 < phi11 σ) (hn : ¬HasDirect σ) (hf : FlipPair σ i j
   intro x hx
   obtain ⟨hx,hi⟩ := (dom _).mp hx
   apply Bool.eq_iff_iff.mpr
-  rw [target_iff ht.inst,ht.real,h.rel.formula h.inst h.perm hx,if_neg (by rw [hi]; simp [d])]
+  rw [target_iff ht.inst,ht.real,h.rel.formula h.inst h.perm hx,ite_eq_right (by rw [hi]; simp [d])]
   have hh : term ρ x = term σ x := by funext t; simp [term,signBit,ht.signs]
   rw [hh]
   have eq := ht.constant

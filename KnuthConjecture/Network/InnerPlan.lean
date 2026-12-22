@@ -74,7 +74,7 @@ theorem room (hm : Minor n.Y I J U Z) (hi : i ∈ U)
       (fun e => nd.not_mem_erase (List.mem_of_mem_erase e)) ((nd.erase i).not_mem_erase)
     have := none (List.mem_of_mem_erase my)
     have := List.length_erase_of_mem my
-    rw [excess_erase _ _ my,if_neg (show y ≠ i from fun e => nd.not_mem_erase (e ▸ my))]
+    rw [excess_erase _ _ my,ite_eq_right (show y ≠ i from fun e => nd.not_mem_erase (e ▸ my))]
     omega
   have := normal (U.erase i) List.erase_subset nd.not_mem_erase my
   split
@@ -126,7 +126,7 @@ theorem deleted (hm : Minor n.Y I J U Z) (hi : i ∈ U) (hs : s.Perm [j,x,y])
   have cnt (u) (ne : u ≠ j) :
       s.count u + (L.flatten ++ n.P.erase j).count u = n.d u := by
     rw [Net.d,Net.L,List.count_append,List.count_append,hp.flatten.count_eq,jp'.count_eq,
-      List.flatten_cons,List.count_append,List.count_cons,if_neg (by simp [ne.symm]),Nat.add_assoc,Nat.add_zero]
+      List.flatten_cons,List.count_append,List.count_cons,ite_eq_right (by simp [ne.symm]),Nat.add_assoc,Nat.add_zero]
   have pay : Solvent (n.Y.erase j) L (n.P.erase j) := by
     intro v hv
     have vy := List.mem_of_mem_erase hv
@@ -141,7 +141,7 @@ theorem deleted (hm : Minor n.Y I J U Z) (hi : i ∈ U) (hs : s.Perm [j,x,y])
         exact h.ends.right.separate h.opt.run vy (by omega) ne.symm vs
       have hd : 3 ≤ n.d v := h.basic.normal.branch _ vy h2
       split at he <;> omega
-    rw [if_neg vs] at he
+    rw [ite_eq_right vs] at he
     have hd : 2 ≤ n.d v := h.basic.normal.paid _ vy
     omega
   have eq : cost n.X (n.Y.erase j) L (n.P.erase j) + 2 = n.linearCost := by

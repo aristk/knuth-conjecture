@@ -82,7 +82,7 @@ theorem direct_and_degrees (n r : Nat) (hn : 4 ≤ n) (c : Circuit)
 
 theorem fixThr_ge_three {n r : Nat} (hr : (n + r) % 3 ≠ 0) (b : Bool) :
     3 ≤ fixThr n r b := by
-  simp only [fixThr, knuthDelta, if_neg hr, Nat.sub_zero]
+  simp only [fixThr, knuthDelta, ite_eq_right hr, Nat.sub_zero]
   omega
 
 /-- In a nine-gate counterexample, a direct input-AND reads two inputs of

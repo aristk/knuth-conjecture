@@ -95,8 +95,8 @@ theorem pivot_away (hx : x ∈ n.X.erase q) :
     List.count_cons,List.count_cons]
   unfold L without
   rw [flat_filter_names,count_filter_keep (by simpa using xi)]
-  simp only [if_neg (by simp [xi.symm] : ¬(i == x) = true),
-    if_neg (by simp [xj.symm] : ¬(j == x) = true)]
+  simp only [ite_eq_right (by simp [xi.symm] : ¬(i == x) = true),
+    ite_eq_right (by simp [xj.symm] : ¬(j == x) = true)]
   unfold Duo.external without
   omega
 

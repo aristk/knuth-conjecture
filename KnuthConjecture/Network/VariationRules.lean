@@ -38,7 +38,7 @@ private theorem legal (out : ∀ g ∈ G, M g.dst = 0)
     have low (i) (hi : g.reads i) (hm : i ∈ refs G o) :
         2 ≤ (refs (g :: G) o).count i := by
       have := List.count_pos_iff.mpr hm
-      rcases hi with rfl | rfl <;> simp only [refs,List.count_cons,beq_self_eq_true,if_true] <;> omega
+      rcases hi with rfl | rfl <;> simp only [refs,List.count_cons,beq_self_eq_true,ite_true] <;> omega
     rw [Schedule]
     refine ⟨⟨cost g List.mem_cons_self,?_,by simp,by simp,by simp,by simp⟩,
       out _ List.mem_cons_self,fun _ _ => ?_⟩

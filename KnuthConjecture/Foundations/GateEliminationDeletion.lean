@@ -136,12 +136,12 @@ theorem run_after (i : Nat) (x : Nat → Bool) :
       | const v => rfl
       | gate j =>
         by_cases hji : j < i
-        · simp only [shiftDownWire, if_neg (by omega : ¬ j > i), getWire]
+        · simp only [shiftDownWire, ite_eq_right (by omega : ¬ j > i), getWire]
           exact hbefore j hji
         · by_cases hjeq : j = i
           · exact absurd (hjeq ▸ rfl) hne
           · have hjgt : j > i := by omega
-            simp only [shiftDownWire, if_pos hjgt, getWire]
+            simp only [shiftDownWire, ite_eq_left hjgt, getWire]
             exact hafter j hjgt
     have hv : evalGate gd.fn (getWire x P gd.lhs) (getWire x P gd.rhs) =
         evalGate gd.fn (getWire x P' (shiftDownWire i gd.lhs))
@@ -215,9 +215,9 @@ theorem run_before (i : Nat) (x : Nat → Bool) :
         | const v => rfl
         | gate j =>
           by_cases hji : j > i
-          · simp only [shiftDownWire, if_pos hji, getWire]
+          · simp only [shiftDownWire, ite_eq_left hji, getWire]
             rw [getD_ge P false j (by omega), getD_ge P false (j - 1) (by omega)]
-          · simp only [shiftDownWire, if_neg hji, getWire]
+          · simp only [shiftDownWire, ite_eq_right hji, getWire]
       have hv : evalGate gd.fn (getWire x P gd.lhs) (getWire x P gd.rhs) =
           evalGate gd.fn (getWire x P (shiftDownWire i gd.lhs))
                            (getWire x P (shiftDownWire i gd.rhs)) := by

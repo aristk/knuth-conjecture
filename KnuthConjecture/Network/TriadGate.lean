@@ -36,7 +36,7 @@ include h
 
 theorem logic : Same σ.Dom (n.port g.dst) (allThree σ (a x) (a y) (a z)) := by
   have he := h.ends.op.mp (h.opt.run.sound g h.ends.gate.gate)
-  simp only [Op,if_true] at he
+  simp only [Op,ite_true] at he
   obtain ⟨c,d,hc⟩ := he
   obtain ⟨e,he⟩ := hc.phase
   have f := h.signed (c := c) h.center h.left h.first (by
@@ -64,7 +64,7 @@ theorem turned :
   have yz := (same _ h.ly).xor (same _ h.swap.ly)
   refine Op.congr (f := fun u => xor (signBit σ u (a x)) (signBit σ u (a y)))
     (g := fun u => xor (signBit σ u (a y)) (signBit σ u (a z))) ?_ xy yz h.logic
-  simp only [Op,if_true]
+  simp only [Op,ite_true]
   refine ⟨true,true,Same.of_eq (fun w _ => ?_)⟩
   unfold allThree
   cases signBit σ w (a x) <;> cases signBit σ w (a y) <;> cases signBit σ w (a z) <;> rfl

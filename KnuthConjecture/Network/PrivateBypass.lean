@@ -214,7 +214,7 @@ theorem literal_on (hx : τ.Dom x) :
         (τ.Re.erase (a i)).map (term σ v) := by
       exact List.map_congr_left (fun _ hm => by simp [w,(h.outside hm).2.2,term,signBit,xorDir])
     have neg : signZ (xor (w (a i)) (v (a i))) = -term σ v (a i) := by
-      simp only [w,if_true,term,signBit,xorDir]
+      simp only [w,ite_true,term,signBit,xorDir]
       cases σ.sign (a i) <;> cases v (a i) <;> decide
     rw [pr.test,sum_map_perm_int145 _ (List.perm_cons_erase h.in_section),List.map_cons,
       List.sum_cons,sm,neg]
@@ -247,10 +247,10 @@ theorem shortcut (hx : σ.Dom x) :
 
 theorem impossible : False := by
   let v := extend n.v g.dst (coord (a q))
-  have keep (l) (ne : l ≠ g.dst) : wire v l = n.port l := funext fun _ => if_neg ne
+  have keep (l) (ne : l ≠ g.dst) : wire v l = n.port l := funext fun _ => ite_eq_right ne
   have old (l) (hl : l ∈ n.U) := keep l (fun eq =>
     h.fit.run.chain.sep hl (mem_ids.mpr ⟨_,h.gate,eq.symm⟩))
-  have fresh : wire v g.dst = coord (a q) := funext fun _ => if_pos rfl
+  have fresh : wire v g.dst = coord (a q) := funext fun _ => ite_eq_left rfl
   apply h.opt.no_duplicate (v := v) (nonconstant h.inst (by have := h.big;omega)) h.gate h.arg
   · intro l hl;rw [old _ (List.mem_append_left _ hl)];exact Same.refl _ _
   · exact h.fit.run.holds.congr (fun _ hl => by

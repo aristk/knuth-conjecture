@@ -111,7 +111,7 @@ theorem restoreRP {σ : State145} {E C F : List Pin} {m : Nat}
       | nil => rfl
       | cons v L ih =>
         have hl := ih fun u hu => hc u (.tail _ hu)
-        simp only [mass, List.map_cons, List.sum_cons, wt, if_pos (hc v (.head _)), Nat.zero_add]
+        simp only [mass, List.map_cons, List.sum_cons, wt, ite_eq_left (hc v (.head _)), Nat.zero_add]
         exact hl
     unfold mass at hz ⊢
     rw [(hp.map _).sum_nat, List.map_append, List.sum_append, hz, Nat.zero_add]
@@ -124,10 +124,10 @@ theorem debtRP {x : Pin} {A B C D : List Pin} (ha : A.Perm (B ++ D))
   rw [List.filter_append, List.length_append] at hp
   rw [List.length_append] at hl
   by_cases hx : x.single = true
-  · simp only [debt, List.filter_cons, hx, if_true, List.length_cons]
+  · simp only [debt, List.filter_cons, hx, ite_true, List.length_cons]
     omega
   · have hn := mt hs.mpr hx
-    simp only [debt, List.filter_cons, if_neg hx, List.length_cons]
+    simp only [debt, List.filter_cons, ite_eq_right hx, List.length_cons]
     omega
 
 private theorem payAtomRP {σ : State145} {x : Pin} {A B C D E F : List Pin}

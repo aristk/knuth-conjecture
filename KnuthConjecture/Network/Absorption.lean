@@ -43,13 +43,13 @@ theorem BlockSide.absorb (h : BlockSide σ τ n a q t p b g)
     at he hh
   apply List.count_pos_iff.mp
   rcases Box.inputs h.arg ge ne.symm with ⟨e₁,e₂⟩ | ⟨e₁,e₂⟩ <;>
-    simp only [e₁,e₂,beq_iff_eq,nq.symm,if_false] at he hh
+    simp only [e₁,e₂,beq_iff_eq,nq.symm,ite_false] at he hh
   all_goals
     by_cases ae : e = A.dst
     · have hle := hh ae.symm
-      rw [if_pos ae] at hle
+      rw [ite_eq_left ae] at hle
       omega
-    rw [if_neg ae] at he
+    rw [ite_eq_right ae] at he
     omega
 
 namespace AbsorbGate
@@ -215,7 +215,7 @@ theorem cast (hs : Sound D v n.G) (hn : ¬Fixed D (wire v n.o))
     subst i
     exact hf.same (Fixed.const _ _)
   have miss (i) (hi : i ∈ M) : i ∈ n.P ∧ k i = none :=
-    ⟨(mem_omit.mp hi).1,if_neg fun e => (mem_omit.mp hi).2 (mem_omit.mp e).1⟩
+    ⟨(mem_omit.mp hi).1,ite_eq_right fun e => (mem_omit.mp hi).2 (mem_omit.mp e).1⟩
   have stop (B) (hb : B ∈ n.G) (he : B.a ∈ M ∨ B.b ∈ M) : Fixed D (wire v B.dst) := by
     have hh := (List.perm_cons_erase h.gate).mem_iff.mp hb
     rcases List.mem_cons.mp hh with rfl | hh
@@ -225,10 +225,10 @@ theorem cast (hs : Sound D v n.G) (hn : ¬Fixed D (wire v n.o))
     exact (he.elim (aux _ (.inl rfl)) (aux _ (.inr rfl))).elim
   obtain ⟨f,fe,ft,act,force⟩ := h.fit.run.chain.on_ports.propagate_ignoring
     (f := k) hs M hk miss stop
-  have fq : f q = none := (fe _ h.left_port).trans (if_neg (by simp [Net.kept,mem_omit]))
+  have fq : f q = none := (fe _ h.left_port).trans (ite_eq_right (by simp [Net.kept,mem_omit]))
   have fg := force g h.gate (by rcases h.arg with he|he <;> simp [← he,fq]) hg
   have un (i) (hi : i ∈ M) : f i = none := (fe _ (miss i hi).1).trans (miss i hi).2
-  have follow (i) (hi : i ∈ n.kept g q) : f i = w i := (fe _ (h.kept hi)).trans (if_pos hi)
+  have follow (i) (hi : i ∈ n.kept g q) : f i = w i := (fe _ (h.kept hi)).trans (ite_eq_left hi)
   have ho := ft n.o h.fit.run.chain.on_ports.answer
     (fun e => (mem_omit.mp e).2 (lead_output (mem_omit.mp e).1))
   cases out : f n.o with

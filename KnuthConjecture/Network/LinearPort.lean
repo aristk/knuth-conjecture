@@ -45,9 +45,9 @@ theorem Runs.affine_length (h : Runs σ.Dom (KnuthNet.target σ) n) (hi : Inst37
   have good (t) (e : t ∈ n.X) : BoolLinearForm (f t) ∧ Same σ.Dom (n.port t) (f t) := by
     by_cases ne : t = i
     · subst t
-      simp only [f,if_true]
+      simp only [f,ite_true]
       exact ⟨coordinateEvaluation_boolLinear _,he⟩
-    simp only [f,ne,if_false,dif_pos e]
+    simp only [f,ne,ite_false,dite_eq_left e]
     exact Classical.choose_spec (ha _ e)
   have hc : Controls σ (n.X.map f) := by
     constructor

@@ -93,11 +93,11 @@ theorem Chain.propagate_ignoring (h : Chain U G o) (hs : Sound D v G) (L : List 
         (fun e => hn ⟨(hm _ e).2,hc _ List.mem_cons_self (.inr e)⟩))
     let k : Wiring := fun i => if i = g.dst then z else f i
     have old (i : Nat) (hi : i ∈ U) : k i = f i :=
-      if_neg (fun e : i = g.dst => h.2.2.1 (e ▸ hi))
+      ite_eq_right (fun e : i = g.dst => h.2.2.1 (e ▸ hi))
     have hk : ∀ i ∈ g.dst :: U, i ∉ L → Same D (wire v i) (signal v (k i)) := by
       intro i hi hn
       rcases List.mem_cons.mp hi with rfl | hi
-      · simpa only [k, if_true] using hz
+      · simpa only [k, ite_true] using hz
       rw [old i hi]
       exact hf i hi hn
     obtain ⟨t, hkeep, ht, ha, hforce⟩ := ih h.2.2.2 hs.tail hk
@@ -109,12 +109,12 @@ theorem Chain.propagate_ignoring (h : Chain U G o) (hs : Sound D v G) (L : List 
     · intro b hb
       rcases List.mem_cons.mp hb with rfl | hb
       · exact he t (hkeep' _ h.1) (hkeep' _ h.2.1)
-          ((hkeep _ List.mem_cons_self).trans (if_pos rfl))
+          ((hkeep _ List.mem_cons_self).trans (ite_eq_left rfl))
       exact ha b hb
     intro b hb
     rcases List.mem_cons.mp hb with rfl | hb
     · rw [hkeep' _ h.1,hkeep' _ h.2.1,
-        show t b.dst = z from (hkeep _ List.mem_cons_self).trans (if_pos rfl)]
+        show t b.dst = z from (hkeep _ List.mem_cons_self).trans (ite_eq_left rfl)]
       exact hj
     exact hforce b hb
 

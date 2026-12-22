@@ -171,7 +171,7 @@ theorem Blind.preserve (h : Blind F v U k) (par : Parity D F)
     have fixed (e : g.conj = true) (x) (hx : D x) :
         v x g.a = v (t x) g.a ∧ v x g.b = v (t x) g.b := by
       have op := snd.head
-      rw [Box.ok,Op,if_pos e] at op
+      rw [Box.ok,Op,ite_eq_left e] at op
       obtain ⟨p,q,he⟩ := op
       have keep (i) (hi : i ∈ U) (l : Bool)
           (diff : ∀ y, D y → xor (v y i) (v (t y) i) = l)

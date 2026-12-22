@@ -40,10 +40,10 @@ theorem keep_succ (E : List Nat) (L : Nat) :
   unfold keep
   rw [List.range_succ, List.filter_append]
   cases h : E.contains L
-  · simp only [List.filter_cons, List.filter_nil, h, Bool.not_false, if_true, Bool.false_eq_true,
-      if_false]
-  · simp only [List.filter_cons, List.filter_nil, h, Bool.not_true, Bool.false_eq_true, if_false,
-      if_true, List.append_nil]
+  · simp only [List.filter_cons, List.filter_nil, h, Bool.not_false, ite_true, Bool.false_eq_true,
+      ite_false]
+  · simp only [List.filter_cons, List.filter_nil, h, Bool.not_true, Bool.false_eq_true, ite_false,
+      ite_true, List.append_nil]
 
 theorem keep_length_succ (E : List Nat) (L : Nat) :
     (keep E (L + 1)).length = (keep E L).length + (if E.contains L then 0 else 1) := by
@@ -69,7 +69,7 @@ theorem idx_lt {E : List Nat} {g L : Nat} (hg : g < L) (hk : E.contains g = fals
   have h1 := keep_length_mono E L (show g + 1 ≤ L by omega)
   rw [keep_length_succ, hk] at h1
   unfold idx
-  simp only [Bool.false_eq_true, if_false] at h1
+  simp only [Bool.false_eq_true, ite_false] at h1
   omega
 
 theorem idx_lt_idx {E : List Nat} {g' g : Nat} (hg : g' < g) (hk : E.contains g' = false) :
@@ -86,7 +86,7 @@ theorem keep_getD {E : List Nat} : ∀ (L g : Nat), g < L → E.contains g = fal
       · have hgeq : g = L := by omega
         subst hgeq
         rw [hk]
-        simp only [Bool.false_eq_true, if_false]
+        simp only [Bool.false_eq_true, ite_false]
         unfold idx
         rw [getD_app_right _ _ _ (Nat.le_refl _), Nat.sub_self]
         rfl
@@ -103,7 +103,7 @@ theorem filter_lt_succ (L : Nat) : ∀ E : List Nat, E.Nodup →
       · have h1 : decide (a < L + 1) = true := by simp; omega
         have h2 : decide (a < L) = true := by simp; omega
         have hne : (L == a) = false := by simp; omega
-        simp only [List.filter_cons, h1, h2, if_true, List.length_cons, List.contains_cons, hne,
+        simp only [List.filter_cons, h1, h2, ite_true, List.length_cons, List.contains_cons, hne,
           Bool.false_or]
         omega
       · subst h
@@ -111,15 +111,15 @@ theorem filter_lt_succ (L : Nat) : ∀ E : List Nat, E.Nodup →
         have h2 : decide (a < a) = false := by simp
         have hnot : E.contains a = false := by
           simpa using ha
-        simp only [List.filter_cons, h1, h2, if_true, Bool.false_eq_true, if_false,
+        simp only [List.filter_cons, h1, h2, ite_true, Bool.false_eq_true, ite_false,
           List.length_cons, List.contains_cons, beq_self_eq_true, Bool.true_or]
         rw [hnot] at ih
-        simp only [Bool.false_eq_true, if_false, Nat.add_zero] at ih
+        simp only [Bool.false_eq_true, ite_false, Nat.add_zero] at ih
         omega
       · have h1 : decide (a < L + 1) = false := by simp; omega
         have h2 : decide (a < L) = false := by simp; omega
         have hne : (L == a) = false := by simp; omega
-        simp only [List.filter_cons, h1, h2, Bool.false_eq_true, if_false, List.contains_cons,
+        simp only [List.filter_cons, h1, h2, Bool.false_eq_true, ite_false, List.contains_cons,
           hne, Bool.false_or]
         exact ih
 
@@ -176,7 +176,7 @@ theorem cwire_ok (N : Nat) (E : List Nat) {L : Nat} (w : Wire) (hw : wireRefOk (
       simp only [wireRefOk, Nat.zero_add] at hw
       simp only [cwire]
       cases hg' : E.contains g'
-      · simp only [Bool.false_eq_true, if_false, wireRefOk, Nat.zero_add]
+      · simp only [Bool.false_eq_true, ite_false, wireRefOk, Nat.zero_add]
         exact idx_lt hw hg'
       · simp [wireRefOk]
 
@@ -187,7 +187,7 @@ theorem contractUpTo_wf (N : Nat) (E : List Nat) {D : Circuit} (hwf : WFFrom 0 D
       rw [contractUpTo_succ]
       have ih := contractUpTo_wf N E hwf L (by omega)
       cases h : E.contains L
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         have hok := L4R3ReplaceGateAt.WFFrom_getD_local 0 D hwf L (by omega)
         apply WFFrom_append_singleton 0 _ _ ih
         · rw [contractUpTo_length]
@@ -216,7 +216,7 @@ theorem contractUpTo_run (N : Nat) (E : List Nat) {D : Circuit} (hwf : WFFrom 0 
       have ih := contractUpTo_run N E hwf x y hinp hedge L (by omega)
       rw [contractUpTo_succ]
       cases hL' : E.contains L
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         rw [runCircuitAux_snoc, List.nil_append]
         have hlen : (runCircuitAux y [] (contractUpTo N E D L)).length = idx E L := by
           rw [runCircuitAux_length, contractUpTo_length]
@@ -243,9 +243,9 @@ theorem contractUpTo_run (N : Nat) (E : List Nat) {D : Circuit} (hwf : WFFrom 0 
                 simp only [wireRefOk, Nat.zero_add] at hwok
                 simp only [cwire]
                 cases hg' : E.contains g'
-                · simp only [Bool.false_eq_true, if_false, getWire]
+                · simp only [Bool.false_eq_true, ite_false, getWire]
                   exact ih g' hwok hg'
-                · simp only [if_true, getWire]
+                · simp only [ite_true, getWire]
                   exact hedge g' (by omega) hg'
           have hself := runCircuitAux_getD_self x D hwf g (by omega)
           rw [← getD_eq_get_of_lt D g (by omega) GATE_DEFAULT] at hself
@@ -254,7 +254,7 @@ theorem contractUpTo_run (N : Nat) (E : List Nat) {D : Circuit} (hwf : WFFrom 0 
               (getWire y (runCircuitAux y [] (contractUpTo N E D g)) (cwire N E (D.getD g GATE_DEFAULT).lhs))
               (getWire y (runCircuitAux y [] (contractUpTo N E D g)) (cwire N E (D.getD g GATE_DEFAULT).rhs)) = _
           rw [hw _ hok.1 (Or.inl rfl), hw _ hok.2 (Or.inr rfl)]
-      · simp only [if_true, List.append_nil]
+      · simp only [ite_true, List.append_nil]
         have hgL : g < L := by
           by_cases h : g = L
           · subst h

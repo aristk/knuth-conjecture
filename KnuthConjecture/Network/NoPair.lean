@@ -82,7 +82,7 @@ private theorem solvent_factor {Y P : List Nat} {p u : Nat} {a b : Row} {R : Row
   intro i hi
   rcases List.mem_cons.mp hi with rfl | hi
   · simp only [List.flatten_cons, List.count_append, List.count_cons, beq_self_eq_true,
-      if_true, List.count_nil]
+      ite_true, List.count_nil]
     omega
   have bound : 2 + (if p == i then 1 else 0) + (if u == i then 1 else 0) ≤
       (((p :: u :: a) :: (p :: u :: b) :: R).flatten ++ P).count i := by

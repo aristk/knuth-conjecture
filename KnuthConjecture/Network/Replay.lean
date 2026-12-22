@@ -70,7 +70,7 @@ theorem Box.replay (hs : g.ok D v) (u : Values) :
   obtain ⟨c,hc⟩ := hs.phase
   let t x := xor c (xor (u x g.a) (u x g.b))
   refine ⟨t,fun w ea eb ed => ⟨?_,?_⟩⟩
-  · rw [Box.ok,Op,if_neg h,ea,eb,ed]
+  · rw [Box.ok,Op,ite_eq_right h,ea,eb,ed]
     exact Same.of_phase (b := c) (fun _ _ => rfl)
   intro x hx a' b'
   change wire w g.dst x = wire v g.dst x
@@ -99,11 +99,11 @@ theorem Chain.replay (h : Chain U G o) (hs : Sound D v G) (P : Box → Prop)
     refine ⟨w,old,?_,?_⟩
     · intro l hl p
       rcases List.mem_cons.mp hl with rfl | hl
-      · exact head.trans (if_pos p)
+      · exact head.trans (ite_eq_left p)
       exact fix _ hl p
     intro l hl p
     rcases List.mem_cons.mp hl with rfl | hl
-    · exact ht w (old _ h.1) (old _ h.2.1) (head.trans (if_neg p))
+    · exact ht w (old _ h.1) (old _ h.2.1) (head.trans (ite_eq_right p))
     exact act _ hl p
 
 #print axioms Chain.replay

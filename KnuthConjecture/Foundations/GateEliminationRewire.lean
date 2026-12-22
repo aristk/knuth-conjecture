@@ -118,16 +118,16 @@ theorem evalGate_rewireGate (p : Nat) (z : Wire) (s : Bool) (x : Nat → Bool) (
                 ((if gd.lhs = Wire.gate p then absorbXorFirst s else id) gd.fn))
       (getWire x prior (rewireWire p z gd.lhs)) (getWire x prior (rewireWire p z gd.rhs))
   by_cases hl : gd.lhs = Wire.gate p <;> by_cases hr : gd.rhs = Wire.gate p
-  · rw [if_pos hl, if_pos hr, rewireWire_eq_of p z gd.lhs hl, rewireWire_eq_of p z gd.rhs hr,
+  · rw [ite_eq_left hl, ite_eq_left hr, rewireWire_eq_of p z gd.lhs hl, rewireWire_eq_of p z gd.rhs hr,
       hl, hr, hgp]
     simp [evalGate_absorbXorFirst, evalGate_absorbXorSecond]
-  · rw [if_pos hl, if_neg hr, rewireWire_eq_of p z gd.lhs hl, rewireWire_eq_self p z gd.rhs hr,
+  · rw [ite_eq_left hl, ite_eq_right hr, rewireWire_eq_of p z gd.lhs hl, rewireWire_eq_self p z gd.rhs hr,
       hl, hgp]
     simp [evalGate_absorbXorFirst]
-  · rw [if_neg hl, if_pos hr, rewireWire_eq_self p z gd.lhs hl, rewireWire_eq_of p z gd.rhs hr,
+  · rw [ite_eq_right hl, ite_eq_left hr, rewireWire_eq_self p z gd.lhs hl, rewireWire_eq_of p z gd.rhs hr,
       hr, hgp]
     simp [evalGate_absorbXorSecond]
-  · simp [if_neg hl, if_neg hr, rewireWire_eq_self p z gd.lhs hl, rewireWire_eq_self p z gd.rhs hr]
+  · simp [ite_eq_right hl, ite_eq_right hr, rewireWire_eq_self p z gd.lhs hl, rewireWire_eq_self p z gd.rhs hr]
 
 /-- `z`'s value is stable once `prior` is long enough to already contain
     it — needed because, unlike `substCircuit`'s flat constant `b`,
@@ -236,7 +236,7 @@ theorem rewireGate_eq_self_of_le (p off : Nat) (z : Wire) (s : Bool) (gd : GateD
       omega
     | _ => simp
   simp [rewireGate, rewireWire_eq_self p z gd.lhs hlne, rewireWire_eq_self p z gd.rhs hrne,
-    if_neg hlne, if_neg hrne]
+    ite_eq_right hlne, ite_eq_right hrne]
 
 /-- Lifted to the whole circuit: the first `n` gates are untouched by
     `rewireCircuit`, as long as `n` doesn't reach past `p + 1` gates
@@ -460,7 +460,7 @@ theorem wireRefOk_substWire (off p : Nat) (b : Bool) (w : Wire) (hw : wireRefOk 
   | const c => trivial
   | gate q =>
     by_cases hqp : q = p
-    · simp only [substWire, hqp, if_pos]; trivial
+    · simp only [substWire, hqp, ite_eq_left]; trivial
     · simpa [substWire, hqp] using hw
 
 theorem WFFrom_substCircuit (off p : Nat) (b : Bool) (c : Circuit) (hwf : WFFrom off c) :
@@ -531,10 +531,10 @@ theorem WFFrom_deleteGate_after (p : Nat) :
         have hjp : j ≠ p := fun h => hne (h ▸ rfl)
         have hj : j < p + 1 + off := hok
         by_cases hjgt : j > p
-        · simp only [shiftDownWire, if_pos hjgt]
+        · simp only [shiftDownWire, ite_eq_left hjgt]
           show j - 1 < p + off
           omega
-        · simp only [shiftDownWire, if_neg hjgt]
+        · simp only [shiftDownWire, ite_eq_right hjgt]
           show j < p + off
           omega
     refine ⟨hwire gd.lhs hlne hl, hwire gd.rhs hrne hr, ?_⟩
@@ -746,5 +746,5 @@ theorem rewireGate_eq_of_not_gate (p : Nat) (z : Wire) (s : Bool) (gd : GateDef)
     (h1 : ∀ k, gd.lhs ≠ Wire.gate k) (h2 : ∀ k, gd.rhs ≠ Wire.gate k) :
     rewireGate p z s gd = gd := by
   unfold rewireGate
-  rw [if_neg (h2 p), if_neg (h1 p)]
+  rw [ite_eq_right (h2 p), ite_eq_right (h1 p)]
   simp only [id_eq, rewireWire_eq_of_not_gate p z gd.lhs h1, rewireWire_eq_of_not_gate p z gd.rhs h2]

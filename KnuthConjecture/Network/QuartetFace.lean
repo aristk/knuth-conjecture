@@ -174,7 +174,7 @@ theorem merge (hp : 16 ≤ phi11 σ) (hu : ¬Balanced σ) (hn : ¬NegativeFour �
     obtain ⟨ne,hl⟩ := (List.Nodup.mem_erase_iff (List.nodup_append.mp h.nd).2.1).mp hl
     simp [s,ne,(h.disjoint hl).2.2,term,signBit,xorDir]
   have flip (l) (e : l = t ∨ l = j) : signZ (xor (s l) (x l)) = -term σ x l := by
-    simp only [s,if_pos e,term,signBit,xorDir]
+    simp only [s,ite_eq_left e,term,signBit,xorDir]
     cases σ.sign l <;> cases x l <;> decide
   apply Bool.eq_iff_iff.mpr
   rw [pr.test,target_iff hσ,sum_map_perm_int145 _ h.perm]

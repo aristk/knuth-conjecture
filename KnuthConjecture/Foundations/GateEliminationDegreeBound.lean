@@ -28,7 +28,7 @@ theorem dropVar_length_le (t : List Nat) (y : Nat) (h : y ∈ t) :
       have hle : (rest.filter (fun i => !decide (i = a))).length ≤ rest.length :=
         List.length_filter_le _ _
       simpa using hle
-    · simp only [hay, decide_false, Bool.not_false, if_true, List.length_cons]
+    · simp only [hay, decide_false, Bool.not_false, ite_true, List.length_cons]
       rcases h with h | h
       · exact absurd h.symm hay
       · have hih := ih h
@@ -45,7 +45,7 @@ theorem all_filter_eq_of_true (l : List Nat) (a : Nat) (f : Nat → Bool) (ha : 
     · subst hba
       simp only [decide_true, Bool.not_true, ha, Bool.true_and]
       exact ih
-    · simp only [hba, decide_false, Bool.not_false, if_true, List.all_cons]
+    · simp only [hba, decide_false, Bool.not_false, ite_true, List.all_cons]
       rw [ih]
 
 /-- If `y`'s own value under `f` is `true`, dropping `y` from a term
@@ -94,7 +94,7 @@ theorem foldr_xor_updAt_false (terms : List (List Nat)) (y : Nat) (x : Nat → B
     · have haval : (a.all fun i => updAt x y false i) = false :=
         all_eq_false_of_mem_false a y (updAt x y false) hay (by simp [updAt])
       simp [hay, haval, ih]
-    · simp only [hay, decide_false, Bool.not_false, if_true, List.foldr_cons,
+    · simp only [hay, decide_false, Bool.not_false, ite_true, List.foldr_cons,
         all_eq_updAt_of_not_mem a y false x hay, ih]
 
 /-- **The key cancellation.** `P(x,y=1) ⊕ P(x,y=0)` -- the "B" part of
@@ -115,7 +115,7 @@ theorem foldr_xor_B (terms : List (List Nat)) (y : Nat) (x : Nat → Bool) :
         all_eq_false_of_mem_false a y (updAt x y false) hay (by simp [updAt])
       have htrue : (a.all fun i => updAt x y true i) = (dropVar a y).all fun i => x i :=
         all_updAt_true_eq_dropVar a y x
-      simp only [List.filter_cons, hay, decide_true, if_true, List.map_cons, List.foldr_cons]
+      simp only [List.filter_cons, hay, decide_true, ite_true, List.map_cons, List.foldr_cons]
       rw [hfalse, htrue, ← ih]
       generalize (List.foldr (fun t acc => xor (t.all fun i => updAt x y true i) acc) false rest) = R1
       generalize (List.foldr (fun t acc => xor (t.all fun i => updAt x y false i) acc) false rest) = R2

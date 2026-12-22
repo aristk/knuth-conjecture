@@ -88,7 +88,7 @@ theorem Move.rank_price (h : Move τ.Dom v X Y R P T Z S Q)
   obtain ⟨t,ht,hp⟩ := hp
   let f (i) := if hi : i ∈ X then Classical.choose (ha i hi) else t
   have spec (i) (e : i ∈ X) : BoolLinearForm (f i) ∧ Same τ.Dom (wire v i) (f i) := by
-    simp only [f,dif_pos e]
+    simp only [f,dite_eq_left e]
     exact Classical.choose_spec (ha _ e)
   have dim := length_of_forms hi (t :: U.map f) (by
     intro l hl

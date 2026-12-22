@@ -110,7 +110,7 @@ theorem massZero {U : List S} (h : ∀ u ∈ U, Fixed τ u) : mass τ U = 0 := b
   | nil => rfl
   | cons u U ih =>
     change wt τ u + mass τ U = 0
-    rw [ih (fun w hw => h w (.tail _ hw)), show wt τ u = 0 from if_pos (h _ (.head _))]
+    rw [ih (fun w hw => h w (.tail _ hw)), show wt τ u = 0 from ite_eq_left (h _ (.head _))]
 
 theorem Bill.expand {s : Int} (h : Bill σ τ (z :: vals A) (vals E) n (debt (x :: y :: A) - s))
     (hx : x.single = false) (hy : y.single = false) (hg : Group σ (t :: L) z true) :
@@ -138,7 +138,7 @@ theorem Bill.expand {s : Int} (h : Bill σ τ (z :: vals A) (vals E) n (debt (x 
     rw [e, massZero fl]
     have ht' := (hg t (.head _)).2.1
     simp only [vals, List.length_map, List.length_append, debt, List.length_cons,
-      List.filter_cons, hx, hy, Bool.false_eq_true, if_false] at hd ⊢
+      List.filter_cons, hx, hy, Bool.false_eq_true, ite_false] at hd ⊢
     simp only [List.length_cons] at ht'
     split
     · simp only [List.length_cons]; omega

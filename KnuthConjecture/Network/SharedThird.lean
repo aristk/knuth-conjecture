@@ -195,7 +195,7 @@ theorem third (h : Equality σ n a) (hq : 18 ≤ phi11 σ)
     rw [hm.unique h.inst ha.swap]
     exact hu'.symm
   have he := cost_input11 h.fit.inst (h.inst.normal.realSub _ hk) hp ho b
-  rw [if_pos hk] at he
+  rw [ite_eq_left hk] at he
   have := cost_even11 σ (input11 k) p b
   exact h.pair_overlap hi hj hm hk hq hp ho (b := !b) (by omega) hn
 

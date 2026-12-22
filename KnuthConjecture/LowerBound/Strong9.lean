@@ -168,7 +168,7 @@ theorem Fork.trim9 (f : Fork σ m d e a b c) (h : Min11 σ)
         | inp k => simpa [sources] using List.mem_erase_of_ne (l := I) (show k ≠ i by simpa using eq)
         | _ => simp [sources]
       simp only [src,List.map_cons,List.count_cons]
-      simpa only [List.map_cons,List.count_cons,cnt,if_neg eq] using book w
+      simpa only [List.map_cons,List.count_cons,cnt,ite_eq_right eq] using book w
   · intro x hx
     obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hx
     rw [value,hw _ hu]

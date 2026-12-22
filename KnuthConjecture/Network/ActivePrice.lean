@@ -153,15 +153,15 @@ theorem propagate (hx : σ.Dom x) (hz : σ.Dom z)
   have input (l) (hl : l ∈ g.dst :: n.U) : xor (n.v x l) (n.v z l) = w l := by
     by_cases ne : l = g.dst
     · simp [w,ne]
-    rw [show w l = faceLabel τ n y l from if_neg ne]
+    rw [show w l = faceLabel τ n y l from ite_eq_right ne]
     exact hi _ ((List.mem_cons.mp hl).resolve_left ne)
   have ha : A ∈ H := (List.mem_erase_of_ne h.neq).mpr h.reader
-  have nj : w j = true := (if_neg (Ne.symm h.diff) : w j = faceLabel τ n y j).trans h.odd
+  have nj : w j = true := (ite_eq_right (Ne.symm h.diff) : w j = faceLabel τ n y j).trans h.odd
   refine ⟨(ch.before_label snd hx hz input ha keep _ h.aj).trans nj,?_⟩
   intro step
   have na : A.dst ≠ g.dst := fun eq => h.neq (h.fit.run.chain.same_gate h.reader h.gate eq)
-  have wa : w A.dst = true := (if_neg na : w A.dst = faceLabel τ n y A.dst).trans h.odd_gate
-  have wo : w n.o = false := (if_neg h.sole.out.symm : w n.o = faceLabel τ n y n.o).trans h.output
+  have wa : w A.dst = true := (ite_eq_right na : w A.dst = faceLabel τ n y A.dst).trans h.odd_gate
+  have wo : w n.o = false := (ite_eq_right h.sole.out.symm : w n.o = faceLabel τ n y n.o).trans h.output
   apply bxor_false145
   apply (h.fit.run.result.diff hx hz).trans
   apply Eq.trans _ wo

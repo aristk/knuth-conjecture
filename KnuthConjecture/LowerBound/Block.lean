@@ -27,7 +27,7 @@ theorem cpG_rewire11 (p : Nat) (z : Wire) (s : Bool) (g : GateDef)
         + (if isConstW145 (rewireWire p z g.rhs) then 1 else 0) := rfl
   rw [hg]
   unfold cpG145
-  simp only [hz, Bool.false_eq_true, if_false, ite_self] at e1 e2
+  simp only [hz, Bool.false_eq_true, ite_false, ite_self] at e1 e2
   omega
 
 theorem blk_shift11 (p : Nat) {g : GateDef} (h : Blk11 g) : Blk11 (shiftGate p g) := by
@@ -50,13 +50,13 @@ theorem blk_rewire11 (p : Nat) (z : Wire) (s : Bool) {g : GateDef} (h : Blk11 g)
     · intro v
       show evalGate ((if g.rhs = Wire.gate p then absorbXorSecond s else id)
         ((if g.lhs = Wire.gate p then absorbXorFirst s else id) g.fn)) a v = b
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       by_cases hr : g.rhs = Wire.gate p
-      · rw [if_pos hr]
+      · rw [ite_eq_left hr]
         show evalGate (absorbXorSecond s g.fn) a v = b
         rw [evalGate_absorbXorSecond]
         exact hv _
-      · rw [if_neg hr]
+      · rw [ite_eq_right hr]
         exact hv v
   · have hne : g.rhs ≠ Wire.gate p := by
       rw [hr]
@@ -68,13 +68,13 @@ theorem blk_rewire11 (p : Nat) (z : Wire) (s : Bool) {g : GateDef} (h : Blk11 g)
     · intro v
       show evalGate ((if g.rhs = Wire.gate p then absorbXorSecond s else id)
         ((if g.lhs = Wire.gate p then absorbXorFirst s else id) g.fn)) v a = b
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       by_cases hl : g.lhs = Wire.gate p
-      · rw [if_pos hl]
+      · rw [ite_eq_left hl]
         show evalGate (absorbXorFirst s g.fn) v a = b
         rw [evalGate_absorbXorFirst]
         exact hv _
-      · rw [if_neg hl]
+      · rw [ite_eq_right hl]
         exact hv v
 
 theorem mem_removeAt11 {α : Type} (x : α) : ∀ (l : List α) (j : Nat) (hj : j < l.length),
@@ -170,7 +170,7 @@ theorem const_step11 (n : Nat) (c : Circuit) (hlen : c.length = n + 1) (hwf : WF
     cascade_both145 n (rewireAndDeleteGate j z s c) (by omega) hwf1 hlive1 hna1
   refine ⟨c', t, hwf', fun x => by rw [hout' x, hout1 x],
     fun i h => hread1 i (hread' i h), ?_⟩
-  simp only [hzc, if_true] at hcp1
+  simp only [hzc, ite_true] at hcp1
   omega
 
 theorem cascade_bonus11 : ∀ (n : Nat) (c : Circuit), c.length = n → WF c → LiveOrFree145 c →
@@ -264,7 +264,7 @@ theorem cascade_bonus11 : ∀ (n : Nat) (c : Circuit), c.length = n → WF c →
               (blk_bypass11 c hwf j hjl z s hzc' hb0 hg1 hb1)
           refine ⟨c', t, hwf', fun x => by rw [hout' x, hout1 x],
             fun i h => hread1 i (hread' i h), ?_⟩
-          simp only [hzc', Bool.false_eq_true, if_false] at hcp1
+          simp only [hzc', Bool.false_eq_true, ite_false] at hcp1
           omega
     · exfalso
       have hk : k1 + 1 = c.length := by omega
@@ -373,10 +373,10 @@ theorem zero_only11 {σ : State145} (hi : Inst11 σ) {i p : Nat} (hiS : i ∈ σ
       exact Bool.noConfusion hqk
     · have h1 := hq q hqF hqp
       by_cases hqi : σ.dir q i = true
-      · rw [if_pos hqi, hB, Bool.xor_false] at h1
+      · rw [ite_eq_left hqi, hB, Bool.xor_false] at h1
         rw [h1] at hqk
         exact Bool.noConfusion hqk
-      · rw [if_neg hqi] at h1
+      · rw [ite_eq_right hqi] at h1
         rw [h1] at hqk
         exact Bool.noConfusion hqk
   | true =>
@@ -386,13 +386,13 @@ theorem zero_only11 {σ : State145} (hi : Inst11 σ) {i p : Nat} (hiS : i ∈ σ
     · rw [hqp, hB, hpi]
     · have h1 := hq q hqF hqp
       by_cases hqi : σ.dir q i = true
-      · rw [if_pos hqi, hB] at h1
+      · rw [ite_eq_left hqi, hB] at h1
         rw [hqi]
         cases hc : σ.dir q k
         · rw [hc] at h1
           exact absurd h1 (by decide)
         · rfl
-      · rw [if_neg hqi] at h1
+      · rw [ite_eq_right hqi] at h1
         rw [h1]
         cases hc : σ.dir q i
         · rfl
@@ -449,11 +449,11 @@ theorem cpG_sub11 {σ : State145} (hi : Inst11 σ) {i p : Nat} (hiS : i ∈ σ.S
   show (if isConstW145 (subWire145 _ g.lhs) then 1 else 0)
       + (if isConstW145 (subWire145 _ g.rhs) then 1 else 0) = _
   by_cases e1 : g.lhs = Wire.inp i <;> by_cases e2 : g.rhs = Wire.inp i
-  · rw [if_pos (h1.mpr e1), if_pos (h2.mpr e2), if_pos e1, if_pos e2]
-  · rw [if_pos (h1.mpr e1), if_neg (fun h => e2 (h2.mp h)), if_pos e1, if_neg e2]
-  · rw [if_neg (fun h => e1 (h1.mp h)), if_pos (h2.mpr e2), if_neg e1, if_pos e2]
-  · rw [if_neg (fun h => e1 (h1.mp h)), if_neg (fun h => e2 (h2.mp h)), if_neg e1,
-      if_neg e2]
+  · rw [ite_eq_left (h1.mpr e1), ite_eq_left (h2.mpr e2), ite_eq_left e1, ite_eq_left e2]
+  · rw [ite_eq_left (h1.mpr e1), ite_eq_right (fun h => e2 (h2.mp h)), ite_eq_left e1, ite_eq_right e2]
+  · rw [ite_eq_right (fun h => e1 (h1.mp h)), ite_eq_left (h2.mpr e2), ite_eq_right e1, ite_eq_left e2]
+  · rw [ite_eq_right (fun h => e1 (h1.mp h)), ite_eq_right (fun h => e2 (h2.mp h)), ite_eq_right e1,
+      ite_eq_right e2]
 
 /-- A gate that the input `i` blocks becomes a blocked gate with one constant port. -/
 theorem blk_sub11 {σ : State145} (hi : Inst11 σ) {i p : Nat} (hiS : i ∈ σ.S)
@@ -466,9 +466,9 @@ theorem blk_sub11 {σ : State145} (hi : Inst11 σ) {i p : Nat} (hiS : i ∈ σ.S
   have hsub := subWire_inp11 hiS hpi bb
   have hneg := negWire_inp11 hiS hpi bb
   rcases hblk with ⟨hl, hv⟩ | ⟨hr, hv⟩
-  · have e1 : (if g.lhs = Wire.inp i then 1 else 0) = 1 := if_pos hl
+  · have e1 : (if g.lhs = Wire.inp i then 1 else 0) = 1 := ite_eq_left hl
     have e2 : (if g.rhs = Wire.inp i then 1 else 0) = 0 :=
-      if_neg (fun e => hne (hl.trans e.symm))
+      ite_eq_right (fun e => hne (hl.trans e.symm))
     refine ⟨by omega, bb, c0, Or.inl ⟨?_, ?_⟩⟩
     · show subWire145 _ g.lhs = Wire.const bb
       rw [hl]
@@ -477,9 +477,9 @@ theorem blk_sub11 {σ : State145} (hi : Inst11 σ) {i p : Nat} (hiS : i ∈ σ.S
       show evalGate (flipFn145 g.fn (negWire145 _ g.lhs) (negWire145 _ g.rhs)) bb v = c0
       rw [evalGate_flip145, hl, hneg, Bool.xor_false]
       exact hv _
-  · have e1 : (if g.rhs = Wire.inp i then 1 else 0) = 1 := if_pos hr
+  · have e1 : (if g.rhs = Wire.inp i then 1 else 0) = 1 := ite_eq_left hr
     have e2 : (if g.lhs = Wire.inp i then 1 else 0) = 0 :=
-      if_neg (fun e => hne (e.trans hr.symm))
+      ite_eq_right (fun e => hne (e.trans hr.symm))
     refine ⟨by omega, bb, c0, Or.inr ⟨?_, ?_⟩⟩
     · show subWire145 _ g.rhs = Wire.const bb
       rw [hr]

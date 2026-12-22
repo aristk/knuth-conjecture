@@ -32,10 +32,10 @@ theorem Runs.sample (h : Runs E t n) (e : Bits → Bits) (he : ∀ x, D x → E 
   split at hh
   · rename_i hc
     obtain ⟨a,b,ha⟩ := hh
-    rw [if_pos hc]
+    rw [ite_eq_left hc]
     exact ⟨a,b,ha.sample he⟩
   rename_i hc
-  rw [if_neg hc]
+  rw [ite_eq_right hc]
   exact hh.sample he
 
 theorem Represents.lift (h : Represents D E s v V) (hr : Runs E s n) (hx : n.X = V)

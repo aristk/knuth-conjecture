@@ -154,7 +154,7 @@ theorem Square.inverse_rows (h : Square Y R) {q : Nat} (hq : q ∈ Y) :
   intro z hz
   obtain ⟨t, ht, he, hv⟩ := sum_impulses u hu z h.rows
   have heq : t = z := h.det.eq (fun i hi => (ht i hi).trans (hz i hi).symm)
-    (fun s hr => (he s hr).trans (if_pos hr))
+    (fun s hr => (he s hr).trans (ite_eq_left hr))
   exact (hv q hq).trans (congrFun heq q)
 
 #print axioms Square.inverse_rows

@@ -139,12 +139,12 @@ theorem sensitive (hn : ¬HasDirect σ) (hd : Direct τ t k r) (len : 6 < σ.Re.
   have iff := Bool.eq_iff_iff.mp bad
   have neg : (!triple σ u i j) ≠ triple σ u i j := by simp
   rw [h.rel.formula h.inst h.perm hx,h.rel.formula h.inst h.perm (dom_translate hx hz),
-    if_neg (by rw [he]; exact neg),if_neg (by rw [ei']; exact neg),
+    ite_eq_right (by rw [he]; exact neg),ite_eq_right (by rw [ei']; exact neg),
     sum_map_perm_int145 _ wl,sum_map_perm_int145 (term σ (xorDir x z)) wl] at iff
   simp only [List.map_cons,List.sum_cons,List.map_congr_left rest',term,eq,hk,hr,ek',
     flip _ et eq,flip _ er hr] at iff
   unfold c d at ne
-  cases e : triple τ t k r <;> simp only [d,e,Bool.not_false,Bool.not_true,signZ,if_false,if_true,
+  cases e : triple τ t k r <;> simp only [d,e,Bool.not_false,Bool.not_true,signZ,ite_false,ite_true,
     Bool.false_eq_true] at iff ne <;> omega
 
 end Merged

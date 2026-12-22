@@ -48,21 +48,21 @@ theorem reconnect_trace (ha : i ∈ refs G n.o) (hb : j ∈ refs G n.o)
       cases θ <;> simp [reconnect,signal] at use ⊢ <;> exact use
     by_cases ej : l = j
     · subst l
-      rw [reconnect,if_neg ei,if_pos rfl]
+      rw [reconnect,ite_eq_right ei,ite_eq_left rfl]
       exact stop.same (Fixed.const D false)
-    rw [reconnect,if_neg ei,if_neg ej]
+    rw [reconnect,ite_eq_right ei,ite_eq_right ej]
     exact Same.refl _ _
   have sub : V ⊆ n.U := fun _ h => (List.mem_filter.mp h).1
   have arrive (l) (hl : l ∈ Q) : l ∈ V := by
     obtain ⟨d,hd,dl⟩ := List.mem_filterMap.mp hl
     obtain ⟨hr,hu⟩ := mem_ports.mp hd
     by_cases di : d = i
-    · rw [reconnect,if_pos di] at dl
+    · rw [reconnect,ite_eq_left di] at dl
       cases hh : θ <;> rw [hh] at dl <;> simp at dl
       subst l
       simp [V,hh,hq,ne hh]
-    have dj : d ≠ j := by intro dj;rw [reconnect,if_neg di,if_pos dj] at dl;contradiction
-    rw [reconnect,if_neg di,if_neg dj] at dl
+    have dj : d ≠ j := by intro dj;rw [reconnect,ite_eq_right di,ite_eq_left dj] at dl;contradiction
+    rw [reconnect,ite_eq_right di,ite_eq_right dj] at dl
     obtain rfl := Option.some.inj dl
     have old := ((List.mem_cons.mp ((List.mem_cons.mp hu).resolve_left di)).resolve_left dj)
     exact List.mem_filter.mpr ⟨old,by

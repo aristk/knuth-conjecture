@@ -80,7 +80,7 @@ theorem isolate (hp : p ∈ n.G) (hx : p.conj = false) :
       omega)
   have fix (g) (hg : g ∈ n.G) (hn : g ≠ p) : b g.dst z = false := by
     by_cases hc : g.conj = true
-    · rw [h.masks.rule _ hg,if_pos hc]
+    · rw [h.masks.rule _ hg,ite_eq_left hc]
     exact zero _ (List.mem_map.mpr ⟨_,(List.mem_erase_of_ne hn).mpr
       (List.mem_filter.mpr ⟨hg,by simp [hc]⟩),rfl⟩)
   refine ⟨z,hz,ne,?_,fix⟩

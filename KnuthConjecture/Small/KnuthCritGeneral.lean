@@ -29,9 +29,9 @@ theorem fix_K (h : CritAt m s D) (bb : Bool) : knuthK m (s + 2 * bn bb) = 3 * m 
   have h2 := h.hm
   unfold knuthK knuthDelta
   cases bb
-  · simp only [bn, Bool.false_eq_true, if_false, Nat.mul_zero, Nat.add_zero]
+  · simp only [bn, Bool.false_eq_true, ite_false, Nat.mul_zero, Nat.add_zero]
     split <;> omega
-  · simp only [bn, if_true]
+  · simp only [bn, ite_true]
     split <;> omega
 
 /-- **At most two deletions** after fixing input `m`: three would leave a

@@ -73,7 +73,7 @@ theorem wsumOver_upd_notMem (sign : Nat → Bool) (S : List Nat) (i : Nat) (hi :
   intro k hk
   have hxk : (upd x i v) k = x k := by
     unfold upd
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro rfl
     exact hi hk
   unfold wcontrib

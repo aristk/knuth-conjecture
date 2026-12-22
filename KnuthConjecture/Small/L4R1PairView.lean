@@ -123,7 +123,7 @@ theorem pairEmbed_complete
       moveToBack 2 i j k ≠ 3 :=
     moveToBack_ne_snd i j k hkj
   simp only [upd]
-  rw [if_neg h3, if_neg h2]
+  rw [ite_eq_right h3, ite_eq_right h2]
   change
     a (moveToBackInv 2 i j
       (moveToBack 2 i j k)) = a k

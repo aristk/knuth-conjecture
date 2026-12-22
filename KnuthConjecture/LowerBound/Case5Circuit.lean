@@ -116,7 +116,7 @@ theorem elim_const_gate11 (t : Circuit) (hwf : WF t) (hlive : LiveGates145 t) (g
         refine (hbv x (runCircuitAux x [] t)).trans ?_
         cases bv <;> rfl)
   have hzc : isConstW145 (Wire.const bv) = true := rfl
-  simp only [hzc, if_true] at hcp1
+  simp only [hzc, ite_true] at hcp1
   have hwfg := WFFrom_get 0 t hwf g hjl
   have hwl : wireRefOk g t[g].lhs := by simpa using hwfg.1
   have hwr : wireRefOk g t[g].rhs := by simpa using hwfg.2
@@ -130,7 +130,7 @@ theorem elim_const_gate11 (t : Circuit) (hwf : WF t) (hlive : LiveGates145 t) (g
   by_cases hmg : m < g
   · have hdel := ports_deleteGate_below11 g m
       (rewireCircuit g (Wire.const bv) false t) (by simpa using hjl) hmg
-    rw [hRj, if_neg (hl m), if_neg (hr m)] at hdel
+    rw [hRj, ite_eq_right (hl m), ite_eq_right (hr m)] at hdel
     have hrw := ports_rewire_ne145 g (Wire.const bv) false (Wire.gate m)
       (fun e => by
         have : m = g := by injection e
@@ -174,12 +174,12 @@ theorem Min11.case5_price {σ : State145} (h : Min11 σ) {i j p g : Nat} (a : Bo
   have hρi : cleanSub145 (sc11 σ i j p e) i
       = (some (rep145 (sc11 σ i j p e) i), kappa145 (sc11 σ i j p e) i) := by
     unfold cleanSub145
-    rw [if_pos hiP, hnvi]
+    rw [ite_eq_left hiP, hnvi]
     rfl
   have hρj : cleanSub145 (sc11 σ i j p e) j
       = (some (rep145 (sc11 σ i j p e) i), kappa145 (sc11 σ i j p e) j) := by
     unfold cleanSub145
-    rw [if_pos hjP, hnvj, hrep]
+    rw [ite_eq_left hjP, hnvj, hrep]
     rfl
   have hlen : (cut11 σ (xor11 i j) p e).c.length = σ.c.length := subCircuit_length145 _ _
   have hget : (cut11 σ (xor11 i j) p e).c[g]'(by omega)

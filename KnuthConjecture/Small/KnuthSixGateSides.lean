@@ -270,7 +270,7 @@ theorem merge_kill (r : Nat) (hδ : (6 + r) % 3 ≠ 0) {C : Circuit}
   have hres : (r + 1 + 2 * bn α) % 3 = 2 := by
     have hb := bn_le α
     unfold fixThr knuthDelta at hthr
-    rw [if_neg hδ] at hthr
+    rw [ite_eq_right hδ] at hthr
     split at hthr <;> omega
   have hax := h.a_ne_x r hδ hmin hlen
   have hbx := h.b_ne_x r hδ hmin hlen
@@ -649,7 +649,7 @@ theorem close113 (r : Nat) (hδ : (6 + r) % 3 ≠ 0) {C : Circuit}
             intro v
             rw [h.T_val hwf hfT, h.T_val hwf hfT, h.Q_val hwf hfQ, h.Q_val hwf hfQ,
               h.G_val hwf hfG, h.G_val hwf hfG]
-            simp only [upd, if_neg hxu, if_neg hyu, if_neg hau, if_neg hbu]
+            simp only [upd, ite_eq_right hxu, ite_eq_right hyu, ite_eq_right hau, ite_eq_right hbu]
           have hflip : ∀ v, (runCircuitAux (upd v u' (!v u')) [] C).getD B false =
               !(runCircuitAux v [] C).getD B false := by
             intro v

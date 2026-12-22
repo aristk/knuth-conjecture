@@ -95,7 +95,7 @@ theorem FourBad.shape (h : FourBad σ n a) : ∃ u v m w J, TwoInterior σ n a u
   obtain ⟨hv,du,dv⟩ := h.second he
   have noBottom (g) (hg : g ∈ m :: (J ++ [w])) : bottom n.X g = false := by
     have hh := h.counts.1
-    rw [he,List.filter_cons,List.filter_cons,if_pos hu,if_pos hv,
+    rw [he,List.filter_cons,List.filter_cons,ite_eq_left hu,ite_eq_left hv,
       List.length_cons,List.length_cons] at hh
     apply Bool.eq_false_iff.mpr
     intro hf
@@ -137,7 +137,7 @@ theorem FourBad.shape (h : FourBad σ n a) : ∃ u v m w J, TwoInterior σ n a u
   have ht' := touches_iff.mpr (Or.inl (bottom_iff.mp hv).1 : v.a ∈ n.X ∨ v.b ∈ n.X)
   rw [he] at hn
   simp only [List.filter_cons,ht,ht',hmid,hw,Bool.not_true,Bool.not_false,Bool.false_eq_true,
-    if_true,if_false,List.filter_append,List.filter_nil,List.length_cons,List.length_append,
+    ite_true,ite_false,List.filter_append,List.filter_nil,List.length_cons,List.length_append,
     List.length_nil] at hn
   cases hgg : touches n.X g
   · have := List.length_pos_of_mem (show g ∈ J.filter (fun g => !touches n.X g) from

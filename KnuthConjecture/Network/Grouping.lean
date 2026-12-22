@@ -39,7 +39,7 @@ theorem Frozen.grouping (h : Frozen σ τ W) (hi : Inst37 σ) (ht : Inst37 τ)
     exact ⟨j,real_of_mem ht hj,hij⟩
   let rep (i) := if he : i ∈ U then Classical.choose (exists_rep i he) else i
   exact ⟨U,rep,hi,ht,h,hu,fun i he => by
-    simp only [rep,dif_pos he]
+    simp only [rep,dite_eq_left he]
     exact Classical.choose_spec (exists_rep i he)⟩
 
 namespace Grouping

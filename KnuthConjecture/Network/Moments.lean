@@ -70,7 +70,7 @@ theorem target_cancel_eight (hi : Inst11 σ) (hm : σ.Re.length = 8) (hb : bias 
   rw [sum_map_add_int,sum_map_mul_left_int,parseval145] at he
   have hh := supp_sq_mod145 σ.Fp.length (spec σ)
   unfold bias at hb
-  rw [supp_nc145,nc_eq hi,hm,if_neg (fun e => e hb)] at hh
+  rw [supp_nc145,nc_eq hi,hm,ite_eq_right (fun e => e hb)] at hh
   have hc : ((allMasks σ.Fp.length).map (fun _ => (-1 : Int))).sum = -(2 ^ σ.Fp.length : Int) := by
     have := sum_map_mul_left_int (allMasks σ.Fp.length) (-1) (fun _ => 1)
     rw [sum_const_one145,length_allMasks145] at this
@@ -95,10 +95,10 @@ private theorem linear_conv (hi : Inst11 σ) (ht : TriangleFree σ) (hi' : i ∈
   have hp (w) (hw : w ∈ allMasks d) : (c w * c (xorM145 t w)) % 3 =
       ((if w = O then c O * c t else 0) + (if w = t then c O * c t else 0)) % 3 := by
     by_cases h : w = O
-    · rw [h,if_pos rfl,if_neg (Ne.symm hx),xorM_zerosM145 t d hl,Int.add_zero]
+    · rw [h,ite_eq_left rfl,ite_eq_right (Ne.symm hx),xorM_zerosM145 t d hl,Int.add_zero]
     by_cases e : w = t
-    · rw [if_neg h,if_pos e,e,xorM_self145,hl,Int.zero_add,Int.mul_comm]
-    rw [if_neg h,if_neg e,Int.zero_add,Int.zero_emod]
+    · rw [ite_eq_right h,ite_eq_left e,e,xorM_self145,hl,Int.zero_add,Int.mul_comm]
+    rw [ite_eq_right h,ite_eq_right e,Int.zero_add,Int.zero_emod]
     by_cases hn : c w % 3 = 0
     · rw [Int.mul_emod,hn];simp
     have hv := (mem_freqs37 d c w).mpr ⟨mem_allMasks_iff145.mp hw,h,hn⟩
@@ -147,7 +147,7 @@ theorem target_cancel_coord (hi : Inst11 σ) (ht : TriangleFree σ) (hi' : i ∈
     · exact (hn (by rw [← hl]; exact (any_id_false_iff145 t).mp e)).elim
     rfl
   rw [sum_map_add_int,sum_map_mul_left_int,spec_coeff145 _ _ _ (mem_allMasks_iff145.mpr hl),
-    sum_map_mul_left_int,sum_chiZ_allMasks t _ hl,if_pos hne,Int.mul_zero,Int.add_zero] at hs'
+    sum_map_mul_left_int,sum_chiZ_allMasks t _ hl,ite_eq_left hne,Int.mul_zero,Int.add_zero] at hs'
   have eq : k t % 3 = 2 * (bias σ * c t) % 3 := linear_conv hi ht hi'
   unfold Cancels amplitude
   rw [hs',Int.mul_emod,Int.mul_emod ((2 : Int)^d),eq,Int.mul_emod 2 (bias σ * c t),Int.mul_emod (bias σ)]

@@ -64,7 +64,7 @@ private theorem combine (h : Chain U (g :: G) o) (hs : Sound D v (g :: G))
   have no : g.dst ∉ refs H o := by
     rw [(refs_perm hp o).count_eq,refs,List.count_cons,List.count_cons] at hc
     apply List.count_eq_zero.mp
-    rcases both with ⟨e,_⟩ | ⟨_,e⟩ <;> simp only [e,beq_self_eq_true,if_true] at hc <;> omega
+    rcases both with ⟨e,_⟩ | ⟨_,e⟩ <;> simp only [e,beq_self_eq_true,ite_true] at hc <;> omega
   have rest : Chain (t.dst :: U) H o := by
     have sub : t.dst :: U ⊆ t.dst :: g.dst :: U := by simp
     apply ht'.2.2.2.change _ (fun _ hi => ht'.2.2.2.sep (sub hi))
@@ -82,7 +82,7 @@ private theorem combine (h : Chain U (g :: G) o) (hs : Sound D v (g :: G))
       rcases both with ⟨e,r⟩ | ⟨e,r⟩ <;> rcases hi with rfl | rfl <;> simp [e,r]
     rcases e with rfl | rfl
     · exact (hb x hx).trans (by simp [w])
-    simp only [w,if_neg ne.symm]
+    simp only [w,ite_eq_right ne.symm]
     split
     · congr
     exact congrArg (v x) (hg.resolve_left (by assumption))

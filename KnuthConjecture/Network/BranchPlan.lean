@@ -59,7 +59,7 @@ theorem choose (hd : Discount n.X I k) :
     List.mem_of_mem_erase (List.mem_of_mem_erase e)
   obtain ⟨ρ,e,sub',pl,hf,he⟩ := plan_singles sub.inst al x hx
   have nl : L.Nodup := (nd.erase _).erase _
-  simp only [if_pos nl,Int.zero_add] at pl
+  simp only [ite_eq_left nl,Int.zero_add] at pl
   refine ⟨_,e,sub_trans sub sub',?_,.inr ⟨nd,u,hu,z,hz,ne,⟨_,hr,ur,zr⟩,same.restrict sub'.dom,
     fun j hj ju jz => hf _ ((List.mem_erase_of_ne jz).mpr ((List.mem_erase_of_ne ju).mpr hj))⟩,
     fun ze => ⟨_,he ze,hb⟩⟩

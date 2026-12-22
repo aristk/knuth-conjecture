@@ -35,7 +35,7 @@ theorem adjoin (hi : Inst37 σ) (off : q ∉ σ.Re) (fixed : Fixed σ.Dom (coord
     { σ with S := W, Re := W, c := C, Fp := F, dir := dir, sign := s, r := r }
   have ne {i} (hi : i ∈ σ.Re) : i ≠ q := fun e => off (e ▸ hi)
   have old {i} (e : i ∈ σ.Fp) : i ∈ σ.Re := real_of_mem hi (hi.normal.pivotsSub _ e)
-  have prior {i} (e : i ∈ σ.Fp) : dir i = σ.dir i := if_neg (ne (old e))
+  have prior {i} (e : i ∈ σ.Fp) : dir i = σ.dir i := ite_eq_right (ne (old e))
   have z (i) (e : i ∈ σ.Fp) : σ.dir i q = false := by
     have eq : xor (σ.x0 q) (σ.dir i q) = σ.x0 q :=
       fixed.eq (dom_translate (base _) (generator σ e)) (base _)
@@ -69,7 +69,7 @@ theorem adjoin (hi : Inst37 σ) (off : q ∉ σ.Re) (fixed : Fixed σ.Dom (coord
       exact ⟨_,List.mem_cons_self,by simp [τ,dir,unitDir_self,unitDir_ne q i ij.symm]⟩
     obtain ⟨p,hp,hd⟩ := hi.normal.distinct i (hi.normal.realSub _ e) j (hi.normal.realSub _ ej) ij
     exact ⟨_,List.mem_cons_of_mem _ hp,by change dir p i ≠ dir p j;rw [prior hp];exact hd⟩
-  refine ⟨τ,inst,rfl,rfl,rfl,fun _ e => if_neg (ne e),by simp [τ,s],?_,?_⟩
+  refine ⟨τ,inst,rfl,rfl,rfl,fun _ e => ite_eq_right (ne e),by simp [τ,s],?_,?_⟩
   · rw [bias,c0 inst]
     change (-((W.map (wt37 s)).sum + (r : Int))) % 3 = _
     unfold r
@@ -87,8 +87,8 @@ theorem adjoin (hi : Inst37 σ) (off : q ∉ σ.Re) (fixed : Fixed σ.Dom (coord
     funext i
     by_cases ei : i = q
     · subst i
-      simpa only [projectAt,if_true] using (show σ.x0 q = y q from fixed.eq (base _) hy)
-    simp only [projectAt,if_neg ei,hx,y]
+      simpa only [projectAt,ite_true] using (show σ.x0 q = y q from fixed.eq (base _) hy)
+    simp only [projectAt,ite_eq_right ei,hx,y]
     cases mask <;> simp [spanShift,spanShift_nil_right37,unitDir_ne q i (Ne.symm ei),τ]
   exact eq.symm ▸ hy
 

@@ -248,7 +248,7 @@ theorem Active.tail (h : Active D s U (g :: G) v o) (he : Displays e v U f)
     · exact h.live.first h.chain
     exact (hr i (hsub i hi)).mp hi
   let d i := if i = g.dst then x else f i
-  have eq (i) (hi : i ∈ R) : d i = f i := if_neg (fun e : i = g.dst => hu (e ▸ hi))
+  have eq (i) (hi : i ∈ R) : d i = f i := ite_eq_right (fun e : i = g.dst => hu (e ▸ hi))
   refine ⟨d, ⟨tail, h.sound.tail, h.result, h.live.tail h.chain, used,
     List.nodup_cons.mpr ⟨hu, hn⟩, fun g hg => h.different g (List.mem_cons_of_mem _ hg)⟩,
     ?_, by rw [List.map_cons, List.map_congr_left eq]; simp [d], eq⟩

@@ -80,7 +80,7 @@ theorem IsolatedCut.sensitive (h : IsolatedCut σ τ t b) (ht : t ∈ σ.Re)
   simp only [List.map_cons,List.sum_cons,List.map_congr_left same',term,hu,hi,hj,hb,hi',hb',
     flip _ eu' hu,flip _ ej' hj] at iff
   unfold c at hv
-  cases b <;> cases e : d <;> simp only [e,Bool.not_false,Bool.not_true,signZ,if_false,if_true,
+  cases b <;> cases e : d <;> simp only [e,Bool.not_false,Bool.not_true,signZ,ite_false,ite_true,
     Bool.false_eq_true] at iff hv <;> omega
 
 #print axioms IsolatedCut.sensitive

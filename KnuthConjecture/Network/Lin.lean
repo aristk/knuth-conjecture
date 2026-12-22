@@ -106,10 +106,10 @@ theorem Routes.filter {f : Nat → Bool} (h : ∀ i ∈ P, f i = false → Fixed
   intro i hi
   cases e : f i with
   | false =>
-    simp only [Option.guard, e, Bool.false_eq_true, if_false]
+    simp only [Option.guard, e, Bool.false_eq_true, ite_false]
     exact (h i hi e).same (Fixed.const D false)
   | true =>
-    simp only [Option.guard, e, if_true]
+    simp only [Option.guard, e, ite_true]
     exact Same.refl D (wire v i)
 
 #print axioms Routes.filter

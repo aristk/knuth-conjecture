@@ -70,7 +70,7 @@ theorem Runs.cherry {A : Sig → Prop} {D : Domain} {s : Sig} {n : Net} (h : Run
       at hl
     intro hr
     have := List.count_pos_iff.mpr hr
-    rcases hh with rfl | rfl <;> simp only [beq_self_eq_true, if_true] at hl <;> omega
+    rcases hh with rfl | rfl <;> simp only [beq_self_eq_true, ite_true] at hl <;> omega
   have val (i) (hi : i ∈ n.X) (x) : m.v x i = n.v x i := congrFun (hv _ hi) x
   obtain ⟨f, hf⟩ := Box.table hs.head
   refine ⟨g.a, hc.1, g.b, hc.2.1, hne, f, ?_⟩

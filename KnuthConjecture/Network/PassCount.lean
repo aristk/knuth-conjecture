@@ -45,7 +45,7 @@ theorem count_pass (hp : Passed n f g T c) (hc : c ∈ k.X) :
     have eq := h.count
     rw [(refs_perm perm _).count_eq,refs,List.count_cons,List.count_cons] at eq
     apply List.count_eq_zero.mp
-    rcases hp.2.1 with e | e <;> simp only [← e,beq_self_eq_true,if_true] at eq <;> omega
+    rcases hp.2.1 with e | e <;> simp only [← e,beq_self_eq_true,ite_true] at eq <;> omega
   have no : T.image f = none := by
     rcases hp.2.1 with e | e <;> simp [Box.image,← e,h.mark] <;> cases f T.a <;> rfl
   have ep : k.G.Perm (rewrite f H) := by

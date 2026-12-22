@@ -186,7 +186,7 @@ theorem Min11.case8b {σ : State145} (h : Min11 σ) {g m : Nat} {y : Wire}
     intro hr
     have pos := one_le_ports145 (mem_removeAt_idx11 σ.c m j hj ne) hr
     have eq := ports_removeAt_eq145 y σ.c m hm
-    rcases my with e | e <;> rw [if_pos e] at eq <;> omega
+    rcases my with e | e <;> rw [ite_eq_left e] at eq <;> omega
   obtain ⟨gl, a, ga⟩ := hg.xor
   obtain ⟨⟨t, ht⟩, _, p, hFp, ho, price⟩ := h.branch11 hg hp
   rw [preds11, List.getElem?_eq_getElem gl] at ht

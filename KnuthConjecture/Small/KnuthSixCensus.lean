@@ -224,10 +224,10 @@ theorem cut_values {c : Circuit} (hwf : WFFrom 0 c) {u t : Nat}
     intro hq hqP
     rw [gate_value hwf' (by rw [hlen']; exact hq), cutCircuit_getD c u t hq]
     by_cases hqt : q = t
-    · rw [if_pos hqt, hqt, cutMap_t hflip x]
+    · rw [ite_eq_left hqt, hqt, cutMap_t hflip x]
       show xor (xor (x u) false) false = x u
       cases x u <;> rfl
-    · rw [if_neg hqt, gate_value hwf hq]
+    · rw [ite_eq_right hqt, gate_value hwf hq]
       have hw : ∀ w : Wire, (w = (c.getD q GATE_DEFAULT).lhs ∨ w = (c.getD q GATE_DEFAULT).rhs) →
           getWire x (runCircuitAux x [] (cutCircuit c u t)) w =
             getWire (cutMap c u t x) (runCircuitAux (cutMap c u t x) [] c) w := by
@@ -289,9 +289,9 @@ theorem cut_admissible {c : Circuit} {u t : Nat} (P : List Nat)
   have hq' : q < c.length := by rw [cutCircuit_length] at hq; exact hq
   rw [← getD_eq_get_of_lt _ q hq GATE_DEFAULT, cutCircuit_getD c u t hq'] at hread
   by_cases hqt : q = t
-  · rw [if_pos hqt] at hread
+  · rw [ite_eq_left hqt] at hread
     rcases hread with h | h <;> cases h
-  · rw [if_neg hqt] at hread
+  · rw [ite_eq_right hqt] at hread
     rcases hreadP p hp q hq' hread with h | h
     · exact h
     · exact absurd h hqt
@@ -328,7 +328,7 @@ theorem cut_acount {c : Circuit} {u t : Nat} (ht : t < c.length) (P : List Nat)
     intro q hq hqS
     have hqt : q ≠ t := fun h => hqS (List.mem_cons.mpr (Or.inl h))
     have hqP : q ∉ P := fun h => hqS (List.mem_cons_of_mem _ h)
-    rw [hget q hq, if_neg hqP, if_neg hqt]
+    rw [hget q hq, ite_eq_right hqP, ite_eq_right hqt]
   have h := KnuthCritTransfer.kcount_add_kin true hlen hnd' hS hkind
   rw [kcount_true, kcount_true] at h
   have h0 : kin true (KnuthConstify.constify P (fun _ => false) (cutCircuit c u t)) (t :: P) = 0 := by
@@ -338,13 +338,13 @@ theorem cut_acount {c : Circuit} {u t : Nat} (ht : t < c.length) (P : List Nat)
     intro q hq
     rw [hget q (hS q hq)]
     by_cases hqP : q ∈ P
-    · rw [if_pos hqP]
+    · rw [ite_eq_left hqP]
       decide
     · have hqt : q = t := by
         rcases List.mem_cons.mp hq with h | h
         · exact h
         · exact absurd h hqP
-      rw [if_neg hqP, if_pos hqt]
+      rw [ite_eq_right hqP, ite_eq_left hqt]
       simp [kindB, copyGate, isAndFn]
   have h1 : kin true c P ≤ kin true c (t :: P) := by
     rw [KnuthCritTransfer.kin_cons]

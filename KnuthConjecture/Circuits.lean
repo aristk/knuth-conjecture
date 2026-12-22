@@ -76,7 +76,7 @@ theorem OnInputs.congr {n : Nat} {C : B2Circuit} (h : OnInputs n C) {x y : Nat �
     (he : ∀ i, i < n → x i = y i) : C.output x = C.output y := by
   have hw (w : Wire) (hw : inRange n w) : clampInputWire n w = w := by
     cases w with
-    | inp i => exact if_pos (show i < n from hw)
+    | inp i => exact ite_eq_left (show i < n from hw)
     | gate _ | const _ => rfl
   have hg : C.gates.map (clampGate n) = C.gates := by
     refine Eq.trans ?_ (List.map_id _)
@@ -105,7 +105,7 @@ variable {n r : Nat} {C : B2Circuit} {b : Bool}
 theorem Realizes.on_stream (h : Realizes n r C b) (x : Nat → Bool) :
     xor (C.output x) b = MOD 3 r n x := by
   have eq : C.output x = C.output (extend (first n x)) :=
-    h.inputs.congr (fun i hi => by rw [extend_first, if_pos hi])
+    h.inputs.congr (fun i hi => by rw [extend_first, ite_eq_left hi])
   rw [eq, h.computes, mod3_first]
 
 #print axioms Realizes.on_stream

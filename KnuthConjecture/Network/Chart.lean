@@ -51,7 +51,7 @@ theorem mem_freq {σ : State145} (h : Inst11 σ) (w : List Bool) :
   · rintro ⟨_, hn, hc⟩
     apply Classical.byContradiction
     intro hm
-    rw [off_forms σ w hm, if_neg hn] at hc
+    rw [off_forms σ w hm, ite_eq_right hn] at hc
     exact hc rfl
   · intro hm
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hm
@@ -79,7 +79,7 @@ theorem c0 {σ : State145} (h : Inst11 σ) :
     intro hm
     obtain ⟨i, hi, he⟩ := List.mem_map.mp hm
     exact nonzero h (h.pre.realSub i hi) he
-  rw [off_forms σ _ hz, if_pos rfl]
+  rw [off_forms σ _ hz, ite_eq_left rfl]
 
 #print axioms c0
 

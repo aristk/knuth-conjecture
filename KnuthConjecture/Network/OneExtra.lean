@@ -45,7 +45,7 @@ theorem next_operands (h : OneExtra σ n a) (hg : n.G = g :: f :: G)
     intro hm
     have := List.count_pos_iff.mpr hm
     have hl := hc k
-    rcases hk with rfl | rfl <;> simp only [refs, List.count_cons, beq_self_eq_true, if_true]
+    rcases hk with rfl | rfl <;> simp only [refs, List.count_cons, beq_self_eq_true, ite_true]
       at hl <;> omega
   exact ⟨_, hq, _, ht, hqt, hti, (once q hqa).1, (once t htb).1,
     (once q hqa).2, (once t htb).2, hop⟩
@@ -89,7 +89,7 @@ theorem second (h : OneExtra σ n a) (hg : n.G = g :: f :: G)
     apply next x hx y hy _ hh
     intro k hk _ hkt hkj
     rcases List.mem_cons.mp hk with rfl | hk
-    · have hl' : l = t := if_neg (Ne.symm hkt)
+    · have hl' : l = t := ite_eq_right (Ne.symm hkt)
       apply hop.agree hx hy
       rw [he _ hi (hl' ▸ hti.symm), he _ hj (hl' ▸ htj.symm)]
     exact he k hk (by unfold l; split <;> assumption)

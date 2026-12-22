@@ -222,8 +222,8 @@ theorem replace_getD : ∀ (c : Circuit) (k : Nat) (gd' : GateDef) (q : Nat),
       show (L4R3ReplaceGateAt.replaceGateAt k gd' rest).getD q GATE_DEFAULT = _
       rw [replace_getD rest k gd' q (by simpa using hq)]
       by_cases hqk : q = k
-      · rw [if_pos hqk, if_pos (by omega)]
-      · rw [if_neg hqk, if_neg (by omega)]
+      · rw [ite_eq_left hqk, ite_eq_left (by omega)]
+      · rw [ite_eq_right hqk, ite_eq_right (by omega)]
         rfl
 
 theorem one_anchor_false {D : Circuit} (h : CritAt 4 1 D) {W : Nat} (hW : Anchor D W)
@@ -327,10 +327,10 @@ theorem one_anchor_false {D : Circuit} (h : CritAt 4 1 D) {W : Nat} (hW : Anchor
     rw [hClen] at ht'
     rw [hCget b t' ht']
     by_cases htW : t' = W
-    · rw [if_pos htW]
+    · rw [ite_eq_left htW]
       right; left
       exact ⟨⟨false, rfl⟩, ⟨false, rfl⟩⟩
-    · rw [if_neg htW]
+    · rw [ite_eq_right htW]
       exact hshape t' ht' htW
   -- `D` agrees with `C (W x)` at `x`
   have hagree : ∀ x, circuitOutput (forceGate W D ((runCircuitAux x [] D).getD W false)) x =
@@ -364,7 +364,7 @@ theorem one_anchor_false {D : Circuit} (h : CritAt 4 1 D) {W : Nat} (hW : Anchor
   apply no_const_operand_of_lengthMinimal hmin h.profile hWC
   left
   refine ⟨false, ?_⟩
-  rw [← getD_eq_get_of_lt (forceGate W D false) W hWC GATE_DEFAULT, hCget false W hWl, if_pos rfl]
+  rw [← getD_eq_get_of_lt (forceGate W D false) W hWC GATE_DEFAULT, hCget false W hWl, ite_eq_left rfl]
   rfl
 
 /-- **Edges.** With five XOR gates and exactly two anchors, every other XOR gate reads two
@@ -491,7 +491,7 @@ theorem deg_sum_but {c : Circuit} {w : Nat} (hw : w < c.length)
   have hsum := congrArg List.sum (List.map_congr_left (l := List.range c.length)
     (fun q hq => hterm q (List.mem_range.mp hq)))
   rw [sum_map_add_nat, sum_map_two_mul, sum_map_two_mul, ← filter_length_eq_sum_bitNat,
-    ← filter_length_eq_sum_bitNat, count_one w c.length, if_pos hw] at hsum
+    ← filter_length_eq_sum_bitNat, count_one w c.length, ite_eq_left hw] at hsum
   have hr := KnuthShift.range_filter_getD_length (fun gd : GateDef => isSumFn gd.fn)
     GATE_DEFAULT c
   rw [hr] at hsum
@@ -518,14 +518,14 @@ theorem isSum_rewire (p : Nat) (z : Wire) (s : Bool) (gd : GateDef) :
     isSumFn (rewireGate p z s gd).fn = isSumFn gd.fn := by
   unfold rewireGate
   by_cases hl : gd.lhs = Wire.gate p <;> by_cases hr : gd.rhs = Wire.gate p <;>
-    simp only [hl, hr, if_true, if_false, id] <;>
+    simp only [hl, hr, ite_true, ite_false, id] <;>
     cases gd.fn <;> rfl
 
 theorem isXor_rewire (p : Nat) (z : Wire) (s : Bool) (gd : GateDef) :
     L4Parity.isXorGateB (rewireGate p z s gd) = L4Parity.isXorGateB gd := by
   unfold L4Parity.isXorGateB rewireGate
   by_cases hl : gd.lhs = Wire.gate p <;> by_cases hr : gd.rhs = Wire.gate p <;>
-    simp only [hl, hr, if_true, if_false, id] <;>
+    simp only [hl, hr, ite_true, ite_false, id] <;>
     cases gd.fn <;> rfl
 
 theorem isXor_of_fn {gd : GateDef} {s : Bool} (h : gd.fn = .xorLike s) :
@@ -628,13 +628,13 @@ theorem two_anchors_lt {D : Circuit} (h : CritAt 4 1 D) (hX : Xcount D = 5) {wa 
     intro q hq
     rw [hD2, surgery_getD wa wb V1 V2' u u2 sa sb' D (show q < D.length by omega)]
   have hgetW : D2.getD wb GATE_DEFAULT = anchorGate sb' wa V2' := by
-    rw [hget2 wb (by omega), if_pos rfl]
+    rw [hget2 wb (by omega), ite_eq_left rfl]
   have hgetE : D2.getD wa GATE_DEFAULT = edgeGate u u2 := by
-    rw [hget2 wa (by omega), if_neg (show wa ≠ wb by omega), if_pos rfl]
+    rw [hget2 wa (by omega), ite_eq_right (show wa ≠ wb by omega), ite_eq_left rfl]
   have hgetO : ∀ q, q < 9 → q ≠ wa → q ≠ wb →
       D2.getD q GATE_DEFAULT = rewireGate wa (.gate V1) sa (D.getD q GATE_DEFAULT) := by
     intro q hq hqa hqb
-    rw [hget2 q hq, if_neg hqb, if_neg hqa]
+    rw [hget2 q hq, ite_eq_right hqb, ite_eq_right hqa]
   -- the edges of `D` are unchanged
   have hsame : ∀ q, q < 9 → q ≠ wa → q ≠ wb → ∀ s, (D.getD q GATE_DEFAULT).fn = .xorLike s →
       D2.getD q GATE_DEFAULT = D.getD q GATE_DEFAULT := by
@@ -758,11 +758,11 @@ theorem two_anchors_lt {D : Circuit} (h : CritAt 4 1 D) (hX : Xcount D = 5) {wa 
       show L4Parity.isXorGateB (D2.getD q GATE_DEFAULT) = L4Parity.isXorGateB (D.getD q GATE_DEFAULT)
       rw [hget2 q hq9]
       by_cases hqb : q = wb
-      · rw [if_pos hqb, hqb, isXor_of_fn (anchorGate_fn sb' wa V2'), isXor_of_fn hsb]
-      · rw [if_neg hqb]
+      · rw [ite_eq_left hqb, hqb, isXor_of_fn (anchorGate_fn sb' wa V2'), isXor_of_fn hsb]
+      · rw [ite_eq_right hqb]
         by_cases hqa : q = wa
-        · rw [if_pos hqa, hqa, isXor_of_fn (edgeGate_fn u u2), isXor_of_fn hsa]
-        · rw [if_neg hqa, isXor_rewire]
+        · rw [ite_eq_left hqa, hqa, isXor_of_fn (edgeGate_fn u u2), isXor_of_fn hsa]
+        · rw [ite_eq_right hqa, isXor_rewire]
     rw [← L4R9ListCore.xorPositions_length, hxp, L4R9ListCore.xorPositions_length, hX]
   -- the path of the four input XOR gates of the surgery
   have hrr : ∀ {i q : Nat}, q ∈ inpReaders D2 i → ∃ j, j < 5 ∧ j ≠ i ∧ i < 5 ∧ Reads D2 q i j := by
@@ -841,7 +841,7 @@ theorem two_anchors_lt {D : Circuit} (h : CritAt 4 1 D) (hX : Xcount D = 5) {wa 
       by_cases hqa : q = wa
       · rw [hqa, hgetE, edgeGate_fn]
         simp only [refsInpB_inp (edgeGate_lhs u u2) (edgeGate_rhs u u2), count_two u u2 huu 5,
-          if_pos hu, if_pos hu2]
+          ite_eq_left hu, ite_eq_left hu2]
         rfl
       · cases hf : (D.getD q GATE_DEFAULT).fn with
         | andLike α β γ =>
@@ -855,7 +855,7 @@ theorem two_anchors_lt {D : Circuit} (h : CritAt 4 1 D) (hX : Xcount D = 5) {wa 
             obtain ⟨a, b, ha5, hb5, hab, el, er⟩ :=
               two_edges h hX ha honly (show q < D.length by omega) hf hqa hqb
             rw [hsame q hq9 hqa hqb s hf, hf]
-            simp only [refsInpB_inp el er, count_two a b hab 5, if_pos ha5, if_pos hb5]
+            simp only [refsInpB_inp el er, count_two a b hab 5, ite_eq_left ha5, ite_eq_left hb5]
             rfl
   have hone : ∃ i, i < 5 ∧ inpOutDeg D2 i = 1 := by
     apply Classical.byContradiction

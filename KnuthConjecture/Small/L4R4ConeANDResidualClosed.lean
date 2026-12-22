@@ -69,8 +69,8 @@ theorem triSel_eq (x : Nat → Bool) (P : List Bool) {y z w : Wire}
   rcases hw with rfl | rfl
   · simp
   · by_cases hwy : w = y
-    · rw [if_pos hwy, hwy]
-    · rw [if_neg hwy]
+    · rw [ite_eq_left hwy, hwy]
+    · rw [ite_eq_right hwy]
 
 theorem keepWire_ne_gate {keep : Bool} {w : Wire} {a : Nat}
     (h : w ≠ Wire.gate a) : keepWire keep w ≠ Wire.gate a := by
@@ -166,9 +166,9 @@ theorem triangle_impossible
       intro w hw
       unfold triOp
       rcases hw with rfl | rfl
-      · rw [if_pos rfl, triSel_eq x P hAlhs, triSel_eq x P hArhs]
+      · rw [ite_eq_left rfl, triSel_eq x P hAlhs, triSel_eq x P hArhs]
         exact hAval.symm
-      · rw [if_neg hyNe]
+      · rw [ite_eq_right hyNe]
     have hGl : gG.lhs = Wire.gate a ∨ gG.lhs = y := by
       rcases hGops with ⟨h1, _⟩ | ⟨h1, _⟩
       · exact Or.inl h1
@@ -495,7 +495,7 @@ theorem hidden_leaf_of_gate_one
     · intro t ht
       simp [upd, ht]
     · have hy : xor (xor ((upd x c' true) a') ((upd x c' true) b')) bias0 = β := by
-        simp only [upd, if_neg hac, if_neg hbc]
+        simp only [upd, ite_eq_right hac, ite_eq_right hbc]
         exact hx
       rw [hβ x (by rw [hgate0]; exact hx), hβ _ (by rw [hgate0]; exact hy)]
   by_cases hbias : bias0 = β

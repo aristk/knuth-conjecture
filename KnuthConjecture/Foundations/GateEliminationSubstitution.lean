@@ -65,9 +65,9 @@ theorem substCircuit_correct (i : Nat) (b : Bool) (x : Nat → Bool) :
           have hioff : i < off := hji ▸ hjoff
           have hbval : prior.getD i false = b := hlt hioff
           have hjbval : prior.getD j false = b := by rw [hji]; exact hbval
-          simp only [substWire, if_pos hji, getWire]
+          simp only [substWire, ite_eq_left hji, getWire]
           exact hjbval
-        · simp only [substWire, if_neg hji, getWire]
+        · simp only [substWire, ite_eq_right hji, getWire]
     have hv : evalGate gd.fn (getWire x prior gd.lhs) (getWire x prior gd.rhs) =
         evalGate gd.fn (getWire x prior (substWire i b gd.lhs))
                         (getWire x prior (substWire i b gd.rhs)) := by

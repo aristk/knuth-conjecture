@@ -17,7 +17,7 @@ set_option Elab.async false
 
 theorem missing (p : Bool) : possible (goal false (parity p :: four)) 6 four = false := by
   -- Separate the first gate choices to bound the memory of each kernel reduction.
-  rw [possible,if_neg (by decide)]
+  rw [possible,ite_eq_right (by decide)]
   simp only [four,List.map_cons,List.map_nil,pairs,right,List.nil_append,List.cons_append,
     Bool.or_eq_false_iff,and_true]
   cases p

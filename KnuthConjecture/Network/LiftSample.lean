@@ -55,12 +55,12 @@ theorem feed :
       (∀ l ∈ [g.dst,i,j], Fixed ρ.Dom (wire v l)) ∧
       ∀ l ∈ n.X, l ≠ i → l ≠ j → ∀ z, ρ.Dom z → v z l = n.v z l := by
   let v : Values := fun z l => if l ∈ n.U then n.v (E z) l else n.v z l
-  have old {l} (hl : l ∈ n.U) (z) : v z l = n.v (E z) l := if_pos hl
+  have old {l} (hl : l ∈ n.U) (z) : v z l = n.v (E z) l := ite_eq_left hl
   have ref {l} (hl : l ∈ refs H n.o) : Same ρ.Dom (wire v l) (n.port l) := by
     refine Same.of_eq (fun z hz => ?_)
     by_cases hn : l ∈ n.U
     · exact (old hn z).trans (h.at_port (h.equal.sub _ hz) hn hl)
-    exact if_neg hn
+    exact ite_eq_right hn
   have fix {l} (hl : l ∈ n.X) (he : ∀ z, σ.Dom z → (E z) (a l) = false) :
       Fixed ρ.Dom (wire v l) := by
     obtain ⟨b,hb⟩ := (h.reads _ hl).2.phase

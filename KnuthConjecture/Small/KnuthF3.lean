@@ -232,7 +232,7 @@ theorem kin_false_pos {c : Circuit} {S : List Nat} {w : Nat} (hw : w ∈ S) {s :
     unfold KnuthShortenTrack.kindB
     rw [hfw]
     rfl
-  rw [if_pos hk]
+  rw [ite_eq_left hk]
   omega
 
 /-- **Deleting degenerate gates, one of them the only XOR gate**, leaves a `U₂` circuit. -/
@@ -335,7 +335,7 @@ theorem cof1 (h : φ.Nd) : CofXor (fun x => φ.G (upd x φ.v1 φ.s1)) := by
     cases t <;> decide
   · show φ.G (upd (upd x φ.v3 (!φ.s3)) φ.v1 φ.s1) = _
     rw [G_upd1 h]
-    simp only [upd, if_neg h.h23, if_neg (Ne.symm h.h34), ↓reduceIte]
+    simp only [upd, ite_eq_right h.h23, ite_eq_right (Ne.symm h.h34), ↓reduceIte]
     rw [Bool.xor_self, not_xor_self, H_0_1, xor4]
 
 /-- `p₂ = 0`: fixing `p₃ = 0` leaves `p₁ ⊕ p₄`. -/
@@ -349,7 +349,7 @@ theorem cof2_0 (h : φ.Nd) : CofXor (fun x => φ.G (upd x φ.v2 φ.s2)) := by
     cases t <;> decide
   · show φ.G (upd (upd x φ.v3 φ.s3) φ.v2 φ.s2) = _
     rw [G_upd2 h]
-    simp only [upd, if_neg h.h13, if_neg (Ne.symm h.h34), ↓reduceIte]
+    simp only [upd, ite_eq_right h.h13, ite_eq_right (Ne.symm h.h34), ↓reduceIte]
     rw [Bool.xor_self, Bool.xor_self, H_00, xor4]
 
 /-- `p₂ = 1`: fixing `p₄ = 0` leaves `p₁ ⊕ p₃`. -/
@@ -363,7 +363,7 @@ theorem cof2_1 (h : φ.Nd) : CofXor (fun x => φ.G (upd x φ.v2 (!φ.s2))) := by
     cases t <;> decide
   · show φ.G (upd (upd x φ.v4 φ.s4) φ.v2 (!φ.s2)) = _
     rw [G_upd2 h]
-    simp only [upd, if_neg h.h14, if_neg h.h34, ↓reduceIte]
+    simp only [upd, ite_eq_right h.h14, ite_eq_right h.h34, ↓reduceIte]
     rw [not_xor_self, Bool.xor_self, H_1_0, xor4]
 
 /-- `p₃ = 0`: fixing `p₂ = 0` leaves `p₁ ⊕ p₄`. -/
@@ -377,7 +377,7 @@ theorem cof3_0 (h : φ.Nd) : CofXor (fun x => φ.G (upd x φ.v3 φ.s3)) := by
     cases t <;> decide
   · show φ.G (upd (upd x φ.v2 φ.s2) φ.v3 φ.s3) = _
     rw [G_upd3 h]
-    simp only [upd, if_neg h.h12, if_neg (Ne.symm h.h24), ↓reduceIte]
+    simp only [upd, ite_eq_right h.h12, ite_eq_right (Ne.symm h.h24), ↓reduceIte]
     rw [Bool.xor_self, Bool.xor_self, H_00, xor4]
 
 /-- `p₃ = 1`: fixing `p₁ = 0` leaves `p₂ ⊕ p₄`. -/
@@ -391,7 +391,7 @@ theorem cof3_1 (h : φ.Nd) : CofXor (fun x => φ.G (upd x φ.v3 (!φ.s3))) := by
     cases t <;> decide
   · show φ.G (upd (upd x φ.v1 φ.s1) φ.v3 (!φ.s3)) = _
     rw [G_upd3 h]
-    simp only [upd, if_neg (Ne.symm h.h12), if_neg (Ne.symm h.h14), ↓reduceIte]
+    simp only [upd, ite_eq_right (Ne.symm h.h12), ite_eq_right (Ne.symm h.h14), ↓reduceIte]
     rw [Bool.xor_self, not_xor_self, H_0_1, xor4]
 
 /-- `p₄ = 0`: fixing `p₂ = 1` leaves `p₁ ⊕ p₃`. -/
@@ -405,7 +405,7 @@ theorem cof4_0 (h : φ.Nd) : CofXor (fun x => φ.G (upd x φ.v4 φ.s4)) := by
     cases t <;> decide
   · show φ.G (upd (upd x φ.v2 (!φ.s2)) φ.v4 φ.s4) = _
     rw [G_upd4 h]
-    simp only [upd, if_neg h.h12, if_neg (Ne.symm h.h23), ↓reduceIte]
+    simp only [upd, ite_eq_right h.h12, ite_eq_right (Ne.symm h.h23), ↓reduceIte]
     rw [not_xor_self, Bool.xor_self, H_1_0, xor4]
 
 theorem cof2 (h : φ.Nd) (a : Bool) : CofXor (fun x => φ.G (upd x φ.v2 a)) := by
@@ -643,21 +643,21 @@ theorem flip_pt4 (h : φ.Nd) (p1 p2 p3 p4 : Bool) :
 theorem res13 (h : φ.Nd) (x : Nat → Bool) :
     φ.G (upd (upd x φ.v3 (!φ.s3)) φ.v1 φ.s1) = xor (xor (x φ.v2) (x φ.v4)) (xor φ.s2 φ.s4) := by
   rw [G_upd1 h]
-  simp only [upd, if_neg h.h23, if_neg (Ne.symm h.h34), ↓reduceIte]
+  simp only [upd, ite_eq_right h.h23, ite_eq_right (Ne.symm h.h34), ↓reduceIte]
   rw [Bool.xor_self, not_xor_self, H_0_1, xor4]
 
 /-- `p₂ = 0, p₃ = 0`: the edge function is `p₁ ⊕ p₄`. -/
 theorem res23 (h : φ.Nd) (x : Nat → Bool) :
     φ.G (upd (upd x φ.v3 φ.s3) φ.v2 φ.s2) = xor (xor (x φ.v1) (x φ.v4)) (xor φ.s1 φ.s4) := by
   rw [G_upd2 h]
-  simp only [upd, if_neg h.h13, if_neg (Ne.symm h.h34), ↓reduceIte]
+  simp only [upd, ite_eq_right h.h13, ite_eq_right (Ne.symm h.h34), ↓reduceIte]
   rw [Bool.xor_self, Bool.xor_self, H_00, xor4]
 
 /-- `p₂ = 1, p₄ = 0`: the edge function is `p₁ ⊕ p₃`. -/
 theorem res24 (h : φ.Nd) (x : Nat → Bool) :
     φ.G (upd (upd x φ.v4 φ.s4) φ.v2 (!φ.s2)) = xor (xor (x φ.v1) (x φ.v3)) (xor φ.s1 φ.s3) := by
   rw [G_upd2 h]
-  simp only [upd, if_neg h.h14, if_neg h.h34, ↓reduceIte]
+  simp only [upd, ite_eq_right h.h14, ite_eq_right h.h34, ↓reduceIte]
   rw [not_xor_self, Bool.xor_self, H_1_0, xor4]
 
 /-- Flipping a remaining input of an XOR restriction changes the value. -/
@@ -667,15 +667,15 @@ theorem xor_flip_ne {F : (Nat → Bool) → Bool} {a c : Nat} {e : Bool} (hac : 
   rw [hF, hF]
   unfold flip
   rcases hk with rfl | rfl
-  · simp only [upd, ↓reduceIte, if_neg (Ne.symm hac)]
+  · simp only [upd, ↓reduceIte, ite_eq_right (Ne.symm hac)]
     cases y k <;> cases y c <;> cases e <;> decide
-  · simp only [upd, ↓reduceIte, if_neg hac]
+  · simp only [upd, ↓reduceIte, ite_eq_right hac]
     cases y a <;> cases y k <;> cases e <;> decide
 
 theorem flip_upd_comm (z : Nat → Bool) {k i : Nat} (hki : k ≠ i) (b : Bool) :
     flip (upd z i b) k = upd (flip z k) i b := by
   funext m
-  simp only [flip, upd, if_neg hki]
+  simp only [flip, upd, ite_eq_right hki]
   by_cases hm : m = k
   · subst hm; simp [hki]
   · simp [hm]
@@ -780,7 +780,7 @@ theorem degen_carry {t : Nat} {v : Nat} {u : Wire} {a b γ : Bool}
     DegenAllX (fixInput i2 b2 (fixInput i1 b1 K)) t := by
   refine Or.inr ⟨.inp v, xor a γ, fun _ hk => (by cases hk), fun hh => (by cases hh), fun x => ?_⟩
   rw [runCircuitAux_fixInput, runCircuitAux_fixInput, hval, hnb x]
-  simp only [getWire, upd, if_neg hv1, if_neg hv2, Bool.and_true]
+  simp only [getWire, upd, ite_eq_right hv1, ite_eq_right hv2, Bool.and_true]
   cases x v <;> cases a <;> cases γ <;> rfl
 
 /-- An AND gate reading `v` on both sides degenerates. -/
@@ -880,7 +880,7 @@ theorem core_alpha (hC : Core φ K w) {a b : Nat} (hab : a ≠ b)
   have hxx : ∀ i, ¬ (i = a ∨ i = b) → flip (flip y a) b i = y i := by
     intro i hi
     simp only [flip, upd]
-    rw [if_neg (fun e => hi (Or.inr e)), if_neg (fun e => hi (Or.inl e))]
+    rw [ite_eq_right (fun e => hi (Or.inr e)), ite_eq_right (fun e => hi (Or.inl e))]
   have hall := blind_upto hC.wf (fun i => i = a ∨ i = b) w K.length
     (fun t _ htK htw i hi hr => by
       rcases hi with rfl | rfl
@@ -888,7 +888,7 @@ theorem core_alpha (hC : Core φ K w) {a b : Nat} (hab : a ≠ b)
       · exact htw (onlyb t htK hr)) hxx
     (fun _ _ => by
       rw [hW, hW]
-      simp only [flip, upd, if_neg hab, if_neg (Ne.symm hab)]
+      simp only [flip, upd, ite_eq_right hab, ite_eq_right (Ne.symm hab)]
       cases y a <;> cases y b <;> rfl)
   exact hC.out_of_blind (hall _ (by have := hC.len; omega) (by have := hC.len; omega))
 
@@ -1484,13 +1484,13 @@ theorem idx_keep_getD (E : List Nat) :
       · rw [getD_app_left _ _ _ ht]
         exact idx_keep_getD E L t ht
       · cases hc : E.contains L
-        · simp only [hc, Bool.false_eq_true, if_false, List.length_append,
+        · simp only [hc, Bool.false_eq_true, ite_false, List.length_append,
             List.length_singleton] at h
           have hteq : t = (keep E L).length := by omega
           subst hteq
           rw [getD_app_right _ _ _ (Nat.le_refl _), Nat.sub_self]
           rfl
-        · simp only [hc, if_true, List.length_append, List.length_nil] at h
+        · simp only [hc, ite_true, List.length_append, List.length_nil] at h
           omega
 
 theorem contract_getD' (N : Nat) (E : List Nat) (D : Circuit) {t : Nat}
@@ -1542,7 +1542,7 @@ theorem core_of_contract {D : Circuit} (hwf : WFFrom 0 D) (N : Nat) (E : List Na
           cases hq : E.contains q
           · rw [hq] at hz; simp at hz
           · rw [hq] at hz
-            simp only [if_true] at hz
+            simp only [ite_true] at hz
             injection hz with e
             rw [← e]
             exact (hread _ hgL hgk _ hrz).2 q rfl hq
@@ -1688,11 +1688,11 @@ theorem f3prime {D : Circuit} (h : CritAt 4 1 D) (hX : Xcount D = 5)
       · exact reads_not_last h hR3 hs3 e.symm
   have hi0 : E.idxOf q0 = 0 := List.idxOf_cons_self
   have hi1 : E.idxOf q1 = 1 := by
-    simp [E, List.idxOf, List.findIdx_cons, Bool.cond_eq_ite, beq_iff_eq, g01]
+    simp [E, List.idxOf, List.findIdx_cons, beq_iff_eq, g01]
   have hi2 : E.idxOf q2 = 2 := by
-    simp [E, List.idxOf, List.findIdx_cons, Bool.cond_eq_ite, beq_iff_eq, g02, g12]
+    simp [E, List.idxOf, List.findIdx_cons, beq_iff_eq, g02, g12]
   have hi3 : E.idxOf q3 = 3 := by
-    simp [E, List.idxOf, List.findIdx_cons, Bool.cond_eq_ite, beq_iff_eq, g03, g13, g23]
+    simp [E, List.idxOf, List.findIdx_cons, beq_iff_eq, g03, g13, g23]
   -- the contracted circuit computes the edge function
   let φ : Frame := ⟨5, 6, 7, 8, s0, s1, s2, s3⟩
   have hKcomp : ∀ y, circuitOutput (contract 5 E D) y = φ.G y := by

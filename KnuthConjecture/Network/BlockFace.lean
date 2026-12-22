@@ -65,7 +65,7 @@ theorem trace (pv : PivotRow n q r) (hc : cost11 σ t p b ≤ 6) :
     rw [tr.inputs]
     change omitNames [q] (q :: _) = _
     simp only [omitNames,List.filter_cons,List.contains_cons,beq_self_eq_true,
-      Bool.true_or,Bool.not_true,if_false,Bool.false_eq_true]
+      Bool.true_or,Bool.not_true,ite_false,Bool.false_eq_true]
     exact List.filter_eq_self.mpr fun k hk => by
       simp [show k ≠ q from h.opt.run.lin.sep (List.mem_filter.mp hk).1 h.aux]
   refine ⟨m,f,tr,⟨ht.inst,tr.run,?_⟩,hx,?_⟩

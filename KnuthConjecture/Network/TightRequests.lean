@@ -133,7 +133,7 @@ theorem real : ∃ u ∈ σ.Re, Same σ.Dom (wire v i) (coord u) := by
   apply Classical.byContradiction
   intro hn
   have he := cost_input11 h.inst hu hp ho true
-  rw [if_neg hn,(prices _).1,(prices _).1] at he
+  rw [ite_eq_right hn,(prices _).1,(prices _).1] at he
   omega
 
 omit h in
@@ -282,7 +282,7 @@ theorem pair_bound (h : TightRequests σ v [i,j])
       rw [e] at hh
       simp [coord,hh,xor11,Bool.xor_left_comm,Bool.xor_comm]
     have hn := merged_opposite h.inst hp ho hu hw ne eq ha' rep hx opp
-    rw [if_neg hn] at le
+    rw [ite_eq_right hn] at le
     omega
   split at le <;> omega
 
@@ -336,14 +336,14 @@ theorem triple_bound (h : TightRequests σ v [i,j,e])
     rw [fee]
     unfold C τ
     by_cases ne : signBit σ x w ≠ signBit σ x c
-    · rw [if_pos ne] at le
+    · rw [ite_eq_left ne] at le
       split <;> omega
-    rw [if_neg ne] at le
+    rw [ite_eq_right ne] at le
     have aux := phase x h0
     change l x = xor a (xor (x u) (xor (signBit σ x w) (signBit σ x c))) at aux
     change x u = d at ed
     rw [eb,ed,Classical.not_not.mp ne,Bool.xor_self,Bool.xor_false] at aux
-    rw [if_pos (show d = xor a b by rw [aux];simp)]
+    rw [ite_eq_left (show d = xor a b by rw [aux];simp)]
     omega
   obtain ⟨s,_,_,le⟩ := swap_price h.inst hl hp ho hs hq hq' b C low
   have total : C false + C true = 20 := by unfold C;cases xor a b <;> decide

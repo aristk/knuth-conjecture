@@ -455,7 +455,7 @@ theorem popcount_two {i j : Nat} (hi : i < 4) (hj : j < 4) (hij : i ≠ j) :
   have h := popcountBelow_upd_lt 4 j hj true (upd (fun _ => false) i true)
   have hji : upd (fun _ => false) i true j = false := by
     show (if j = i then true else false) = false
-    rw [if_neg (Ne.symm hij)]
+    rw [ite_eq_right (Ne.symm hij)]
   rw [hji, popcount_one hi] at h
   simpa using h
 

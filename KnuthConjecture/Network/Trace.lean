@@ -147,7 +147,7 @@ theorem Chain.fee (h : Chain U G o) (hl : Live G o) (ha : Action f G) (ho : f o 
   have hb := ha.balance o
   have hr := kept_and_marked f (ports U G o)
   have ho' : (f o).isNone ≠ true := fun he => ho (by simpa using he)
-  rw [h.mark_total hl f, if_neg ho'] at hb
+  rw [h.mark_total hl f, ite_eq_right ho'] at hb
   unfold bonus
   omega
 

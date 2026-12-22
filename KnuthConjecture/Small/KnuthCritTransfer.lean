@@ -77,9 +77,9 @@ theorem kin_cons (b : Bool) (c : Circuit) (p : Nat) (l : List Nat) :
   unfold kin
   cases hP : kindB b (c.getD p GATE_DEFAULT)
   · rw [filter_cons_false (fun q => kindB b (c.getD q GATE_DEFAULT)) _ hP,
-      if_neg Bool.false_ne_true]
+      ite_eq_right Bool.false_ne_true]
     omega
-  · rw [filter_cons_true (fun q => kindB b (c.getD q GATE_DEFAULT)) _ hP, if_pos rfl,
+  · rw [filter_cons_true (fun q => kindB b (c.getD q GATE_DEFAULT)) _ hP, ite_eq_left rfl,
       List.length_cons]
     omega
 

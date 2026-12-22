@@ -3,8 +3,8 @@ import KnuthConjecture.Small.L3Extremal
 
 theorem upd_self (x : Nat → Bool) (i : Nat) : upd x i (x i) = x := by
   funext k; unfold upd; by_cases h : k = i
-  · rw [if_pos h, h]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, h]
+  · rw [ite_eq_right h]
 
 /-- Rewriting a position BELOW the bound moves the count by the difference
     of the two bits.  Stated additively: `Nat` subtraction here would need
@@ -18,11 +18,11 @@ theorem popcountBelow_upd_lt : ∀ (n i : Nat), i < n → ∀ (v : Bool) (x : Na
       by_cases him : i = m
       · subst i
         rw [popcountBelow_upd_ge m m (by omega) v x]
-        have hv : (upd x m v) m = v := by unfold upd; rw [if_pos rfl]
+        have hv : (upd x m v) m = v := by unfold upd; rw [ite_eq_left rfl]
         rw [hv]
         omega
       · have hne : ¬ (m = i) := fun h => him h.symm
-        have hm : (upd x i v) m = x m := by unfold upd; rw [if_neg hne]
+        have hm : (upd x i v) m = x m := by unfold upd; rw [ite_eq_right hne]
         have ih := popcountBelow_upd_lt m i (by omega) v x
         rw [hm]
         omega
@@ -35,7 +35,7 @@ theorem popcountBelow_upd_swap (N a b : Nat) (ha : a < N) (hb : b < N)
     popcountBelow N (upd (upd x a u) b v) = popcountBelow N (upd (upd x a v) b u) := by
   have hba : ¬ (b = a) := fun h => hab h.symm
   have hxb : ∀ w : Bool, (upd x a w) b = x b := by
-    intro w; unfold upd; rw [if_neg hba]
+    intro w; unfold upd; rw [ite_eq_right hba]
   have h1 := popcountBelow_upd_lt N b hb v (upd x a u)
   have h2 := popcountBelow_upd_lt N a ha u x
   have h3 := popcountBelow_upd_lt N b hb u (upd x a v)
@@ -55,10 +55,10 @@ theorem comp_swapIdx_eq_upd (a b : Nat) (hab : a ≠ b) (x : Nat → Bool) :
   -- and let `simp only` discharge every occurrence at once.
   by_cases h1 : m = b
   · have h2 : ¬ (m = a) := by omega
-    simp only [swapIdx, upd, if_pos h1, if_neg h2]
+    simp only [swapIdx, upd, ite_eq_left h1, ite_eq_right h2]
   · by_cases h2 : m = a
-    · simp only [swapIdx, upd, if_pos h2, if_neg h1]
-    · simp only [swapIdx, upd, if_neg h1, if_neg h2]
+    · simp only [swapIdx, upd, ite_eq_left h2, ite_eq_right h1]
+    · simp only [swapIdx, upd, ite_eq_right h1, ite_eq_right h2]
 
 theorem popcountBelow_comp_swapIdx (N a b : Nat) (ha : a < N) (hb : b < N)
     (x : Nat → Bool) :
@@ -67,8 +67,8 @@ theorem popcountBelow_comp_swapIdx (N a b : Nat) (ha : a < N) (hb : b < N)
   · subst hab
     have h : (fun m => x (swapIdx a a m)) = x := by
       funext m; unfold swapIdx; by_cases h : m = a
-      · rw [if_pos h, h]
-      · rw [if_neg h, if_neg h]
+      · rw [ite_eq_left h, h]
+      · rw [ite_eq_right h, ite_eq_right h]
     rw [h]
   · rw [comp_swapIdx_eq_upd a b hab,
       popcountBelow_upd_swap N a b ha hb hab (x b) (x a),
@@ -82,14 +82,14 @@ theorem MOD_comp_swapIdx (m r N a b : Nat) (ha : a < N) (hb : b < N)
 theorem swapIdx_involutive (a b m : Nat) : swapIdx a b (swapIdx a b m) = m := by
   unfold swapIdx
   by_cases hma : m = a
-  · rw [if_pos hma]
+  · rw [ite_eq_left hma]
     by_cases hba : b = a
-    · rw [if_pos hba, hma, hba]
-    · rw [if_neg hba, if_pos rfl, hma]
-  · rw [if_neg hma]
+    · rw [ite_eq_left hba, hma, hba]
+    · rw [ite_eq_right hba, ite_eq_left rfl, hma]
+  · rw [ite_eq_right hma]
     by_cases hmb : m = b
-    · rw [if_pos hmb, if_pos rfl, hmb]
-    · rw [if_neg hmb, if_neg hma, if_neg hmb]
+    · rw [ite_eq_left hmb, ite_eq_left rfl, hmb]
+    · rw [ite_eq_right hmb, ite_eq_right hma, ite_eq_right hmb]
 
 theorem swapIdx_of_ne (a b m : Nat) (hma : m ≠ a) (hmb : m ≠ b) :
     swapIdx a b m = m := by
@@ -99,22 +99,22 @@ theorem swapIdx_lt_of_lt {N a b m : Nat} (ha : a < N) (hb : b < N) (hm : m < N) 
     swapIdx a b m < N := by
   unfold swapIdx
   by_cases hma : m = a
-  · rw [if_pos hma]; exact hb
-  · rw [if_neg hma]
+  · rw [ite_eq_left hma]; exact hb
+  · rw [ite_eq_right hma]
     by_cases hmb : m = b
-    · rw [if_pos hmb]; exact ha
-    · rw [if_neg hmb]; exact hm
+    · rw [ite_eq_left hmb]; exact ha
+    · rw [ite_eq_right hmb]; exact hm
 
 /-- `swapIdx n i j = n` would force `i = j`; needed to know the second
     transposition leaves `n` alone. -/
 theorem swapIdx_ne (n i j : Nat) (hij : i ≠ j) : swapIdx n i j ≠ n := by
   unfold swapIdx
   by_cases hjn : j = n
-  · rw [if_pos hjn]; intro h; exact hij (by omega)
-  · rw [if_neg hjn]
+  · rw [ite_eq_left hjn]; intro h; exact hij (by omega)
+  · rw [ite_eq_right hjn]
     by_cases hji : j = i
     · exact absurd hji.symm hij
-    · rw [if_neg hji]; exact hjn
+    · rw [ite_eq_right hji]; exact hjn
 
 /-- Send `i |-> n` and `j |-> n+1`, as two transpositions -- the dual of
     `CircuitCanonical.moveToFront`, built the same way. -/

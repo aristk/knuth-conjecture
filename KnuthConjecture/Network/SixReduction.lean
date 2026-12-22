@@ -118,7 +118,7 @@ theorem reduction (hi : Inst37 σ) (hd : σ.Fp.length = 5) (hm : σ.Re.length = 
     have perm := ((hU.map a).symm.trans hf).cons_inv.cons_inv
     have h' := (perm.map f).symm
     rw [List.map_map] at h'
-    cases read <;> simpa only [V, if_true, Bool.false_eq_true, if_false, List.map_cons, eq, er] using h'
+    cases read <;> simpa only [V, ite_true, Bool.false_eq_true, ite_false, List.map_cons, eq, er] using h'
   have hg : (g :: G).length ≤ limit k d c - (if read then 6 else 5) := by
     unfold Net.price at hlim
     omega

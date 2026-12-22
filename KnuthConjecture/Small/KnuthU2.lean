@@ -39,10 +39,10 @@ theorem xor_two_points {i j : Nat} (hij : i ≠ j) (k : Nat) (α e : Bool) :
   let m : Nat := if k = i then j else i
   have hmk : m ≠ k := by
     by_cases hki : k = i
-    · simp only [m, hki, if_true]
+    · simp only [m, hki, ite_true]
       intro h
       exact hij (h ▸ rfl)
-    · simp only [m, hki, if_false]
+    · simp only [m, hki, ite_false]
       exact fun h => hki h.symm
   let x1 : Nat → Bool := fun q => if q = k then α else false
   let x2 : Nat → Bool := fun q => if q = k then α else decide (q = m)
@@ -51,17 +51,17 @@ theorem xor_two_points {i j : Nat} (hij : i ≠ j) (k : Nat) (α e : Bool) :
   · subst hki
     have hm : m = j := by simp [m]
     have hjk : j ≠ k := fun h => hij (h ▸ rfl)
-    simp only [x1, x2, hm, hjk, if_true, if_false]
+    simp only [x1, x2, hm, hjk, ite_true, ite_false]
     cases α <;> cases e <;> simp
   · have hm : m = i := by simp [m, hki]
     have hik : i ≠ k := fun h => hki h.symm
     by_cases hkj : k = j
     · subst hkj
-      simp only [x1, x2, hm, hik, if_true, if_false]
+      simp only [x1, x2, hm, hik, ite_true, ite_false]
       cases α <;> cases e <;> simp
     · have hjk : j ≠ k := fun h => hkj h.symm
       have hjm : j ≠ m := by rw [hm]; exact fun h => hij h.symm
-      simp only [x1, x2, hm, hik, hjk, if_false]
+      simp only [x1, x2, hm, hik, hjk, ite_false]
       simp [hij.symm]
 
 /-- The function `x_i ⊕ x_j ⊕ e` is no projection and no constant. -/

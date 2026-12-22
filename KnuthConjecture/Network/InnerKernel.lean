@@ -145,7 +145,7 @@ theorem constant {z : Bits} (hz : Supported n.Y z)
       apply par_congr
       intro u hu
       by_cases e : u ∈ n.Y
-      · exact if_pos ((mem u).mpr ⟨e,List.mem_flatten.mpr ⟨_,hv,hu⟩⟩)
+      · exact ite_eq_left ((mem u).mpr ⟨e,List.mem_flatten.mpr ⟨_,hv,hu⟩⟩)
       simp [y,hz _ e]
     rw [ya,he v hv]
     obtain ⟨t,x,b,hp,ht,ax,ab,nx,nb⟩ := h.term hv

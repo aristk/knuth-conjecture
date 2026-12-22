@@ -57,7 +57,7 @@ theorem spectrum_match (hm : M = 3 ∨ M = 9)
         rw [List.map_cons,List.sum_cons,ih (fun _ e => hs (List.mem_cons_of_mem _ e))]
         simp [w,show ¬R m from fun hr => no ⟨m,hs List.mem_cons_self,hr⟩]
     exact van L (fun _ e => e)
-  have one : w (k,[i]) = 1 := if_pos (by simp [R,parityOver])
+  have one : w (k,[i]) = 1 := ite_eq_left (by simp [R,parityOver])
   simp only [total,List.map_cons,List.sum_cons,one,rest,Int.add_zero,Int.one_mul] at h
   exact hk (by simpa [rootSign,parityOver,signZ] using h)
 

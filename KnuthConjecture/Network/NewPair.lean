@@ -58,12 +58,12 @@ theorem Chain.keep_count (h : Chain U G o) (hl : Live G o) (ha : Action f G)
       simp only [Box.step,a,b] at step
     · exact (kept step).elim
     · have no : P A.a ≠ true := fun e => by have := (hp _ e).2;rw [a] at this;contradiction
-      simp only [refs,List.countP_cons,Bool.eq_false_iff.mpr no,Bool.false_eq_true,if_false,rewrite,List.filterMap_cons,Box.image,a,b,Nat.add_zero]
+      simp only [refs,List.countP_cons,Bool.eq_false_iff.mpr no,Bool.false_eq_true,ite_false,rewrite,List.filterMap_cons,Box.image,a,b,Nat.add_zero]
       split
       · rename_i e;exact more ((step.resolve_right kept).trans (congrArg some (eb _ b e)))
       exact prev
     · have no : P A.b ≠ true := fun e => by have := (hp _ e).2;rw [b] at this;contradiction
-      simp only [refs,List.countP_cons,Bool.eq_false_iff.mpr no,Bool.false_eq_true,if_false,rewrite,List.filterMap_cons,Box.image,a,b,Nat.add_zero]
+      simp only [refs,List.countP_cons,Bool.eq_false_iff.mpr no,Bool.false_eq_true,ite_false,rewrite,List.filterMap_cons,Box.image,a,b,Nat.add_zero]
       split
       · rename_i e;exact more ((step.resolve_right kept).trans (congrArg some (ea _ a e)))
       exact prev
@@ -91,7 +91,7 @@ theorem Chain.relay_count (h : Chain U G o) (hl : Live G o) (ha : Action f G)
     have aa : A.a ≠ e := fun eq => he (eq ▸ h.1)
     have ab : A.b ≠ e := fun eq => he (eq ▸ h.2.1)
     have le := ih h.2.2.2 (hl.tail h) ha.tail (fun C hc => hk _ (List.mem_cons_of_mem _ hc))
-    simp only [refs,List.count_cons,aa,ab,beq_iff_eq,if_false,Nat.add_zero,rewrite,List.filterMap_cons]
+    simp only [refs,List.count_cons,aa,ab,beq_iff_eq,ite_false,Nat.add_zero,rewrite,List.filterMap_cons]
     unfold rewrite at le
     cases A.image f with
     | none => exact le

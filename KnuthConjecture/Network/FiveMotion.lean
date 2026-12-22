@@ -110,10 +110,10 @@ theorem Solo.not_unate (h : Solo σ i z) (hi : Inst37 σ) (hm : σ.Re.length = 5
   have ex (d : Bool) : ∃ x, σ.Dom x ∧ target σ x = true ∧ oriented σ b x i = d := by
     obtain ⟨x, hx, ev⟩ := free.oriented b (fun t => if t ∈ P then d else false)
     have ep (t) (ht : t ∈ P) : oriented σ b x t = d := by
-      rw [ev t (eq.mem_iff.mpr (List.mem_append_left _ ht)), if_pos ht]
+      rw [ev t (eq.mem_iff.mpr (List.mem_append_left _ ht)), ite_eq_left ht]
     have er (t) (ht : t ∈ R) : oriented σ b x t = false := by
       rw [ev t (eq.mem_iff.mpr (List.mem_append_right _ ht))]
-      exact if_neg (fun m => (List.nodup_append.mp nd).2.2 t m t ht rfl)
+      exact ite_eq_right (fun m => (List.nodup_append.mp nd).2.2 t m t ht rfl)
     refine ⟨x, hx, ?_, ep i List.mem_cons_self⟩
     rw [hb.target (inst11_of_inst37 hi), sum_map_perm_int145 _ eq, List.map_append,
       List.sum_append, List.map_congr_left (show ∀ t ∈ P,

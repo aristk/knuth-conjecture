@@ -198,7 +198,7 @@ theorem fees_repeat {i : Nat} {A M : List Nat} (h : i ∈ A) :
     rw [List.count_cons_self, List.count_cons_self]
     omega
   simp only [fees, List.cons_append, List.length_cons, List.filter_cons, beq_iff_eq,
-    if_neg hi, ht]
+    ite_eq_right hi, ht]
   split
   · rw [List.length_cons]
     omega

@@ -182,7 +182,7 @@ theorem Lin.paired (h : Lin X Y R P) (hv : Holds σ.Dom v R) (hi : Inst11 σ)
     (fun i hi => (keep i hi).1)
   refine ⟨_, _, _, _, (hs.trans ht).mono ?_, he.restrict ht.sub.dom, ?_⟩
   · rw [fees_perm perm, fees_head np (L := R.flatten ++ P) (fun _ _ => rfl),
-      fees_head nq (fun i hi => (keep i hi).2), if_pos nl]
+      fees_head nq (fun i hi => (keep i hi).2), ite_eq_left nl]
     split <;> split <;> omega
   intro i hi hip hiq
   have hm := perm.mem_iff.mp hi

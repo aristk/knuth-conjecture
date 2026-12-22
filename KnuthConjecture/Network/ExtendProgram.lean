@@ -28,7 +28,7 @@ private theorem Box.total (h : g.ok E v) :
     (fun x => xor a (v x g.a) && xor b (v x g.b)) from h)
   obtain ⟨c,hc⟩ := he.phase
   refine ⟨fun x => xor c (xor a (v x g.a) && xor b (v x g.b)),?_,fun x hx => (hc x hx).symm⟩
-  simp only [Op,if_true]
+  simp only [Op,ite_true]
   exact ⟨a,b,Same.of_phase (b := c) (fun _ _ => rfl)⟩
 
 theorem Chain.total (h : Chain U G o) (hs : Sound E v G) (D : Domain) :
@@ -41,7 +41,7 @@ theorem Chain.total (h : Chain U G o) (hs : Sound E v G) (D : Domain) :
     have hu (x) (hx : E x) : u x = v x := by
       funext i; simp [u,eq x hx]; grind
     have fix (i) (hi : i ∈ U) : wire u i = wire v i := by
-      funext x; exact if_neg (fun e : i = g.dst => h.2.2.1 (e ▸ hi))
+      funext x; exact ite_eq_right (fun e : i = g.dst => h.2.2.1 (e ▸ hi))
     have ht : Sound E u G := fun b hb => (hs.tail b hb).change
       (fun _ hx => congrFun (hu _ hx) _) (fun _ hx => congrFun (hu _ hx) _)
       (fun _ hx => congrFun (hu _ hx) _)
@@ -52,7 +52,7 @@ theorem Chain.total (h : Chain U G o) (hs : Sound E v G) (D : Domain) :
     rcases List.mem_cons.mp hb with rfl | hb
     · unfold Box.ok
       rw [old _ h.1,old _ h.2.1,hv _ List.mem_cons_self,show wire u _ = t by
-        funext x; exact if_pos rfl]
+        funext x; exact ite_eq_left rfl]
       exact op
     exact hw _ hb
 
@@ -74,8 +74,8 @@ theorem Chain.attach (h : Chain U G o) (hs : Sound D v G) (hp : p ∈ U ++ ids G
   have ne (i) (hi : i ∈ U ++ ids G) := Nat.ne_of_lt (hr i hi)
   let w : Values := fun x i => if i = r then s x else v x i
   let g : Box := ⟨r,p,o,true⟩
-  have keep (i) (hi : i ∈ U ++ ids G) : wire w i = wire v i := funext fun _ => if_neg (ne i hi)
-  have endv : wire w r = s := funext fun _ => if_pos rfl
+  have keep (i) (hi : i ∈ U ++ ids G) : wire w i = wire v i := funext fun _ => ite_eq_right (ne i hi)
+  have endv : wire w r = s := funext fun _ => ite_eq_left rfl
   refine ⟨G ++ [g],r,w,h.snoc (g := g) hp h.answer (fun hh => ne r hh rfl),?_,
     by rw [endv]; exact Same.refl _ _,fun i hi => keep i (List.mem_append_left _ hi),by simp⟩
   intro b hb

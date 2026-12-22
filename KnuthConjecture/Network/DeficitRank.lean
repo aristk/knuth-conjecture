@@ -30,7 +30,7 @@ theorem Primary.cost_fourteen (h : Primary σ n q i p) (ih : Below Lower σ)
       (Nat.le_of_eq (cut_dim11 _ h.pivot d))
     omega
   have hav := cost_input11 hc (h.inst.normal.realSub i h.real) h.pivot h.odd b
-  rw [if_pos h.real] at hav
+  rw [ite_eq_left h.real] at hav
   have := lo b
   have := lo (!b)
   omega

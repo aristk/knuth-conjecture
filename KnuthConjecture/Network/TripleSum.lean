@@ -84,6 +84,6 @@ theorem fourSum.mod_eq (d a b c x y z : Bool)
     exact ⟨_, by omega, by omega, rfl⟩
   obtain ⟨s, _, _, hs⟩ := vals a b c
   obtain ⟨t, _, _, ht⟩ := vals x y z
-  cases d <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ht <;> omega
+  cases d <;> simp only [Bool.false_eq_true, ite_false, ite_true] at hs ht <;> omega
 
 end KnuthChart

@@ -117,6 +117,6 @@ theorem one_le_ports145 {c : Circuit} {gd : GateDef} {w : Wire} (hm : gd ∈ c)
       simp [ports145]
     rcases List.mem_cons.mp hm with h | h
     · have hg : g.lhs = w ∨ g.rhs = w := h ▸ hr
-      rcases hg with hg | hg <;> rw [hsplit, if_pos hg] <;> omega
+      rcases hg with hg | hg <;> rw [hsplit, ite_eq_left hg] <;> omega
     · have := ih h
       omega

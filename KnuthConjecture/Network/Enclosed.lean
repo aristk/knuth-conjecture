@@ -30,10 +30,10 @@ theorem Runs.enclosed (h : Runs D l n) (P : Nat → Prop)
     intro L hl
     by_cases mem : ∃ t ∈ L, P t
     · obtain ⟨t,ht,pt⟩ := mem
-      exact par_congr (fun i hi => (if_pos (rows L hl t ht pt i hi)).symm)
+      exact par_congr (fun i hi => (ite_eq_left (rows L hl t ht pt i hi)).symm)
     exact ((h.holds L hl).eq hv hz).trans (par_congr (fun i hi =>
-      (if_neg (show ¬P i from fun p => mem ⟨i,hi,p⟩)).symm))
-  exact fun i hi np => (he i hi).trans (if_neg np)
+      (ite_eq_right (show ¬P i from fun p => mem ⟨i,hi,p⟩)).symm))
+  exact fun i hi np => (he i hi).trans (ite_eq_right np)
 
 theorem Chain.observe (h : Chain U G o) (P : Nat → Prop)
     (inlet : ∀ i ∈ U, ¬P i → v i = z i)

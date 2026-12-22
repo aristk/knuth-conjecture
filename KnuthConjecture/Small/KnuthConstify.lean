@@ -25,12 +25,12 @@ theorem constify_get (P : List Nat) (val : Nat → Bool) (c : Circuit) {q : Nat}
 theorem constify_get_mem {P : List Nat} (val : Nat → Bool) (c : Circuit) {q : Nat}
     (hq : q < c.length) (hmem : q ∈ P) :
     (constify P val c).get ⟨q, by simpa using hq⟩ = constGate (val q) := by
-  rw [constify_get P val c hq, if_pos hmem]
+  rw [constify_get P val c hq, ite_eq_left hmem]
 
 theorem constify_get_not_mem {P : List Nat} (val : Nat → Bool) (c : Circuit) {q : Nat}
     (hq : q < c.length) (hmem : q ∉ P) :
     (constify P val c).get ⟨q, by simpa using hq⟩ = c.get ⟨q, hq⟩ := by
-  rw [constify_get P val c hq, if_neg hmem]
+  rw [constify_get P val c hq, ite_eq_right hmem]
 
 theorem WFFrom_constify (P : List Nat) (val : Nat → Bool) (c : Circuit) (hwf : WFFrom 0 c) :
     WFFrom 0 (constify P val c) := by

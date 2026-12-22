@@ -115,7 +115,7 @@ theorem section_exists : ∃ τ, HiddenSection σ τ W u i j := by
   intro x hx
   obtain ⟨hx,hi⟩ := (dom _).mp hx
   apply Bool.eq_iff_iff.mpr
-  rw [ht.test,h.rel.formula h.inst h.perm hx,if_neg (by rw [hi]; simp [d])]
+  rw [ht.test,h.rel.formula h.inst h.perm hx,ite_eq_right (by rw [hi]; simp [d])]
   change (bias σ - signZ d + (W.map (term σ x)).sum) % 3 = 0 ↔ _
   unfold d
   omega

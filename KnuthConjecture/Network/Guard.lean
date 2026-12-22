@@ -45,7 +45,7 @@ theorem Chain.intercept (h : Chain U G o) (hs : Sound D v G) (hl : Live G o)
           exact hs.head
         exact hw _ ha
       simp only [refs,List.count_cons,beq_eq_false_iff_ne.mpr h.fresh.1.symm,
-        beq_eq_false_iff_ne.mpr h.fresh.2.symm,Bool.false_eq_true,if_false,Nat.add_zero,
+        beq_eq_false_iff_ne.mpr h.fresh.2.symm,Bool.false_eq_true,ite_false,Nat.add_zero,
         List.length_cons]
       omega
     obtain ⟨H,r,w,hc,hw,hp',eq,hr,hn⟩ := ih h.2.2.2 hs.tail (hl.tail h) hp
@@ -79,7 +79,7 @@ theorem Opt.factor_once (h : Opt D s A n) (hp : p ∈ ids n.G)
     ⟨b,fun _ hx => hx.2⟩ (fun e => hv ((h.run.result.restrict he).fixed e))
   have hg : Op D true (wire w p) (wire w r) s := by
     obtain ⟨c,hh⟩ := ((h.run.result.restrict he).trans hr).phase
-    simp only [Op,if_true]
+    simp only [Op,ite_true]
     refine ⟨!b,c,Same.of_eq ?_⟩
     intro x hx
     rw [eq p List.mem_cons_self]

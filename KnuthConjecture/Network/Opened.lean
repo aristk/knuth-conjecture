@@ -35,7 +35,7 @@ theorem gone_ref (hg : g ∈ G) (hr : g.reads i) (hd : (refs G o).count i ≤ 1)
     i ∉ refs (G.erase g) o := by
   rw [(refs_perm (List.perm_cons_erase hg) o).count_eq,refs,List.count_cons,List.count_cons] at hd
   apply List.count_eq_zero.mp
-  rcases hr with rfl | rfl <;> simp only [beq_self_eq_true,if_true] at hd <;> omega
+  rcases hr with rfl | rfl <;> simp only [beq_self_eq_true,ite_true] at hd <;> omega
 
 theorem Runs.drop_row (h : Runs D s n) (hy : i ∈ n.Y) (hr : r ∈ n.R)
     (hu : i ∉ (n.R.erase r).flatten) (hp : i ∉ n.P) :

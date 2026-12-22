@@ -330,7 +330,7 @@ private theorem cutGateTags_lt
       intro q hq
       by_cases hpr : p = root
       · simp [cutGateTags, hpr] at hq
-      · simp only [cutGateTags, hpr, if_false,
+      · simp only [cutGateTags, hpr, ite_false,
           List.mem_cons, List.mem_append] at hq
         rcases hq with rfl | hq | hq
         · exact hp
@@ -365,7 +365,7 @@ private theorem cutReaderTagCount_gate
           cutReaderTagCount c root R w := by
   by_cases hqr : q = root
   · simp [cutReaderTagCount, cutGateTags, hqr]
-  · simp only [cutReaderTagCount, cutGateTags, hqr, if_false,
+  · simp only [cutReaderTagCount, cutGateTags, hqr, ite_false,
       List.filter_cons, List.filter_append]
     cases h : refsWireB (c.getD q GATE_DEFAULT) w <;>
       simp [bitNat, Nat.add_assoc, h] <;> omega
@@ -396,10 +396,10 @@ private theorem cutAtRoot_root_occurrence_raw
             (c.getD q GATE_DEFAULT) hne (.gate root)
         cases hfn : (c.getD q GATE_DEFAULT).fn with
         | xorLike a =>
-            simp only [cutAtRoot, hqr, if_false, hfn,
+            simp only [cutAtRoot, hqr, ite_false, hfn,
               BFormula.leafCount]
             rw [ihL, ihR, cutReaderTagCount_gate]
-            simp only [hqr, if_false]
+            simp only [hqr, ite_false]
             unfold operandMultiplicity at hmult
             unfold wireIndicator at hmult ⊢
             have hwire : Wire.gate q ≠ Wire.gate root := by
@@ -410,10 +410,10 @@ private theorem cutAtRoot_root_occurrence_raw
             simp [bitNat, hqr, hwire] at *
             omega
         | andLike a b cc =>
-            simp only [cutAtRoot, hqr, if_false, hfn,
+            simp only [cutAtRoot, hqr, ite_false, hfn,
               BFormula.leafCount]
             rw [ihL, ihR, cutReaderTagCount_gate]
-            simp only [hqr, if_false]
+            simp only [hqr, ite_false]
             unfold operandMultiplicity at hmult
             unfold wireIndicator at hmult ⊢
             have hwire : Wire.gate q ≠ Wire.gate root := by
@@ -460,19 +460,19 @@ private theorem cutAtRoot_input_occurrence_raw
             (c.getD q GATE_DEFAULT) hne (.inp i.1)
         cases hfn : (c.getD q GATE_DEFAULT).fn with
         | xorLike a =>
-            simp only [cutAtRoot, hqr, if_false, hfn,
+            simp only [cutAtRoot, hqr, ite_false, hfn,
               BFormula.leafCount]
             rw [ihL, ihR, cutReaderTagCount_gate]
-            simp only [hqr, if_false]
+            simp only [hqr, ite_false]
             unfold operandMultiplicity at hmult
             unfold wireIndicator at hmult ⊢
             simp [bitNat, hqr] at *
             omega
         | andLike a b cc =>
-            simp only [cutAtRoot, hqr, if_false, hfn,
+            simp only [cutAtRoot, hqr, ite_false, hfn,
               BFormula.leafCount]
             rw [ihL, ihR, cutReaderTagCount_gate]
-            simp only [hqr, if_false]
+            simp only [hqr, ite_false]
             unfold operandMultiplicity at hmult
             unfold wireIndicator at hmult ⊢
             simp [bitNat, hqr] at *
@@ -504,9 +504,9 @@ private theorem cutGateOcc_raw_of_ne_root
           operandMultiplicity_eq_bitNat_refs
             (c.getD q GATE_DEFAULT) hne (.gate k)
         rw [cutReaderTagCount_gate c root]
-        simp only [hqr, if_false]
+        simp only [hqr, ite_false]
         unfold cutGateOcc cutGateTags
-        simp only [hqr, if_false, List.filter_cons, List.filter_append,
+        simp only [hqr, ite_false, List.filter_cons, List.filter_append,
           List.length_append]
         have ihL' := ihL
         have ihR' := ihR
@@ -2343,7 +2343,7 @@ private theorem rootCutEnv_eq_abstractHEnv
   | gate q =>
       by_cases hqr : q = root
       · subst q
-        rw [rootCutEnv, if_pos rfl, hrootSem]
+        rw [rootCutEnv, ite_eq_left rfl, hrootSem]
         have hat : a ≠ t := fun h => hta h.symm
         have hbt' : b ≠ t := fun h => htb h.symm
         have hba : b ≠ a := fun h => hab h.symm

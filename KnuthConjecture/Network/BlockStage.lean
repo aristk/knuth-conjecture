@@ -85,7 +85,7 @@ theorem staged (pv : PivotRow n q r) : Stage σ n q g H (n.staged q g r H) := by
   have hh := length_omit [q,g.dst] s (by
     simp [show q ≠ g.dst from fun e => h.fit.run.chain.sep
       (List.mem_append_right _ pv.aux) (mem_ids.mpr ⟨_,h.gate,e.symm⟩)])
-  simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,off,if_false,
+  simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,off,ite_false,
     Nat.add_zero,(h.basic.normal.distinct _ old).count] at hh
   have := h.basic.normal.wide _ old
   split at hh <;> omega

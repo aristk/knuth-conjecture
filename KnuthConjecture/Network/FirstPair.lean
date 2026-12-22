@@ -103,7 +103,7 @@ def Model.next (m : Model D s v U f L) (sub : T ⊆ U) (fresh : g.dst ∉ U)
     Model D s v (g.dst :: T) f (a :: T.map m.label) := by
   let l i := if i = g.dst then a else m.label i
   have eq (i) (hi : i ∈ T) : l i = m.label i :=
-    if_neg (fun e : i = g.dst => fresh (e ▸ sub hi))
+    ite_eq_right (fun e : i = g.dst => fresh (e ▸ sub hi))
   refine ⟨m.row, m.valid, l, ?_, ?_, m.out⟩
   · rw [List.map_cons, List.map_congr_left eq]
     simp [l]

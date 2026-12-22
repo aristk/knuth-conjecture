@@ -131,7 +131,7 @@ theorem extra_of_bad (hi : Inst37 σ) (hl : Lower σ) (ih : Below Lower σ)
   refine ⟨n,a,q,l,⟨hi,hl,ih,ib,hv,h.toOpt,h.basic no,g.linear,hq,hq',
     fun ht => hnq (hq'.atom ht),?_⟩,h⟩
   intro i e
-  simp only [a,dif_pos e]
+  simp only [a,dite_eq_left e]
   exact Classical.choose_spec (read i e)
 
 #print axioms Below.paid_bound

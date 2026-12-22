@@ -59,7 +59,7 @@ theorem Chain.adjacent_xor (h : Chain U (g :: A :: G) o) (hs : Sound D v (g :: A
   let C : Box := ⟨A.dst,q,g.dst,false⟩
   let w : Values := fun x u => if u = g.dst then xor (v x i) (v x j) else v x u
   have eq (u) (nu : u ≠ g.dst) : wire w u = wire v u :=
-    funext fun _ => if_neg nu
+    funext fun _ => ite_eq_right nu
   have hC : C.ok D w := by
     change Same D (wire w A.dst) (fun x => xor (w x q) (w x g.dst))
     have step := (Box.xor_same hs.tail.head ha hc hj nj).trans
@@ -79,8 +79,8 @@ theorem Chain.adjacent_xor (h : Chain U (g :: A :: G) o) (hs : Sound D v (g :: A
     have hu (e) (hr : l.reads e) : e ≠ g.dst := fun he => off (he ▸ hr.refs hl o)
     have nd : l.dst ≠ g.dst := fun e => tail.sep (List.mem_cons_of_mem _ List.mem_cons_self)
       (mem_ids.mpr ⟨_,hl,e⟩)
-    exact (hs.tail.tail _ hl).change (fun _ _ => if_neg (hu _ (.inl rfl)))
-      (fun _ _ => if_neg (hu _ (.inr rfl))) (fun _ _ => if_neg nd)
+    exact (hs.tail.tail _ hl).change (fun _ _ => ite_eq_right (hu _ (.inl rfl)))
+      (fun _ _ => ite_eq_right (hu _ (.inr rfl))) (fun _ _ => ite_eq_right nd)
   · have gp := hq.operand_perm hi ne
     have ap := hc.operand_perm hj nj
     refine List.Perm.trans ?_ ((gp.append (ap.append_right (refs G o))).symm)
@@ -90,6 +90,6 @@ theorem Chain.adjacent_xor (h : Chain U (g :: A :: G) o) (hs : Sound D v (g :: A
   have nq := (nc _ qq).symm
   rcases Box.inputs hq hi ne with ⟨u,l⟩ | ⟨u,l⟩ <;>
     rcases Box.inputs hc hj nj with ⟨e,c⟩ | ⟨e,c⟩ <;>
-    simp only [waitCost,B,C,u,l,e,c,List.length_cons,ne.symm,nq,jq,if_false,if_true] <;> omega
+    simp only [waitCost,B,C,u,l,e,c,List.length_cons,ne.symm,nq,jq,ite_false,ite_true] <;> omega
 
 end KnuthNet

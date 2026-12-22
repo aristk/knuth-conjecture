@@ -16,7 +16,7 @@ theorem fixThr_eq (r : Nat) (hδ : (6 + r) % 3 ≠ 0) {b b' : Bool} (h : fixThr 
   have e0 : bn false = 0 := rfl
   have e1 : bn true = 1 := rfl
   unfold fixThr knuthDelta at h h'
-  rw [if_neg hδ] at h h'
+  rw [ite_eq_right hδ] at h h'
   cases b <;> cases b'
   · rfl
   · rw [e0] at h
@@ -424,7 +424,7 @@ theorem deg_a (r : Nat) (hδ : (6 + r) % 3 ≠ 0) (hmin : LengthMinimalFor (MOD 
       (fun v => by
         rw [h.T_val hwf hfT, h.T_val hwf hfT, h.G_val hwf hfG, h.G_val hwf hfG, h.Q_val hwf hfQ,
           h.Q_val hwf hfQ]
-        simp only [upd, if_neg hxa, if_neg hya, if_neg hba]
+        simp only [upd, ite_eq_right hxa, ite_eq_right hya, ite_eq_right hba]
         cases xor ((xor (v x) α) && (xor (v y) β)) γ <;> cases v a <;> cases v b <;>
           cases sQ <;> cases s <;> rfl)
     have hk : kin true C [G, Q] = 1 := by

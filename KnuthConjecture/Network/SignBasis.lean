@@ -101,13 +101,13 @@ theorem Oriented.target (h : Oriented σ b c) (hi : Inst11 σ) (x : Bits) :
     induction R with
     | nil => simp
     | cons j R ih =>
-      simp only [List.map_cons, List.sum_cons, if_true] at ih ⊢
+      simp only [List.map_cons, List.sum_cons, ite_true] at ih ⊢
       rw [ih]
       unfold term oriented
       cases signBit σ x j <;> simp [signZ] <;> omega
   rw [target_iff hi, eq]
   unfold Oriented at h
-  cases b <;> cases c <;> simp only [if_true, Bool.false_eq_true, if_false] at h ⊢ <;> omega
+  cases b <;> cases c <;> simp only [ite_true, Bool.false_eq_true, ite_false] at h ⊢ <;> omega
 
 theorem Relates.oriented_eq (h : Relates σ L) (hx : σ.Dom x) (hy : σ.Dom y) :
     parityOver L (oriented σ b x) = parityOver L (oriented σ b y) := by

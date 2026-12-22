@@ -46,7 +46,7 @@ private theorem names_le (hi : Inst11 τ) (nd : V.Nodup) (sub : V ⊆ τ.S)
   classical
   let f (i) := if h : i ∈ V then Classical.choose (eq i h) else 0
   have hf i (h : i ∈ V) : f i ∈ W ∧ Same τ.Dom (coord i) (coord (f i)) := by
-    simp only [f,dif_pos h]; exact Classical.choose_spec (eq i h)
+    simp only [f,dite_eq_left h]; exact Classical.choose_spec (eq i h)
   have hn := nodup_map_on_gen145 f V nd (by
     intro i e j d h
     have same := (hf _ e).2

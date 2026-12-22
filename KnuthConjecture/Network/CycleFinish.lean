@@ -81,11 +81,11 @@ theorem Lin.contract_block (h : Lin X Y (I ++ J) P) (hv : Holds D v (I ++ J))
     have ne : j ≠ i := fun e => iz (e ▸ hj)
     exact Bool.eq_iff_iff.mpr (by simp only [List.contains_iff_mem,mem _ ne])
   · have hh := flat.filter (fun i => X.contains i)
-    simp only [List.filter_cons,List.contains_iff_mem,ix,if_false] at hh
+    simp only [List.filter_cons,List.contains_iff_mem,ix,ite_false] at hh
     exact hh.symm
   intro j ne
   simp only [List.count_append,List.flatten_append,flat.count_eq,List.count_cons,beq_iff_eq,
-    ne.symm,if_false,Nat.add_zero]
+    ne.symm,ite_false,Nat.add_zero]
 
 /-! ## A merged pair accounts for one of the two exceptional signs -/
 
@@ -177,7 +177,7 @@ theorem AbsorbGate.paid_pair (h : AbsorbGate σ τ n a q t p b g e)
   have frozen := ((h.reads _ cx).2.symm.restrict hs.sub.dom).fixed (hf _ hc)
   have := List.count_pos_iff.mpr h.used
   have reserve : (cost n.X Y R P : Int) + (refs (n.G.erase g) n.o).count g.dst ≤ n.reserve g := by
-    rw [h.reserve,if_pos he];omega
+    rw [h.reserve,ite_eq_left he];omega
   have hh : Absorption σ τ ρ n a q t p b g e T Z S L :=
     ⟨h,inside,⟨_,h.read_real (List.mem_map_of_mem cx),frozen⟩,mv,hs.toll.mono (by omega)⟩
   obtain ⟨W,hm⟩ := hh.pair_multi hx nd len hf same sum

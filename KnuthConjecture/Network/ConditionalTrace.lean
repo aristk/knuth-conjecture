@@ -57,7 +57,7 @@ theorem project : ∃ m k f, ConditionalTrace σ ρ n a W u i j q e d g r s K m 
     rw [tr.inputs]
     change omitNames [g.dst] (g.dst :: _) = _
     simp only [omitNames,List.filter_cons,List.contains_cons,beq_self_eq_true,
-      Bool.true_or,Bool.not_true,if_false,Bool.false_eq_true]
+      Bool.true_or,Bool.not_true,ite_false,Bool.false_eq_true]
     exact List.filter_eq_self.mpr fun l hl => by
       simp [show l ≠ g.dst from fun e => h.fresh (List.mem_append_left _ (e ▸ (List.mem_filter.mp hl).1))]
   have pos : 0 < (N).d g.dst := List.count_pos_iff.mpr (List.mem_append_right _

@@ -7,7 +7,7 @@ open L3
 def clampIn (i : Nat) : Nat := if i < 3 then i else 0
 
 theorem clampIn_id {m : Nat} (h : m < 3) : clampIn m = m := by
-  unfold clampIn; rw [if_pos h]
+  unfold clampIn; rw [ite_eq_left h]
 
 /-- `MOD 3 r 3` is unchanged by the collapse: it reads only `x 0, x 1, x 2`,
     and `clampIn` fixes those. -/

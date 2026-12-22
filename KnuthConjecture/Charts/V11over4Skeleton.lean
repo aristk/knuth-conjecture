@@ -128,7 +128,7 @@ theorem fullState114_ok (n : Nat) (c : Circuit) (sign : Nat → Bool) (r : Nat)
         refine ⟨mask, fun i hi => ?_⟩
         have hin : i < n := List.mem_range.mp hi
         have := congrFun hmask i
-        simp only [hin, if_true] at this
+        simp only [hin, ite_true] at this
         show x i = xor (x0 i) (spanShift (chartDirs (List.range n) unitDir) mask i)
         rw [chartDirs_unit]
         exact this.symm

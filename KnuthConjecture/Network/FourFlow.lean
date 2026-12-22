@@ -45,7 +45,7 @@ theorem primary_total (X : List Nat) (G : Program) (ho : o ∉ X) :
     simp only [refs,List.filter_cons]
     cases ha : X.contains g.a <;> cases hb : X.contains g.b <;>
       simp only [bottom,touches,ha,hb,Bool.false_and,Bool.true_and,Bool.false_or,Bool.true_or,
-        Bool.false_eq_true,if_false,if_true,List.length_cons] <;> omega
+        Bool.false_eq_true,ite_false,ite_true,List.length_cons] <;> omega
 
 structure FourBad (σ : State145) (n : Net) (a : Nat → Nat) : Prop extends Fourth σ n a where
   rigid : ¬Symmetry σ n a

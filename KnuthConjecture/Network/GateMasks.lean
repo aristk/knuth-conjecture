@@ -59,14 +59,14 @@ theorem Chain.parts (h : Chain U G o) (hl : ∀ i, BoolLinearForm (l i)) :
       exact linear_xor (hl _) (hl _)
     let m i := if i = g.dst then k else l i
     have hm (i) (hi : i ∈ U) : m i = l i :=
-      if_neg (show i ≠ g.dst from fun e => h.2.2.1 (e ▸ hi))
+      ite_eq_right (show i ≠ g.dst from fun e => h.2.2.1 (e ▸ hi))
     obtain ⟨b, hb, he, hg⟩ := ih h.2.2.2 (l := m) (by
       intro i; unfold m; split; exact hk; exact hl _)
     have hh (i) (hi : i ∈ U) := (he i (List.mem_cons_of_mem _ hi)).trans (hm i hi)
     refine ⟨b, hb, hh, fun u hu => ?_⟩
     rcases List.mem_cons.mp hu with rfl | hu
     · rw [he _ List.mem_cons_self, hh _ h.1, hh _ h.2.1]
-      exact if_pos rfl
+      exact ite_eq_left rfl
     exact hg _ hu
 
 def CoversAnd (G : Program) (W : List Nat) : Prop :=

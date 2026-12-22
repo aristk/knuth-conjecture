@@ -93,7 +93,7 @@ theorem Lin.join_inputs (h : Lin X Y R P) (hq : q ∈ X) (hp : p ∈ X) (hne : q
   · rw [flat_map_names]
     exact keep h.rows
   · apply h.square.rename_inputs
-    · exact fun _ hi => if_neg (Ne.symm (h.sep hq hi))
+    · exact fun _ hi => ite_eq_right (Ne.symm (h.sep hq hi))
     · intro i hi
       split
       · exact h.avoid hp

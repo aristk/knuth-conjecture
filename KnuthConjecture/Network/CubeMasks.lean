@@ -109,7 +109,7 @@ theorem xor_bound (hi : Inst37 σ) (rigid : ¬Symmetry σ n a)
     · exact (no i hm ⟨g,hg,hand,hr⟩).elim
     obtain ⟨u,hu,rfl⟩ := mem_ids.mp hm
     by_cases h : u.conj = true
-    · rw [m.rule u (sub hu), if_pos h]
+    · rw [m.rule u (sub hu), ite_eq_left h]
     exact zero _ (List.mem_map.mpr ⟨u,List.mem_filter.mpr ⟨hu, by simp [h]⟩,rfl⟩)
   exact ⟨fix _ (.inl rfl), fix _ (.inr rfl)⟩
 
@@ -167,11 +167,11 @@ theorem terminal (hi : Inst37 σ) (rigid : ¬Symmetry σ n a)
   have final : g.conj = true := by
     apply Classical.byContradiction
     intro he
-    rw [eq,List.filter_append,List.filter_cons, if_neg he,List.filter_nil,List.append_nil] at ands
+    rw [eq,List.filter_append,List.filter_cons, ite_eq_right he,List.filter_nil,List.append_nil] at ands
     omega
   obtain ⟨h,hh⟩ := List.length_eq_one_iff.mp
     (show (G.filter Box.conj).length = 1 by
-      rw [eq,List.filter_append,List.filter_cons, if_pos final,List.filter_nil,
+      rw [eq,List.filter_append,List.filter_cons, ite_eq_left final,List.filter_nil,
         List.length_append, List.length_singleton] at ands
       omega)
   exact ⟨small,G,g,h,eq,last.1,final,hh⟩

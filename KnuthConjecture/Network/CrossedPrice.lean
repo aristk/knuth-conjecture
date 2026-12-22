@@ -36,7 +36,7 @@ theorem impossible : False := by
       cases hu : signBit σ x u <;> cases hc : signBit σ x c <;>
         simp [hu,hc,signZ] at cancel ⊢
     have flip : term ρ x (a i) = -term σ x (a i) := by
-      simp only [term,signBit,xorDir,pr.signs,s,if_pos rfl]
+      simp only [term,signBit,xorDir,pr.signs,s,ite_eq_left rfl]
       cases σ.sign (a i) <;> cases x (a i) <;> decide
     have rest : W.map (term ρ x) = W.map (term σ x) := by
       apply List.map_congr_left

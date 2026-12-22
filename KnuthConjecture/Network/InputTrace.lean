@@ -139,10 +139,10 @@ theorem Runs.trace_inputs (h : Runs D s n) (hl : Live n.G n.o) (ho : ¬Fixed D s
     h.chain.rewrite_ok ha arr (fun _ e => h.chain.sep (keep _ e)) hr,
     h.chain.rewrite_sound h.sound ht, h.result.trans hh⟩
   refine ⟨m,f,run,rfl,rfl,ha,ht,force,rfl,hr,arr,mark,?_,?_,?_,?_,?_,?_⟩
-  case refine_6 => exact ⟨g,c.reduction,fun i hi hn => (he i hi).trans (if_neg hn)⟩
+  case refine_6 => exact ⟨g,c.reduction,fun i hi hn => (he i hi).trans (ite_eq_right hn)⟩
   · intro i hi
     rw [he i (keep _ (List.mem_append_left _ hi))]
-    exact (if_neg (mem_omit.mp hi).2).trans (congrArg some (c.fixed _ hi))
+    exact (ite_eq_right (mem_omit.mp hi).2).trans (congrArg some (c.fixed _ hi))
   · intro i hi t hu hti
     rw [he _ hu] at hti
     unfold k at hti
@@ -170,7 +170,7 @@ theorem Runs.trace_inputs (h : Runs D s n) (hl : Live n.G n.o) (ho : ¬Fixed D s
       obtain ⟨ht,hn⟩ := mem_omit.mp ht
       have hu := h.lin.rows _ ht
       apply hkeep _ hu
-      rw [he _ hu,show k t = some (g t) from if_neg hn,eq]
+      rw [he _ hu,show k t = some (g t) from ite_eq_right hn,eq]
     rw [count_filter_keep (by simp [(mem_omit.mp (show i ∈ T from hi)).2])]
     exact Nat.le_refl _
   have he := h.chain.mark_mass hl ha hr hmu hn (fun i hi => (mark i (hmu hi)).mpr hi)

@@ -38,7 +38,7 @@ theorem block (hj : j ∈ n.X) (nj : j ≠ k) (nq : j ≠ q)
   have force (x) (hx : ρ.Dom x) : n.v (e x) g.dst = d := by
     have he : n.v (e x) g.dst = xor u (xor (n.v (e x) k) (n.v (e x) j)) := hu _ (sub x hx)
     have ha : n.v x g.dst = xor u (xor (n.v x k) (n.v x j)) := hu _ (h.sub x hx)
-    rw [he,hj' _ hx,val x hx k h.aux,if_pos (.inr rfl)]
+    rw [he,hj' _ hx,val x hx k h.aux,ite_eq_left (.inr rfl)]
     unfold c
     rw [ha]
     cases d <;> cases u <;> cases n.v x k <;> cases n.v x j <;> rfl
@@ -64,7 +64,7 @@ theorem block (hj : j ∈ n.X) (nj : j ≠ k) (nq : j ≠ q)
     intro x hx'
     rw [Net.port,hv]
     change n.v (e x) q = xor _ (xor (n.v x q) (xor (n.v (e x) j) false))
-    rw [val x hx' q h.mem,if_pos (.inl rfl),hj' x hx',Bool.xor_false]
+    rw [val x hx' q h.mem,ite_eq_left (.inl rfl),hj' x hx',Bool.xor_false]
     unfold c
     have he : n.v x g.dst = xor u (xor (n.v x k) (n.v x j)) := hu _ (h.sub x hx')
     rw [he,show n.v x k = w from hw x hx']

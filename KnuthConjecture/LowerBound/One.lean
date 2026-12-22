@@ -88,7 +88,7 @@ theorem root (hi : Inst11 σ) (oh : One N) (h : Peel σ b (x :: y :: E) n) (hn :
     have e : debt [x,y] - 1 ≤ 1 + (if b then 2 else 3 : Int) := by
       by_cases e : b = true
       · simp [debt, e, (hb e).1, (hb e).2]
-      · simp only [debt, List.filter_cons, List.filter_nil, if_neg e]
+      · simp only [debt, List.filter_cons, List.filter_nil, ite_eq_right e]
         split <;> split <;> simp_all
     omega
   · rw [eb]

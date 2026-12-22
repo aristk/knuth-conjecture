@@ -71,9 +71,9 @@ theorem output (h : Min11 σ) (hm : m < σ.c.length) (hd : d < m) (he : e < m)
         (if σ.c[m].rhs = .gate d then u else v) := by
     have ne := pm.ne (h.operands hm).2
     rcases pm with ⟨l,r⟩ | ⟨r,l⟩
-    · exact ⟨a,fun u v => by simp only [fn,l,r,if_true,if_neg (Ne.symm ne),andRot]⟩
+    · exact ⟨a,fun u v => by simp only [fn,l,r,ite_true,ite_eq_right (Ne.symm ne),andRot]⟩
     · exact ⟨b,fun u v => by
-        simp only [fn,l,r,if_true,if_neg (Ne.symm ne)]
+        simp only [fn,l,r,ite_true,ite_eq_right (Ne.symm ne)]
         rw [andSwap,andRot,andSwap]⟩
   let f := xor (xor s t) (!p)
   let C := σ.c.set e ⟨.xorLike f,B,L⟩
@@ -94,45 +94,45 @@ theorem output (h : Min11 σ) (hm : m < σ.c.length) (hd : d < m) (he : e < m)
         | gate k =>
           change k < j at hw
           have kn : k ≠ e := fun eq => ne (congrArg Wire.gate eq)
-          rw [wv_gate11,wv_gate11,ih k hw (by omega),if_neg kn]
+          rw [wv_gate11,wv_gate11,ih k hw (by omega),ite_eq_right kn]
         | _ => rfl
       have jC : j < C.length := by omega
       rw [gv_eval11 wc jC]
       by_cases eq : j = e
       · subst j
         have ec : C[e] = ⟨.xorLike f,B,L⟩ := List.getElem_set_self _
-        rw [if_pos rfl,ec,pe.value wf fe,pd.value wf fd]
+        rw [ite_eq_left rfl,ec,pe.value wf fe,pd.value wf fd]
         have noh (w) (hw : wireRefOk e w) : w ≠ .gate e := by
           intro ew; rw [ew] at hw; exact Nat.lt_irrefl _ hw
         change xor (xor (wv11 C x B) (wv11 C x L)) f = _
         rw [arg B ok (noh _ ok),arg L okL (noh _ okL)]
         exact xorRot _ _ _ _ _ _
       have ec : C[j] = σ.c[j] := List.getElem_set_ne (Ne.symm eq) _
-      rw [if_neg eq,ec,gv_eval11 wf jl]
+      rw [ite_eq_right eq,ec,gv_eval11 wf jl]
       by_cases jm : j = m
       · subst j
         have dg : wv11 C x (.gate d) = gv11 σ.c d x :=
-          (ih d hd dl).trans (if_neg de)
+          (ih d hd dl).trans (ite_eq_right de)
         have eg : wv11 C x (.gate e) = xor (xor (gv11 σ.c e x) (gv11 σ.c d x)) (!p) :=
-          (ih e he el).trans (if_pos rfl)
+          (ih e he el).trans (ite_eq_left rfl)
         have law := hp' (gv11 σ.c d x) (gv11 σ.c e x)
         have ne := pm.ne (h.operands hm).2
         rcases pm with ⟨l,r⟩ | ⟨r,l⟩ <;>
-          simp only [l,r,if_true,if_neg (Ne.symm ne),dg,eg] at law ⊢ <;> exact law
+          simp only [l,r,ite_true,ite_eq_right (Ne.symm ne),dg,eg] at law ⊢ <;> exact law
       have un : ¬ (σ.c[j].lhs = .gate e ∨ σ.c[j].rhs = .gate e) := by
         intro read
         have pos := one_le_ports145 (mem_removeAt_idx11 σ.c m j jl jm) read
         have count := ports_removeAt_eq145 (.gate e) σ.c m hm
         rcases pm.swap.read with l | r
-        · rw [if_pos l] at count; omega
-        · rw [if_pos r] at count; omega
+        · rw [ite_eq_left l] at count; omega
+        · rw [ite_eq_left r] at count; omega
       have safe := WFFrom_get 0 σ.c wf j jl
       rw [arg _ (by simpa using safe.1) (fun u => un (.inl u)),
           arg _ (by simpa using safe.2) (fun u => un (.inr u))]
   change circuitOutput C x = _
   rw [circuitOutput_eq_getD_last _ (by intro eq; simp [eq] at len; omega),
     circuitOutput_eq_getD_last _ (by intro eq; simp [eq] at hm) x,len]
-  exact (value _ (by omega)).trans (if_neg (by omega))
+  exact (value _ (by omega)).trans (ite_eq_right (by omega))
 
 end Rotate9
 
@@ -195,13 +195,13 @@ theorem Min11.rotate9 {σ : State145} (h : Min11 σ) {m d e : Nat} {A B L : Wire
     have eq := ports (.inp i)
     by_cases wa : Wire.inp i = A
     · rw [wa] at eq ⊢
-      rw [if_pos rfl,if_neg ab] at eq
+      rw [ite_eq_left rfl,ite_eq_right ab] at eq
       omega
     by_cases wb : Wire.inp i = B
     · rw [wb] at eq ⊢
-      rw [if_neg (Ne.symm ab),if_pos rfl] at eq
+      rw [ite_eq_right (Ne.symm ab),ite_eq_left rfl] at eq
       omega
-    rw [if_neg wa,if_neg wb] at eq
+    rw [ite_eq_right wa,ite_eq_right wb] at eq
     omega
   have new : Min11 {σ with c := C} := h.rewire wc (fun x _ => out x)
     (by rw [refs]; exact h.inst.pre.covers) len (by
@@ -209,7 +209,7 @@ theorem Min11.rotate9 {σ : State145} (h : Min11 σ) {m d e : Nat} {A B L : Wire
       rw [refs]; rfl)
   refine ⟨?_,f,new,pref,ports⟩
   have eq := ports B
-  rw [if_neg (Ne.symm ab),if_pos rfl] at eq
+  rw [ite_eq_right (Ne.symm ab),ite_eq_left rfl] at eq
   have cap : ports145 C B ≤ 2 := by
     cases w : B with
     | const u =>
@@ -278,8 +278,8 @@ theorem Min11.overlap9 {σ : State145} (h : Min11 σ) {m d e : Nat} {A B L : Wir
   have count := ports_removeAt_eq145 (.inp i) σ.c e el
   have cap := h.ports i
   rcases pe.read with l | r
-  · rw [if_pos l] at count; omega
-  · rw [if_pos r] at count; omega
+  · rw [ite_eq_left l] at count; omega
+  · rw [ite_eq_left r] at count; omega
 
 theorem Min11.mixed9 {σ : State145} (h : Min11 σ) {d p i : Nat}
     (hd : d < σ.c.length) (lin : LinGate11 σ.c d)

@@ -68,7 +68,7 @@ theorem SeparateTriangle.merge (h : SeparateTriangle σ i j u) (hi : Inst37 σ)
     simp only [List.length_cons]; omega
   exact ⟨τ,hi,h,hw,ht.clean (by omega),ht.real,by rw [ht.rank]; exact hr,hv,
     fun x => (ht.points x).trans (cut x),ht.constant,by rw [ht.signs]; simp [s],
-    fun t hm => by rw [ht.signs]; exact if_neg (fun e : t = j => hn.2.2.1 (e ▸ hm))⟩
+    fun t hm => by rw [ht.signs]; exact ite_eq_right (fun e : t = j => hn.2.2.1 (e ▸ hm))⟩
 
 namespace Merged
 
@@ -98,7 +98,7 @@ theorem answer (hx : τ.Dom x) : target τ x = target σ x := by
     simp [term,signBit,xorDir,h.signs t ht]
   apply Bool.eq_iff_iff.mpr
   rw [target_iff (inst11_of_inst37 h.clean),h.real,List.map_cons,List.sum_cons,
-    List.map_congr_left rest,neg,h.rel.formula h.inst h.perm hx',if_pos hb]
+    List.map_congr_left rest,neg,h.rel.formula h.inst h.perm hx',ite_eq_left hb]
   have := h.constant
   omega
 

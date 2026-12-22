@@ -37,7 +37,7 @@ theorem positive (c w x y z : Bool) :
     simp at he
     obtain ⟨⟨rfl, rfl⟩, rfl⟩ := he
     exact h rfl
-  rw [if_neg h]
+  rw [ite_eq_right h]
   cases c <;> cases w <;> simp [control, W, A, B, C, X, Y, Z, Bool.eq_false_iff.mpr h, ne, signZ]
 
 theorem negative (c w : Bool) (hc : w = false ∨ c = false) :

@@ -95,7 +95,7 @@ private theorem double_count (h : ∀ g ∈ G, touches X g = true → g.a ∈ X 
     by_cases he : touches X g = true
     · obtain ⟨ha, hb⟩ := h g List.mem_cons_self he
       simp only [refs, List.filter_cons, he, List.contains_iff_mem.mpr ha,
-        List.contains_iff_mem.mpr hb, if_true, List.length_cons]
+        List.contains_iff_mem.mpr hb, ite_true, List.length_cons]
       omega
     have := mt touches_iff.mpr he
     rw [not_or] at this

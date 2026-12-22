@@ -403,28 +403,28 @@ theorem exists_orth :
         refine ⟨fun i => if i = n then dot n L0 v' else v' i, ?_, ?_, ?_⟩
         · intro i hi
           have hin : i ≠ n := by omega
-          simp only [hin, if_false]
+          simp only [hin, ite_false]
           exact hsupp' i (by omega)
         · obtain ⟨i, hi, hvi⟩ := hnz'
           refine ⟨i, by omega, ?_⟩
           have hin : i ≠ n := by omega
-          simp only [hin, if_false]
+          simp only [hin, ite_false]
           exact hvi
         · have hagree : dot n L0 (fun i => if i = n then dot n L0 v' else v' i) = dot n L0 v' :=
             dot_congr L0 _ v' n (fun i hi => by simp [show i ≠ n by omega])
           intro L hL
           have hL' : dot n L (fun i => if i = n then dot n L0 v' else v' i) = dot n L v' :=
             dot_congr L _ v' n (fun i hi => by simp [show i ≠ n by omega])
-          simp only [dot, hL', if_true]
+          simp only [dot, hL', ite_true]
           rcases List.mem_append.mp hL with hL | hL
           · have hmem : red L ∈ (s ++ t).map red :=
               List.mem_map_of_mem (List.mem_append.mpr (Or.inl hL))
             have hz := horth' _ hmem
             cases hLn : L n
-            · simp only [red, hLn, Bool.false_eq_true, if_false] at hz
+            · simp only [red, hLn, Bool.false_eq_true, ite_false] at hz
               rw [hz]
               rfl
-            · simp only [red, hLn, if_true] at hz
+            · simp only [red, hLn, ite_true] at hz
               rw [dot_xor] at hz
               cases hd : dot n L v' <;> cases hd0 : dot n L0 v' <;> simp_all
           · rcases List.mem_cons.mp hL with rfl | hL
@@ -434,10 +434,10 @@ theorem exists_orth :
                 List.mem_map_of_mem (List.mem_append.mpr (Or.inr hL))
               have hz := horth' _ hmem
               cases hLn : L n
-              · simp only [red, hLn, Bool.false_eq_true, if_false] at hz
+              · simp only [red, hLn, Bool.false_eq_true, ite_false] at hz
                 rw [hz]
                 rfl
-              · simp only [red, hLn, if_true] at hz
+              · simp only [red, hLn, ite_true] at hz
                 rw [dot_xor] at hz
                 cases hd : dot n L v' <;> cases hd0 : dot n L0 v' <;> simp_all
 
@@ -554,7 +554,7 @@ theorem range_filter_getD_length {α : Type} (p : α → Bool) (d : α) :
       rw [List.length_cons, List.range_succ_eq_map, List.filter_cons, List.filter_cons, hmap,
         List.getD_cons_zero]
       by_cases hp : p a = true
-      · rw [if_pos hp, if_pos hp, List.length_cons, List.length_cons, List.length_map, ih]
-      · rw [if_neg hp, if_neg hp, List.length_map, ih]
+      · rw [ite_eq_left hp, ite_eq_left hp, List.length_cons, List.length_cons, List.length_map, ih]
+      · rw [ite_eq_right hp, ite_eq_right hp, List.length_map, ih]
 
 end KnuthShift

@@ -95,11 +95,11 @@ variable {X Y P U : List Nat} {R : Rows} {G : Program} {o : Nat} {n : Net}
 theorem Lin.agree (h : Lin X Y R P) (hv : Holds D v R) (hx : D x) (hy : D y)
     (hi : ∀ i ∈ X, v x i = v y i) : ∀ i ∈ X ++ Y, v x i = v y i := by
   let z : Bits := fun i => if i ∈ Y then xor (v x i) (v y i) else false
-  have hz : Supported Y z := fun i hm => if_neg hm
+  have hz : Supported Y z := fun i hm => ite_eq_right hm
   have he (i : Nat) (hm : i ∈ X ++ Y) : z i = xorDir (v x) (v y) i := by
     rcases List.mem_append.mp hm with hm | hm
     · simp [z, xorDir, hi i hm]
-    exact if_pos hm
+    exact ite_eq_left hm
   have hzero : ∀ i, z i = false := by
     apply h.square.det z hz
     intro r hr

@@ -79,9 +79,9 @@ theorem cone_support {c : Circuit} (hwf : WFFrom 0 c) {ports : List Wire}
           value (portCircuit ports c) y' (portWire ports w) := by
       intro w hwr harg
       by_cases hp : w ∈ ports
-      · simp only [portWire, if_pos hp, value, getWire]
+      · simp only [portWire, ite_eq_left hp, value, getWire]
         exact hagree j hj w harg hp
-      · simp only [portWire, if_neg hp]
+      · simp only [portWire, ite_eq_right hp]
         cases w with
         | const bit => rfl
         | inp i => exact (hp (hcover _ hmem a b cc hf _ harg (Or.inl ⟨i, rfl⟩))).elim
@@ -126,7 +126,7 @@ theorem cone_reads_all (n r : Nat) (hn : 2 ≤ n) (hδ : (n + r) % 3 ≠ 0) {c :
   have hne : ports.idxOf w ≠ ports.idxOf P := by
     intro heq
     exact hno ⟨h, hh, by rw [← idxOf_inj hw hP heq]; exact harg⟩
-  simp only [updAt, if_neg hne]
+  simp only [updAt, ite_eq_right hne]
 
 def isAndB (gd : GateDef) : Bool :=
   match gd.fn with
@@ -206,13 +206,13 @@ theorem port_slot_unique (n r : Nat) (hn : 2 ≤ n) (hδ : (n + r) % 3 ≠ 0) {c
     if hw : w ∈ ports then Classical.choose (hσ w hw) else (0, false)
   have hσf : ∀ w ∈ ports, (σf w).1 ∈ Kl ∧ slotWire c (σf w) = w := by
     intro w hw
-    simp only [σf, dif_pos hw]
+    simp only [σf, dite_eq_left hw]
     exact Classical.choose_spec (hσ w hw)
   let τf : Nat → Nat × Bool := fun h =>
     if hh : h ∈ Kl.erase g then Classical.choose (hτ h hh) else (0, false)
   have hτf : ∀ h ∈ Kl.erase g, (τf h).1 ∈ Kl ∧ slotWire c (τf h) = .gate h := by
     intro h hh
-    simp only [τf, dif_pos hh]
+    simp only [τf, dite_eq_left hh]
     exact Classical.choose_spec (hτ h hh)
   have hL1 : (ports.map σf).Nodup := nodup_map_on ports hnd σf (by
     intro x hx y hy hxy

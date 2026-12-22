@@ -216,11 +216,11 @@ theorem hHval (d : Circuit) (hd : WFFrom 0 d) (hHd : K.H < d.length)
         (getWire x (runCircuitAux x [] d) K.V) := by
   rw [gateValue_self d hd hHd x, hdH, K.hHfn]
   rcases K.hHops with ⟨hl, hr⟩ | ⟨hl, hr⟩
-  · rw [if_pos hl, if_pos hl, hl, hr]
+  · rw [ite_eq_left hl, ite_eq_left hl, hl, hr]
     rfl
   · have hne : ¬ (c.getD K.H GATE_DEFAULT).lhs = .gate K.p := by
       rw [hl]; exact K.hVp
-    rw [if_neg hne, if_neg hne, hl, hr, evalGate_andLike_swap]
+    rw [ite_eq_right hne, ite_eq_right hne, hl, hr, evalGate_andLike_swap]
     rfl
 
 /-- The value of `p`. -/
@@ -338,7 +338,7 @@ theorem exists_core (c : Circuit) (hcan : Canonical40 c)
     have hHfn' : (c.getD H GATE_DEFAULT).fn = .andLike
         (if (c.getD H GATE_DEFAULT).lhs = .gate p then a2 else b2)
         (if (c.getD H GATE_DEFAULT).lhs = .gate p then b2 else a2) c2 := by
-      rw [if_pos hl, if_pos hl]; exact hHfnD
+      rw [ite_eq_left hl, ite_eq_left hl]; exact hHfnD
     exact ⟨{
       p := p
       H := H
@@ -384,7 +384,7 @@ theorem exists_core (c : Circuit) (hcan : Canonical40 c)
     have hHfn' : (c.getD H GATE_DEFAULT).fn = .andLike
         (if (c.getD H GATE_DEFAULT).lhs = .gate p then b2 else a2)
         (if (c.getD H GATE_DEFAULT).lhs = .gate p then a2 else b2) c2 := by
-      rw [if_neg hlne, if_neg hlne]; exact hHfnD
+      rw [ite_eq_right hlne, ite_eq_right hlne]; exact hHfnD
     exact ⟨{
       p := p
       H := H

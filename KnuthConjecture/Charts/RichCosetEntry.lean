@@ -15,7 +15,7 @@ theorem subCoset_point_exists (x0 y : Nat → Bool) (F : List Nat) (hnd : F.Nodu
   refine ⟨F.map (fun t => xor (x0 t) (y t)), funext (fun i => ?_)⟩
   rw [spanShift_unitDirs_map F hnd (fun t => xor (x0 t) (y t)) i]
   by_cases hi : i ∈ F
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     cases hx : x0 i <;> cases hyi : y i <;> rfl
-  · rw [if_neg hi, hy i hi]
+  · rw [ite_eq_right hi, hy i hi]
     cases hx : x0 i <;> rfl

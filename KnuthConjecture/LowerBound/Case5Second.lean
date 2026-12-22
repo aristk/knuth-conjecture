@@ -125,12 +125,12 @@ theorem Min11.case5_first_cut {σ : State145} (h : Min11 σ) {i j p g : Nat} (a 
   have hρi : cleanSub145 (sc11 σ i j p e) i
       = (some (rep145 (sc11 σ i j p e) i), kappa145 (sc11 σ i j p e) i) := by
     unfold cleanSub145
-    rw [if_pos hiP, hnvi]
+    rw [ite_eq_left hiP, hnvi]
     rfl
   have hρj : cleanSub145 (sc11 σ i j p e) j
       = (some (rep145 (sc11 σ i j p e) i), kappa145 (sc11 σ i j p e) j) := by
     unfold cleanSub145
-    rw [if_pos hjP, hnvj, hrep]
+    rw [ite_eq_left hjP, hnvj, hrep]
     rfl
   have hlen : (cut11 σ (xor11 i j) p e).c.length = σ.c.length := subCircuit_length145 _ _
   have hget : (cut11 σ (xor11 i j) p e).c[g]'(by omega)
@@ -217,12 +217,12 @@ theorem cleanSub_fst11 (σ : State145) (l : (Nat → Bool) → Bool) (p : Nat) (
   · have h1' : i ∈ (sect145 σ l p e').S := h1
     by_cases h2 : zeroCol145 (sect145 σ l p e).Fp (sect145 σ l p e).dir i = true
     · have h2' : zeroCol145 (sect145 σ l p e').Fp (sect145 σ l p e').dir i = true := h2
-      rw [if_pos h1, if_pos h2, if_pos h1', if_pos h2']
+      rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left h1', ite_eq_left h2']
     · have h2' : ¬ zeroCol145 (sect145 σ l p e').Fp (sect145 σ l p e').dir i = true := h2
-      rw [if_pos h1, if_neg h2, if_pos h1', if_neg h2']
+      rw [ite_eq_left h1, ite_eq_right h2, ite_eq_left h1', ite_eq_right h2']
       rfl
   · have h1' : i ∉ (sect145 σ l p e').S := h1
-    rw [if_neg h1, if_neg h1']
+    rw [ite_eq_right h1, ite_eq_right h1']
 
 theorem reads_half11 (σ : State145) (l : (Nat → Bool) → Bool) (p : Nat) (e e' : Bool) (k : Nat)
     (h : referencesInput (cut11 σ l p e).c k = true) :

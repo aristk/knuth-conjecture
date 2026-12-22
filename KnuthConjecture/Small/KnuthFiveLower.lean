@@ -99,8 +99,8 @@ theorem size_ge_nine (r : Nat) (c : Circuit) (hwf : WFFrom 0 c)
   have edeg : 2 ≤ inpOutDeg e 4 := by simpa [e, inpOutDeg_swap] using hdeg
   obtain ⟨b, hb⟩ : ∃ b : Bool, (r + 2 * bn b) % 3 = 0 ∨ (r + 2 * bn b) % 3 = 1 := by
     by_cases hr : r % 3 = 2
-    · exact ⟨true, Or.inr (by simp only [bn, if_true]; omega)⟩
-    · exact ⟨false, by simp only [bn, Bool.false_eq_true, if_false, Nat.mul_zero, Nat.add_zero]; omega⟩
+    · exact ⟨true, Or.inr (by simp only [bn, ite_true]; omega)⟩
+    · exact ⟨false, by simp only [bn, Bool.false_eq_true, ite_false, Nat.mul_zero, Nat.add_zero]; omega⟩
   obtain ⟨z, zwf, zcomp, hz⟩ := fix_shorten_readers (by omega) ewf ecomp b
   have hz7 : 7 ≤ z.length := by
     rcases hb with hb | hb

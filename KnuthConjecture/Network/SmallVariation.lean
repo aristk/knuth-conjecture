@@ -18,7 +18,7 @@ set_option Elab.async false
 
 theorem trio (p : Bool) :
     scan false (goal false (six p)) 7 true [] false (five.map (pack 1)) = false := by
-  rw [scan,if_neg (by decide)]
+  rw [scan,ite_eq_right (by decide)]
   simp only [five,List.map_cons,List.map_nil,pairs,right,Bool.or_eq_false_iff,
     and_true,List.nil_append,List.cons_append]
   cases p <;> repeat' apply And.intro

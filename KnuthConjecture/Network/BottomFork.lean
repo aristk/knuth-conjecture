@@ -90,7 +90,7 @@ theorem project (h : Fork σ n a g G p) (b) (hq : 10 < phi11 (side σ a g p b)) 
   let k i := if i = g.dst then none else if i = g.b then some g.a else some i
   have hn := h.shape.2.2.1
   have hk (i) (hi : i ∈ n.X) : k i = if i = g.b then some g.a else some i :=
-    if_neg (show i ≠ g.dst from fun e => hn (e ▸ hi))
+    ite_eq_right (show i ≠ g.dst from fun e => hn (e ▸ hi))
   have hs := h.sub b
   have hh : Faithful τ.Dom n.v k (g.dst :: n.X) := by
     intro i hi
@@ -102,12 +102,12 @@ theorem project (h : Fork σ n a g G p) (b) (hq : 10 < phi11 (side σ a g p b)) 
     exact Same.refl _ _
   have ht := h.tail_sound hs
   obtain ⟨f,hm,hf,ha,_⟩ := h.tail.propagate_fixed ht hh
-  have fix : f g.dst = none := (hm _ List.mem_cons_self).trans (if_pos rfl)
+  have fix : f g.dst = none := (hm _ List.mem_cons_self).trans (ite_eq_left rfl)
   have old (i) (hi : i ∈ n.X) := (hm _ (List.mem_cons_of_mem _ hi)).trans (hk _ hi)
-  have hb : f g.b = some g.a := (old _ h.right).trans (if_pos rfl)
+  have hb : f g.b = some g.a := (old _ h.right).trans (ite_eq_left rfl)
   have nd := h.opt.run.lin.inputs
   have id (i) (hi : i ∈ n.X.erase g.b) : f i = some i :=
-    (old _ (List.mem_of_mem_erase hi)).trans (if_neg (nd.mem_erase_iff.mp hi).1)
+    (old _ (List.mem_of_mem_erase hi)).trans (ite_eq_right (nd.mem_erase_iff.mp hi).1)
   have arr : Arrives f n.X (n.X.erase g.b) := by
     intro i hi j hj
     by_cases he : i = g.b

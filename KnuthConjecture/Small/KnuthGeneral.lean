@@ -70,11 +70,11 @@ theorem exists_noncritical_fix (n r : Nat) (hn : 4 ≤ n) :
   by_cases h : (n - 1 + r) % 3 = 0
   · refine ⟨true, ?_⟩
     unfold knuthK knuthDelta
-    simp only [bn, if_true]
+    simp only [bn, ite_true]
     split <;> omega
   · refine ⟨false, ?_⟩
     unfold knuthK knuthDelta
-    simp only [bn, Bool.false_eq_true, if_false, Nat.mul_zero, Nat.add_zero]
+    simp only [bn, Bool.false_eq_true, ite_false, Nat.mul_zero, Nat.add_zero]
     split <;> omega
 
 /-- **`3n − 6` gates are necessary** for `MOD₃^{n,r}`, every `r`, given the

@@ -177,7 +177,7 @@ theorem prescribed (hx : σ.Dom x) :
   split at cost
   · have eq : e = 0 := by omega
     refine ⟨by assumption,_,hs,keep eq,?_,hf⟩
-    rw [if_pos (show (places n.X I).Nodup by assumption),eq] at pl
+    rw [ite_eq_left (show (places n.X I).Nodup by assumption),eq] at pl
     exact pl
   omega
 

@@ -40,7 +40,7 @@ theorem Lin.unique (h : Lin X Y R P) (hu : ∀ i ∈ X, x i = y i)
     · rfl
     exact hu _ ((List.mem_append.mp hi).resolve_right (by assumption))
   have ht : x = t := by
-    apply h.square.det.eq (fun i hi => (if_neg hi).symm)
+    apply h.square.det.eq (fun i hi => (ite_eq_right hi).symm)
     intro r hr
     exact (he _ hr).trans (par_congr fun i hi =>
       (eq i (h.rows _ (List.mem_flatten.mpr ⟨r,hr,hi⟩))).symm)

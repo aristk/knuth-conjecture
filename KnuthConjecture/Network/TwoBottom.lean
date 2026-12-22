@@ -39,7 +39,7 @@ theorem Fourth.single_second (h : Fourth σ n a) (he : n.G = g :: k :: G)
   have hh : (refs (g :: G) n.o).count k.dst = 1 := hm.single_bottom rfl hl
   have hn := (ch.swap hk).fresh
   rw [he]
-  simp only [refs,List.count_cons,beq_iff_eq,Ne.symm hn.1,Ne.symm hn.2,if_false] at hh ⊢
+  simp only [refs,List.count_cons,beq_iff_eq,Ne.symm hn.1,Ne.symm hn.2,ite_false] at hh ⊢
   exact hh
 
 namespace FourBad
@@ -110,7 +110,7 @@ theorem counts : (n.G.filter (bottom n.X)).length = 2 ∧
   obtain ⟨k,K,rfl⟩ := List.exists_cons_of_ne_nil hn
   have hk := (h.second hs).1
   have hb' : 2 ≤ (n.G.filter (bottom n.X)).length := by
-    rw [hs,List.filter_cons,List.filter_cons,if_pos (bottom_iff.mpr ⟨ha,hb⟩),if_pos hk]
+    rw [hs,List.filter_cons,List.filter_cons,ite_eq_left (bottom_iff.mpr ⟨ha,hb⟩),ite_eq_left hk]
     simp
   have hu := (List.filter_append_perm (touches n.X) n.G).length_eq
   rw [List.length_append] at hu

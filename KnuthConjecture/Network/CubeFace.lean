@@ -21,7 +21,7 @@ theorem flip_target (hi : Inst11 σ) (hb : Balanced σ)
     (v : Bits) {z : Bits} (hf : ∀ i ∈ σ.Re, z i = true) :
     target σ v = target σ (xorDir v z) := by
   have h₀ : Oriented σ true false := by
-    simp only [Oriented, if_true,Bool.false_eq_true,if_false]
+    simp only [Oriented, ite_true,Bool.false_eq_true,ite_false]
     have hb0 : bias σ % 3 = 0 := hb.1
     omega
   have h₁ : Oriented σ false false := hb.1

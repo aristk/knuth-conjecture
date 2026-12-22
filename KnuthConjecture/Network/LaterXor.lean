@@ -22,7 +22,7 @@ variable {E : Domain} {U V : List Nat} {w' : Values} {T' : Box}
 theorem Box.reads.distinct (hg : g.reads q) (h : (KnuthNet.refs (g::G) o).count q = 1) :
     g.a ≠ g.b ∧ q ∉ KnuthNet.refs G o := by
   rw [KnuthNet.refs,List.count_cons,List.count_cons] at h
-  rcases hg with rfl | rfl <;> simp only [beq_self_eq_true,if_true] at h
+  rcases hg with rfl | rfl <;> simp only [beq_self_eq_true,ite_true] at h
   all_goals
     refine ⟨fun e => ?_,List.count_eq_zero.mp (by omega)⟩
     simp [e] at h
@@ -67,7 +67,7 @@ theorem Chain.postpone (h : Chain U (g::G) o) (hs : Sound D v (g::G))
     rw [refs,List.count_cons,List.count_cons] at once
     simp only [beq_iff_eq] at once
     rcases Box.inputs hq hi ne with ⟨u,l⟩ | ⟨u,l⟩ <;>
-      simp only [waitCost,hl.size,u,l,List.length_cons,ne.symm,if_true,if_false] at * <;>
+      simp only [waitCost,hl.size,u,l,List.length_cons,ne.symm,ite_true,ite_false] at * <;>
       split <;> split <;> simp_all <;> omega
 
 end KnuthNet

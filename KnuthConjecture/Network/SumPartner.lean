@@ -33,7 +33,7 @@ theorem Runs.pin {D : Domain} {u : Sig} (h : Runs D u n) (hi : c ∈ n.X) (hd : 
     by_cases hr : t.reads c
     · have he := sole.only t ht hr
       subst t
-      simp only [Op,ha,if_true]
+      simp only [Op,ha,ite_true]
       refine ⟨false,false,hf.same ⟨false,fun v _ => ?_⟩⟩
       rcases hc with e | e <;> simp [Net.freeze,wire,← e]
     rw [eq _ (Ne.symm (not_or.mp hr).1),eq _ (Ne.symm (not_or.mp hr).2)]

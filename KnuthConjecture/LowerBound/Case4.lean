@@ -76,7 +76,7 @@ theorem elim_block11 (t : Circuit) (hwf : WF t) (hlive : LiveGates145 t) (j : Na
     have h2 := cp_take_le145 t (j + 1)
     omega
   have hzc : isConstW145 (Wire.const bv) = true := rfl
-  simp only [hzc, if_true] at hcp1
+  simp only [hzc, ite_true] at hcp1
   refine ⟨hwf1, hlen1, hout1, hread1, by omega, ?_, hpre1, hports1⟩
   intro q hq
   by_cases hqj : q < j
@@ -123,13 +123,13 @@ theorem back_wire11 (j : Nat) (z : Wire) (k : Nat) (hz : z ≠ Wire.inp k) (w : 
     by_cases hq : q = j
     · exfalso
       apply hz
-      simp only [rewireWire, hq, if_true] at h
+      simp only [rewireWire, hq, ite_true] at h
       cases z with
       | inp m => simpa [shiftDownWire] using h
       | const b => simp [shiftDownWire] at h
       | gate r => by_cases hr : r > j <;> simp [shiftDownWire, hr] at h
     · exfalso
-      simp only [rewireWire, hq, if_false] at h
+      simp only [rewireWire, hq, ite_false] at h
       by_cases hq' : q > j <;> simp [shiftDownWire, hq'] at h
 
 /-- Eliminating a gate after a substitution reads only what the substitution of the other gates
@@ -354,7 +354,7 @@ theorem Min11.case4 {σ : State145} (h : Min11 σ) {i j : Nat} (hjl : j < σ.c.l
       rw [hw] at this
       exact this
     have hdq := hdelp q hqj
-    simp only [if_true] at hdq
+    simp only [ite_true] at hdq
     have hports0 : ports145 (rewireAndDeleteGate j (Wire.const bv) false (ct11 σ i p bb))
         (Wire.gate q) = 0 := by omega
     obtain ⟨hwd, hlend, houtd, hrefd, hcpd, hportsd⟩ :=
@@ -393,7 +393,7 @@ theorem Min11.case4 {σ : State145} (h : Min11 σ) {i j : Nat} (hjl : j < σ.c.l
         · have h1 := hdelp (m + 1) hmj
           have h2 := hlive (m + 1) (by omega)
           have hne : ¬ (m + 1 = q) := by omega
-          rw [if_neg hne] at h1
+          rw [ite_eq_right hne] at h1
           omega
         · rw [hports1 (m + 1) (by omega)]
           exact hlive (m + 1 + 1) (by omega)

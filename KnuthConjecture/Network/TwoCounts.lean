@@ -62,7 +62,7 @@ private theorem row_count {d : Nat → Nat} (ne : i ≠ e)
       by_cases el : l = q
       · simpa [el,omitNames,List.count_cons,Ne.symm eq,Ne.symm nq] using lo
       simp only [omitNames,List.filter_cons,List.contains_cons,List.contains_nil,Bool.or_false,
-        Bool.not_eq_true',beq_eq_false_iff_ne,el,ne_eq,not_false_eq_true,if_true,List.map_cons,List.count_cons] at *
+        Bool.not_eq_true',beq_eq_false_iff_ne,el,ne_eq,not_false_eq_true,ite_true,List.map_cons,List.count_cons] at *
       omega
   clear sum
   induction R with
@@ -117,7 +117,7 @@ theorem counts (pack : Packed n) (hi : i ∈ k.X) (hc : Correction n q r i e)
   have red := (hd.shape.trans (((perm.map (omitNames [q])).filter
     (fun r : Row => decide (3 ≤ r.length))).map (List.map d)))
   simp only [List.map_cons,List.filter_cons,short,show decide (3 ≤ 2) = false by decide,
-    Bool.false_eq_true,if_false] at red
+    Bool.false_eq_true,ite_false] at red
   have fee : R.flatten.count i + R.flatten.count e ≤ m.R.flatten.count i := by
     rw [red.flatten.count_eq]
     refine row_count ne ?_ ?_ nq eq

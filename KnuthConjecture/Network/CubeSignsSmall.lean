@@ -36,7 +36,7 @@ theorem cancel_signs : ∀ L : List Nat, L.Nodup →
       simp [u,ei,ej]
     refine ⟨u, ?_⟩
     rw [List.map_cons, List.map_cons,List.sum_cons,List.sum_cons, List.map_congr_left same]
-    rw [if_neg len] at hw
+    rw [ite_eq_right len] at hw
     simp [u,ne,signZ] at *
     omega
 
@@ -56,10 +56,10 @@ theorem cube_coincidence (hi : Inst37 σ) (hd : σ.Re.length = σ.Fp.length)
     congrArg signZ (by simpa [oriented] using hw i hm)
   have hL (i) (hm : i ∈ L) : term σ x i = signZ (u i) := by
     obtain ⟨h, e⟩ := List.mem_filter.mp hm
-    rw [f i h,if_pos e]
+    rw [f i h,ite_eq_left e]
   have hR (i) (hm : i ∈ R) : term σ x i = signZ (v i) := by
     obtain ⟨h, e⟩ := List.mem_filter.mp hm
-    rw [f i h,if_neg (by simpa using e)]
+    rw [f i h,ite_eq_right (by simpa using e)]
   have l (i) (hm : i ∈ L) : term σ (xorDir x z) i = -term σ x i := by
     simp [term,signBit,xorDir,(List.mem_filter.mp hm).2,signZ_not]
   have r (i) (hm : i ∈ R) : term σ (xorDir x z) i = term σ x i := by

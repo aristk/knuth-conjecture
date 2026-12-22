@@ -17,12 +17,12 @@ theorem xor11_colEq {σ : State145} {i j p : Nat} (hpl : σ.dir p i ≠ σ.dir p
   show pivotDirection (xor11 i j) σ.dir p q i = pivotDirection (xor11 i j) σ.dir p q j
   unfold pivotDirection
   by_cases hq : xor11 i j (σ.dir q) = true
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     show xor (σ.dir q i) (σ.dir p i) = xor (σ.dir q j) (σ.dir p j)
     have h1 : xor (σ.dir q i) (σ.dir q j) = true := hq
     revert h1 hpl
     cases σ.dir q i <;> cases σ.dir q j <;> cases σ.dir p i <;> cases σ.dir p j <;> simp
-  · rw [if_neg hq]
+  · rw [ite_eq_right hq]
     have h1 : xor (σ.dir q i) (σ.dir q j) = false := by
       cases h : xor (σ.dir q i) (σ.dir q j)
       · rfl

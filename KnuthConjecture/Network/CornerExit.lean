@@ -258,8 +258,8 @@ theorem AtAnd.end_price (h : AtAnd σ τ n a q g p b) (pe : PrivateEnd n e r)
     apply List.count_pos_iff.mpr
     have hr := List.count_pos_iff.mpr (h.basic.live _ h.gate)
     rw [(refs_perm (List.perm_cons_erase h.gate) _).count_eq,refs,List.count_cons,List.count_cons,
-      if_neg (by simp [show g.b ≠ g.dst from fun e => fresh (e ▸ fg.right)]),
-      if_neg (by simp [show g.a ≠ g.dst from fun e => fresh (e ▸ fg.left)])] at hr
+      ite_eq_right (by simp [show g.b ≠ g.dst from fun e => fresh (e ▸ fg.right)]),
+      ite_eq_right (by simp [show g.a ≠ g.dst from fun e => fresh (e ▸ fg.left)])] at hr
     exact List.count_pos_iff.mp (by change 0 < (refs (n.G.erase g) n.o).count g.dst;omega)
   have := h.basic.normal.wide _ pe.row
   have len : r.length = 3 := by omega

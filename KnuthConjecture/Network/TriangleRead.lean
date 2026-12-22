@@ -115,7 +115,7 @@ theorem one_pair (h : Equality σ n a) (g : Primary σ n q (a q) p)
     let τ := cut11 σ l p b
     have sub : Sub σ τ := X11.netCutSub h.fit.inst hl g.pivot g.odd b
     have hc := cost_input11 h.fit.inst (h.inst.normal.realSub _ g.real) g.pivot g.odd b
-    rw [if_pos g.real, sec.cost] at hc
+    rw [ite_eq_left g.real, sec.cost] at hc
     change phi11 σ - phi11 τ + 2 ≤ 8 at hc
     have hd : τ.Fp.length < σ.Fp.length := Nat.le_of_eq (cut_dim11 _ g.pivot b)
     obtain ⟨hk, hnr⟩ := (mem_cancel_iff h.inst g.pivot).mp hz

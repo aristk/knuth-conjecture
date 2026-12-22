@@ -100,13 +100,13 @@ theorem pick_count (R : Nat → Bool) : ∀ n k, k ≤ popcountBelow n R →
       rw [pc_succ] at h
       simp only [pick]
       by_cases hc : (R n && decide (0 < k)) = true
-      · rw [if_pos hc]
+      · rw [ite_eq_left hc]
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
         rw [pc_succ, popcountBelow_upd_ge n n (Nat.le_refl n),
           pick_count R n (k - 1) (by rw [hc.1] at h; simp [bn] at h; omega)]
         simp [upd, bn]
         omega
-      · rw [if_neg hc]
+      · rw [ite_eq_right hc]
         rw [pc_succ, pick_top, pick_count R n k ?_]
         · rfl
         · by_cases hR : R n = true
@@ -199,12 +199,12 @@ theorem realize (n : Nat) (L v : Nat → Bool) {p q s t : Nat}
       have h := pc_compl n (fun i => L i && v i) (mk n L v p q s t)
       rw [c1] at h
       rw [popcountBelow_congr n _ (fun i => L i && v i && !mk n L v p q s t i) (fun i hi => by
-        simp only [flipBelow, if_pos hi]
+        simp only [flipBelow, ite_eq_left hi]
         cases L i <;> cases v i <;> simp)]
       omega
     have f2 : popcountBelow n (fun i => L i && !v i && flipBelow n v (mk n L v p q s t) i) = q := by
       rw [popcountBelow_congr n _ (fun i => L i && !v i && mk n L v p q s t i) (fun i hi => by
-        simp only [flipBelow, if_pos hi]
+        simp only [flipBelow, ite_eq_left hi]
         cases L i <;> cases v i <;> simp)]
       exact c2
     have f3 : popcountBelow n (fun i => !L i && v i && flipBelow n v (mk n L v p q s t) i) =
@@ -212,12 +212,12 @@ theorem realize (n : Nat) (L v : Nat → Bool) {p q s t : Nat}
       have h := pc_compl n (fun i => !L i && v i) (mk n L v p q s t)
       rw [c3] at h
       rw [popcountBelow_congr n _ (fun i => !L i && v i && !mk n L v p q s t i) (fun i hi => by
-        simp only [flipBelow, if_pos hi]
+        simp only [flipBelow, ite_eq_left hi]
         cases L i <;> cases v i <;> simp)]
       omega
     have f4 : popcountBelow n (fun i => !L i && !v i && flipBelow n v (mk n L v p q s t) i) = t := by
       rw [popcountBelow_congr n _ (fun i => !L i && !v i && mk n L v p q s t i) (fun i hi => by
-        simp only [flipBelow, if_pos hi]
+        simp only [flipBelow, ite_eq_left hi]
         cases L i <;> cases v i <;> simp)]
       exact c4
     rw [f1, f2, f3, f4]
@@ -438,7 +438,7 @@ theorem pc_one {n : Nat} {P : Nat → Bool} (h : popcountBelow n P = 1) :
       rw [pc_succ] at h
       cases hPn : P n
       · rw [hPn] at h
-        simp only [bn, Bool.false_eq_true, if_false, Nat.add_zero] at h
+        simp only [bn, Bool.false_eq_true, ite_false, Nat.add_zero] at h
         obtain ⟨a, ha, hPa, huniq⟩ := ih h
         refine ⟨a, by omega, hPa, fun i hi hPi => ?_⟩
         by_cases hin : i = n
@@ -447,7 +447,7 @@ theorem pc_one {n : Nat} {P : Nat → Bool} (h : popcountBelow n P = 1) :
           cases hPi
         · exact huniq i (by omega) hPi
       · rw [hPn] at h
-        simp only [bn, if_true] at h
+        simp only [bn, ite_true] at h
         have h0 : popcountBelow n P = 0 := by omega
         refine ⟨n, by omega, hPn, fun i hi hPi => ?_⟩
         by_cases hin : i = n
@@ -464,7 +464,7 @@ theorem pc_two {n : Nat} {P : Nat → Bool} (h : popcountBelow n P = 2) :
       rw [pc_succ] at h
       cases hPn : P n
       · rw [hPn] at h
-        simp only [bn, Bool.false_eq_true, if_false, Nat.add_zero] at h
+        simp only [bn, Bool.false_eq_true, ite_false, Nat.add_zero] at h
         obtain ⟨a, b, ha, hb, hab, hPa, hPb, huniq⟩ := ih h
         refine ⟨a, b, by omega, by omega, hab, hPa, hPb, fun i hi hPi => ?_⟩
         by_cases hin : i = n
@@ -473,7 +473,7 @@ theorem pc_two {n : Nat} {P : Nat → Bool} (h : popcountBelow n P = 2) :
           cases hPi
         · exact huniq i (by omega) hPi
       · rw [hPn] at h
-        simp only [bn, if_true] at h
+        simp only [bn, ite_true] at h
         obtain ⟨a, ha, hPa, huniq⟩ := pc_one (show popcountBelow n P = 1 by omega)
         refine ⟨a, n, by omega, by omega, by omega, hPa, hPn, fun i hi hPi => ?_⟩
         by_cases hin : i = n
@@ -533,9 +533,9 @@ theorem hyperplane_shift {n r : Nat} (hn : 6 ≤ n) (hσ : (n + r) % 3 ≠ 0) {L
     have hx : dot n L (mk n L v p q s t) = c := by
       rw [hdot]
       cases c
-      · simp only [bn, Bool.false_eq_true, if_false] at hpq
+      · simp only [bn, Bool.false_eq_true, ite_false] at hpq
         simp [hpq]
-      · simp only [bn, if_true] at hpq
+      · simp only [bn, ite_true] at hpq
         simp [hpq]
     have := h _ hx
     unfold MOD at this

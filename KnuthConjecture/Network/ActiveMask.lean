@@ -31,8 +31,8 @@ theorem xor_gate (two : n.d q = 2)
   let v := adjust n.v (faceLabel τ n y) χ s
   let v' := extend v u s
   have keep (l) (hl : l ∈ n.U ++ ids n.G) : wire v' l = wire v l :=
-    funext fun _ => if_neg (old l hl)
-  have input : wire v' u = s := funext fun _ => if_pos rfl
+    funext fun _ => ite_eq_right (old l hl)
+  have input : wire v' u = s := funext fun _ => ite_eq_left rfl
   have fresh : u ∉ n.U := fun e => old _ (List.mem_append_left _ e) rfl
   have hc : Chain (u :: n.U) n.G n.o := by
     refine h.fit.run.chain.change (fun _ _ e => List.mem_cons_of_mem _ e) ?_
@@ -83,8 +83,8 @@ theorem Chain.add_gate (hc : Chain U G o) (snd : Sound D v G) (hi : i ∈ U ++ i
   let A : Box := ⟨r,i,j,b⟩
   let w := extend v r s
   have keep (l) (hl : l ∈ U ++ ids G) : wire w l = wire v l :=
-    funext fun _ => if_neg (Nat.ne_of_lt (hr l hl))
-  have endv : wire w r = s := funext fun _ => if_pos rfl
+    funext fun _ => ite_eq_right (Nat.ne_of_lt (hr l hl))
+  have endv : wire w r = s := funext fun _ => ite_eq_left rfl
   refine ⟨G ++ [A],r,w,hc.snoc (g := A) hi hj (fun e => Nat.lt_irrefl _ (hr _ e)),?_,
     endv,keep,List.sublist_append_left _ _,by simp⟩
   intro B hb

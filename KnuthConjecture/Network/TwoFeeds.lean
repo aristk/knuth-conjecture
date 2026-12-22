@@ -76,7 +76,7 @@ theorem unique_start (hi : i ∈ k.X) (hj : j ∈ k.X)
     have hc := h.twice
     rw [n.degree (List.mem_append_left _ h.prim.input),pe.flatten.count_eq] at hc
     simp only [List.flatten_cons,List.count_append,er.count_eq,es.count_eq,List.count_cons,
-      beq_self_eq_true,if_true] at hc
+      beq_self_eq_true,ite_true] at hc
     have := List.count_pos_iff.mpr (h.arg.refs h.gate n.o)
     omega
   subst S

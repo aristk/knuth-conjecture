@@ -1040,7 +1040,7 @@ theorem shared_two_false6 (r : Nat) {C : Circuit} (hmin : LengthMinimalFor (MOD 
       (fun z => (hval z).trans (gate_value hwf hG z)) x, hmin.computes]
   have hget' : ∀ t, t < C.length → t ≠ G →
       (L4R3ReplaceGateAt.replaceGateAt G G' C).getD t GATE_DEFAULT = C.getD t GATE_DEFAULT :=
-    fun t ht htG => by rw [replaceGateAt_getD C G G' t ht, if_neg htG]
+    fun t ht htG => by rw [replaceGateAt_getD C G G' t ht, ite_eq_right htG]
   have hP : KnuthConstify.Admissible [R, Q] (fun _ => false)
       (L4R3ReplaceGateAt.replaceGateAt G G' C) := by
     intro p0 hp0
@@ -1054,7 +1054,7 @@ theorem shared_two_false6 (r : Nat) {C : Circuit} (hmin : LengthMinimalFor (MOD 
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hp0 ⊢
     by_cases htG : t = G
     · exfalso
-      rw [htG, replaceGateAt_getD C G G' G hG, if_pos rfl] at hr
+      rw [htG, replaceGateAt_getD C G G' G hG, ite_eq_left rfl] at hr
       rcases reads_of_refsGateB hr with h | h
       · have h' : Wire.gate L = Wire.gate p0 := h
         injection h' with h''

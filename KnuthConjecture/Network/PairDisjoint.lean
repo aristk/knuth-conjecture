@@ -137,7 +137,7 @@ theorem counts (ne : l₁ ≠ c) :
     List.count_append,List.count_append,h.row.count_eq,h.partner.count_eq]
   change ([c,u,w]::[c,q,j]::[c,e,i]::K).flatten.count l₁ + _ = _
   simp only [List.flatten_cons,List.count_append,List.count_cons,List.count_nil,beq_iff_eq,
-    ne.symm,if_false]
+    ne.symm,ite_false]
   omega
 
 theorem degree_eq (hx : l₁ ∈ n.U) :
@@ -153,7 +153,7 @@ theorem new_branch : 3 ≤ (N).d c := by
     ⟨_,List.mem_cons_self,List.mem_cons_self⟩)
   rw [(N).degree mem]
   change 3 ≤ ([c,u,w]::[c,q,j]::[c,e,i]::K).flatten.count c + _
-  simp only [List.flatten_cons,List.count_append,List.count_cons,beq_self_eq_true,if_true]
+  simp only [List.flatten_cons,List.count_append,List.count_cons,beq_self_eq_true,ite_true]
   omega
 
 theorem basic' : Basic (N) := by
@@ -183,7 +183,7 @@ theorem basic' : Basic (N) := by
   have hu : l ∈ n.U := List.mem_append_right _ hl
   have he := h.counts (h.fresh hu)
   have hd := h.degree_eq hu
-  rw [if_neg ix,Nat.add_zero] at he hd
+  rw [ite_eq_right ix,Nat.add_zero] at he hd
   rw [hd]
   exact h.basic.normal.branch _ hl (he ▸ ho)
 
@@ -227,8 +227,8 @@ theorem support (hs : SupportRows n e I J) :
     rename_i ne
     exact hz t (by change t ∉ c::n.Y; simp [ne,ht]))
   have hv : parityOver I.flatten v = parityOver I.flatten z := par_congr (fun t ht =>
-    if_neg (h.fresh (h.fit.run.lin.rows _ (hs.sub ht))))
-  have ve : v e = z e := if_neg (h.fresh (h.first.mem h.other))
+    ite_eq_right (h.fresh (h.fit.run.lin.rows _ (hs.sub ht))))
+  have ve : v e = z e := ite_eq_right (h.fresh (h.first.mem h.other))
   have zi : z i = false := hz i (h.run.lin.avoid h.left)
   rw [ve,hv,par_perm (List.perm_cons_erase (h.ends.right.supported hs)).flatten,
     List.flatten_cons,par_append,par_perm h.partner] at he
@@ -267,7 +267,7 @@ theorem light (hs : SupportRows n e I J) (hr : s₂ ∈ [c,u,w]::I.erase s₁) :
       obtain ⟨hm,hx,hd⟩ := privateInputs.mem.mp ht
       have he := h.degree_eq (List.mem_append_left _ hx)
       have ne : i ≠ t := fun e => off (e.symm ▸ hm)
-      rw [if_neg ne,Nat.add_zero] at he
+      rw [ite_eq_right ne,Nat.add_zero] at he
       exact no t hm hx (he ▸ (show (N).d t = 1 from hd))
     change s₂.length + ((N).soleInputs s₂).length ≤ 3
     rw [zero,le];decide

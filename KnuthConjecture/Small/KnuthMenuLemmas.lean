@@ -402,8 +402,8 @@ theorem delta_one_structure {r m : Nat} {c : Circuit} (hm : 3 ≤ m)
             ((c.get ⟨q, hq⟩).rhs = Wire.inp m ∧
               (if (c.get ⟨q, hq⟩).lhs = Wire.inp m then a else b') = b') := by
           by_cases hl : (c.get ⟨q, hq⟩).lhs = Wire.inp m
-          · exact Or.inl ⟨hl, by rw [if_pos hl]⟩
-          · exact Or.inr ⟨href.resolve_left hl, by rw [if_neg hl]⟩
+          · exact Or.inl ⟨hl, by rw [ite_eq_left hl]⟩
+          · exact Or.inr ⟨href.resolve_left hl, by rw [ite_eq_right hl]⟩
         by_cases hlast : q + 1 = c.length
         · exact blocked_output_false (by omega) hwf hcomp q hq hlast a b' cc hfn _ hbb
         · have hlive := gates_live_of_lengthMinimal hmin q (by omega)

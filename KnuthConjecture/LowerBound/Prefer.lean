@@ -119,7 +119,7 @@ theorem Choose.apply {N : Nat} (oh : Choose N) {σ : State145} {x : S} {E : List
   obtain ⟨τ, j, ⟨hs, hf, m, hm, ht, hc⟩, le, eq⟩ := oh hi (Nat.le_trans hk hle) hn a
   obtain ⟨hl, he⟩ := massActiveSO hs E
   rw [hl, he] at hc
-  have := show wt σ x = 1 from if_neg hx
+  have := show wt σ x = 1 from ite_eq_right hx
   refine ⟨τ, j, le, eq, hs, hf x (.head _), m, Nat.le_trans hm hk, ht.copy ?_, by omega⟩
   intro u hu
   by_cases hfix : Fixed σ u

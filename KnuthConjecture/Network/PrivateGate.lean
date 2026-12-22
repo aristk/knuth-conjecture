@@ -29,7 +29,7 @@ theorem release (side : AbsorbGate σ τ n a q t p b g e)
   let Y := n.Y.erase e
   have ee : e ∈ n.U := List.mem_append_right _ pe.aux
   have pp := side.ports_eq
-  rw [if_pos ee] at pp
+  rw [ite_eq_left ee] at pp
   have rr : r.Perm (e::i::V) :=
     (List.perm_cons_erase pe.mem).trans ((List.perm_cons_erase hi).cons _)
   have old := h.rows.without_end pe side.ne
@@ -41,10 +41,10 @@ theorem release (side : AbsorbGate σ τ n a q t p b g e)
     rw [Net.d,Net.L,List.count_append,old.flatten.count_eq,pp.count_eq,
       List.flatten_cons,List.count_append,rr.count_eq]
     simp only [P,R,List.count_append,List.count_cons,beq_iff_eq,List.count_nil]
-    by_cases zero : e = l <;> simp only [zero,if_true,if_false] <;> omega
+    by_cases zero : e = l <;> simp only [zero,ite_true,ite_false] <;> omega
   have no : (R.flatten ++ P).count e = 0 := by
     have := eq e
-    rw [pe.degree,if_pos rfl,if_neg ie] at this
+    rw [pe.degree,ite_eq_left rfl,ite_eq_right ie] at this
     omega
   have sq : Square Y R := (pe.pivot h.fit.run).minor.perm
     (List.Perm.cons_inv ((List.perm_cons_erase pe.row).symm.trans old))
@@ -68,12 +68,12 @@ theorem release (side : AbsorbGate σ τ n a q t p b g e)
     by_cases li : l = i
     · subst l
       have hh := eq i
-      rw [if_neg ie.symm,if_pos rfl] at hh
+      rw [ite_eq_right ie.symm,ite_eq_left rfl] at hh
       have := deg hy
       omega
     rw [← keep _ ne li]
     exact h.basic.normal.paid _ hy
-  refine ⟨lin,paid,sub,keep,by have h' := eq i;rw [if_neg ie.symm,if_pos rfl,Nat.add_zero] at h';exact h',?_⟩
+  refine ⟨lin,paid,sub,keep,by have h' := eq i;rw [ite_eq_right ie.symm,ite_eq_left rfl,Nat.add_zero] at h';exact h',?_⟩
   change cost n.X Y R P + 1 ≤ cost n.X n.Y n.R n.P
   have fee := h.fit.run.lin.formula h.basic.normal.paid
   rw [old.flatten.length_eq,List.flatten_cons,List.length_append,rr.length_eq,pp.length_eq,
@@ -104,7 +104,7 @@ theorem unused_leaf (side : AbsorbGate σ τ n a q t p b g e)
     exact Nat.le_of_eq ((h.twice _ hl).symm.trans (keep _ (h.fit.run.lin.sep (places.mem.mp hl).2
       pe.aux) (fun h => off (h ▸ hl))))
   · change cost n.X Y R P + _ ≤ cost n.X n.Y n.R n.P
-    rw [if_pos ee]
+    rw [ite_eq_left ee]
     exact fee
   intro ρ hs _ hf _
   refine ⟨paid,i,iu,?_,fun _ hz => pe.depends h.toMainCase hi hf hs hz⟩
@@ -173,7 +173,7 @@ theorem literal (hi : i ∈ n.U) (ne : e ≠ i)
   have paid := opt.paid e h.exit.aux
   change 2 ≤ (n.R.flatten ++ ports n.U G n.o).count e at paid
   rw [List.count_append,h.exit.single,count_ports ee,(refs_perm he _).count_eq,refs] at paid
-  simp only [C,List.count_cons,beq_iff_eq,h.ne,ne.symm,if_false] at paid
+  simp only [C,List.count_cons,beq_iff_eq,h.ne,ne.symm,ite_false] at paid
   have read := h.right
   simp only [Box.reads] at read
   simp only [beq_iff_eq] at old

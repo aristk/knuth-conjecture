@@ -72,9 +72,9 @@ theorem Chain.bypass {g : Box} (h : Chain U (g :: G) o) (hs : Sound D v (g :: G)
     intro i _
     by_cases he : i = g.dst
     · subst i
-      rw [show f g.dst = k from if_pos rfl]
+      rw [show f g.dst = k from ite_eq_left rfl]
       exact hk
-    · rw [show f i = some i from if_neg he]
+    · rw [show f i = some i from ite_eq_right he]
       exact Same.refl D _
   have hkeep : ∀ i ∈ L.filterMap f, i ∈ U := by
     intro i hi

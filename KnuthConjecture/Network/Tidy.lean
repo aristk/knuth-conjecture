@@ -147,7 +147,7 @@ theorem Runs.normal_of_program (h : Runs D s n)
     have ne : j ≠ i := fun e => gone (e ▸ hj)
     rw [hp.flatten.count_eq]
     simp only [t,List.flatten_cons,List.count_append,e.count_eq,f.count_eq,List.count_cons,
-      beq_eq_false_iff_ne.mpr (Ne.symm ne),Bool.false_eq_true,if_false]
+      beq_eq_false_iff_ne.mpr (Ne.symm ne),Bool.false_eq_true,ite_false]
     omega
   have glue : RowGlue n t := by
     refine ⟨rfl,rfl,rfl,fun _ e => List.mem_of_mem_erase e,hc,?_,?_,?_,?_⟩

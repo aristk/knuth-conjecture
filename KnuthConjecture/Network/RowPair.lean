@@ -106,7 +106,7 @@ theorem trace (b) (hp : 10 < phi11 (side σ a i j p b)) :
     rw [hm.inputs]
     change omitNames [q] (q :: n.X) = _
     simp only [omitNames,List.filter_cons,List.contains_cons,beq_self_eq_true,
-      Bool.true_or,Bool.not_true,if_false,Bool.false_eq_true]
+      Bool.true_or,Bool.not_true,ite_false,Bool.false_eq_true]
     exact List.filter_eq_self.mpr fun k hk => by
       simp [show k ≠ q from h.opt.run.lin.sep hk h.turn.aux]
   refine ⟨_,_,hm,hx,⟨ht.inst,hm.run,?_⟩,?_⟩

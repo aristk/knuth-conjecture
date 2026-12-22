@@ -509,7 +509,7 @@ theorem b2_affine_V_impossible (hB2 : K.hc ≠ K.cc)
         unfold VF
         rw [hV]
         show x m = if m < 4 then x m else false
-        rw [if_pos hm]
+        rw [ite_eq_left hm]
     | const b => simp [VF, hV, getWire]
     | gate m =>
         have hVx := frozen_V hcan K x

@@ -79,7 +79,7 @@ theorem Runs.expose_live {D : Domain} {s : Sig} {n : Net} (h : Runs D s n)
   have deg (i) (hi : i ∈ m.U) : m.d i = n.d i := by
     rw [m.degree hi, n.degree (old _ hi), hr.flatten.count_eq, List.flatten_cons,
       List.count_append, ha.count_eq, List.count_cons,
-      if_neg (show ¬ (q == i) = true from fun e => hqu ((beq_iff_eq.mp e).symm ▸ hi))]
+      ite_eq_right (show ¬ (q == i) = true from fun e => hqu ((beq_iff_eq.mp e).symm ▸ hi))]
     change S.flatten.count i + (refs G n.o).count i = _
     rw [hd i hi]
     omega

@@ -45,7 +45,7 @@ theorem Chain.mask_diff (hc : Chain U G o) (hs : Sound D l G) (hx : D x) (hy : D
         have same : l x g.dst = l y g.dst := hf.agree hx hy (by rw [la,lb])
         simp [same]
       rename_i h
-      rw [Box.ok,Op,if_neg h] at good
+      rw [Box.ok,Op,ite_eq_right h] at good
       exact (good.diff hx hy).trans ((xor_exchange _ _ _ _).trans (by simp only [wire,ha,hb]))
     exact read _ hi
 

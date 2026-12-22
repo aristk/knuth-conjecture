@@ -80,10 +80,10 @@ theorem isConstW_rewireWire145 (p : Nat) (z : Wire) (w : Wire) :
       = (if isConstW145 w then 1 else 0)
         + (if w = Wire.gate p then (if isConstW145 z then 1 else 0) else 0) := by
   by_cases h : w = Wire.gate p
-  · rw [rewireWire_eq_of p z w h, if_pos h]
+  · rw [rewireWire_eq_of p z w h, ite_eq_left h]
     subst h
     simp [isConstW145]
-  · rw [rewireWire_eq_self p z w h, if_neg h]
+  · rw [rewireWire_eq_self p z w h, ite_eq_right h]
     omega
 
 theorem cp_rewireCircuit145 (p : Nat) (z : Wire) (s : Bool) : ∀ c : Circuit,
@@ -101,9 +101,9 @@ theorem cp_rewireCircuit145 (p : Nat) (z : Wire) (s : Bool) : ∀ c : Circuit,
     rw [h1, cp_cons145, cp_cons145, ports_cons145, ih, hg]
     unfold cpG145
     cases hzc : isConstW145 z
-    · simp only [hzc, Bool.false_eq_true, if_false, ite_self] at e1 e2 ⊢
+    · simp only [hzc, Bool.false_eq_true, ite_false, ite_self] at e1 e2 ⊢
       omega
-    · simp only [hzc, if_true] at e1 e2 ⊢
+    · simp only [hzc, ite_true] at e1 e2 ⊢
       omega
 
 theorem ports_rewire_ne145 (p : Nat) (z : Wire) (s : Bool) (w : Wire) (hwp : w ≠ Wire.gate p)
@@ -153,7 +153,7 @@ theorem ports_of_noRefTo145 (j : Nat) : ∀ c : Circuit, noRefTo j c → ports14
   | [], _ => rfl
   | g :: t, h => by
     obtain ⟨h1, h2, h3⟩ := h
-    rw [ports_cons145, if_neg h1, if_neg h2, ports_of_noRefTo145 j t h3]
+    rw [ports_cons145, ite_eq_right h1, ite_eq_right h2, ports_of_noRefTo145 j t h3]
 
 theorem ports_map_shift_gate145 (j q : Nat) (hjq : j ≤ q) : ∀ L : Circuit, noRefTo j L →
     ports145 (L.map (shiftGate j)) (Wire.gate q) = ports145 L (Wire.gate (q + 1))
@@ -199,7 +199,7 @@ theorem ports_deleteGate_above145 (j q : Nat) (d : Circuit) (hj : j < d.length) 
   have hno' : noRefTo j (removeAt j d) := noRefTo_of_ports145 j _ (by omega)
   unfold deleteGate
   rw [ports_map_shift_gate145 j q hjq _ hno']
-  rw [if_neg hne1, if_neg hne2] at h2
+  rw [ite_eq_right hne1, ite_eq_right hne2] at h2
   omega
 
 /-- Rewiring the readers of a gate onto a wire `z` creates no private pair, as long as `z`, if a
@@ -277,7 +277,7 @@ theorem privPairs_deleteGate_ip145 (j : Nat) (c : Circuit) (hj : j < c.length) :
         ≤ (if isInpW145 w then 1 else 0) := by
     intro w
     by_cases hw : isInpW145 w = true
-    · rw [if_pos hw, List.countP_eq_length_filter]
+    · rw [ite_eq_left hw, List.countP_eq_length_filter]
       by_cases h : ports145 (removeAt j c) w = 1
       · have e : (removeAt j c).filter (fun g =>
               decide (isInpW145 w = true ∧ (g.lhs = w ∨ g.rhs = w) ∧
@@ -288,7 +288,7 @@ theorem privPairs_deleteGate_ip145 (j : Nat) (c : Circuit) (hj : j < c.length) :
         exact Nat.le_trans (ports_filter_le145 w _) (Nat.le_of_eq h)
       · rw [List.filter_eq_nil_iff.mpr (fun g _ => by simp [h])]
         exact Nat.zero_le _
-    · rw [if_neg hw, List.countP_eq_length_filter]
+    · rw [ite_eq_right hw, List.countP_eq_length_filter]
       rw [List.filter_eq_nil_iff.mpr (fun g _ => by simp [hw])]
       exact Nat.le_refl _
   have e : privPairs145 (deleteGate j c)
@@ -325,7 +325,7 @@ theorem privPairs_deleteGate_ip145 (j : Nat) (c : Circuit) (hj : j < c.length) :
       · exact Or.inl (decide_eq_true (by rw [e1]; exact ⟨hwi, hg, h1⟩))
       by_cases e2 : c[j].rhs = w
       · exact Or.inr (decide_eq_true (by rw [e2]; exact ⟨hwi, hg, h1⟩))
-      rw [if_neg e1, if_neg e2] at h3
+      rw [ite_eq_right e1, ite_eq_right e2] at h3
       omega
     by_cases hcu : ports145 c (Wire.inp u) = 1
     · by_cases hcv : ports145 c (Wire.inp v) = 1
@@ -779,9 +779,9 @@ theorem cascade_both145 : ∀ (n : Nat) (c : Circuit), c.length = n → WF c →
       have hle := cpG_ipG_le145 c[j]
       cases hzc : isConstW145 z
       · have hcpG := (cpG_ipG_of_disj145 c[j] z hzc (hzdisj hzc)).1
-        simp only [hzc, Bool.false_eq_true, if_false] at hcp1
+        simp only [hzc, Bool.false_eq_true, ite_false] at hcp1
         omega
-      · simp only [hzc, if_true] at hcp1
+      · simp only [hzc, ite_true] at hcp1
         omega
     · -- the first constant port is at the output gate
       have hjn' : j + 1 = c.length := by omega

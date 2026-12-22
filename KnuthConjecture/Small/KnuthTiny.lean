@@ -62,15 +62,15 @@ private theorem one_witness (r : Nat) :
       ∀ x, C.output x = MOD 3 r 1 x := by
   by_cases h : r % 3 = 0
   · refine ⟨⟨[gAndNot (.const true) (.inp 0)], .gate 0⟩,
-      ⟨⟨trivial, trivial, trivial⟩, Nat.zero_lt_one⟩, by rw [if_pos h]; rfl, fun x => ?_⟩
-    rw [mod_one, if_pos h]
+      ⟨⟨trivial, trivial, trivial⟩, Nat.zero_lt_one⟩, by rw [ite_eq_left h]; rfl, fun x => ?_⟩
+    rw [mod_one, ite_eq_left h]
     exact LSmallExact.tableEval_and_not true (x 0)
   · by_cases h' : r % 3 = 1
-    · refine ⟨⟨[], .inp 0⟩, ⟨trivial, trivial⟩, by rw [if_neg h]; rfl, fun x => ?_⟩
-      rw [mod_one, if_neg h, if_pos h']
+    · refine ⟨⟨[], .inp 0⟩, ⟨trivial, trivial⟩, by rw [ite_eq_right h]; rfl, fun x => ?_⟩
+      rw [mod_one, ite_eq_right h, ite_eq_left h']
       rfl
-    · refine ⟨⟨[], .const false⟩, ⟨trivial, trivial⟩, by rw [if_neg h]; rfl, fun x => ?_⟩
-      rw [mod_one, if_neg h, if_neg h']
+    · refine ⟨⟨[], .const false⟩, ⟨trivial, trivial⟩, by rw [ite_eq_right h]; rfl, fun x => ?_⟩
+      rw [mod_one, ite_eq_right h, ite_eq_right h']
       rfl
 
 #print axioms one_witness

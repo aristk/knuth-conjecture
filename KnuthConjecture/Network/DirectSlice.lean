@@ -94,7 +94,7 @@ theorem Direct.slice (h : Direct σ u i j) (hi : Inst37 σ) (hp : 12 < phi11 σ)
       ?_,fun _ hx => ((dom _).mp hx).1,?_⟩,dom,ht.constant,by rw [ht.signs]; simp [s],?_⟩
   · intro t hm
     rw [ht.signs]
-    exact if_neg (fun e : t = j => hn.2.2.1 (e ▸ hm))
+    exact ite_eq_right (fun e : t = j => hn.2.2.1 (e ▸ hm))
   · intro v hv
     obtain ⟨w,hw,hh⟩ := ext _ hv
     exact ⟨_,ht.shift.mpr hw,fun _ hm => hh _ (List.mem_cons_of_mem _ hm)⟩
@@ -117,7 +117,7 @@ theorem Slice.answer (h : Slice σ τ W u i j (triple σ u i j))
     simp [term,signBit,xorDir,h.view.signs t ht]
   apply Bool.eq_iff_iff.mpr
   rw [target_iff (inst11_of_inst37 h.clean),h.real,List.map_cons,List.sum_cons,
-    List.map_congr_left rest,neg,hr.formula hi hw hx',if_pos hb]
+    List.map_congr_left rest,neg,hr.formula hi hw hx',ite_eq_left hb]
   have := h.constant
   omega
 

@@ -69,7 +69,7 @@ theorem Primary.accepts_sixteen (h : Primary σ n q i p) (ih : Below Lower σ)
   by_cases hi : 10 < phi11 (cut11 σ (input11 i) p b)
   · exact ht.accepts hi
   have hav := cost_input11 hc (h.inst.normal.realSub _ h.real) h.pivot h.odd b
-  rw [if_pos h.real] at hav
+  rw [ite_eq_left h.real] at hav
   unfold cost11 at hav
   obtain ⟨hr, e⟩ := h.cheap_sixteen ih hd hv (b := !b) (by omega)
   have := e.phi hr
@@ -92,7 +92,7 @@ theorem Blocks.opposite (hf : Blocks σ n a i j b) (ha : Reads σ n a)
   have eq : phi11 σ = 6 * (σ.Fp.length : Int) - 2 * σ.Re.length := by
     rw [phi11, h.inst.noAux]; simp
   have hav := cost_input11 hc (h.inst.normal.realSub _ h.real) h.pivot h.odd b
-  rw [if_pos h.real] at hav
+  rw [ite_eq_left h.real] at hav
   have he := cost_even11 σ (input11 (a i)) p b
   change (phi11 σ - phi11 τ) % 2 = 0 at he
   change phi11 σ - phi11 τ + (phi11 σ - phi11 ρ) ≤ 8 at hav

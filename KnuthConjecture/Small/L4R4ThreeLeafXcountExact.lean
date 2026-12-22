@@ -54,16 +54,16 @@ theorem filter_length_lt_of_mem_false
       rw [List.filter_cons, List.length_cons]
       rcases List.mem_cons.mp hx with heq | hmem
       · subst heq
-        rw [if_neg (by simp [hqx])]
+        rw [ite_eq_right (by simp [hqx])]
         have hle := List.length_filter_le q rest
         omega
       · cases hqa : q a with
         | false =>
-            rw [if_neg (by simp)]
+            rw [ite_eq_right (by simp)]
             have := ih hmem hqx
             omega
         | true =>
-            rw [if_pos (by simp), List.length_cons]
+            rw [ite_eq_left (by simp), List.length_cons]
             have := ih hmem hqx
             omega
 

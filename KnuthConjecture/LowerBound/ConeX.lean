@@ -119,7 +119,7 @@ theorem Book.member (a : Book c J I F) {u : Edge} (hu : u ∈ F) :
   have hpos := List.count_pos_iff.mpr (List.mem_map_of_mem (f := Prod.fst) hu)
   by_cases e : u.1 ∈ sources J I
   · exact e
-  rw [if_neg e] at ht
+  rw [ite_eq_right e] at ht
   omega
 
 theorem groupTag {w : Wire} (hl : ∀ u ∈ L, u.1 = w) (len : L.length = ports145 σ.c w) :
@@ -160,7 +160,7 @@ def ways (c : Circuit) (r n : Nat) : Wire → Nat
 private theorem waysStep (hj : j < c.length) (ne : j ≠ r) (n : Nat) :
     paths11 c r (n+1) j =
       ways c r n c[j].lhs + ways c r n c[j].rhs := by
-  rw [paths11, if_neg ne, List.getElem?_eq_getElem hj]
+  rw [paths11, ite_eq_right ne, List.getElem?_eq_getElem hj]
   rfl
 
 private theorem waysStable (hw : WF c) (r : Nat) {n m : Nat} {w : Wire}
@@ -191,7 +191,7 @@ theorem waysZero (hw : WF c) (n : Nat) {w : Wire} (h : wireRefOk r w) :
   induction n generalizing w with
   | zero =>
     cases w with
-    | gate k => exact if_neg (Nat.ne_of_lt (show k < r from h))
+    | gate k => exact ite_eq_right (Nat.ne_of_lt (show k < r from h))
     | _ => rfl
   | succ n ih =>
     cases w with
@@ -333,7 +333,7 @@ theorem fullBook (h : Min11 σ) (pos : 0 < σ.c.length)
   have last : Wire.gate (σ.c.length - 1) ∈ sources J (σ.S.filter (referencesInput σ.c)) := by
     simp [sources, p.mem_iff, show σ.c.length - 1 < σ.c.length by omega]
   by_cases e : w ∈ sources J (σ.S.filter (referencesInput σ.c))
-  · rw [if_pos e]
+  · rw [ite_eq_left e]
     simp only [fan, List.map_cons, List.map_nil, List.count_cons, List.count_nil,
       beq_iff_eq, Nat.zero_add, Nat.add_comm]
     simp only [eq_comm (a := w)]

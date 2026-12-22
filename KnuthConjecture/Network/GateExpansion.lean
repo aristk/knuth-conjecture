@@ -45,7 +45,7 @@ theorem Chain.kill_input (h : Chain (q :: U) G o) (hs : Sound D v G) (ho : ¬Fix
     cases e : f o with
     | none => rw [e] at hr;exact (ho (hr.fixed (Fixed.const D false))).elim
     | some r => exact ⟨_,rfl⟩
-  have fq : f q = none := (eq _ List.mem_cons_self).trans (if_pos rfl)
+  have fq : f q = none := (eq _ List.mem_cons_self).trans (ite_eq_left rfl)
   rw [er] at hr
   have arr : Arrives f (q :: U) U := by
     intro i hi j he

@@ -110,7 +110,7 @@ theorem arrange (hi : Inst37 σ) (hd : σ.Fp.length = 5) (hm : σ.Re.length = 6)
   have hq' : p q = true := decide_eq_true hq
   have e := sub.trans (hp.filter p)
   rw [show q :: a u :: a v :: R = q :: ([a u, a v] ++ R) from rfl, List.filter_cons,
-    if_pos hq', List.filter_append, hpair, hfilter] at e
+    ite_eq_left hq', List.filter_append, hpair, hfilter] at e
   exact e
 
 #print axioms arrange

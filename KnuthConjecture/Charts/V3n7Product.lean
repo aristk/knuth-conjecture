@@ -113,8 +113,8 @@ theorem nus37 (n : Nat) (c1 c2 : List Bool → Int)
         = (if β' = β then c2 β' * c1 (xorM145 (xorM145 α β) β') else 0) % 3 := by
     intro β' hβ'
     by_cases hb : β' = β
-    · rw [if_pos hb]
-    · rw [if_neg hb]
+    · rw [ite_eq_left hb]
+    · rw [ite_eq_right hb]
       by_cases hc : c1 (xorM145 (xorM145 α β) β') % 3 = 0
       · rw [Int.mul_emod, hc]; simp
       · by_cases hd : c2 β' % 3 = 0

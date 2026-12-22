@@ -45,7 +45,7 @@ theorem mixed_direction (ho : Oriented τ b c) (hl : BoolLinearForm l)
     induction R with
     | nil => simp
     | cons j R ih =>
-      simp only [List.map_cons,List.sum_cons,if_true] at ih ⊢
+      simp only [List.map_cons,List.sum_cons,ite_true] at ih ⊢
       rw [ih]
       unfold term oriented
       cases signBit τ x j <;> simp [signZ] <;> omega

@@ -99,7 +99,7 @@ theorem not_nonAffOn_left_const
       apply not_nonAffOn_of_affine_on (aff_xor hℓ h2) (xor b cc)
       intro v hv
       rw [hg v hv, hκ v hv, evalGate_andLike_left_const, hk]
-      simp only [if_true]
+      simp only [ite_true]
       cases ℓ v <;> cases U2 v <;> cases b <;> cases cc <;> rfl
   | false =>
       apply not_nonAffOn_of_affine_on hℓ cc
@@ -118,7 +118,7 @@ theorem not_nonAffOn_right_const
       apply not_nonAffOn_of_affine_on (aff_xor hℓ h1) (xor a cc)
       intro v hv
       rw [hg v hv, hκ v hv, evalGate_andLike_right_const, hk]
-      simp only [if_true]
+      simp only [ite_true]
       cases ℓ v <;> cases U1 v <;> cases a <;> cases cc <;> rfl
   | false =>
       apply not_nonAffOn_of_affine_on hℓ cc

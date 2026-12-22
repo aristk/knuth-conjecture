@@ -100,7 +100,7 @@ theorem sensitive (hd : Direct τ u i j) (len : 5 < σ.Re.length) :
     opp _ (hz.translate h.linear hx hb).2,flip _ hz.second hu,flip _ hz.first hj] at iff
   simp only [term,hu,hi,hj,hi'] at iff hc
   unfold c at hc
-  cases e : d <;> simp only [e,Bool.not_false,Bool.not_true,signZ,if_false,if_true,
+  cases e : d <;> simp only [e,Bool.not_false,Bool.not_true,signZ,ite_false,ite_true,
     Bool.false_eq_true] at iff hc <;> omega
 
 end Comparison

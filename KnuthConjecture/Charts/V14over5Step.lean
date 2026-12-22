@@ -74,9 +74,9 @@ theorem spec_two145 (r : Nat) (f0 f1 : List Bool → Int) (s : Int) (hs : s = 1 
       = (f0 w * chiZ w u + s * (if w = α₁ then f1 w * chiZ w u else 0)) % 3 := by
     intro w hw
     by_cases hwa : w = α₁
-    · rw [if_pos hwa]
+    · rw [ite_eq_left hwa]
       rw [Int.add_mul, Int.mul_assoc]
-    · rw [if_neg hwa]
+    · rw [ite_eq_right hwa]
       have hz : f1 w % 3 = 0 := by
         by_cases hz : f1 w % 3 = 0
         · exact hz
@@ -141,7 +141,7 @@ theorem e1_slice145 (r : Nat) (f : List Bool → Int) (hNf : Never3_145 (1 + r) 
     have n1 := hsp false u hu
     have n2 := hsp true u hu
     unfold signZ at n1 n2
-    simp only [Bool.false_eq_true, if_false, if_true] at n1 n2
+    simp only [Bool.false_eq_true, ite_false, ite_true] at n1 n2
     rcases chiZ_pm α₁ u with e | e <;> rw [e] at n1 n2 <;>
       rcases res3_145 (spec145 r (fun w => f (false :: w)) u) with hk | hk | hk <;>
       rcases res3_145 (f (true :: α₁)) with hq | hq | hq <;> omega
@@ -413,7 +413,7 @@ theorem step_new145 (h r : Nat) (hTG : TG145 (h + r)) (f g : List Bool → Int)
       omega
     have hE3 := e3_tg145 r hTG f hNf hAnn hunits
     have hs := supp_nc145 (3 + r) f
-    rw [if_neg (by omega)] at hs
+    rw [ite_eq_right (by omega)] at hs
     omega
 
 /-- The hidden parts of the hidden classes span `F_2^h` when the supports of the visible and
@@ -484,7 +484,7 @@ theorem hv145 (M : Nat) (hTC : TC145 M) (hTG : TG145 M) (cp cm : List Bool → I
   have hGsupp : ∀ g ∈ G, cp g % 3 ≠ 0 := fun g hg => ((hVmem g).mp (hGV g hg)).2.2
   have hTC' := hTC cp G hNp hp0 hGrows hGI hGsupp
   have hsn := supp_nc145 M cp
-  rw [if_pos hp0] at hsn
+  rw [ite_eq_left hp0] at hsn
   have hr0old : nc145 M cp = 0 → G.length = 0 := by
     intro h0
     have hVlen : Vl.length = 0 := by
@@ -696,7 +696,7 @@ theorem step_core145 (M : Nat) (hIH : ∀ N, N ≤ M → PC145 N) (c : List Bool
       = nc145 M (fun β => c (β ++ [false])) + 1 := by
     have h := supp_nc145 M (fun β => c (β ++ [false]))
     have hif : (if (fun β => c (β ++ [false])) (zerosM145 M) % 3 ≠ 0 then 1 else 0) = 1 :=
-      if_pos hz0
+      ite_eq_left hz0
     rw [hif] at h
     exact h
   have hs1 := supp_sign145 M t (fun β => c (β ++ [true]))

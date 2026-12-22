@@ -79,9 +79,9 @@ theorem WFFrom_clampInputs (n : Nat) :
         | inp k =>
             show wireRefOk off (if k < n then Wire.inp k else Wire.const false)
             by_cases h : k < n
-            · rw [if_pos h]
+            · rw [ite_eq_left h]
               trivial
-            · rw [if_neg h]
+            · rw [ite_eq_right h]
               trivial
         | gate j => exact hw
         | const b => trivial

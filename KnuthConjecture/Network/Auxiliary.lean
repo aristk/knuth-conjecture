@@ -26,7 +26,7 @@ theorem aux_phase {σ : State145} (h : Inst11 σ) (ha : σ.Accepting) (hq : 10 �
     exact ⟨x i, good, (State145.accepting_dom _).mpr
       ⟨x, hd, (cut_output h _ hp _ hd).trans hc⟩⟩
   · have hav := cost_input11 h hi hp ho (x i)
-    rw [if_neg hr] at hav
+    rw [ite_eq_right hr] at hav
     unfold cost11 at hav
     exact ⟨!(x i), by omega, (cut_inst11 h _ hp _).accepts (by omega)⟩
 
@@ -106,7 +106,7 @@ theorem clean_aux {σ : State145} (h : Inst11 σ) (ha : σ.Accepting) (hq : 10 �
   · split <;> omega
   · split
     · rename_i hread
-      rw [if_pos (hu hread)] at hw
+      rw [ite_eq_left (hu hread)] at hw
       omega
     · omega
   · intro x hx

@@ -44,12 +44,12 @@ theorem termVal_updAt_mem_true_filter (t : List Nat) (i : Nat) (x : Nat → Bool
     · subst hai
       by_cases harest : a ∈ rest
       · have step := ih harest
-        simp only [List.filter_cons, decide_true, Bool.not_true, if_neg (by simp : ¬ (false = true))]
+        simp only [List.filter_cons, decide_true, Bool.not_true, ite_eq_right (by simp : ¬ (false = true))]
         simp only [List.all_cons, updAt]
         simp
       · have step2 : rest.all (fun i => updAt x a true i) = rest.all (fun i => x i) :=
           termVal_updAt_not_mem rest a x true harest
-        simp only [List.filter_cons, decide_true, Bool.not_true, if_neg (by simp : ¬ (false = true))]
+        simp only [List.filter_cons, decide_true, Bool.not_true, ite_eq_right (by simp : ¬ (false = true))]
         simp only [List.all_cons, updAt]
         simp
     · have hmem : i ∈ rest := by

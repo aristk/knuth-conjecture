@@ -33,7 +33,7 @@ theorem outer_leaf (hs : s.Perm [j,x,y]) (hx : x ∉ I.flatten) : False := by
   obtain ⟨z,hz,hb⟩ := reaches (t := t) (fun e =>
     h.opt.aux_varies h.varies h.basic h.rows.aux (h.cut.value.fixed e)) b
   obtain ⟨τ,e,sub,pl,hf,point⟩ := plan_singles h.grant.inst ha z hz
-  simp only [if_pos nd,Int.zero_add] at pl
+  simp only [ite_eq_left nd,Int.zero_add] at pl
   have fix : Fixed τ.Dom (n.port i) :=
     ((h.opt.run.lin.isolate h.opt.run.holds h.rows.aux h.rows.perm h.rows.iso).restrict sub.dom).fixed
       (Fixed.parity hf)
@@ -67,7 +67,7 @@ theorem outer_leaf (hs : s.Perm [j,x,y]) (hx : x ∉ I.flatten) : False := by
     (h.rows.perm.flatten.append_right _).count_eq _ |>.symm
   obtain ⟨_,_,_,_,_,sub',step⟩ := h.apply_plan hr.lin hr.holds no h.rows.iso hm hi pl (.inl hf)
     (h.room hm hi keep)
-  exact h.no_step ((step.perm h.rows.perm.symm).mono (by simp only [if_true]; omega))
+  exact h.no_step ((step.perm h.rows.perm.symm).mono (by simp only [ite_true]; omega))
     (Nat.lt_of_le_of_lt (sub_rank sub') lt)
 
 theorem inside_both (hs : s.Perm [j,x,y]) : x ∈ I.flatten ∧ y ∈ I.flatten :=

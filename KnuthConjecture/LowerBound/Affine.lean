@@ -158,13 +158,13 @@ theorem affine_spec_bound11 (n : Nat) (c : List Bool → Int) (G : List (List Bo
     (hT : ∀ y ∈ allMasks n, (spec145 n c y % 3 = 0 ↔ xor b (dotB a y) = true)) :
     3 * G.length ≤ nc145 n c + (if a = zerosM145 n ∧ b = false then 5 else 4) := by
   by_cases hA : a = zerosM145 n ∧ b = false
-  · rw [if_pos hA]
+  · rw [ite_eq_left hA]
     refine tg145 n c G ?_ hG hI hGs
     intro y hy h0
     have h1 := (hT y hy).mp h0
     rw [hA.1, hA.2, dotB_zerosM145] at h1
     exact Bool.noConfusion h1
-  · rw [if_neg hA]
+  · rw [ite_eq_right hA]
     have hNe := never3_ext11 n c a ha b hT
     have hG' : ∀ g ∈ (true :: zerosM145 n) :: G.map (fun t => false :: t),
         g.length = n + 1 := by

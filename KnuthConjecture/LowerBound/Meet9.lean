@@ -147,13 +147,13 @@ theorem Fork.meet9 (f : Fork σ m d e a b c) (h : Min11 σ) (iso : Iso9)
     have pos := (Rotate9.ref_iff _ _).mp ref
     have cnt := (spec t).2.2.1 u
     rw [pinsPair9 pd,pinsPair9 pe,pinsPair9 f.pair] at cnt
-    simp only [Wire.inp.injEq,reduceCtorEq,if_false] at cnt
+    simp only [Wire.inp.injEq,reduceCtorEq,ite_false] at cnt
     refine ⟨(Rotate9.ref_iff _ _).mpr (by unfold G at pos; omega),?_,?_,?_⟩
     all_goals
       intro eq
       subst u
       unfold G at pos
-      simp only [if_true] at cnt
+      simp only [ite_true] at cnt
       omega
   · intro t v hv hj hk
     have ed := phase9 (valD v hv) hj

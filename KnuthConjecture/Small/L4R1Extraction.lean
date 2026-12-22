@@ -628,7 +628,7 @@ theorem first_nonlinear_bad_witness_of_profile
         block_kills := by
           intro _ v hv
           subst v
-          rw [if_pos hleft, hfn]
+          rw [ite_eq_left hleft, hfn]
           cases a <;> cases b <;> cases cc <;> rfl
         blocker_attains := hattain
       }⟩
@@ -724,7 +724,7 @@ theorem first_nonlinear_bad_witness_of_profile
         block_kills := by
           intro _ v hv
           subst v
-          rw [if_neg hnotLeft, hfn]
+          rw [ite_eq_right hnotLeft, hfn]
           cases a <;> cases b <;> cases cc <;> rfl
         blocker_attains := hattain
       }⟩

@@ -169,7 +169,7 @@ theorem Lower.phase (low : Lower f (a :: R) d) (p : Bool) :
   obtain ⟨i, hi, he⟩ := List.mem_map.mp (m.perm.mem_iff.mp List.mem_cons_self)
   let l j := if j = i then a else m.label j
   have eq (j) (hj : j ∈ U.erase i) : l j = m.label j :=
-    if_neg (nd.mem_erase_iff.mp hj).1
+    ite_eq_right (nd.mem_erase_iff.mp hj).1
   refine low.cost hc hs hr nd ⟨m.row, m.valid, l, ?_, ?_, m.out⟩
   · have perm := List.perm_cons_erase hi
     have hh := m.perm.trans (perm.map m.label)

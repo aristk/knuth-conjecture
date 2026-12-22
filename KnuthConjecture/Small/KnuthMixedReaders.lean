@@ -35,7 +35,7 @@ theorem fixed_reader_const {m : Nat} {c : Circuit} (hwf : WFFrom 0 c) (bb : Bool
     rw [hl, hr]
     show evalGate _ (getWire x _ (if m = m then Wire.const bb else Wire.inp m))
       ((runCircuitAux x [] (fixInput m bb c)).getD g false) = _
-    rw [if_pos rfl, cg]
+    rw [ite_eq_left rfl, cg]
     rfl
   · refine ⟨evalGate (c.get ⟨h, hh⟩).fn vg bb, fun x => ?_⟩
     rw [runCircuitAux_getD_self x _ hwf1 h hh1, fixInput_get bb hh]
@@ -45,7 +45,7 @@ theorem fixed_reader_const {m : Nat} {c : Circuit} (hwf : WFFrom 0 c) (bb : Bool
     rw [hl, hr]
     show evalGate _ ((runCircuitAux x [] (fixInput m bb c)).getD g false)
       (getWire x _ (if m = m then Wire.const bb else Wire.inp m)) = _
-    rw [if_pos rfl, cg]
+    rw [ite_eq_left rfl, cg]
     rfl
 
 /-- **Branching blocked AND next to a second input reader.** If input `m`
@@ -340,7 +340,7 @@ theorem exists_pair_last {r k : Nat} {c : Circuit}
   have hσ2i : σ2 i1 = k := (swapIdx_eq_right i1 k i1).mpr rfl
   have hσ2k : σ2 (k + 1) = k + 1 := by
     simp only [σ2, swapIdx]
-    rw [if_neg (Ne.symm hi1), if_neg (by omega)]
+    rw [ite_eq_right (Ne.symm hi1), ite_eq_right (by omega)]
   let d1 := relabel σ1 c
   have d1wf : WFFrom 0 d1 := WFFrom_relabel _ 0 c hmin.wf
   have d1comp : ∀ x, circuitOutput d1 x = MOD 3 r (k + 2) x :=

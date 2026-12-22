@@ -75,11 +75,11 @@ theorem Slice.aligned (h : Slice σ τ W u i j (triple σ u i j))
     split at this <;> contradiction
   obtain ⟨c,hc,he⟩ := ha.balance
   let d t := if t ∈ [u,i,j] then signZ (triple σ u i j) else c t
-  have same (t) (ht : t ∈ W) : d t = c t := if_neg fun e => nd _ e _ ht rfl
+  have same (t) (ht : t ∈ W) : d t = c t := ite_eq_right fun e => nd _ e _ ht rfl
   refine ⟨d,?_,?_⟩
   · intro t ht
     rcases List.mem_append.mp (perm.mem_iff.mp ht) with hh | hh
-    · rw [show d t = _ from if_pos hh]
+    · rw [show d t = _ from ite_eq_left hh]
       exact hd.adjust hi hh
     rw [same _ hh]
     exact (h.view.adjustment hi h.clean (hd.closed hi hw) h.closed hh).mpr (hc _ (h.view.new hh))
@@ -88,7 +88,7 @@ theorem Slice.aligned (h : Slice σ τ W u i j (triple σ u i j))
   rw [h.real,List.map_cons,List.sum_cons,hj] at he
   rw [sum_map_perm_int145 _ hw,List.map_cons,List.map_cons,List.map_cons,
     List.map_congr_left same]
-  simp only [List.sum_cons,d,List.mem_cons,or_true,true_or,if_true]
+  simp only [List.sum_cons,d,List.mem_cons,or_true,true_or,ite_true]
   have := h.constant
   omega
 
@@ -110,7 +110,7 @@ theorem Exterior.not_aligned (h : Exterior σ ρ W u i j b)
   rw [h.real] at hf
   have hp := h.constant
   have hp' := hs.constant
-  cases eq : triple σ u i j <;> simp only [eq,signZ,if_true,Bool.false_eq_true,if_false] at hp hp' <;>
+  cases eq : triple σ u i j <;> simp only [eq,signZ,ite_true,Bool.false_eq_true,ite_false] at hp hp' <;>
     omega
 
 #print axioms Slice.aligned

@@ -46,7 +46,7 @@ theorem live (hr : Runs D s n) (hl : Live n.G n.o) (hj : j ∈ n.X) :
   obtain ⟨A,ha,rfl⟩ := List.mem_map.mp hb
   have ne : A.dst ≠ j := fun e => hr.chain.sep (List.mem_append_left _ hj) (mem_ids.mpr ⟨_,ha,e⟩)
   rw [h.refs_eq]
-  exact List.mem_map.mpr ⟨_,hl _ ha,if_neg ne⟩
+  exact List.mem_map.mpr ⟨_,hl _ ha,ite_eq_right ne⟩
 
 theorem linear (hi : ∀ g ∈ n.G, g.reads q → g.conj = false)
     (hj : q = i → ∀ g ∈ n.G, g.reads j → g.conj = false) :

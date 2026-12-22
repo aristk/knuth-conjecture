@@ -43,7 +43,7 @@ private theorem cancel_row (h : Runs D s n) (hb : Basic n) (ho : ¬Fixed D s)
     rw [hk.inputs]
     change omitNames [b] (b :: n.X.erase q) = _
     simp only [omitNames,List.filter_cons,show [b].contains b = true by simp,Bool.not_true,
-      Bool.false_eq_true,if_false]
+      Bool.false_eq_true,ite_false]
     apply List.filter_eq_self.mpr
     intro i hi
     ·

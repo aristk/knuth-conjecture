@@ -51,7 +51,7 @@ theorem sum_indicator_gen145 {α : Type} [DecidableEq α] (L : List α) (hL : L.
     simp only [List.map_cons, List.sum_cons]
     by_cases hau : a = u
     · subst hau
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have h0 : (L.map (fun w => if w = a then g w else 0)).sum = 0 := by
         have : ∀ w ∈ L, (if w = a then g w else 0) = 0 := by
           intro w hw
@@ -61,7 +61,7 @@ theorem sum_indicator_gen145 {α : Type} [DecidableEq α] (L : List α) (hL : L.
         exact sum_map_zero_int L
       rw [h0]
       omega
-    · rw [if_neg hau]
+    · rw [ite_eq_right hau]
       have huL : u ∈ L := by
         rcases List.mem_cons.mp hu with h | h
         · exact absurd h.symm hau
@@ -158,7 +158,7 @@ theorem sum_chiZ_mul145 (n : Nat) (w u : List Bool) (hw : w.length = n) (hu : u.
       cases hh : (xorM145 w u).any id
       · exact absurd hh this
       · rfl
-    rw [h2, if_neg h]
+    rw [h2, ite_eq_right h]
     rfl
 
 /-- The coefficient of `χ_u` from the values of the function. -/
@@ -181,8 +181,8 @@ theorem spec_coeff145 (n : Nat) (c : List Bool → Int) (u : List Bool) (hu : u 
     intro w hw
     rw [sum_map_mul_left_int, sum_chiZ_mul145 n w u (mem_allMasks_iff145.mp hw) hul]
     by_cases h : w = u
-    · rw [if_pos h, if_pos h, Int.mul_comm]
-    · rw [if_neg h, if_neg h, Int.mul_zero]
+    · rw [ite_eq_left h, ite_eq_left h, Int.mul_comm]
+    · rw [ite_eq_right h, ite_eq_right h, Int.mul_zero]
   rw [List.map_congr_left h2]
   exact sum_indicator_gen145 (allMasks n) (nodup_allMasks145 n) u hu (fun w => 2 ^ n * c w)
 
@@ -222,10 +222,10 @@ theorem supp_sq_mod145 (n : Nat) (c : List Bool → Int) :
     (fun w => if c w % 3 ≠ 0 then (1 : Int) else 0) (by
       intro w _
       by_cases hw : c w % 3 = 0
-      · rw [if_neg (fun h' => h' hw)]
+      · rw [ite_eq_right (fun h' => h' hw)]
         have := sq_emod3_zero145 _ hw
         omega
-      · rw [if_pos hw]
+      · rw [ite_eq_left hw]
         have := sq_emod3_145 _ hw
         omega)
   rw [h, sum_ite_countP145]

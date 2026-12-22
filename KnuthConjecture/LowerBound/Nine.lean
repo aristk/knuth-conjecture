@@ -82,7 +82,7 @@ theorem only {j k : Nat} {w : Wire} (hj : j < σ.c.length) (hk : k < σ.c.length
   intro ne
   have pos := one_le_ports145 (mem_removeAt_idx11 σ.c j k hk ne) r
   have eq := ports_removeAt_eq145 w σ.c j hj
-  rcases read with h | h <;> rw [if_pos h] at eq <;> omega
+  rcases read with h | h <;> rw [ite_eq_left h] at eq <;> omega
 
 theorem Fork.sole (f : Fork σ m d e a b c) {j : Nat} (hj : j < σ.c.length)
     (read : Reads σ.c[j] (.gate d)) : j = m :=

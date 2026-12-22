@@ -39,8 +39,8 @@ theorem Routes.restore (h : Routes D v v (without q P) Q) (hn : q ∉ Q) :
   refine ⟨P.filterMap g,⟨g,rfl,?_⟩,?_⟩
   · intro i hi
     by_cases e : i = q
-    · simp only [g,e,if_true,signal];exact Same.refl _ _
-    simp only [g,if_neg e]
+    · simp only [g,e,ite_true,signal];exact Same.refl _ _
+    simp only [g,ite_eq_right e]
     exact hf i (List.mem_filter.mpr ⟨hi,by simpa using e⟩)
   clear hf
   induction P with
@@ -55,7 +55,7 @@ theorem Routes.restore (h : Routes D v v (without q P) Q) (hn : q ∉ Q) :
       exact hn (List.mem_filterMap.mpr ⟨j,List.mem_filter.mpr
         ⟨List.mem_cons_of_mem _ (List.mem_filter.mp hj).1,(List.mem_filter.mp hj).2⟩,hj'⟩)
     have hs := ih ht
-    have hg : g i = f i := if_neg e
+    have hg : g i = f i := ite_eq_right e
     unfold without at *
     cases eq : f i with
     | none => simpa [List.filter_cons,hg,eq,e] using hs

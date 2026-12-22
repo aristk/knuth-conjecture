@@ -18,7 +18,7 @@ theorem erase_single (hu : P.count j = 1) : P.erase j = without j P := by
     rw [List.count_cons] at hu
     by_cases e : t = j
     · subst t
-      simp only [beq_self_eq_true,if_true] at hu
+      simp only [beq_self_eq_true,ite_true] at hu
       have hn : j ∉ P := List.count_eq_zero.mp (by omega)
       rw [List.erase_cons_head,without,List.filter_cons_of_neg (by simp)]
       exact (List.filter_eq_self.mpr fun i hi => by

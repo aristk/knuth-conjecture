@@ -72,8 +72,8 @@ theorem staged_d (after : AfterGate σ n a g H L) (nil : L = []) (hw : w ∈ r)
   rw [h.heavy w hw hx,Net.degree _ (List.mem_append_left _ (List.mem_cons_of_mem _ hx))] at he
   change 2 = (n.R.erase r).flatten.count w + (refs n.G n.o).count w + 1 at he
   rw [(refs_perm after.perm _).count_eq,nil,List.nil_append,refs,List.count_cons,List.count_cons] at he
-  simp only [beq_iff_eq,if_neg (Ne.symm (fun e => off (.inl e) : w ≠ g.a)),
-    if_neg (Ne.symm (fun e => off (.inr e) : w ≠ g.b)),Nat.add_zero] at he
+  simp only [beq_iff_eq,ite_eq_right (Ne.symm (fun e => off (.inl e) : w ≠ g.a)),
+    ite_eq_right (Ne.symm (fun e => off (.inr e) : w ≠ g.b)),Nat.add_zero] at he
   change (n.R.erase r).flatten.count w + (refs H n.o).count w = 1
   omega
 

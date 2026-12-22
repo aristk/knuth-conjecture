@@ -16,7 +16,7 @@ theorem spanShift_unitDirs_map : ∀ (F : List Nat), F.Nodup → ∀ (g : Nat �
           else spanShift (unitDirs rest) (rest.map g) t) = _
     by_cases hta : t = a
     · subst hta
-      rw [ih t, if_neg hna, unitDir_self]
+      rw [ih t, ite_eq_right hna, unitDir_self]
       simp
     · rw [ih t, unitDir_ne a t (fun h => hta h.symm)]
       have hmem : (t ∈ a :: rest) = (t ∈ rest) := by

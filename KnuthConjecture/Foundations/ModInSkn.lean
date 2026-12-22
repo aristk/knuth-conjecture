@@ -21,7 +21,7 @@ theorem popcountBelow_upd_ge (n i : Nat) (hi : n ≤ i) (v : Bool) (x : Nat → 
   intro k hk
   simp only [List.mem_range] at hk
   simp only [upd]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 /-- **The closed form behind the paper's restriction computation.**
     Fixing the top two positions `n0, n0+1` of an `(n0+2)`-bit input to

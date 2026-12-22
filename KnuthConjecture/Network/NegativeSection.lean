@@ -116,7 +116,7 @@ theorem cancel (hp : 16 < phi11 σ) (hu : ¬Balanced σ) (hn : NegativeFour σ u
     obtain ⟨ne,hl⟩ := (List.Nodup.mem_erase_iff (List.nodup_append.mp h.nd).2.1).mp hl
     simp [term,signBit,xorDir,rest _ hl,s,ne]
   have first : signZ (xor (s t) (x t)) = -term σ y t := by
-    simp only [term,signBit,xorDir,rest _ h.main,s,if_pos rfl]
+    simp only [term,signBit,xorDir,rest _ h.main,s,ite_eq_left rfl]
     cases σ.sign t <;> cases x t <;> decide
   have contra : term σ y u = -term σ y j := by
     unfold term

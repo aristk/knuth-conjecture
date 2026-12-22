@@ -57,7 +57,7 @@ theorem Runs.join (h : Runs D s n) (hb : Basic n) (hi : i ∈ n.X) (hj : j ∈ n
   have dis (t) (ht : t ∈ n.U) (hd : n.d t = 1) (hr : g.reads t) : t ∉ refs H n.o := by
     rw [n.degree ht,(refs_perm perm _).count_eq,refs,List.count_cons,List.count_cons] at hd
     apply List.count_eq_zero.mp
-    rcases hr with rfl | rfl <;> simp only [beq_self_eq_true,if_true] at hd <;> omega
+    rcases hr with rfl | rfl <;> simp only [beq_self_eq_true,ite_true] at hd <;> omega
   have chain : Chain m.U m.G m.o := by
     apply hc.2.2.2.change
     · intro t ht hm

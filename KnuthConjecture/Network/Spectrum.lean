@@ -48,6 +48,9 @@ private theorem signed_nc (n : Nat) (c : List Bool → Int) :
     nc145 (n + 1) (signed c) ≤ nc145 n c + 1 := by
   have he : supp145 (n + 1) (signed c) = supp145 n c := by
     simp [supp145, allMasks, List.countP_map, Function.comp_def, signed]
+    apply congrArg (fun p => (allMasks n).countP p)
+    funext w
+    exact decide_not
   rw [supp_nc145, supp_nc145] at he
   simp [zerosM_succ145, signed] at he
   split at he <;> omega

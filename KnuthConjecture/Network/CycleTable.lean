@@ -36,7 +36,7 @@ private theorem four_face (hi : Inst37 σ) (hm : σ.Re.length = 5)
       ∀ x, target σ (e x) = MOD 3 r 4 x := by
   obtain ⟨b, ne⟩ : ∃ b, (bias σ + signZ b) % 3 ≠ 0 := by
     by_cases h : (bias σ + 1) % 3 = 0
-    · exact ⟨true, by simp only [signZ, if_true]; omega⟩
+    · exact ⟨true, by simp only [signZ, ite_true]; omega⟩
     exact ⟨false, h⟩
   let L := σ.Re.erase i
   have len : L.length = 4 := by rw [List.length_erase_of_mem hi', hm]
@@ -92,7 +92,7 @@ theorem Opt.no_three_positions (ho : Opt σ.Dom (target σ) (Input σ) n) (hi : 
   obtain ⟨d, hw, gates, out⟩ := ho.run.chain.compile ho.live (List.ne_nil_of_length_pos hg)
     ho.run.sound ho.run.result he hc forms
   have low := kLower_four r d hw (fun x => (out x).trans (eq x))
-  rw [knuthK, knuthDelta, if_neg ne] at low
+  rw [knuthK, knuthDelta, ite_eq_right ne] at low
   let p := ((places n.X n.R).filter (fun i => i != q)).length
   change c.length + p + 1 = 2 ^ p at len
   change p ≤ 2 at left

@@ -39,7 +39,7 @@ theorem section_pair_distinct145 {σ : State145} (hd : DistinctCols145 σ)
       simp at h1
       exact hq h1
     · rw [hl] at h1
-      simp only [if_true, xorDir] at h1
+      simp only [ite_true, xorDir] at h1
       rw [heq] at h1
       exact hq (bxor_cancel145 h1)
 
@@ -125,9 +125,9 @@ theorem pivotBase_flip145 (ell : (Nat → Bool) → Bool) (dir : Nat → Nat →
   · have h' : ell x0 ≠ !b := by
       rw [h]
       cases b <;> decide
-    rw [if_pos h, if_neg h']
+    rw [ite_eq_left h, ite_eq_right h']
   · have h' : ell x0 = !b := Bool.eq_not_of_ne h
-    rw [if_neg h, if_pos h']
+    rw [ite_eq_right h, ite_eq_left h']
     funext i
     show x0 i = xor (xor (x0 i) (dir p i)) (dir p i)
     rw [Bool.xor_assoc, Bool.xor_self, Bool.xor_false]
@@ -236,9 +236,9 @@ theorem cleanSub_fst145 (P : State145) (i : Nat) :
       (if zeroCol145 P.Fp P.dir i then none else some (rep145 P i)) else some i := by
   unfold cleanSub145
   by_cases hi : i ∈ P.S
-  · rw [if_pos hi, if_pos hi]
+  · rw [ite_eq_left hi, ite_eq_left hi]
     cases zeroCol145 P.Fp P.dir i <;> rfl
-  · rw [if_neg hi, if_neg hi]
+  · rw [ite_eq_right hi, ite_eq_right hi]
 
 theorem class_type145 (n m : Nat) (q : Prop) [Decidable q] (hn : 1 ≤ n) (hn2 : n ≤ 2)
     (hm : m ≤ n) (h0 : m = 0 → q) (h1 : m = 1 → ¬ q) :
@@ -411,9 +411,9 @@ theorem noRefTo_of_ports145 (j : Nat) : ∀ c : Circuit, ports145 c (Wire.gate j
   | g :: t, h => by
     rw [ports_cons145] at h
     refine ⟨fun h1 => ?_, fun h2 => ?_, noRefTo_of_ports145 j t (by omega)⟩
-    · rw [if_pos h1] at h
+    · rw [ite_eq_left h1] at h
       omega
-    · rw [if_pos h2] at h
+    · rw [ite_eq_left h2] at h
       omega
 
 theorem ports_removeAt_eq145 (w : Wire) : ∀ (c : Circuit) (j : Nat) (hj : j < c.length),
@@ -441,7 +441,7 @@ theorem ports_filter_le145 (w : Wire) : ∀ c : Circuit,
     by_cases h : g.lhs = w ∨ g.rhs = w
     · rw [List.filter_cons_of_pos (by simpa using h), List.length_cons]
       have : 1 ≤ (if g.lhs = w then 1 else 0) + (if g.rhs = w then 1 else 0) := by
-        rcases h with h | h <;> rw [if_pos h] <;> omega
+        rcases h with h | h <;> rw [ite_eq_left h] <;> omega
       omega
     · rw [List.filter_cons_of_neg (by simpa using h)]
       omega
@@ -515,9 +515,9 @@ theorem countP_le_three145 {α : Type} (p q r s : α → Bool) : ∀ L : List α
     have ha := h a List.mem_cons_self
     simp only [List.countP_cons]
     cases hp : p a
-    · simp only [Bool.false_eq_true, if_false]
+    · simp only [Bool.false_eq_true, ite_false]
       omega
-    · rcases ha hp with h1 | h1 | h1 <;> simp only [h1, if_true] <;> omega
+    · rcases ha hp with h1 | h1 | h1 <;> simp only [h1, ite_true] <;> omega
 
 /-- Every gate other than the output is read. -/
 def LiveGates145 (c : Circuit) : Prop := ∀ j, j + 1 < c.length → 1 ≤ ports145 c (Wire.gate j)

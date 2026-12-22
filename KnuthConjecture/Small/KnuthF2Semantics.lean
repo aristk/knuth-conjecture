@@ -78,16 +78,16 @@ theorem cubeSum_char (n : Nat) (L : Nat → Bool) (s : Bool) :
           | succ i => exact h i (by omega)
       simp only [heq]
       by_cases ht : ∀ i, i < n → L (i + 1) = false
-      · simp only [if_pos ht]
+      · simp only [ite_eq_left ht]
         cases h0 : L 0 <;> cases s <;> simp [char, Int.pow_succ] <;>
-          try rw [if_pos ht]
+          try rw [ite_eq_left ht]
         all_goals omega
       · simp [ht]
 
 theorem cubeSum_char_zero (n : Nat) (L : Nat → Bool) (s : Bool)
     (h : ∃ i, i < n ∧ L i = true) :
     cubeSum n (fun x => char (xor (dot n L x) s)) = 0 := by
-  rw [cubeSum_char, if_neg]
+  rw [cubeSum_char, ite_eq_right]
   rintro hz
   obtain ⟨i, hi, ht⟩ := h
   rw [hz i hi] at ht

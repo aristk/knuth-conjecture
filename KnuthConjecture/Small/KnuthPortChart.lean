@@ -241,7 +241,7 @@ theorem update_injective (n : Nat) (b : Bool) (x y : Point)
   · subst i
     rw [hx n (by omega), hy n (by omega)]
   · have h := congrFun heq i
-    simpa only [updAt, if_neg hi] using h
+    simpa only [updAt, ite_eq_right hi] using h
 
 theorem nodup_map_on {α β : Type} (xs : List α) (hnd : xs.Nodup) (f : α → β)
     (hinj : ∀ x ∈ xs, ∀ y ∈ xs, f x = f y → x = y) : (xs.map f).Nodup := by
@@ -458,8 +458,8 @@ def portCircuit (ports : List Wire) (c : Circuit) : Circuit := c.map (portGate p
 theorem portWire_refOk (ports : List Wire) (off : Nat) (w : Wire)
     (hw : wireRefOk off w) : wireRefOk off (portWire ports w) := by
   by_cases h : w ∈ ports
-  · simp only [portWire, if_pos h, wireRefOk]
-  · simpa only [portWire, if_neg h] using hw
+  · simp only [portWire, ite_eq_left h, wireRefOk]
+  · simpa only [portWire, ite_eq_right h] using hw
 
 theorem portCircuit_wf (ports : List Wire) :
     ∀ (c : Circuit) (off : Nat), WFFrom off c → WFFrom off (portCircuit ports c)
@@ -510,9 +510,9 @@ theorem portCircuit_and_value (c : Circuit) (hwf : WFFrom 0 c) (ports : List Wir
           value (portCircuit ports c) (portMap c ports x) (portWire ports w) = value c x w := by
         intro w href harg
         by_cases hp : w ∈ ports
-        · simp only [portWire, if_pos hp, value, getWire]
+        · simp only [portWire, ite_eq_left hp, value, getWire]
           exact portMap_index c ports x w hp
-        · simp only [portWire, if_neg hp]
+        · simp only [portWire, ite_eq_right hp]
           cases w with
           | const bit => rfl
           | inp i =>

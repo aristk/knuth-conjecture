@@ -23,7 +23,7 @@ private theorem direct_count (J : Program) (i o : Nat)
     · rename_i e
       rw [List.length_cons]
       rcases h g List.mem_cons_self e with he | he <;>
-        simp only [he.symm,if_true] <;> omega
+        simp only [he.symm,ite_true] <;> omega
     omega
 
 namespace Fan

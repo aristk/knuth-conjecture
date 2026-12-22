@@ -16,7 +16,7 @@ theorem Model.constant (m : Model D s v (U.erase q) f L) (nd : U.Nodup) (hq : q 
     (fix : Fixed D (wire v q)) :
     Nonempty (Model D s v U f ((fun _ => false) :: L)) := by
   let l i := if i = q then fun _ => false else m.label i
-  have eq (i) (hi : i ∈ U.erase q) : l i = m.label i := if_neg (nd.mem_erase_iff.mp hi).1
+  have eq (i) (hi : i ∈ U.erase q) : l i = m.label i := ite_eq_right (nd.mem_erase_iff.mp hi).1
   refine ⟨⟨m.row,m.valid,l,?_,?_,m.out⟩⟩
   · apply List.Perm.trans _ ((List.perm_cons_erase hq).map l).symm
     rw [List.map_cons,List.map_congr_left eq,show l q = fun _ => false by simp [l]]

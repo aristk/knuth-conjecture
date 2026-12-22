@@ -74,7 +74,7 @@ theorem contract :
   have dis (t) (ht : t ∈ n.U) (hr : g.reads t) (hp : n.P.count t = 1) : t ∉ refs H n.o := by
     rw [Net.P,count_ports ht,(refs_perm perm _).count_eq,refs,List.count_cons,List.count_cons] at hp
     apply List.count_eq_zero.mp
-    rcases hr with rfl | rfl <;> simp only [beq_self_eq_true,if_true] at hp <;> omega
+    rcases hr with rfl | rfl <;> simp only [beq_self_eq_true,ite_true] at hp <;> omega
   have du (u) (hu : u ∈ n.U) (hn : u ∉ [i,j]) (he : u ∈ refs H n.o) :
       u ∈ Duo.external n i j := by
     simp at hn

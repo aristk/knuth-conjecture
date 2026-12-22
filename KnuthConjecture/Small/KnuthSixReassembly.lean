@@ -18,12 +18,12 @@ theorem replace_two {C : Circuit} (hwf : WFFrom 0 C) {T R : Nat} (hT : T < C.len
     L4R3ReplaceGateAt.WF_replaceGateAt _ (L4R3ReplaceGateAt.WF_replaceGateAt C hwf T gT hlT hrT)
       R gR hlR hrR,
     by rw [L4R3ReplaceGateAt.replaceGateAt_length, hlen1], ?_, ?_, ?_⟩
-  · rw [replaceGateAt_getD _ R gR T (by rw [hlen1]; exact hT), if_neg hTR,
-      replaceGateAt_getD C T gT T hT, if_pos rfl]
-  · rw [replaceGateAt_getD _ R gR R (by rw [hlen1]; exact hR), if_pos rfl]
+  · rw [replaceGateAt_getD _ R gR T (by rw [hlen1]; exact hT), ite_eq_right hTR,
+      replaceGateAt_getD C T gT T hT, ite_eq_left rfl]
+  · rw [replaceGateAt_getD _ R gR R (by rw [hlen1]; exact hR), ite_eq_left rfl]
   · intro q hq hqT hqR
-    rw [replaceGateAt_getD _ R gR q (by rw [hlen1]; exact hq), if_neg hqR,
-      replaceGateAt_getD C T gT q hq, if_neg hqT]
+    rw [replaceGateAt_getD _ R gR q (by rw [hlen1]; exact hq), ite_eq_right hqR,
+      replaceGateAt_getD C T gT q hq, ite_eq_right hqT]
 
 theorem inpOutDeg_congr {c c' : Circuit} (hlen : c'.length = c.length) {i : Nat}
     (h : ∀ q, q < c.length →

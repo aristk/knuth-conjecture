@@ -42,7 +42,7 @@ theorem fixInput_indep_of_i (i : Nat) (b : Bool) (c : Circuit) (x x' : Nat → B
         cases w with
         | inp j =>
           by_cases hji : j = i
-          · simp only [fixInputWire, hji, if_pos]; rfl
+          · simp only [fixInputWire, hji, ite_eq_left]; rfl
           · simp only [fixInputWire, hji]
             show x j = x' j
             exact hagree j hji

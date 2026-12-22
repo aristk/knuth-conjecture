@@ -85,7 +85,7 @@ theorem second (ha : A ∈ H) (hr : A.reads q) :
     have := List.count_pos_iff.mpr (hr.refs ((List.mem_erase_of_ne he).mpr (h.subG ha)) n.o)
     have hd := h.qcount
     rw [(refs_perm (List.perm_cons_erase h.gate) _).count_eq,refs,List.count_cons,List.count_cons] at hd
-    rcases h.arg with eq | eq <;> simp only [← eq,beq_self_eq_true,if_true] at hd <;> omega
+    rcases h.arg with eq | eq <;> simp only [← eq,beq_self_eq_true,ite_true] at hd <;> omega
   refine ⟨?_,fun B hb hbq => (sole_of_count ((List.mem_erase_of_ne he).mpr (h.subG ha))
     hr hc).only B ((List.mem_erase_of_ne (show B ≠ g from fun eq => h.gone (eq ▸ hb))).mpr
       (h.subG hb)) hbq⟩
@@ -93,7 +93,7 @@ theorem second (ha : A ∈ H) (hr : A.reads q) :
   rw [Net.P,Net.U,count_ports (List.mem_append_right n.X h.aux)]
   apply Nat.le_antisymm hd
   rw [(refs_perm (List.perm_cons_erase h.gate) _).count_eq,refs,List.count_cons,List.count_cons]
-  rcases h.arg with eq | eq <;> simp only [← eq,beq_self_eq_true,if_true] <;> omega
+  rcases h.arg with eq | eq <;> simp only [← eq,beq_self_eq_true,ite_true] <;> omega
 
 theorem one_extra (hi : Spare σ n q H f i) (hj : Spare σ n q H f j) : i = j := by
   rcases hi with ⟨e,he,ei⟩ | ⟨A,ha,aq,ai⟩ <;> rcases hj with ⟨c,hc,cj⟩ | ⟨B,hb,bq,bj⟩

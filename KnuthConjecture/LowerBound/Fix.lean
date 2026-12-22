@@ -174,9 +174,7 @@ theorem isConst_sub_ge11 (ρ : Subst145) (w : Wire) :
     (if isConstW145 w then 1 else 0) ≤ (if isConstW145 (subWire145 ρ w) then 1 else 0) := by
   cases w with
   | const b => simp [isConstW145, subWire145]
-  | inp i =>
-    simp only [isConstW145, subWire145]
-    split <;> simp_all <;> split <;> simp
+  | inp _ => exact Nat.zero_le _
   | gate k => simp [isConstW145, subWire145]
 
 theorem cp_sub_ge11 (ρ : Subst145) : ∀ c : Circuit, cp145 c ≤ cp145 (subCircuit145 ρ c)
@@ -284,7 +282,7 @@ theorem Min11.fix_charge11 {σ : State145} (h : Min11 σ) {g q : Nat} {z : Wire}
         exact hν y hy)
   have hcp0 := h.cp_zero11
   have hcpd1 : cp145 (rewireAndDeleteGate q z s σ.c) = 0 := by
-    simp only [hzcF, Bool.false_eq_true, if_false] at hcp1
+    simp only [hzcF, Bool.false_eq_true, ite_false] at hcp1
     omega
   have hcpG1 : cpG145 (rewireAndDeleteGate q z s σ.c)[g - 1] = 0 := by
     have := cpG_le_cp11 (rewireAndDeleteGate q z s σ.c) (g - 1) (by omega)
@@ -297,7 +295,7 @@ theorem Min11.fix_charge11 {σ : State145} (h : Min11 σ) {g q : Nat} {z : Wire}
   have hcpd2 : ports145 σ.c (Wire.gate g)
       ≤ cp145 (rewireAndDeleteGate (g - 1) (Wire.const ν) false (rewireAndDeleteGate q z s σ.c)) := by
     have hc2 : isConstW145 (Wire.const ν) = true := rfl
-    simp only [hc2, if_true] at hcp2
+    simp only [hc2, ite_true] at hcp2
     omega
   have hlof : LiveOrFree145
       (rewireAndDeleteGate (g - 1) (Wire.const ν) false (rewireAndDeleteGate q z s σ.c)) := by

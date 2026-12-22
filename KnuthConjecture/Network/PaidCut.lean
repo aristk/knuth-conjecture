@@ -58,7 +58,7 @@ theorem four (hi : i ∈ n.X.erase q)
   have := h.four_lower hi hp ho b
   have := h.four_lower hi hp ho (!b)
   have hc := cost_input11 h.grant.inst (h.primary hi) hp ho b
-  rw [if_pos (h.reads _ hi).1] at hc
+  rw [ite_eq_left (h.reads _ hi).1] at hc
   omega
 
 theorem trace (hi : i ∈ n.X.erase q)

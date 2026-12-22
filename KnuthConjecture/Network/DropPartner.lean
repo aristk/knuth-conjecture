@@ -129,7 +129,7 @@ theorem Fit.ready_block (h : Fit σ n) (hb : Basic n) (hp : 10 < phi11 σ)
   have tail : e ∉ refs G n.o := by
     rw [Net.P, count_ports heU, hg, refs, List.count_cons, List.count_cons] at he'
     apply List.count_eq_zero.mp
-    rcases hop with ⟨_, heq⟩ | ⟨_, heq⟩ <;> simp only [heq, beq_self_eq_true, if_true] at he' <;> omega
+    rcases hop with ⟨_, heq⟩ | ⟨_, heq⟩ <;> simp only [heq, beq_self_eq_true, ite_true] at he' <;> omega
   have sound : Sound σ.Dom w n.G := by
     intro b hb'
     have nd : b.dst ≠ e := fun eq => h.run.chain.sep heU (mem_ids.mpr ⟨b, hb', eq⟩)

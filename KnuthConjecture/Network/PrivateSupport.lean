@@ -31,7 +31,7 @@ theorem supported (hs : SupportRows n q I J) : r ∈ I := by
 theorem weight (h : MainCase σ n a) : saving n q r + 1 = rowWeight n r := by
   obtain ⟨I,J,hs⟩ := h.fit.run.support pe.aux
   have hh := hs.count h.basic (pe.supported hs)
-  rw [(h.basic.normal.distinct _ pe.row).count,if_pos pe.mem,pe.degree] at hh
+  rw [(h.basic.normal.distinct _ pe.row).count,ite_eq_left pe.mem,pe.degree] at hh
   omega
 
 theorem low (h : MainCase σ n a) (sm : SmallSaving n q) : rowWeight n r ≤ 4 := by
@@ -131,7 +131,7 @@ theorem enough (h : MainCase σ n a) (hs : SupportRows n q I J)
   have hp := List.perm_cons_erase (pe.supported hs)
   have hh := hs.iso.two hy (List.mem_flatten.mpr ⟨_,pe.supported hs,hi⟩) ne
   rw [hp.flatten.count_eq,List.flatten_cons,List.count_append,
-    (h.basic.normal.distinct _ pe.row).count,if_pos hi] at hh
+    (h.basic.normal.distinct _ pe.row).count,ite_eq_left hi] at hh
   obtain ⟨s,hm,_⟩ := List.mem_flatten.mp (List.count_pos_iff.mp
     (by omega : 0 < (I.erase r).flatten.count i))
   have pv := hs.pivot h.fit.run (List.mem_of_mem_erase hm)
@@ -249,7 +249,7 @@ theorem minor_end (pe : PrivateEnd n e r) (ne : e ≠ q) (hm : Minor n.Y I J U Z
     hm.1.trans (((List.perm_cons_erase he).append_left U).trans List.perm_middle)
   have tail := List.Perm.cons_inv ((List.perm_cons_erase pe.aux).symm.trans perm)
   have eq := ((List.perm_cons_erase he).filter (fun i => I.flatten.contains i)).length_eq
-  rw [List.filter_cons,if_neg (by simpa only [List.contains_iff_mem] using out)] at eq
+  rw [List.filter_cons,ite_eq_right (by simpa only [List.contains_iff_mem] using out)] at eq
   refine ⟨⟨tail,hm.2.1,hm.2.2.1,?_⟩,eq.symm⟩
   have sq := hm.2.2.2
   obtain ⟨A,B,hp,hi⟩ := sq.inverse_rows he

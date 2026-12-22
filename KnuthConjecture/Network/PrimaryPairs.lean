@@ -35,7 +35,7 @@ theorem basis_inputs (h : Equality σ n a) (g : Primary σ n q (a q) p)
     refine ⟨x, (cut_dom11 h.fit.inst (coordinateEvaluation_boolLinear _) g.pivot g.odd _ _).mpr
       ⟨hx, by simp [hw q g.input]⟩, fun j hj => ?_⟩
     obtain ⟨hne, hj⟩ := h.opt.run.lin.inputs.mem_erase_iff.mp hj
-    exact (hw j hj).trans (if_neg hne)
+    exact (hw j hj).trans (ite_eq_right hne)
   have hc (i) (hi : i ∈ n.X.erase q) : Same τ.Dom (n.port i) (coord (a i)) :=
     (h.reads i (List.mem_of_mem_erase hi)).2.restrict
       (X11.netCutSub h.fit.inst (coordinateEvaluation_boolLinear _) g.pivot g.odd b).dom
@@ -97,7 +97,7 @@ theorem cancel_partner (h : Equality σ n a) (g : Primary σ n q (a q) p)
     contradiction
   have := cost_even11 σ (input11 (a q)) p (!b)
   have he := cost_input11 h.fit.inst (h.inst.normal.realSub _ g.real) g.pivot g.odd b
-  rw [if_pos g.real] at he
+  rw [ite_eq_left g.real] at he
   obtain ⟨i, hi, hh⟩ := h.col_read hl g.pivot g.odd
     (h.cancel_read hq hl g.pivot g.odd ht hz hz')
   obtain ⟨u, hm, hu⟩ := PairAt.of_cancel h.inst g.odd hz (h.read_real hi) hh

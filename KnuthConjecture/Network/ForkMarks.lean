@@ -64,8 +64,8 @@ theorem counts (h : Fork σ n a g G p) :
   have hb := h.count h.right
   have hr := h.opt.front_repeat h.basic h.inst h.reads h.lowerIH h.big (by have := h.price; omega)
     h.head h.lin h.left h.right
-  simp only [h.head,refs,List.count_cons,beq_self_eq_true,if_true,beq_iff_eq,
-    h.ne,h.ne.symm,if_false] at ha hb
+  simp only [h.head,refs,List.count_cons,beq_self_eq_true,ite_true,beq_iff_eq,
+    h.ne,h.ne.symm,ite_false] at ha hb
   omega
 
 theorem uses_linear (h : Fork σ n a g G p) (hk : k ∈ G)

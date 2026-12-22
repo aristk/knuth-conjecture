@@ -22,7 +22,7 @@ theorem label_range (L : List Nat) (hn : L.Nodup) :
     obtain ⟨f, hf⟩ := ih hn
     let g k := if k = i then L.length else f k
     have hg : L.map g = L.map f := List.map_congr_left (fun k hk =>
-      if_neg (fun e : k = i => hi (e ▸ hk)))
+      ite_eq_right (fun e : k = i => hi (e ▸ hk)))
     refine ⟨g, ?_⟩
     rw [List.map_cons, hg, List.length_cons, List.range_succ]
     rw [show g i = L.length by simp [g]]

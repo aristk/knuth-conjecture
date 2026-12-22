@@ -120,7 +120,7 @@ theorem shift_runs (h : TwoContacts n q i j) (hr : Runs D s n)
     simp only [parityOver_xor]
     cases e : n.v x q
     · simp [parityOver_zero]
-    simp only [if_true,h.even hr _ hm,Bool.xor_false]
+    simp only [ite_true,h.even hr _ hm,Bool.xor_false]
   refine ⟨hr.lin,?_,hr.wide,hr.chain,?_,?_⟩
   · intro r hm
     have hh : par (shift n q i j).v r = par n.v r :=

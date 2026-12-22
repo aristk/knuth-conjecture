@@ -85,7 +85,7 @@ theorem Chain.free_port (h : Chain U G o) (hs : Sound D v G) (hl : Live G o)
     · have hnot : q ∉ refs G o := by
         apply List.count_eq_zero.mp
         rw [refs,List.count_cons,List.count_cons] at one
-        rcases hr with rfl | rfl <;> simp only [beq_self_eq_true,if_true] at one <;> omega
+        rcases hr with rfl | rfl <;> simp only [beq_self_eq_true,ite_true] at one <;> omega
       cases hg : g.conj with
       | true =>
         obtain ⟨b,hb⟩ := Box.blocked_value hs.head hg hr

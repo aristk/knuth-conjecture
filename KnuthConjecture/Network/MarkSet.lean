@@ -55,7 +55,7 @@ theorem Chain.mark_mass (h : Chain U G o) (hl : Live G o) (ha : Action f G) (ho 
     (rewrite f G).length + (M.map (refs G o).count).sum + bonus f G o ≤ G.length := by
   have he := ha.balance o
   have hno : (f o).isNone ≠ true := by simp [ho]
-  rw [h.mark_total hl f,if_neg hno] at he
+  rw [h.mark_total hl f,ite_eq_right hno] at he
   let L := (ports U G o).filter (fun i => (f i).isNone)
   have hc (i) (hi : i ∈ M) : L.count i = (refs G o).count i := by
     exact (List.count_filter (p := fun j => (f j).isNone) (by simp [hf i hi])).trans
@@ -82,14 +82,14 @@ theorem Chain.mark_trace (h : Chain U G o) (hl : Live G o) (hs : Sound D v G)
     · exact (hf i (by assumption) hi).same (Fixed.const D false)
     exact Same.refl _ _
   obtain ⟨f,he,ht,ha,hforce⟩ := h.propagate_ignoring (f := k) hs L hk
-    (fun _ hi => ⟨hm (hli hi), if_pos (hli hi)⟩) hc
-  have fix (i) (hi : i ∈ M) : f i = none := (he i (hm hi)).trans (if_pos hi)
+    (fun _ hi => ⟨hm (hli hi), ite_eq_left (hli hi)⟩) hc
+  have fix (i) (hi : i ∈ M) : f i = none := (he i (hm hi)).trans (ite_eq_left hi)
   have mark (i) (hi : i ∈ U) (e : f i = none) : i ∈ M :=
-    Classical.byContradiction fun hn => by rw [he _ hi,show k i = some i from if_neg hn] at e; contradiction
+    Classical.byContradiction fun hn => by rw [he _ hi,show k i = some i from ite_eq_right hn] at e; contradiction
   have arr : Arrives f U V := by
     intro i hi j hj
     have hu : i ∉ M := fun e => by rw [fix i e] at hj; contradiction
-    rw [he _ hi,show k i = some i from if_neg hu] at hj
+    rw [he _ hi,show k i = some i from ite_eq_right hu] at hj
     exact Option.some.inj hj ▸ (hv i).mpr ⟨hi,hu⟩
   have hh := ht o h.answer hlo
   obtain ⟨r,hr⟩ : ∃ r, f o = some r := by

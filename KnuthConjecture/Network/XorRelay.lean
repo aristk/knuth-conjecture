@@ -77,8 +77,8 @@ theorem Chain.pure_xor (h : Chain U G o) (hs : Sound D v G) (hp : Apart M G)
       (fun e => hx _ List.mem_cons_self (e.imp (hm _ h.1).mp (hm _ h.2.1).mp))
     let k : Wiring := fun i => if i = g.dst then some z else f i
     have old (i : Nat) (hi : i ∈ U) : k i = f i :=
-      if_neg (fun e : i = g.dst => h.2.2.1 (e ▸ hi))
-    have kd : k g.dst = some z := if_pos rfl
+      ite_eq_right (fun e : i = g.dst => h.2.2.1 (e ▸ hi))
+    have kd : k g.dst = some z := ite_eq_left rfl
     have hk : Faithful D v k (g.dst :: U) := by
       intro i hi
       rcases List.mem_cons.mp hi with rfl | hi

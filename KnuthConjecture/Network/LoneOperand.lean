@@ -62,7 +62,7 @@ theorem Chain.drop_lone (h : Chain U G o) (hs : Sound D v G) (hl : Live G o)
       have hj := (List.mem_append.mp (ht.chain.cover _ hm)).resolve_right (hc.sep hi')
       have := List.count_pos_iff.mpr (mem_ports.mp hj).1
       rw [refs, List.count_cons, List.count_cons] at hu
-      rcases hi with rfl | rfl <;> simp only [beq_self_eq_true, if_true] at hu <;> omega
+      rcases hi with rfl | rfl <;> simp only [beq_self_eq_true, ite_true] at hu <;> omega
     obtain ⟨H, r, hc, hsound, he, hlen, hu⟩ := ih h.2.2.2 hs.tail (hl.tail h) hg
     refine ⟨b :: H, r, ⟨h.1, h.2.1, h.2.2.1, hc⟩, ?_, he, by simp only [List.length_cons]; omega, ?_⟩
     · intro a ha
@@ -77,7 +77,7 @@ theorem Chain.drop_lone (h : Chain U G o) (hs : Sound D v G) (hl : Live G o)
     obtain ⟨hv, hid⟩ := hu i hi (by omega)
     constructor
     · simp only [refs, List.mem_cons, hv, or_false]
-      rintro (rfl | rfl) <;> simp only [beq_self_eq_true, if_true] at hd <;> omega
+      rintro (rfl | rfl) <;> simp only [beq_self_eq_true, ite_true] at hd <;> omega
     exact fun hm => List.mem_cons.mpr ((List.mem_cons.mp hm).imp_right hid)
 
 #print axioms Chain.drop_lone

@@ -39,7 +39,7 @@ set_option Elab.async false
 
 theorem excluded :
     scan false (goal false (signs 0 3 3 true true)) 8 true [] false (inputs.map (pack 1)) = false := by
-  rw [scan,if_neg (by decide)]
+  rw [scan,ite_eq_right (by decide)]
   simp only [inputs,List.map_cons,List.map_nil,pairs,right,Bool.or_eq_false_iff,
     and_true,List.nil_append,List.cons_append]
   all_goals repeat' apply And.intro

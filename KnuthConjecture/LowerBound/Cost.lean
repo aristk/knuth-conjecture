@@ -155,7 +155,7 @@ theorem fix_aux11 {σ : State145} (hi : Inst11 σ) {i : Nat} (hiS : i ∈ σ.S)
   obtain ⟨p, hp, ho⟩ := hi.nonzero i hiS
   refine ⟨p, hp, ho, ?_⟩
   have h := cost_input11 hi hiS hp ho false
-  rw [if_neg hiR] at h
+  rw [ite_eq_right hiR] at h
   by_cases h1 : cost11 σ (input11 i) p false ≤ 0
   · exact ⟨false, h1⟩
   · exact ⟨!false, by omega⟩

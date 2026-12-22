@@ -108,7 +108,7 @@ theorem cost_four (h : Primary σ n q i p) (ih : Below Lower σ) (hp : 20 ≤ ph
   have hd : 0 < n.d q := List.count_pos_iff.mpr (h.basic.used _ h.input)
   have hav := cost_input11 (inst11_of_inst37 h.inst) (h.inst.normal.realSub i h.real)
     h.pivot h.odd b
-  rw [if_pos h.real] at hav
+  rw [ite_eq_left h.real] at hav
   have h0 := h.cost_bound ih hp b
   have h1 := h.cost_bound ih hp (!b)
   have := cost_even11 σ (input11 i) p b

@@ -22,7 +22,7 @@ theorem nonaffine_is_and {B : Bool → Bool → Bool} (h : ¬ Affine B) :
   exfalso
   apply h
   refine ⟨tableUsesLhs z p q r, tableUsesRhs z p q r, z, fun u v => ?_⟩
-  simpa only [tableFn, if_neg ho, evalGate, ht] using (he u v).symm
+  simpa only [tableFn, ite_eq_right ho, evalGate, ht] using (he u v).symm
 
 #print axioms nonaffine_is_and
 

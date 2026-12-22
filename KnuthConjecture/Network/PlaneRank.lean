@@ -167,7 +167,7 @@ theorem impossible (h : Plane σ n a z u i j) : False := by
     simp only [List.length_cons] at hm
     split at hu <;> omega
   have hu := h.bound hr ht hs (c := i) (fun q hq => (hex ⟨q, hq⟩).elim)
-  rw [if_pos List.mem_cons_self] at hu
+  rw [ite_eq_left List.mem_cons_self] at hu
   have hm := nodup_length_le145 _ _ hl sub
   omega
 

@@ -75,7 +75,7 @@ theorem Runs.block_next (h : Runs D s n) (hl : Live n.G n.o) (ho : ¬Fixed D s)
   have hn : i ∉ refs G n.o := by
     rw [n.degree ih,(refs_perm perm _).count_eq,refs,List.count_cons,List.count_cons] at hd
     apply List.count_eq_zero.mp
-    rcases gi with rfl | rfl <;> simp only [beq_self_eq_true,if_true] at hd <;> omega
+    rcases gi with rfl | rfl <;> simp only [beq_self_eq_true,ite_true] at hd <;> omega
   let X := n.X.erase i
   let V := X ++ n.Y
   have pm : n.U.Perm (i :: V) := (List.perm_cons_erase hi).append_right n.Y

@@ -39,7 +39,7 @@ theorem Runs.free_inside (h : Runs D s n) (ho : ¬Fixed D s)
     have := h.wide _ old
     have le := length_omit [p,w] u (by simp [nw])
     simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Nat.add_zero,
-      (nd _ old).count,if_neg (avoid hu)] at le
+      (nd _ old).count,ite_eq_right (avoid hu)] at le
     split at le <;> omega
   obtain ⟨t,f,tr⟩ := (run.restrict (E := E) (fun _ hx => hx.1)).trace_inputs live
     (rep.varies ho) (M := [p,w]) (by simp [List.cons_subset,kp,kw]) (by simp [nw])

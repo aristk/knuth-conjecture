@@ -306,7 +306,7 @@ theorem filter_single37 (p : Nat → Bool) : ∀ (Re : List Nat) (i : Nat), Re.N
         rcases List.mem_cons.mp hi with h | h
         · exact absurd h.symm hai
         · exact h
-      rw [List.filter_cons, if_neg (by simp [hpa])]
+      rw [List.filter_cons, ite_eq_right (by simp [hpa])]
       exact ih i hnd'.2 hir hpi (fun j hj hji => hothers j (List.mem_cons_of_mem _ hj) hji)
 
 /-- The coefficient at the form of a real coordinate of a distinct nonzero class is `±1`. -/
@@ -330,7 +330,7 @@ theorem coef_form37 (sign : Nat → Bool) (r : Nat) (x0 : Nat → Bool) (Re Fp :
       exact hpd this.symm
     simpa using hne'
   unfold coef37
-  rw [if_neg hne, hsingle]
+  rw [ite_eq_right hne, hsingle]
   unfold wt37
   cases hs : sign i <;> cases hx : x0 i <;> simp [signZ, hs, hx]
 
@@ -351,7 +351,7 @@ theorem nc_coef_le37 (sign : Nat → Bool) (r : Nat) (x0 : Nat → Bool) (Re Fp 
     simp only [decide_eq_true_eq] at h2
     obtain ⟨hne, hc⟩ := h2
     unfold coef37 at hc
-    rw [if_neg hne, Int.zero_add] at hc
+    rw [ite_eq_right hne, Int.zero_add] at hc
     cases hf : Re.filter (fun i => form37 Fp dir i == w) with
     | nil =>
       rw [hf] at hc

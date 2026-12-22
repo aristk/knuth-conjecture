@@ -16,7 +16,7 @@ theorem Chain.mark_fee (h : Chain U G o) (hl : Live G o) (ha : Action f G)
     (rewrite f G).length + (refs G o).count q + bonus f G o ≤ G.length := by
   have he := ha.balance o
   have hn : (f o).isNone ≠ true := by simp [ho]
-  rw [h.mark_total hl f,if_neg hn] at he
+  rw [h.mark_total hl f,ite_eq_right hn] at he
   have hm : (refs G o).count q ≤ (ports U G o).countP (fun i => (f i).isNone) := by
     rw [← count_ports hq,List.countP_eq_length_filter,
       ← List.count_filter (p := fun i => (f i).isNone) (show (f q).isNone = true by simp [hf])]
@@ -77,7 +77,7 @@ theorem Chain.lost_operand (h : Chain U G o) (ha : Action f G) (ho : f o = some 
         intro ht
         have := List.count_pos_iff.mpr ht
         rw [refs,List.count_cons,List.count_cons] at hj
-        rcases he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp only [beq_self_eq_true,if_true] at hj <;> omega
+        rcases he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp only [beq_self_eq_true,ite_true] at hj <;> omega
       refine ⟨?_,fun e => (h.sep hu e).elim⟩
       rw [rewrite,List.filterMap_cons,hi]
       apply h.2.2.2.no_label ha.tail ho (List.mem_cons_of_mem _ hu) ht
@@ -94,10 +94,10 @@ theorem Chain.lost_operand (h : Chain U G o) (ha : Action f G) (ho : f o = some 
     have := List.count_pos_iff.mpr hq'
     have := List.count_pos_iff.mpr hj'
     rw [refs,List.count_cons,List.count_cons] at hd hj
-    have h1 : k.a ≠ q := by intro e; simp only [e,beq_self_eq_true,if_true] at hd; omega
-    have h2 : k.b ≠ q := by intro e; simp only [e,beq_self_eq_true,if_true] at hd; omega
-    have h3 : k.a ≠ j := by intro e; simp only [e,beq_self_eq_true,if_true] at hj; omega
-    have h4 : k.b ≠ j := by intro e; simp only [e,beq_self_eq_true,if_true] at hj; omega
+    have h1 : k.a ≠ q := by intro e; simp only [e,beq_self_eq_true,ite_true] at hd; omega
+    have h2 : k.b ≠ q := by intro e; simp only [e,beq_self_eq_true,ite_true] at hd; omega
+    have h3 : k.a ≠ j := by intro e; simp only [e,beq_self_eq_true,ite_true] at hj; omega
+    have h4 : k.b ≠ j := by intro e; simp only [e,beq_self_eq_true,ite_true] at hj; omega
     have a := hk _ h.1 h1
     have b := hk _ h.2.1 h2
     have hki : f k.dst = some k.dst := by simpa [Box.step,a,b] using ha.head

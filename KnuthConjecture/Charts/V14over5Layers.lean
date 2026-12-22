@@ -151,7 +151,7 @@ theorem pair_sum145 (a c : Nat) (u w : Bool) (ha : a % 3 ≠ 0) (hc : c % 3 ≠ 
     have h1 := ite_not_add145 u a
     have h2 : (if !u then c else 0) % 3 = (if !u then a else 0) % 3 := by
       cases u <;> simp [e]
-    simp only [if_true]
+    simp only [ite_true]
     omega
   · rw [decide_eq_false e] at hw ⊢
     rw [hw, Bool.xor_false]

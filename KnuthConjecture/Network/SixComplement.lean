@@ -103,7 +103,7 @@ theorem Equality.six_complement (heq : Equality σ n a) (hd : σ.Fp.length = 5)
     have perm := ((hU.map a).symm.trans hf).cons_inv.cons_inv
     have h' := (perm.map f).symm
     rw [List.map_map] at h'
-    cases read <;> simpa only [V, if_true, Bool.false_eq_true, if_false, List.map_cons, eq, er] using h'
+    cases read <;> simpa only [V, ite_true, Bool.false_eq_true, ite_false, List.map_cons, eq, er] using h'
   have perm := ((hB.cons ((f ∘ a) v)).cons ((f ∘ a) u)).trans (hU.map (f ∘ a)).symm
   have err := heq.failed_flip hb no he perm (by
     simp only [Function.comp_apply,eu,ev]

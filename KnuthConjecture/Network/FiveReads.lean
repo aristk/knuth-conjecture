@@ -24,7 +24,7 @@ theorem fifth_eq {k : Nat} (hk : k = 3 ∨ k = 4) (p c : Bool) :
     change xor p (xor (A t) (xor (B t) (xor (C t) (xor (W t) false)))) = _
     rw [Bool.xor_false, fourth, Bool.xor_assoc p, Bool.xor_comm (W t)]
     simp only [Bool.xor_assoc]
-  simp only [sumTest, five, test4, List.map_cons, List.sum_cons, shift, fourSum, if_true]
+  simp only [sumTest, five, test4, List.map_cons, List.sum_cons, shift, fourSum, ite_true]
   simp [ordered]
   omega
 

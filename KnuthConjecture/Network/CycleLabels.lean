@@ -21,9 +21,9 @@ theorem CycleEdges.bare (h : CycleEdges σ n a q I J) (hr : r ∈ I)
   have qr : q ∈ r := by
     by_cases mem : q ∈ r
     · exact mem
-    rw [if_neg mem] at cnt
+    rw [ite_eq_right mem] at cnt
     omega
-  rw [if_pos qr] at cnt
+  rw [ite_eq_left qr] at cnt
   rcases h.shape with ⟨s,pe,_⟩|⟨s,hn,_⟩
   · rw [pe.only (h.rows.row hr) qr];exact pe
   have eq : r = s := by

@@ -120,7 +120,7 @@ theorem sum_indicator_nat145 {α : Type} [DecidableEq α] (L : List α) (hL : L.
     simp only [List.map_cons, List.sum_cons]
     by_cases hau : a = u
     · subst hau
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have h0 : (L.map (fun w => if w = a then g w else 0)).sum = 0 := by
         have : ∀ w ∈ L, (if w = a then g w else 0) = 0 := by
           intro w hw
@@ -130,7 +130,7 @@ theorem sum_indicator_nat145 {α : Type} [DecidableEq α] (L : List α) (hL : L.
         exact sum_map_zero_nat145 L
       rw [h0]
       omega
-    · rw [if_neg hau]
+    · rw [ite_eq_right hau]
       have huL : u ∈ L := by
         rcases List.mem_cons.mp hu with h | h
         · exact absurd h.symm hau
@@ -392,8 +392,8 @@ theorem spec_trunc145 (h r : Nat) (c : List Bool → Int)
       ((allMasks r).map (fun α => c (β ++ α) * chiZ α u)).sum * chiZ β z else 0) (by
       intro β hβ
       by_cases hb : β = zerosM145 h
-      · simp only [hb, if_true]
-      · simp only [hb, if_false]
+      · simp only [hb, ite_true]
+      · simp only [hb, ite_false]
         have h2 : ((allMasks r).map (fun α => c (β ++ α) * chiZ α u)).sum % 3
             = ((allMasks r).map (fun _ => (0 : Int))).sum % 3 := by
           apply sum_emod145
@@ -443,13 +443,13 @@ theorem nc_trunc145 (h r : Nat) (c : List Bool → Int)
     intro β hβ
     by_cases hb : β = zerosM145 h
     · subst hb
-      simp only [if_true]
+      simp only [ite_true]
       apply List.countP_congr
       intro α _
       simp only [decide_eq_true_eq]
       rw [Ne, append_zeros_eq_iff145 h r α]
       rfl
-    · simp only [hb, if_false]
+    · simp only [hb, ite_false]
       rw [List.countP_eq_zero]
       intro α hα
       have : c (β ++ α) % 3 = 0 := by
@@ -632,7 +632,7 @@ theorem shift_zero145 (n : Nat) (μ : List Bool) (hμ : μ.length = n) (c : List
 theorem nc_shift145 (n : Nat) (μ : List Bool) (hμ : μ.length = n) (c : List Bool → Int)
     (hc : c μ % 3 ≠ 0) : nc145 n (shift145 μ c) + 1 = supp145 n c := by
   have h1 := supp_nc145 n (shift145 μ c)
-  rw [shift_zero145 n μ hμ, supp_shift145 n μ hμ, if_pos hc] at h1
+  rw [shift_zero145 n μ hμ, supp_shift145 n μ hμ, ite_eq_left hc] at h1
   exact h1.symm
 
 /-- The parity of the number of ones. -/
@@ -713,7 +713,7 @@ theorem tg_of_tc145 (n : Nat) (hTC : TC145 n) : TG145 n := by
         (indep_map_xor145 n μ hμl B0 hB0 hI) hsup
       have h2 := nc_shift145 n μ hμl c hcμ
       have h3 := supp_nc145 n c
-      rw [if_neg (by omega)] at h3
+      rw [ite_eq_right (by omega)] at h3
       rw [List.length_map] at h1
       simp only [List.length_cons]
       omega

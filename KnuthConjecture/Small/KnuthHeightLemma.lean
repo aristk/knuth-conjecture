@@ -185,8 +185,8 @@ theorem replaceGateAt_getD : ∀ (c : Circuit) (k : Nat) (gd' : GateDef) (q : Na
       show (L4R3ReplaceGateAt.replaceGateAt k gd' rest).getD q GATE_DEFAULT = _
       rw [replaceGateAt_getD rest k gd' q (by simpa using hq)]
       by_cases h : q = k
-      · rw [if_pos h, if_pos (by omega)]
-      · rw [if_neg h, if_neg (by omega)]
+      · rw [ite_eq_left h, ite_eq_left (by omega)]
+      · rw [ite_eq_right h, ite_eq_right (by omega)]
         rfl
 
 /-- The AND of `u ⊕ p` and `u ⊕ v ⊕ q` is one AND gate on `u, v`. -/
@@ -312,9 +312,9 @@ theorem intersect_fix_last (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
     rw [hfQ]
     rcases hQr with ⟨hl, hr⟩ | ⟨hl, hr⟩
     · rw [hl, hr]
-      simp only [fixInputWire, hz4, if_false, if_true, getWire, evalGate, Bool.xor_assoc]
+      simp only [fixInputWire, hz4, ite_false, ite_true, getWire, evalGate, Bool.xor_assoc]
     · rw [hl, hr]
-      simp only [fixInputWire, hz4, if_false, if_true, getWire, evalGate]
+      simp only [fixInputWire, hz4, ite_false, ite_true, getWire, evalGate]
       cases x z <;> cases β0 <;> cases sQ <;> rfl
   have hvR : ∀ x, (runCircuitAux x [] c1).getD R false = xor (xor (x z) (x b)) sR := by
     intro x
@@ -325,9 +325,9 @@ theorem intersect_fix_last (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
     rw [hfR]
     rcases hRr with ⟨hl, hr⟩ | ⟨hl, hr⟩
     · rw [hl, hr]
-      simp only [fixInputWire, hz4, hb4, if_false, getWire, evalGate]
+      simp only [fixInputWire, hz4, hb4, ite_false, getWire, evalGate]
     · rw [hl, hr]
-      simp only [fixInputWire, hz4, hb4, if_false, getWire, evalGate]
+      simp only [fixInputWire, hz4, hb4, ite_false, getWire, evalGate]
       cases x z <;> cases x b <;> cases sR <;> rfl
   -- `H` after the fixation is one AND gate on `x_z, x_b`.
   obtain ⟨φ', hφ'⟩ : ∃ φ' : GateFn, ∀ x,
@@ -367,7 +367,7 @@ theorem intersect_fix_last (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
   have hget2 : ∀ t, t < C.length → t ≠ H →
       c2.getD t GATE_DEFAULT = fixInputGate 4 β0 (C.getD t GATE_DEFAULT) := by
     intro t ht htH
-    rw [replaceGateAt_getD c1 H H' t (by omega), if_neg htH, fix4_getD β0 ht]
+    rw [replaceGateAt_getD c1 H H' t (by omega), ite_eq_right htH, fix4_getD β0 ht]
   have hdead : ∀ p, (∀ t, t < C.length → refsGateB (C.getD t GATE_DEFAULT) p = true → t = H) →
       ∀ t (ht : t < c2.length),
         ¬ ((c2.get ⟨t, ht⟩).lhs = .gate p ∨ (c2.get ⟨t, ht⟩).rhs = .gate p) := by
@@ -375,7 +375,7 @@ theorem intersect_fix_last (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
     have htC : t < C.length := by omega
     rw [← getD_eq_get_of_lt c2 t ht GATE_DEFAULT] at hread
     by_cases htH : t = H
-    · rw [htH, replaceGateAt_getD c1 H H' H (by omega), if_pos rfl] at hread
+    · rw [htH, replaceGateAt_getD c1 H H' H (by omega), ite_eq_left rfl] at hread
       rcases hread with h | h <;> cases h
     · rw [hget2 t htC htH] at hread
       apply htH

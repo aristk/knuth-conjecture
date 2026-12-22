@@ -71,7 +71,7 @@ theorem degree (h : Primary σ n q i p) (ih : Below Lower σ) (hp : 20 ≤ phi11
     phi11 σ + n.d q ≤ (n.price : Int) + 9 := by
   have hav := cost_input11 (inst11_of_inst37 h.inst) (h.inst.normal.realSub i h.real)
     h.pivot h.odd false
-  rw [if_pos h.real] at hav
+  rw [ite_eq_left h.real] at hav
   have h0 := h.cost_bound ih hp false
   have h1 := h.cost_bound ih hp (!false)
   omega
@@ -81,7 +81,7 @@ theorem exact_cost (h : Primary σ n q i p) (ih : Below Lower σ) (hp : 20 ≤ p
     cost11 σ (input11 i) p b = 4 := by
   have hav := cost_input11 (inst11_of_inst37 h.inst) (h.inst.normal.realSub i h.real)
     h.pivot h.odd b
-  rw [if_pos h.real] at hav
+  rw [ite_eq_left h.real] at hav
   have h0 := h.cost_bound ih hp b
   have h1 := h.cost_bound ih hp (!b)
   omega

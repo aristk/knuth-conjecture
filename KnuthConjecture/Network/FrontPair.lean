@@ -19,7 +19,7 @@ theorem Fit.block_partner (h : Fit σ n) (hb : Basic n) (hp : 10 < phi11 σ)
     ∃ m, Fit σ m ∧ m.price + 4 ≤ n.price := by
   have hU : g.b ∈ n.U := List.mem_append_left _ hd
   rw [n.degree hU, hg, refs, List.count_cons, List.count_cons] at hu
-  simp only [beq_self_eq_true, if_true] at hu
+  simp only [beq_self_eq_true, ite_true] at hu
   have hr : g.b ∉ n.R.flatten := List.count_eq_zero.mp (by omega)
   have ht : g.b ∉ refs G n.o := List.count_eq_zero.mp (by omega)
   let v : Values := fun x k => if k = g.b then false else n.v x k

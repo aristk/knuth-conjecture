@@ -64,7 +64,7 @@ theorem substCircuit_getD_prefix (c : Circuit) (hwf : WFFrom 0 c) (u : Nat) (b :
       | gate j =>
           have hjp : j < p := hw
           have hju : j ≠ u := by omega
-          simp only [substWire, if_neg hju, getWire]
+          simp only [substWire, ite_eq_right hju, getWire]
           exact ih j hjp (by omega) (by omega)
     show evalGate (c.get ⟨p, hp⟩).fn
         (getWire x _ (substWire u b (c.get ⟨p, hp⟩).lhs))
@@ -108,11 +108,11 @@ theorem guarded_output {f : (Nat → Bool) → Bool} (c : Circuit) (hwf : WFFrom
   simp only [getWire]
   have hlen : (runCircuitAux x [] (substCircuit u (!c0) c)).length = c.length := by
     rw [runCircuitAux_len]; simp
-  rw [substCircuit_getD_prefix c hwf u (!c0) x u (Nat.le_refl u) hu]
+  simp only [substCircuit_getD_prefix c hwf u (!c0) x u (Nat.le_refl u) hu]
   by_cases hU : (runCircuitAux x [] c).getD u false = c0
-  · rw [if_pos hU]
+  · rw [ite_eq_left hU]
     exact (hguard x hU).symm
-  · rw [if_neg hU]
+  · rw [ite_eq_right hU]
     have hval : (runCircuitAux x [] c).getD u false = !c0 := by
       cases c0 <;> cases h : (runCircuitAux x [] c).getD u false <;> simp_all
     rw [← substCircuit_correct_top u (!c0) x c hwf hval, ← hcomp,

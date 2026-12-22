@@ -91,7 +91,7 @@ theorem trial (hf : IndependentFour τ u x y z') (ne : a i ∉ [u,x,y,z'])
     simp only [same _ (by simp : x ∈ [u,x,y,z']),same _ (by simp : y ∈ [u,x,y,z']),
       same _ (by simp : z' ∈ [u,x,y,z']),same _ (by simp : u ∈ [u,x,y,z']),
       hf.fourth_eq hv,hf.fourth_eq hw,vi,vj,vq,wi,wj,wq]
-    simp only [Bool.false_eq_true,if_false,true_and]
+    simp only [Bool.false_eq_true,ite_false,true_and]
     exact fun eq => see ((sub_target h.fit.inst h.cmp.sub).agree hv hw eq)
   obtain ⟨v,w,hv,hw,ev,ew,rest⟩ := h.cmp.on_other_side hf ne h.six_real l r s t e g
   exact ⟨v,w,hv,hw,by simp [difference,ev],by simp [difference,ew],rest⟩

@@ -81,8 +81,8 @@ theorem Fork.remove (f : Fork σ m d e a b c) (h : Min11 σ)
     unfold Rotate9.pins at bal
     unfold C
     rcases pe.read with l | r
-    · rw [if_pos l] at bal; omega
-    · rw [if_pos r] at bal; omega
+    · rw [ite_eq_left l] at bal; omega
+    · rw [ite_eq_left r] at bal; omega
   have no := noRefTo_of_ports145 u C dead
   let D := deleteGate u C
   have dl := deleteGate_length145 u C (by omega)

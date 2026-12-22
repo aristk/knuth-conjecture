@@ -132,13 +132,13 @@ theorem spec_hidden145 (h r : Nat) (f : List Bool → Int) (z : List Bool) (hz :
     intro w hw
     rw [chiZ_take145 h r w z (mem_allMasks_iff145.mp hw) hz]
     by_cases h1 : w.take h = zerosM145 h
-    · rw [if_pos h1, if_neg (fun hh => hh.1 h1), h1, chiZ_zeros145]
+    · rw [ite_eq_left h1, ite_eq_right (fun hh => hh.1 h1), h1, chiZ_zeros145]
       omega
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
       by_cases h2 : f w % 3 = 0
-      · rw [if_neg (fun hh => hh.2 h2)]
+      · rw [ite_eq_right (fun hh => hh.2 h2)]
         rcases chiZ_pm (w.take h) z with e | e <;> rw [e] <;> omega
-      · rw [if_pos ⟨h1, h2⟩]
+      · rw [ite_eq_left ⟨h1, h2⟩]
         omega
   rw [sum_emod145 (allMasks (h + r)) _ _ e1, sum_map_add_int,
     sum_map_ite_filter145 (allMasks (h + r)) (fun w => w.take h ≠ zerosM145 h ∧ f w % 3 ≠ 0)
@@ -200,7 +200,7 @@ theorem hdir_map145 (h : Nat) (cl : List (List Bool)) (hlen : ∀ w ∈ cl, h �
   have e : ∀ p, hdir145 h cl p (j + h) = ((cl.getD j []).take h).getD p false := by
     intro p
     unfold hdir145
-    rw [if_neg (by omega), show j + h - h = j by omega]
+    rw [ite_eq_right (by omega), show j + h - h = j by omega]
   have key := map_range_getD145 ((cl.getD j []).take h)
   rw [hl] at key
   calc (List.range h).map (fun p => hdir145 h cl p (j + h))
@@ -239,7 +239,7 @@ theorem hidden_bound145 (h : Nat) (cl : List (List Bool)) (cf : List Bool → In
     refine ⟨List.nodup_range, fun i _ j hj => ?_⟩
     have hj' : j < h := List.mem_range.mp hj
     unfold hdir145 unitDir
-    rw [if_pos hj']
+    rw [ite_eq_left hj']
     by_cases hij : i = j
     · simp [hij]
     · simp [hij, Ne.symm hij]
@@ -294,9 +294,9 @@ theorem hidden_bound145 (h : Nat) (cl : List (List Bool)) (cf : List Bool → In
       unfold hcoef145
       rw [show j + h - h = j by omega]
       by_cases hd : dotB ((cl.getD j []).take h) m' = true
-      · rw [if_pos hd, if_pos hd]
+      · rw [ite_eq_left hd, ite_eq_left hd]
         omega
-      · rw [if_neg hd, if_neg hd]
+      · rw [ite_eq_right hd, ite_eq_right hd]
         rfl
     have hm'mem : m' ∈ allMasks h := mem_allMasks_iff145.mpr hm'l
     have h2 := hN m' hm'mem
@@ -307,9 +307,9 @@ theorem hidden_bound145 (h : Nat) (cl : List (List Bool)) (cf : List Bool → In
       intro w _
       unfold chiZ signZ
       by_cases hd : dotB (w.take h) m' = true
-      · rw [if_pos hd, if_pos hd]
+      · rw [ite_eq_left hd, ite_eq_left hd]
         omega
-      · rw [if_neg hd, if_neg hd]
+      · rw [ite_eq_right hd, ite_eq_right hd]
         omega
     rw [sum_map_add_int] at h3
     omega

@@ -59,7 +59,7 @@ theorem restrict (h : Fourth σ n a) (hp : Primary σ n q (a q) p) (b : Bool) :
     by_cases he : i = q
     · subst i
       exact (hp.fixed b).same (by simp [k,signal]; exact Fixed.const _ _)
-    rw [show k i = some i from if_neg he]
+    rw [show k i = some i from ite_eq_right he]
     exact Same.refl _ _
   have fit := h.fit.sub hs
   obtain ⟨f,hm,hf,ha,hforced⟩ := h.chain.propagate_fixed fit.run.sound hh
@@ -71,8 +71,8 @@ theorem restrict (h : Fourth σ n a) (hp : Primary σ n q (a q) p) (b : Bool) :
       exact (varies_large hs.inst (by omega) (fit.run.result.fixed
         (hfo.fixed (Fixed.const _ _)))).elim
     | some r => exact ⟨r,rfl⟩
-  have fix : f q = none := (hm q hp.input).trans (if_pos rfl)
-  have old (i) (hi : i ∈ n.X) (he : i ≠ q) : f i = some i := (hm i hi).trans (if_neg he)
+  have fix : f q = none := (hm q hp.input).trans (ite_eq_left rfl)
+  have old (i) (hi : i ∈ n.X) (he : i ≠ q) : f i = some i := (hm i hi).trans (ite_eq_right he)
   have arr : Arrives f n.X (n.X.erase q) := by
     intro i hi j hj
     by_cases he : i = q

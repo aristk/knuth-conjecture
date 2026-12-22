@@ -581,8 +581,8 @@ def skip (p k : Nat) : Nat := if p < k then k - 1 else k
 theorem shiftDownWire_gate (p k : Nat) : shiftDownWire p (.gate k) = .gate (skip p k) := by
   show (if k > p then Wire.gate (k - 1) else Wire.gate k) = Wire.gate (if p < k then k - 1 else k)
   by_cases h : p < k
-  · rw [if_pos h, if_pos h]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_left h, ite_eq_left h]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 theorem skip_lt {p q q' : Nat} (hq : q ≠ p) (hq' : q' ≠ p) (h : q < q') :
     skip p q < skip p q' := by
@@ -596,11 +596,11 @@ theorem skip_inj {p q q' : Nat} (hq : q ≠ p) (hq' : q' ≠ p) (h : skip p q = 
 
 theorem skip_of_lt {p k : Nat} (h : k < p) : skip p k = k := by
   unfold skip
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 theorem skip_of_gt {p k : Nat} (h : p < k) : skip p k = k - 1 := by
   unfold skip
-  rw [if_pos h]
+  rw [ite_eq_left h]
 
 /-- A wire map fixing every wire except `gate p`, and sending `gate p` to a
 wire that is neither `gate p` nor `gate k`: after the shift only `gate k`
@@ -645,7 +645,7 @@ theorem count_skip (P : Nat → Bool) (p : Nat) : ∀ d : Nat,
           (List.range p).filter P := by
         apply List.filter_congr
         intro t ht
-        rw [if_pos (List.mem_range.1 ht)]
+        rw [ite_eq_left (List.mem_range.1 ht)]
       show ((List.range (p + 1)).filter P).length =
         ((List.range p).filter (fun t => P (if t < p then t else t + 1))).length +
           (if P p then 1 else 0)
@@ -653,7 +653,7 @@ theorem count_skip (P : Nat → Bool) (p : Nat) : ∀ d : Nat,
       cases h : P p <;> simp [h]
   | d + 1 => by
       have ih := count_skip P p d
-      have hlast : (if p + d < p then p + d else p + d + 1) = p + d + 1 := if_neg (by omega)
+      have hlast : (if p + d < p then p + d else p + d + 1) = p + d + 1 := ite_eq_right (by omega)
       have hs : ([p + d].filter (fun t => P (if t < p then t else t + 1))).length =
           ([p + d + 1].filter P).length := by
         simp only [List.filter_cons, List.filter_nil]
@@ -709,12 +709,12 @@ theorem gateOutDeg_elim {c c' : Circuit} (hwf : WFFrom 0 c) {p k : Nat} (hp : p 
     intro t ht
     have htn := List.mem_range.1 ht
     by_cases htp : t < p
-    · rw [if_pos htp, hbelow t htp]
+    · rw [ite_eq_left htp, hbelow t htp]
       rcases Nat.lt_or_gt_of_ne hk with hkp | hkp
       · rw [skip_of_lt hkp]
       · rw [skip_of_gt hkp, refsGateB_eq_false_of_le hwf (by omega) (by omega),
           refsGateB_eq_false_of_le hwf (by omega) (by omega)]
-    · rw [if_neg htp]
+    · rw [ite_eq_right htp]
       have h := habove (t + 1) (by omega) (by omega)
       rwa [show t + 1 - 1 = t by omega] at h
   rw [hn, hcn, count_skip' (fun t => refsGateB (c.getD t GATE_DEFAULT) k) (by omega : p ≤ n),
@@ -824,13 +824,13 @@ theorem elim_local {F : (Nat → Bool) → Bool} {c : Circuit} (hwf : WFFrom 0 c
       rw [getD_map_gate _ c hq]
     · intro j hj
       show (if j = p then Wire.const b else Wire.gate j) = Wire.gate j
-      rw [if_neg hj]
+      rw [ite_eq_right hj]
     · show (if p = p then Wire.const b else Wire.gate p) ≠ Wire.gate p
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact fun h => Wire.noConfusion h
     · intro k _
       show (if p = p then Wire.const b else Wire.gate p) ≠ Wire.gate k
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact fun h => Wire.noConfusion h
   · refine common (rewireAndDeleteGate p z s c) (rewireGate p z s) (rewireWire p z)
       (WFFrom_rewireAndDeleteGate p z s c hp hwf hz hzne)
@@ -848,13 +848,13 @@ theorem elim_local {F : (Nat → Bool) → Bool} {c : Circuit} (hwf : WFFrom 0 c
       rw [getD_map_gate _ c hq]
     · intro j hj
       show (if j = p then z else Wire.gate j) = Wire.gate j
-      rw [if_neg hj]
+      rw [ite_eq_right hj]
     · show (if p = p then z else Wire.gate p) ≠ Wire.gate p
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact hzne
     · intro k hpk
       show (if p = p then z else Wire.gate p) ≠ Wire.gate k
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       intro hzk
       have ht : refsGateB (c.getD p GATE_DEFAULT) k = true := by
         unfold refsGateB
@@ -931,9 +931,9 @@ theorem localDegen_trunc {c : Circuit} {k : Nat} (hk : k < c.length) (s : Bool) 
       xor ((runCircuitAux x [] c).getD q false) (if q = k then s else false) := by
     intro x
     by_cases hqk : q = k
-    · rw [if_pos hqk, hqk]
+    · rw [ite_eq_left hqk, hqk]
       exact trunc_value_at hk s x
-    · rw [if_neg hqk, Bool.xor_false]
+    · rw [ite_eq_right hqk, Bool.xor_false]
       exact L4OutputBypassCounts.runCircuitAux_getD_truncBiasGate_of_lt c k s q (by omega) hk x
   have hsrc : ∀ z : Wire, (∀ j, z = .gate j → j ≤ q) → z ≠ .gate q → ∀ x,
       getWire x (runCircuitAux x [] (truncBiasGate c k s)) z =

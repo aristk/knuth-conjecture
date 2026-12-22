@@ -99,7 +99,7 @@ theorem tail_counts (h : OneExtra σ n a) (hg : n.G = g :: G)
   have hm' : i ∈ refs (g :: G) n.o := by simp [refs, hm]
   have hi' := cov _ hm'
   have hh : (refs G n.o).count i + 1 ≤ (refs (g :: G) n.o).count i := by
-    rcases hi with rfl | rfl <;> simp only [refs, List.count_cons, beq_self_eq_true, if_true] <;> omega
+    rcases hi with rfl | rfl <;> simp only [refs, List.count_cons, beq_self_eq_true, ite_true] <;> omega
   intro q
   by_cases eq : q = i
   · subst q
@@ -132,7 +132,7 @@ theorem orient (h : OneExtra σ n a) (hg : n.G = g :: G) :
       have := List.count_pos_iff.mpr ha
       have := List.count_pos_iff.mpr hb
       have he := h.once
-      simp only [hg, refs, List.count_cons, beq_self_eq_true, if_true] at hh he
+      simp only [hg, refs, List.count_cons, beq_self_eq_true, ite_true] at hh he
       omega
     exact ⟨_, hc.1, _, hc.2.1, hne, hb, h.sound _ hm, h.tail_counts hg (.inl rfl)⟩
   exact ⟨_, hc.2.1, _, hc.1, hne.symm, ha, (h.sound _ hm).swap, h.tail_counts hg (.inr rfl)⟩

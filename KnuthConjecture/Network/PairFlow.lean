@@ -277,7 +277,7 @@ theorem repeat_of_ref (hr : q ∈ refs (n.G.erase g) n.o) : n.d q = 2 := by
   have hq := (h.degrees h.prim.input).2
   have hd := n.degree (List.mem_append_left n.Y h.prim.input)
   rw [(refs_perm (List.perm_cons_erase h.gate) _).count_eq,refs,List.count_cons,List.count_cons] at hd
-  rcases h.arg with eq|eq <;> simp only [beq_iff_eq,← eq,if_true] at hd <;> omega
+  rcases h.arg with eq|eq <;> simp only [beq_iff_eq,← eq,ite_true] at hd <;> omega
 
 theorem mark_q (hr : q ∈ refs (n.G.erase g) n.o) : f q = none := by
   rcases h.form with ⟨_,_,pr⟩|⟨one,_⟩

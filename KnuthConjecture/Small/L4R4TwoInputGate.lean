@@ -200,12 +200,12 @@ theorem filter_all_of_length_eq
       cases hb : p b with
       | false =>
           rw [List.filter_cons, hb] at h
-          simp only [Bool.false_eq_true, if_false, List.length_cons] at h
+          simp only [Bool.false_eq_true, ite_false, List.length_cons] at h
           have hle := List.length_filter_le p bs
           omega
       | true =>
           rw [List.filter_cons, hb] at h
-          simp only [if_true, List.length_cons] at h
+          simp only [ite_true, List.length_cons] at h
           rcases List.mem_cons.mp ha with heq | hmem
           · rw [heq]; exact hb
           · exact ih (by omega) a hmem

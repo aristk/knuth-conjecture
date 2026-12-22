@@ -222,7 +222,7 @@ theorem recover (h : Min11 σ) (f : Fork σ m d e a b c)
   have ci : (cleanSub145 P i).1 = (cleanSub145 P j).1 := by
     have si : i ∈ P.S := hc.1
     have sj : j ∈ P.S := hc.2.1
-    rw [cleanSub_fst145,cleanSub_fst145,if_pos si,if_pos sj,
+    rw [cleanSub_fst145,cleanSub_fst145,ite_eq_left si,ite_eq_left sj,
       zeroCol_congr145 _ _ col,rep_congr145 P si col]
   have ck : (cleanSub145 P k).1 = some k :=
     (cl _ (mem.elim (fun eq => eq.symm ▸ hc.1) (fun eq => eq.symm ▸ hc.2.1))).mpr (.inl rfl)
@@ -240,7 +240,7 @@ theorem recover (h : Min11 σ) (f : Fork σ m d e a b c)
     have ne : rep145 P n ≠ k := by
       intro eq
       have same : (cleanSub145 P n).1 = some k := by
-        simp only [cleanSub145,if_pos sn,if_neg zn,eq]
+        simp only [cleanSub145,ite_eq_left sn,ite_eq_right zn,eq]
       rcases (cl n hn).mp same with nk | nk <;> rcases mem with m | m <;>
         rcases either with s | s <;> omega
     exact .inr ⟨rep145 P n,(List.mem_erase_of_ne ne).mpr nr,kappa145 P n,

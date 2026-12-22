@@ -100,22 +100,22 @@ private theorem Pool.gate (p : Pool τ I c (x :: y :: E)) (f : GateFn)
     · obtain ⟨b, hb⟩ := hy
       have h0 : Fixed τ z :=
         fixed_phase hz ⟨evalGate f a b, fun v hv => by simp only [ha v hv, hb v hv]⟩
-      exact ⟨fixed_avail h0, by rw [wt, if_pos h0]; omega⟩
-    refine ⟨?_, by rw [show wt τ y = 1 from if_neg hy]; omega⟩
+      exact ⟨fixed_avail h0, by rw [wt, ite_eq_left h0]; omega⟩
+    refine ⟨?_, by rw [show wt τ y = 1 from ite_eq_right hy]; omega⟩
     rcases evalGate_const_fst_dichotomy f a with ⟨t, ht⟩ | ⟨b, hb⟩
     · exact (p.has y (by simp)).phase (phase_comp hz
         ⟨t, fun v hv => by simp only [ha v hv, ht]⟩)
     · exact fixed_avail (fixed_phase hz ⟨b, fun v hv => by simp only [ha v hv, hb]⟩)
   by_cases hy : Fixed τ y
   · obtain ⟨b, hb⟩ := hy
-    refine ⟨c, pe, ?_, by rw [show wt τ x = 1 from if_neg hx]; omega⟩
+    refine ⟨c, pe, ?_, by rw [show wt τ x = 1 from ite_eq_right hx]; omega⟩
     rcases evalGate_const_snd_dichotomy f b with ⟨t, ht⟩ | ⟨a, ha⟩
     · exact (p.has x (by simp)).phase (phase_comp hz
         ⟨t, fun v hv => by simp only [hb v hv, ht]⟩)
     · exact fixed_avail (fixed_phase hz ⟨a, fun v hv => by simp only [hb v hv, ha]⟩)
   obtain ⟨g, pg, hg⟩ := p.appendGate f hz
   refine ⟨_, pg, hg, ?_⟩
-  rw [show wt τ x = 1 from if_neg hx, show wt τ y = 1 from if_neg hy]
+  rw [show wt τ x = 1 from ite_eq_right hx, show wt τ y = 1 from ite_eq_right hy]
   simp only [List.length_append, List.length_cons, List.length_nil]
   omega
 
@@ -149,8 +149,8 @@ private theorem phase_sub (ht : Sub σ τ) (hs : Same σ x y) : Same τ x y := b
 
 private theorem phase_wt (hs : Same τ x y) : wt τ x ≤ wt τ y := by
   by_cases h : Fixed τ y
-  · simp only [wt, if_pos h, if_pos (fixed_phase hs h), Nat.le_refl]
-  rw [show wt τ y = 1 from if_neg h]
+  · simp only [wt, ite_eq_left h, ite_eq_left (fixed_phase hs h), Nat.le_refl]
+  rw [show wt τ y = 1 from ite_eq_right h]
   exact unit_wt _ _
 
 private theorem mass_le (τ : State145) (E : List S) : mass τ E ≤ E.length := by
@@ -193,7 +193,7 @@ private theorem tail_pool {J : List Nat} {out : S} {m : Nat} (ht : Sub σ τ) (h
         (Fixed τ z → d.length = c.length) := by
       by_cases fixed : Fixed τ z
       · exact ⟨c,⟨p.wf,p.cover,fun u hu => p.has u (.tail _ (.tail _ hu))⟩,
-          fixed_avail fixed,by rw [show wt τ z = 0 from if_pos fixed]; omega,fun _ => rfl⟩
+          fixed_avail fixed,by rw [show wt τ z = 0 from ite_eq_left fixed]; omega,fun _ => rfl⟩
       obtain ⟨d,q,a,hd⟩ := p.gate f (phase_sub ht hz)
       exact ⟨d,q,a,hd,fun e => (fixed e).elim⟩
     have hl' : ∀ u ∈ L, Same τ u z := fun u hu => phase_sub ht (hl u hu)
@@ -211,7 +211,7 @@ private theorem tail_pool {J : List Nat} {out : S} {m : Nat} (ht : Sub σ τ) (h
     rcases List.mem_cons.mp hi with rfl | hi
     · obtain ⟨fix,save⟩ := gain τ gi
       have := skip fix
-      have wz : wt τ z = 0 := if_pos fix
+      have wz : wt τ z = 0 := ite_eq_left fix
       rcases save with many | nx | ny
       · have zero : mass τ L = 0 := by
           have all : ∀ t ∈ L, Fixed τ t := fun t hm => fixed_phase (hl' _ hm) fix
@@ -222,12 +222,12 @@ private theorem tail_pool {J : List Nat} {out : S} {m : Nat} (ht : Sub σ τ) (h
           | cons u U ih =>
             intro hu
             change wt τ u + mass τ U = 0
-            rw [show wt τ u = 0 from if_pos (hu u (.head _)), ih (fun t ht => hu t (.tail _ ht))]
+            rw [show wt τ u = 0 from ite_eq_left (hu u (.head _)), ih (fun t ht => hu t (.tail _ ht))]
         unfold mass at zero
         omega
-      · have : wt τ x = 1 := if_neg nx
+      · have : wt τ x = 1 := ite_eq_right nx
         omega
-      · have : wt τ y = 1 := if_neg ny
+      · have : wt τ y = 1 := ite_eq_right ny
         omega
     · have := strict ⟨i,hi,gi⟩
       omega
@@ -294,7 +294,7 @@ theorem compileX {J : List Nat} {σ τ : State145} {E : List S} {n m : Nat} (h :
     have hb := h.bad
     unfold pot11 at hb
     omega
-  rw [show wt τ (circuitOutput σ.c) = 1 from if_neg (output_not_fixed ht hp)] at total
+  rw [show wt τ (circuitOutput σ.c) = 1 from ite_eq_right (output_not_fixed ht hp)] at total
   obtain ⟨r, hr, hwt⟩ := output_pool ht hp hi q
   have hloss := h.loss hr hd
   change (vWeight37 σ : Int) - vWeight37 { τ with c := r } < phi11 σ - phi11 τ at hloss

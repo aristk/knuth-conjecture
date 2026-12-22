@@ -159,9 +159,9 @@ theorem pair_rewire {f : (Nat → Bool) → Bool} {C : Circuit} (hmin : LengthMi
         exact hmin.computes x)
       (L4R3ReplaceGateAt.replaceGateAt_length C k _),
     L4R3ReplaceGateAt.replaceGateAt_length C k _, hrun, ?_, ?_⟩
-  · rw [replaceGateAt_getD C k _ k hkl, if_pos rfl]
+  · rw [replaceGateAt_getD C k _ k hkl, ite_eq_left rfl]
   · intro q hq hne
-    rw [replaceGateAt_getD C k _ q hq, if_neg hne]
+    rw [replaceGateAt_getD C k _ q hq, ite_eq_right hne]
 
 /-- After rewiring, the gate is a private input XOR read by `t`. -/
 theorem rewired_only {r : Nat} (hδ : (6 + r) % 3 ≠ 0) {C : Circuit}

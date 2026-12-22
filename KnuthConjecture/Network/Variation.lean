@@ -343,7 +343,7 @@ theorem advance_ok {k : Bool → List Nat → Bool → List Nat → Bool}
     have pi : painted N f i = again x := next_pair hx _ _ _
     have pj : painted N f j = again y := by unfold N; rw [next_order]; exact next_pair hx _ _ _
     unfold C B keep
-    cases r <;> cases q <;> simp only [Bool.false_eq_true,if_false,if_true,List.map_cons,eq,pi,pj]
+    cases r <;> cases q <;> simp only [Bool.false_eq_true,ite_false,ite_true,List.map_cons,eq,pi,pj]
     · exact hl
     · exact hl.cons _
     · exact hl.cons _
@@ -361,7 +361,7 @@ theorem advance_ok {k : Bool → List Nat → Bool → List Nat → Bool}
       rcases List.mem_cons.mp hw with rfl | hw
       · simp [d',(List.cons.inj heq).1]
       rw [hd' w hw]
-      exact if_neg (fun e : w = g.dst => h.chain.2.2.1 (e ▸ hb w hw))
+      exact ite_eq_right (fun e : w = g.dst => h.chain.2.2.1 (e ▸ hb w hw))
     have ht' : Displays e v (g.dst :: B) d' := fun w hw => eq w hw ▸ hd w hw
     have hp : (pack 0 z :: C).Perm ((g.dst :: B).map (painted N d')) := by
       have eq' (w) (hw : w ∈ B) : painted N d' w = painted N f w := by
@@ -376,7 +376,7 @@ theorem advance_ok {k : Bool → List Nat → Bool → List Nat → Bool}
     have := ht.length
     rw [List.length_cons] at this
     refine ⟨by omega,ht.cover ht' cv,fun c hh => ik ht ht' hp nh ?_ hh⟩
-    exact hs.suffix hand (fun w hw => if_neg (fun e : w = g.dst => hw (e.symm ▸ hdst)))
+    exact hs.suffix hand (fun w hw => ite_eq_right (fun e : w = g.dst => hw (e.symm ▸ hdst)))
   have len : B.length ≤ m := by
     apply Classical.byContradiction
     intro hn
@@ -399,7 +399,7 @@ theorem advance_ok {k : Bool → List Nat → Bool → List Nat → Bool}
       rcases hg.1 with h | h | h <;> simp [two,h,ex,ey],hg.2.1⟩))
   have lr := hu.length_eq
   simp only [List.length_cons] at lr
-  rw [advance]
+  unfold advance
   change ((!cube || ((front || !two x y) && fresh x y F)) && _) = true
   rw [fg,Bool.true_and]
   have okx (hr : r = true) : (!cube || !Nat.beq (mark x) 2) = true := by
@@ -425,19 +425,19 @@ theorem advance_ok {k : Bool → List Nat → Bool → List Nat → Bool}
     exact ((guard hc).2.2 a d).elim (fun h => by simp [hr'.mpr h] at hx')
       (fun h => by simp [hq'.mpr h] at hy')
   · right
-    simp only [Bool.false_eq_true,if_false,if_true,List.length_cons] at len
+    simp only [Bool.false_eq_true,ite_false,ite_true,List.length_cons] at len
     match hk : m+2-U.length with
     | 0 => omega
     | _+1 => exact Bool.or_eq_true_iff.mpr (.inl (Bool.or_eq_true_iff.mpr
       (.inr (Bool.and_eq_true_iff.mpr ⟨oky hy',test⟩))))
   · right
-    simp only [Bool.false_eq_true,if_false,if_true,List.length_cons] at len
+    simp only [Bool.false_eq_true,ite_false,ite_true,List.length_cons] at len
     match hk : m+2-U.length with
     | 0 => omega
     | _+1 => exact Bool.or_eq_true_iff.mpr (.inl (Bool.or_eq_true_iff.mpr
       (.inl (Bool.and_eq_true_iff.mpr ⟨okx hx',test⟩))))
   right
-  simp only [if_true,List.length_cons] at len
+  simp only [ite_true,List.length_cons] at len
   match hk : m+2-U.length with
   | 0 => omega
   | d+1 =>

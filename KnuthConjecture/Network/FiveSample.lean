@@ -170,8 +170,8 @@ theorem Pattern.count (hp : Pattern X P) (hx : X.Nodup) (size : X.length = 5) (d
     parityOver X (paint d P) = d ∧
     (X.map (fun l => signZ (paint d P l))).sum = 5 * signZ d + patternShift d P := by
   obtain ⟨V,hv⟩ := split_subset hx hp.nd hp.sub
-  have left (l) (hl : l ∈ P) : paint d P l = !d := if_pos hl
-  have right (l) (hl : l ∈ V) : paint d P l = d := if_neg fun e =>
+  have left (l) (hl : l ∈ P) : paint d P l = !d := ite_eq_left hl
+  have right (l) (hl : l ∈ V) : paint d P l = d := ite_eq_right fun e =>
     (List.nodup_append.mp (hv.nodup_iff.mp hx)).2.2 _ e _ hl rfl
   have plen := hp.even
   rw [hv.length_eq,List.length_append] at size

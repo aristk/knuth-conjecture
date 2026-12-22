@@ -158,7 +158,7 @@ theorem pivotDirection_kernel {ell : (Nat → Bool) → Bool}
   cases hi : ell (dir i) with
   | false => simp [hi]
   | true =>
-      simp only [if_true]
+      simp only [ite_true]
       rw [hlin.map_xor, hi, hpivot]
       rfl
 
@@ -180,7 +180,7 @@ theorem directionChart_pivot {ell : (Nat → Bool) → Bool}
   cases hodd : ell (dir i) with
   | false => simpa [hodd] using hchart.coordinate i hiF0 j hjF0
   | true =>
-      simp only [if_true]
+      simp only [ite_true]
       unfold xorDir
       rw [hchart.coordinate i hiF0 j hjF0,
         hchart.coordinate p hpF j hjF0, unitDir_ne p j hpj]
@@ -199,7 +199,7 @@ theorem pivotBase_on_hyperplane {ell : (Nat → Bool) → Bool}
   unfold pivotBase
   by_cases h : ell x0 = b
   · simp [h]
-  · rw [if_neg h, hlin.map_xor, hpivot]
+  · rw [ite_eq_right h, hlin.map_xor, hpivot]
     cases hx : ell x0 <;> cases b <;> simp_all
 
 /-- Every point of the pivoted coset lies on the requested hyperplane. -/
@@ -229,9 +229,9 @@ theorem pivotDirection_in_old_span (ell : (Nat → Bool) → Bool)
     inDirectionSpan_of_mem _ _ (List.mem_map.mpr ⟨p, hpF, rfl⟩)
   unfold pivotDirection
   by_cases hodd : ell (dir i) = true
-  · rw [if_pos hodd]
+  · rw [ite_eq_left hodd]
     exact hi.xor hp
-  · rw [if_neg hodd]
+  · rw [ite_eq_right hodd]
     exact hi
 
 /-- The rebased point differs from the old base by an element of the old
@@ -244,14 +244,14 @@ theorem pivotBase_from_old_coset (ell : (Nat → Bool) → Bool)
   by_cases hbase : ell x0 = b
   · refine ⟨fun _ => false, inDirectionSpan_zero _, ?_⟩
     unfold pivotBase
-    rw [if_pos hbase]
+    rw [ite_eq_left hbase]
     funext k
     unfold xorDir
     cases x0 k <;> rfl
   · refine ⟨dir p,
       inDirectionSpan_of_mem _ _ (List.mem_map.mpr ⟨p, hpF, rfl⟩), ?_⟩
     unfold pivotBase
-    rw [if_neg hbase]
+    rw [ite_eq_right hbase]
 
 /-- **Semantic closure of the pivot.**  The new affine coset is a
     subset of the old one, not merely a set of points satisfying the new
@@ -314,7 +314,7 @@ theorem directionChart_exchange (F : List Nat) (dir : Nat → Nat → Bool)
   rcases List.mem_cons.mp hi with hix | hi
   · subst i
     unfold exchangeDirection
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     rcases List.mem_cons.mp hj with hjx | hj
     · subst j
       rw [hpivot, unitDir_self]
@@ -328,7 +328,7 @@ theorem directionChart_exchange (F : List Nat) (dir : Nat → Nat → Bool)
   · have hiF : i ∈ F := List.mem_of_mem_erase hi
     have hix : i ≠ x := fun h => hxF (h ▸ hiF)
     unfold exchangeDirection
-    rw [if_neg hix]
+    rw [ite_eq_right hix]
     rcases List.mem_cons.mp hj with hjx | hj
     · subst j
       have hker := pivotDirection_kernel (coordinateEvaluation_boolLinear x) dir p hpivot i
@@ -354,14 +354,14 @@ theorem exchangeChart_generators_in_old_span (F : List Nat)
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp he
   rcases List.mem_cons.mp hi with rfl | hi
   · unfold exchangeDirection
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact inDirectionSpan_of_mem _ _ (List.mem_map.mpr ⟨p, hpF, rfl⟩)
   · have hiF := List.mem_of_mem_erase hi
     unfold exchangeDirection
     by_cases hix : i = x
-    · rw [if_pos hix]
+    · rw [ite_eq_left hix]
       exact inDirectionSpan_of_mem _ _ (List.mem_map.mpr ⟨p, hpF, rfl⟩)
-    · rw [if_neg hix]
+    · rw [ite_eq_right hix]
       exact pivotDirection_in_old_span (fun d : Nat → Bool => d x) F dir p hpF i hiF
 
 /-- Every old chart generator can also be reconstructed from the

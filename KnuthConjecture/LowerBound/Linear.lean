@@ -76,7 +76,7 @@ theorem reader_of_ports11 : ∀ (c : Circuit) (w : Wire), 1 ≤ ports145 c w →
     · exact ⟨g, List.mem_cons_self, Or.inl e1⟩
     · by_cases e2 : g.rhs = w
       · exact ⟨g, List.mem_cons_self, Or.inr e2⟩
-      · simp only [e1, e2, if_false] at h
+      · simp only [e1, e2, ite_false] at h
         obtain ⟨gd, hgd, hr⟩ := reader_of_ports11 t w (by omega)
         exact ⟨gd, List.mem_cons_of_mem _ hgd, hr⟩
 

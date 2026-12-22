@@ -63,7 +63,7 @@ theorem residues_bit (L : List Nat) (i : Nat) (hi : i < 2048) :
     obtain ⟨h0, h1, h2⟩ := ih
     rw [show total (x :: L) i = signZ (x.testBit i) + total L i by simp [total]]
     simp only [residues, choose_bit]
-    cases h : x.testBit i <;> simp only [signZ, Bool.false_eq_true, if_false, if_true,
+    cases h : x.testBit i <;> simp only [signZ, Bool.false_eq_true, ite_false, ite_true,
       h0, h1, h2] <;> omega
 
 /-- After possibly complementing all signs the bias is zero or one. -/

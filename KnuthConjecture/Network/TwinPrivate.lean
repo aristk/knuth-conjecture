@@ -72,15 +72,15 @@ theorem private_shift (pack : Packed n) (hi : i ∈ k.X) (hd : k.d i = 1)
         intro l hu
         rcases List.mem_cons.mp (pL.mem_iff.mp hu) with rfl | hu
         · simp [z,hq,Ne.symm nq,Ne.symm eq]
-        exact (if_pos (show l = i ∨ l = e by simpa [or_comm] using hu)).symm
+        exact (ite_eq_left (show l = i ∨ l = e by simpa [or_comm] using hu)).symm
       have hh := (List.mem_erase_of_ne els).mpr hl
       refine ((h.fit.run.holds _ (List.mem_of_mem_erase hl)).eq hx hy).trans (par_congr ?_)
       intro l hu
-      exact (if_neg (show ¬(l = i ∨ l = e) by
+      exact (ite_eq_right (show ¬(l = i ∨ l = e) by
         rintro (rfl | rfl) <;> first | exact ni (List.mem_flatten.mpr ⟨_,hh,hu⟩) |
           exact en (List.mem_flatten.mpr ⟨_,hh,hu⟩))).symm
     exact fun _ hl li le => (he _ (h.row.names.mem_iff.mp hl)).trans
-      (if_neg (not_or.mpr ⟨li,le⟩))
+      (ite_eq_right (not_or.mpr ⟨li,le⟩))
   have neq : n.v x e ≠ n.v y e := by
     intro he
     have eq := (hc.signal h.fit.run).symm.agree hx hy he

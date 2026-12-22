@@ -38,7 +38,7 @@ theorem Min11.linearBound {σ : State145} (h : Min11 σ) {g : Nat}
     rw [(p.map (wt τ)).sum_nat, List.map_append, List.sum_append]
   rw [eq, massZero fl, p.length_eq, List.length_append, show (vals L).length = L.length from
     List.length_map _]
-  cases b <;> simp only [if_true, Bool.false_eq_true, if_false] at hp hd <;> omega
+  cases b <;> simp only [ite_true, Bool.false_eq_true, ite_false] at hp hd <;> omega
 
 theorem hLinear11 : HLinear11 := by
   apply linear11_iff.mpr

@@ -93,8 +93,8 @@ theorem no_core_flip {δ : Bits}
   obtain ⟨hu,hd,hf⟩ := h.unused ha
   simp only [List.mem_cons,not_or] at hu
   let f := fun l => if l = A.dst then xor (δ A.a) (δ A.b) else δ l
-  have old (l) (hl : l ∈ refs H n.o) : f l = δ l := if_neg (show l ≠ A.dst from fun e => hf (e ▸ hl))
-  apply h.no_difference (δ := f) (fun l hl => (if_neg (show l ≠ A.dst from fun e =>
+  have old (l) (hl : l ∈ refs H n.o) : f l = δ l := ite_eq_right (show l ≠ A.dst from fun e => hf (e ▸ hl))
+  apply h.no_difference (δ := f) (fun l hl => (ite_eq_right (show l ≠ A.dst from fun e =>
     hu.2.2 (e ▸ hl))).trans (hi _ hl)) ((old _ (answer_ref _ _)).trans ho)
     (by simp [f,Ne.symm hu.1,hg]) (by simp [f,Ne.symm hu.2.1,ht])
   intro t he ng nt

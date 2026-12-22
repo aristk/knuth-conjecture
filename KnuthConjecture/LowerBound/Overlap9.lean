@@ -243,17 +243,21 @@ private theorem target (h : σ.Pre) (hi : i ∈ σ.Re) (hj : j ∈ σ.Re) (hk : 
   rw [← e] at wj
   rw [← f] at wk
   cases t
-  · simp only [Bool.xor_false, Bool.false_eq_true,if_false,GMOD3,decide_eq_decide,
+  · simp only [Bool.xor_false, Bool.false_eq_true,ite_false,GMOD3,
       residue] at wj wk ⊢
-    omega
+    apply Bool.eq_iff_iff.mpr
+    constructor <;> intro he <;> apply decide_eq_true
+    all_goals have := of_decide_eq_true he; omega
   · have wi' := wt (sign' σ.sign i) v i
     rw [show sign' σ.sign i i = !(σ.sign i) by simp [sign']] at wi'
     simp only [Bool.xor_not] at wi'
     have one : bit (xor (v i) (σ.sign i)) + bit (!(xor (v i) (σ.sign i))) = 1 := by
       cases xor (v i) (σ.sign i) <;> rfl
     have le : bit (!(σ.sign i)) ≤ 1 := by unfold bit; split <;> omega
-    simp only [Bool.xor_true,if_true,GMOD3,decide_eq_decide,residue',residue] at wj wk ⊢
-    omega
+    simp only [Bool.xor_true,ite_true,GMOD3,residue',residue] at wj wk ⊢
+    apply Bool.eq_iff_iff.mpr
+    constructor <;> intro he <;> apply decide_eq_true
+    all_goals have := of_decide_eq_true he; omega
 
 private theorem finalLoss {S : List Nat} (h : Min11 σ) (hi : i ∈ σ.S) (hj : j ∈ σ.S)
     (hk : k ∈ σ.S) (ij : i ≠ j) (ik : i ≠ k) (jk : j ≠ k)

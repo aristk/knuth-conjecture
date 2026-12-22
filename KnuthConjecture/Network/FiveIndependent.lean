@@ -124,7 +124,7 @@ theorem five_independent (hi : Inst37 σ) (hf : σ.Fp.length = 5) (hm : σ.Re.le
         exact ⟨.inp j, trivial, hj.trans ((ha i hmem).2.pull he).symm⟩)
     have hd' := KnuthFiveExact.kLower_five r d hw (fun x => (he' x).trans (hf ▸ heq x))
     have hne : (5 + r) % 3 ≠ 0 := fun h => hu (hcrit (by omega))
-    rw [knuthK, knuthDelta, if_neg hne] at hd'
+    rw [knuthK, knuthDelta, ite_eq_right hne] at hd'
     rw [List.length_nil] at hd
     omega
   have := hop.run.gates

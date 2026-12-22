@@ -138,7 +138,7 @@ theorem Net.two_uses (hg : g ∈ n.G) (gq : g.reads q) (ht : T ∈ n.G) (tq : T.
   have zero : q ∉ n.R.flatten ∧ q ∉ refs G n.o := by
     apply And.intro <;> apply List.count_eq_zero.mp <;>
       rcases gq with h1 | h1 <;> rcases tq with h2 | h2 <;>
-        simp only [← h1,← h2,beq_self_eq_true,if_true] at hd <;> omega
+        simp only [← h1,← h2,beq_self_eq_true,ite_true] at hd <;> omega
   refine ⟨zero.1,fun e => zero.2 (e ▸ answer_ref _ _),?_⟩
   intro l hl hq
   rcases List.mem_cons.mp (he.mem_iff.mp hl) with eq | hl

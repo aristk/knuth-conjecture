@@ -86,7 +86,7 @@ theorem ports : n.P.Perm (j :: i :: without i (n.P.erase j)) := by
   have hj := List.perm_cons_erase (h.gate.port h.two)
   have hi := (List.mem_erase_of_ne ne).mpr (h.gate.port h.one)
   have he := h.left.port
-  rw [hj.count_eq,List.count_cons,if_neg (by simp [ne.symm])] at he
+  rw [hj.count_eq,List.count_cons,ite_eq_right (by simp [ne.symm])] at he
   rw [← erase_single he]
   exact hj.trans ((List.perm_cons_erase hi).cons j)
 
@@ -105,8 +105,8 @@ theorem count (run : Runs D u n) (hx : x ∈ n.X) : r.count x + s.count x + (res
   simp only [List.count_append,List.count_cons,List.count_nil] at e
   change _ = n.L.count x
   rw [rest,List.count_append]
-  simp only [if_neg (by simp [(run.lin.sep hx h.right.aux).symm] : ¬(j == x) = true),
-    if_neg (by simp [(run.lin.sep hx h.left.aux).symm] : ¬(i == x) = true)] at e
+  simp only [ite_eq_right (by simp [(run.lin.sep hx h.right.aux).symm] : ¬(j == x) = true),
+    ite_eq_right (by simp [(run.lin.sep hx h.left.aux).symm] : ¬(i == x) = true)] at e
   omega
 
 theorem lin (run : Runs D u n) : Lin n.X (names n i j) K (external n i j) := by
@@ -117,7 +117,7 @@ theorem lin (run : Runs D u n) : Lin n.X (names n i j) K (external n i j) := by
     have := h.right.port
     rw [(List.perm_cons_erase (h.gate.port h.two)).count_eq,List.count_cons] at this
     have := List.count_pos_iff.mpr hu
-    simp_all only [beq_self_eq_true,if_true]
+    simp_all only [beq_self_eq_true,ite_true]
     omega
   have sub : (external n i j).Sublist n.P := List.filter_sublist.trans List.erase_sublist
   have hl := ((Simplifies.refl run.lin run.holds).perm h.perm).lin.fewer_ports sub

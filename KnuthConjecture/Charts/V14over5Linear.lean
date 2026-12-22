@@ -432,13 +432,13 @@ theorem greedy_cons_pos145 (n : Nat) (acc : List (List Bool)) (w : List Bool)
     (ws : List (List Bool)) (h : inSpan145 n acc w = true) :
     greedy145 n acc (w :: ws) = greedy145 n acc ws := by
   simp only [greedy145]
-  rw [if_pos h]
+  rw [ite_eq_left h]
 
 theorem greedy_cons_neg145 (n : Nat) (acc : List (List Bool)) (w : List Bool)
     (ws : List (List Bool)) (h : ¬ inSpan145 n acc w = true) :
     greedy145 n acc (w :: ws) = greedy145 n (w :: acc) ws := by
   simp only [greedy145]
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 theorem greedy_eq145 (n : Nat) : ∀ (L acc : List (List Bool)),
     ∃ E, greedy145 n acc L = E ++ acc ∧ ∀ e ∈ E, e ∈ L := by

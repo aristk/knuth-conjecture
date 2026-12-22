@@ -63,9 +63,9 @@ theorem TwoCore.transmit (h : TwoCore σ n a q i j r p b g T w H L) :
   have subU : M ⊆ U := by simp [U,M]
   obtain ⟨f,eq,faith',ha,hn⟩ := h.core.pure_xor ss h.apart pure faith
     (by intro i _;by_cases e : i ∈ M <;> simp [k,e,show [g.dst,T.dst] = M from rfl]) subU
-  have fix (l) (hl : l ∈ M) : f l = none := (eq l (subU hl)).trans (if_pos hl)
+  have fix (l) (hl : l ∈ M) : f l = none := (eq l (subU hl)).trans (ite_eq_left hl)
   have old (l) (hl : l ∈ n.U) : f l = some l := (eq _ (by simp [hl])).trans
-    (if_neg (by simp [M,h.internal_id _ hl,h.swap.internal_id _ hl]))
+    (ite_eq_right (by simp [M,h.internal_id _ hl,h.swap.internal_id _ hl]))
   have hf := faith' n.o h.core.answer
   obtain ⟨o,ho⟩ : ∃ o, f n.o = some o := by
     cases e : f n.o with

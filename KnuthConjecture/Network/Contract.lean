@@ -109,7 +109,7 @@ theorem Lin.contract {Y P : List Nat} {R : Rows} (h : Lin X Y R P) (hv : Holds D
     exact hw _ hb
   obtain ⟨Z,S,f,c⟩ := (hh.lin.short_two hq hn).1.contract (ht hv) hw'
   have fix (i) (hi : i ∈ X) : g i = i :=
-    if_neg (fun e : i = q => h.out hq (e ▸ hi))
+    ite_eq_right (fun e : i = q => h.out hq (e ▸ hi))
   have lift (i) (hi : i ∈ X) (t) (he' : g t = i) : t = i ∨ i ∈ r := by
     unfold g at he'
     split at he'
@@ -121,12 +121,12 @@ theorem Lin.contract {Y P : List Nat} {R : Rows} (h : Lin X Y R P) (hv : Holds D
   · intro t hm
     apply c.image
     by_cases e : t = q
-    · rw [e,show g q = p from if_pos rfl]
+    · rw [e,show g q = p from ite_eq_left rfl]
       rcases List.mem_append.mp (h.rows p (List.mem_flatten.mpr
         ⟨_,hr,he.mem_iff.mpr (by simp)⟩)) with hm | hm
       · exact List.mem_append_left _ hm
       exact List.mem_append_right _ ((List.mem_erase_of_ne hn.symm).mpr hm)
-    rw [show g t = t from if_neg e]
+    rw [show g t = t from ite_eq_right e]
     simpa [List.mem_append,List.mem_erase_of_ne e] using hm
   · intro i hi t hti
     rcases c.origin i hi (g t) hti with eq | ⟨a,hm,h2,hmem⟩
@@ -160,7 +160,7 @@ theorem Lin.contract {Y P : List Nat} {R : Rows} (h : Lin X Y R P) (hv : Holds D
   intro i
   by_cases e : i = q
   · exact .inr ⟨e.symm ▸ hqr,he.mem_iff.mpr (by simp [e])⟩
-  exact .inl (if_neg e)
+  exact .inl (ite_eq_right e)
 termination_by R.length
 decreasing_by
   rw [List.length_map,List.length_erase_of_mem hr]

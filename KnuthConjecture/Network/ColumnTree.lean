@@ -162,7 +162,7 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
     let u := extend v t (fun x => xor (v x a) (v x b))
     have keep (i) (hi : i ∈ (q :: U) ++ ids G) : wire u i = wire v i := by
       funext x
-      exact if_neg (hn i hi)
+      exact ite_eq_right (hn i hi)
     have hs' : Sound D u G := by
       intro g hg
       obtain ⟨hg1, hg2⟩ := box_refs hg o
@@ -183,7 +183,7 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
       intro x _
       change xor (v x a) (xor (v x b) (parityOver L (v x))) =
         xor (u x t) (parityOver L (u x))
-      rw [← Bool.xor_assoc, show u x t = xor (v x a) (v x b) from if_pos rfl]
+      rw [← Bool.xor_assoc, show u x t = xor (v x a) (v x b) from ite_eq_left rfl]
       exact congrArg _ (par_congr (fun i hi =>
         (congrFun (keep i (List.mem_append_left _ (List.mem_cons_of_mem _ (hsub i hi)))) x).symm))
     have hw' : 2 ≤ (t :: L).length := by simp; exact List.length_pos_iff.mpr hL
@@ -202,11 +202,11 @@ theorem Chain.prepend_parity {D : Domain} {G : Program} {o q : Nat} {U L : List 
       rw [old x a (List.mem_append_left _ (List.mem_cons_of_mem _ ha)),
         old x b (List.mem_append_left _ (List.mem_cons_of_mem _ hb)),
         hkeep x t (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self))]
-      exact if_pos rfl
+      exact ite_eq_left rfl
     · intro i hi
       have ti : t ≠ i := fun e => tu (e ▸ hi)
       have hm := hcount i (List.mem_cons_of_mem _ hi)
-      simp only [refs, List.count_cons, beq_iff_eq, if_neg ti] at hm ⊢
+      simp only [refs, List.count_cons, beq_iff_eq, ite_eq_right ti] at hm ⊢
       omega
     intro live mem g hg
     apply List.mem_cons_of_mem

@@ -37,9 +37,9 @@ theorem replace_gate {f : (Nat → Bool) → Bool} {C : Circuit} (hmin : LengthM
         exact hmin.computes v)
       (L4R3ReplaceGateAt.replaceGateAt_length C k _),
     L4R3ReplaceGateAt.replaceGateAt_length C k _, hrun, ?_, ?_⟩
-  · rw [replaceGateAt_getD C k _ k hk, if_pos rfl]
+  · rw [replaceGateAt_getD C k _ k hk, ite_eq_left rfl]
   · intro q hq hne
-    rw [replaceGateAt_getD C k _ q hq, if_neg hne]
+    rw [replaceGateAt_getD C k _ q hq, ite_eq_right hne]
 
 theorem gateOutDeg_one {c : Circuit} {p t : Nat} (ht : t < c.length)
     (hr : refsGateB (c.getD t GATE_DEFAULT) p = true)

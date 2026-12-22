@@ -63,9 +63,9 @@ theorem visible (hc : Chain (g.dst :: T.dst :: n.U) G n.o)
   let s (t : Box) : Sig := if t = g then fun x => xor d (n.v x c) else n.port t.dst
   obtain ⟨v,hu,fix,act⟩ := h.fit.run.chain.replay h.fit.run.sound P s n.v
   have gv : wire v g.dst = fun x => xor d (n.v x c) :=
-    (fix g h.gate (.inl rfl)).trans (if_pos rfl)
+    (fix g h.gate (.inl rfl)).trans (ite_eq_left rfl)
   have tv : wire v T.dst = n.port T.dst :=
-    (fix T h.other (.inr rfl)).trans (if_neg h.toTwoReaders.ne.symm)
+    (fix T h.other (.inr rfl)).trans (ite_eq_right h.toTwoReaders.ne.symm)
   have inp (x) (i) (hi : i ∈ n.U) : v x i = n.v x i := congrFun (hu _ hi) _
   have ok (x) (hx : σ.Dom x) (t) (ht : t ∈ n.G) (he : t ≠ g) : Unchanged t (v x) (n.v x) := by
     by_cases eq : t = T

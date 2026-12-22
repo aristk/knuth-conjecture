@@ -98,7 +98,7 @@ theorem IndependentFour.binary (hf : IndependentFour σ u i j q)
     have same : W.map (fun i => signZ (xor (s i) (x i))) = W.map (term σ x) :=
       List.map_congr_left fun i h => by
         simp [term,signBit,xorDir,s,show i ≠ q from fun e => (List.nodup_cons.mp co.nd).1 (e ▸ h)]
-    rw [pr.test,List.map_cons,List.sum_cons,same,show s q = d from if_pos rfl]
+    rw [pr.test,List.map_cons,List.sum_cons,same,show s q = d from ite_eq_left rfl]
     cases he : x q <;> cases d <;> simp [signZ] at hd ⊢ <;> omega
   obtain ⟨y,hy,comp⟩ := balanced_flip (inst11_of_inst37 hi) hb
   obtain ⟨z,hz,eq⟩ := ext y hy

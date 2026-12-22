@@ -83,11 +83,11 @@ private theorem signedNe (s t u : Bool)
   subst s
   have hn : (if t then 2 else 1 : Nat) % 3 ≠ 0 := by split <;> omega
   cases u
-  · simp only [Bool.false_xor, Bool.false_eq_true, if_false] at hz
+  · simp only [Bool.false_xor, Bool.false_eq_true, ite_false] at hz
     omega
   · have eq : (if xor true t then 2 else 1 : Nat) + (if t then 2 else 1 : Nat) = 3 := by
       rw [Bool.true_xor]; split <;> simp_all
-    simp only [if_true] at hz
+    simp only [ite_true] at hz
     omega
 
 theorem expose (h : Min11 σ) (hd : LinGate11 σ.c d) (hp : p ∈ σ.Fp)
@@ -123,7 +123,7 @@ theorem expose (h : Min11 σ) (hd : LinGate11 σ.c d) (hp : p ∈ σ.Fp)
   · intro i hi
     have si : i ∈ P.S := hi
     have re : (cleanSub145 P i).1 = some k ↔ i ∈ mem145 P k := by
-      rw [cleanSub_fst145,if_pos si]
+      rw [cleanSub_fst145,ite_eq_left si]
       have ir : i ∈ P.Re := by
         have h0 := no_aux11 h
         unfold aux145 at h0
@@ -142,7 +142,7 @@ theorem expose (h : Min11 σ) (hd : LinGate11 σ.c d) (hp : p ∈ σ.Fp)
       simp
     rw [hsum] at hz
     unfold gam145 kappa145 at hz
-    rw [kr,jr,Bool.xor_self,if_neg Bool.false_ne_true] at hz
+    rw [kr,jr,Bool.xor_self,ite_eq_right Bool.false_ne_true] at hz
     have hn := signedNe (σ.sign k) (σ.sign j) (xor (P.x0 j) (P.x0 k)) hz
     rw [hvj,Bool.xor_assoc]
     exact fun eq => hn (bxor_cancel145 ((Bool.xor_comm _ (v k)).trans
@@ -204,8 +204,8 @@ theorem collRep (h : Min11 σ) (hd : LinGate11 σ.c d) (hp : p ∈ σ.Fp)
     rw [pairZ_swap_distinct145 h.inst.pre h.inst.distinct _ hp e] at hb
     exact List.not_mem_nil (hb ▸ mh)
   exact ⟨List.mem_filter.mpr ⟨mem,decide_eq_true ⟨both,zero⟩⟩,
-    (show (cleanSub145 P i).1 = some (rep145 P i) by rw [cleanSub_fst145,if_pos (show i ∈ P.S from hi),zi]; rfl),
-    (show (cleanSub145 P j).1 = some (rep145 P i) by rw [cleanSub_fst145,if_pos (show j ∈ P.S from hj),zj,eq]; rfl)⟩
+    (show (cleanSub145 P i).1 = some (rep145 P i) by rw [cleanSub_fst145,ite_eq_left (show i ∈ P.S from hi),zi]; rfl),
+    (show (cleanSub145 P j).1 = some (rep145 P i) by rw [cleanSub_fst145,ite_eq_left (show j ∈ P.S from hj),zj,eq]; rfl)⟩
 
 theorem classify (h : Min11 σ) (hd : LinGate11 σ.c d) (hp : p ∈ σ.Fp)
     (ho : lsig11 σ.c d (σ.dir p) = true) (e : Bool)
@@ -228,7 +228,7 @@ theorem classify (h : Min11 σ) (hd : LinGate11 σ.c d) (hp : p ∈ σ.Fp)
     have mem := (collRep h hd hp ho e zero other coll).1
     rw [empty] at mem
     exact List.not_mem_nil mem
-  · have other := hz (!e) (by rw [if_neg (by simp)]; omega)
+  · have other := hz (!e) (by rw [ite_eq_right (by simp)]; omega)
     rw [other,List.length_nil] at eq
     obtain ⟨k,single⟩ := List.length_eq_one_iff.mp
       (show (pairZ145 (sect145 σ (lsig11 σ.c d) p e)).length = 1 by omega)
@@ -324,7 +324,7 @@ theorem tight (h : Min11 σ) (high : 19 ≤ phi11 σ) (hd : LinGate11 σ.c d) (h
   have ne : rep145 P i ≠ k := by
     intro eq
     have same : cleanSub145 P i = (some k,kappa145 P i) := by
-      simp only [cleanSub145,if_pos si,if_neg zi,eq]
+      simp only [cleanSub145,ite_eq_left si,ite_eq_right zi,eq]
     exact Bool.false_ne_true (unused.symm.trans (referencesInput_sub_of145 _ _ _ _ _ ri same))
   refine .inr ⟨rep145 P i,by rw [keys]; exact (List.mem_erase_of_ne ne).mpr mem,kappa145 P i,?_⟩
   intro v hv

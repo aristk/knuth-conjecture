@@ -92,7 +92,7 @@ theorem L_eq_from (n r : Nat)
         (∀ x, C.output x = MOD 3 r n x) :=
     ⟨C0, hwf0, hc0⟩
   unfold L
-  rw [dif_pos hExists]
+  rw [dite_eq_left hExists]
   exact L_well_defined
     n r
     (Classical.choose hExists)

@@ -24,7 +24,7 @@ theorem lift_vanishing (ho : σ.dir p i = true)
   unfold pivotDirection input11 at h
   cases hq' : σ.dir q i
   · simpa [hq'] using h
-  · simp only [hq', if_true, hl.map_xor] at h
+  · simp only [hq', ite_true, hl.map_xor] at h
     simpa using bxor_false145 h
 
 theorem primary_zero (h : Inst11 σ) (hi : i ∈ σ.S)
@@ -70,7 +70,7 @@ theorem primary_coefficient (h : Inst11 σ) (hi : i ∈ σ.Re) (hp : p ∈ σ.Fp
   rw [clean_coef hs (mem_allMasks_iff145.mpr (length_zerosM145 _)), c0 h]
   unfold spec coef37
   rw [hf]
-  simp only [if_true, List.map_singleton, List.sum_singleton, hx]
+  simp only [ite_true, List.map_singleton, List.sum_singleton, hx]
   rfl
 
 /-- At least one of the two sections is noncritical, even when other
@@ -201,7 +201,7 @@ theorem primary_triangle {σ : State145} {i p : Nat} (h : Inst37 σ)
     · rw [ex] at eq
       exact bxor_false145 eq
     · rw [ex] at eq
-      simp only [if_true, xorDir]
+      simp only [ite_true, xorDir]
       rw [KnuthNet.xor_exchange]
       have hq' := Bool.eq_not_of_ne (bne_iff_ne.mp eq)
       have hp' := Bool.eq_not_of_ne (bne_iff_ne.mp ep)

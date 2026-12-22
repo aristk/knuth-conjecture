@@ -195,8 +195,8 @@ theorem popcount_path {v0 v1 v2 v3 v4 : Nat} (hnd : [v0, v1, v2, v3, v4].Nodup)
     intro a
     rw [List.Nodup.count hnd, List.Nodup.count List.nodup_range]
     by_cases ha : a ∈ [v0, v1, v2, v3, v4]
-    · rw [if_pos ha, if_pos ((hiff a).mp ha)]
-    · rw [if_neg ha, if_neg (fun h => ha ((hiff a).mpr h))]
+    · rw [ite_eq_left ha, ite_eq_left ((hiff a).mp ha)]
+    · rw [ite_eq_right ha, ite_eq_right (fun h => ha ((hiff a).mpr h))]
   unfold popcountBelow
   rw [← hperm.countP_eq]
   simp only [List.countP_cons, List.countP_nil, Nat.zero_add, bn]
@@ -344,11 +344,11 @@ theorem four_false {D : Circuit} (h : CritAt 4 1 D) (hX : Xcount D = 4) : False 
   -- positions of the edges
   have hi0 : E.idxOf q0 = 0 := List.idxOf_cons_self
   have hi1 : E.idxOf q1 = 1 := by
-    simp [E, List.idxOf, List.findIdx_cons, Bool.cond_eq_ite, beq_iff_eq, g01]
+    simp [E, List.idxOf, List.findIdx_cons, beq_iff_eq, g01]
   have hi2 : E.idxOf q2 = 2 := by
-    simp [E, List.idxOf, List.findIdx_cons, Bool.cond_eq_ite, beq_iff_eq, g02, g12]
+    simp [E, List.idxOf, List.findIdx_cons, beq_iff_eq, g02, g12]
   have hi3 : E.idxOf q3 = 3 := by
-    simp [E, List.idxOf, List.findIdx_cons, Bool.cond_eq_ite, beq_iff_eq, g03, g13, g23]
+    simp [E, List.idxOf, List.findIdx_cons, beq_iff_eq, g03, g13, g23]
   -- the contracted circuit
   let K := contract 5 E D
   have hKwf : WFFrom 0 K := contract_wf 5 E hwf

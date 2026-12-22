@@ -86,7 +86,7 @@ theorem omit_gate (ge : g.reads e) (one : (refs n.G n.o).count e ≤ 1) : e ∉ 
   have hd := (refs_perm h.perm n.o).count_eq (a := e)
   rw [hd,refs,arguments_refs,List.count_cons,List.count_cons,List.count_append] at one
   apply List.count_eq_zero.mp
-  rcases ge with rfl | rfl <;> simp only [beq_self_eq_true,if_true] at one <;> omega
+  rcases ge with rfl | rfl <;> simp only [beq_self_eq_true,ite_true] at one <;> omega
 
 theorem omit_primary (pv : PivotRow n q r) (gq : g.reads q) (gi : g.reads i)
     (hi : i ∈ n.X) (sole : n.d i = 1 ∨ i ∈ r) :

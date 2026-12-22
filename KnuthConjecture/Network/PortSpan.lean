@@ -44,7 +44,7 @@ theorem Separating.length (h : Separating τ v P) (hi : Inst11 τ)
   classical
   let f (i) := if hi : i ∈ P then Classical.choose (ha i hi) else coord i
   have spec (i) (e : i ∈ P) : BoolLinearForm (f i) ∧ Same τ.Dom (wire v i) (f i) := by
-    simp only [f,dif_pos e]
+    simp only [f,dite_eq_left e]
     exact Classical.choose_spec (ha _ e)
   rw [← List.length_map (f := f) (as := P)]
   apply length_of_forms hi

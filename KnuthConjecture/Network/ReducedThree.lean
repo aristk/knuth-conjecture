@@ -82,12 +82,12 @@ theorem responds (he : ∀ t ∈ W, u t = w t)
   rw [target_iff (inst11_of_inst37 h.inst),sum_map_perm_int145 _ h.real]
   simp only [List.map_cons,List.sum_cons,eq]
   cases b
-  · simp only [response,Bool.false_eq_true,if_false,mixed,decide_eq_true_eq]
+  · simp only [response,Bool.false_eq_true,ite_false,mixed,decide_eq_true_eq]
     have hn := beq_eq_false_iff_ne.mp hb
     have := hc rfl
     simp only [term,← ht,Bool.eq_not_of_ne (Ne.symm hn),this]
     cases xor (l w) c <;> simp [signZ] <;> try omega
-  simp only [response,if_true,target_iff (inst11_of_inst37 h.clean),term,← ht,← beq_iff_eq.mp hb]
+  simp only [response,ite_true,target_iff (inst11_of_inst37 h.clean),term,← ht,← beq_iff_eq.mp hb]
   omega
 
 #print axioms Comparator.drop
