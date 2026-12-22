@@ -94,29 +94,34 @@ theorem flip (t : Trio) (ht : t ≠ solid true) :
   cases indicator false t <;> decide
 
 /-- Each difference removes one factor of the singleton indicator. -/
-theorem singleton (b : Bool) :
+theorem point_mass (u : Trio) :
     test (fun _ => false) [unitDir 1,unitDir 2,unitDir 3]
-      (fun x => indicator b (plane x).2) = true := by
-  let atom (i : Nat) (x : Bits) := decide (x i = b)
-  have both (i : Nat) (f : Sig) (h : ∀ x, f (xorDir x (unitDir i)) = f x) :
-      delta (unitDir i) (fun x => atom i x && f x) = f := by
+      (fun x => decide ((plane x).2 = u)) = true := by
+  obtain ⟨p,q,r⟩ := u
+  let atom (b : Bool) (i : Nat) (x : Bits) := decide (x i = b)
+  have both (b : Bool) (i : Nat) (f : Sig) (h : ∀ x, f (xorDir x (unitDir i)) = f x) :
+      delta (unitDir i) (fun x => atom b i x && f x) = f := by
     funext x
-    have e : atom i (xorDir x (unitDir i)) = !atom i x := by
+    have e : atom b i (xorDir x (unitDir i)) = !atom b i x := by
       cases b <;> simp [atom,xorDir,unitDir]
     simp only [delta,h,e,← Bool.and_xor_distrib_right]
     simp
-  have as_prod : (fun x => indicator b (plane x).2) =
-      fun x => atom 1 x && (atom 2 x && atom 3 x) := by
+  have as_prod : (fun x => decide ((plane x).2 = (p,q,r))) =
+      fun x => atom p 1 x && (atom q 2 x && atom r 3 x) := by
     funext x
     apply Bool.eq_iff_iff.mpr
-    simp [indicator,plane,solid,atom]
-  rw [as_prod,test,both 1 (fun x => atom 2 x && atom 3 x) (by
+    simp [plane,atom]
+  rw [as_prod,test,both p 1 (fun x => atom q 2 x && atom r 3 x) (by
       intro x; simp [atom,xorDir,unitDir]),test,
-    both 2 (atom 3) (by intro x; simp [atom,xorDir,unitDir])]
-  have endeq := both 3 (fun _ => true) (fun _ => rfl)
+    both q 2 (atom r 3) (by intro x; simp [atom,xorDir,unitDir])]
+  have endeq := both r 3 (fun _ => true) (fun _ => rfl)
   simp only [Bool.and_true] at endeq
   rw [test,endeq]
   rfl
+
+theorem singleton (b : Bool) :
+    test (fun _ => false) [unitDir 1,unitDir 2,unitDir 3]
+      (fun x => indicator b (plane x).2) = true := point_mass (solid b)
 
 theorem derivative : delta (unitDir 0) (control true ∘ point) =
     (fun x => !indicator true (plane x).2) := by

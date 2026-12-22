@@ -421,9 +421,9 @@ Only one inequality is needed to transfer the result to ordinary circuits. On an
 \]
 Indeed A gives $V\ge Q-6$ and Balance excludes equality. Applying this to a minimum network gives \texttt{NetworkStep}. The passage from that statement to the exact gate count is \texttt{knuth\_of\_network}.
 
-\Subhead{Finite steps}
+\Subhead{Small cases in the formal proof}
 
-One local argument still uses finite computations in Lean. It classifies seven signs of rank five in the \ChapLink{three}{10}{proof for index three}. The inventory in \texttt{paper/README.md} gives the corresponding declarations. For six signs with a relation on four of them, Lean uses the argument on the two levels of a majority in \hyperlink{section-six-4.2}{Chapter~16,~§4}.
+The bounds for small circuits use restrictions, periods and degree over $\mathbb F_2$. In \hyperlink{section-three-1.2}{Chapter~10,~§1} a blocking assignment determines the two products on five independent signs. The resulting count of accepting points is used in \hyperlink{section-lower-4.2}{Chapter~6,~§4}. For six signs with a relation on four of them, \hyperlink{section-six-4.2}{Chapter~16,~§4} uses the two levels of a majority. These arguments avoid a search over circuits or sign tables.
 
 \Section{all-8}{8}{An auxiliary check on wire restoration}{An auxiliary check on wire restoration}
 
@@ -883,6 +883,8 @@ Since four deletions are impossible, a primary has at most two reads. If there a
 
 Suppose $x$ is read twice. Fixing it saves three units on each side, so we reach equality at potential $Q-4$. Indeed, the remaining cost is at most $(Q-7)-3=(Q-4)-6$, and we ruled out the exception at $Q-4=14$ at the start of this section. By A in smaller rank all bounds are therefore tight. For $Q=16$ we get $f=4$ from $I\ge f$ and $\beta\ge1$. On the four-bit cube one phase of $x$ leaves a noncritical three-bit problem, for which the three remaining gates do not suffice. For $Q=18$ we likewise get $f=5$, and each side leaves a direct triple with two free signs by §4 of the small cases. For $Q\ge20$ we can apply P in smaller rank on both sides.
 
+\textbf{The count used in Lean.} For $Q=20$ and $f=6$ each section has rank five, seven signs and price ten. By \hyperlink{section-three-1.2}{Chapter~10,~§1} it accepts at most ten points. The two sections together therefore accept at most twenty of the sixty-four points. This rules out a translation interchanging acceptance and rejection, which would require exactly thirty-two. This is the last step of the index-four argument for A in Lean. It uses only the rank-five case in smaller dimension.
+
 The graphs after substitution are identical up to phases. In the matrix the rows containing $x$ have simply lost one position, and two-term rows are contracted. Two such rows are disjoint because they could not have shared a pair before substitution. All other simplifications giving a saving are forbidden. In the external graph only the XOR readers of $x$ have been bypassed. In particular we may apply P to the same graph on both sides.
 
 The projected directions are identical. Each triple of the projection comes from three original directions summing to $x$ and its product changes when $s_x$ changes. The identity
@@ -1204,7 +1206,7 @@ Thus the read rank is full. In particular,
 \]
 \Chapter{intersections}{9}{Intersections of triangles}{II}{Base cases and the start of the induction}
 
-We use \ChapLink{rank}{8}{full read rank}. For $Q\ge20$ and $V=Q-6$ triangles are pairwise disjoint. In each triangle either two names are read privately or no name is read. For $k=3,\ Q=16,18$ we prove the same conclusions about intersections and the numbers of names read. In these two cases we will establish privacy in the classification for index three. We count collisions, treating the small cases explicitly.
+We use \ChapLink{rank}{8}{full read rank}. For $Q\ge20$ and $V=Q-6$ triangles are pairwise disjoint. In each triangle either two names are read privately or no name is read. For $k=3,\ Q=18$ we prove the same conclusions about intersections and the numbers of names read. Privacy will follow in the \ChapLink{three}{10}{classification for index three}. The case $Q=16$ at that index is proved there directly. We count collisions, treating the small cases explicitly.
 
 \Section{intersections-1}{1}{Contribution of a pair}{Contribution of a pair}
 
@@ -1237,13 +1239,13 @@ This is impossible. The two pairs summing to $x$ have opposite products of signs
 
 Suppose two triangles meet in an unread $q$. No pair for this direction has exactly one member read. For $a\ge b$ the right-hand side is four. Each pair contributes at least two. Thus there are exactly two pairs, each contributing two. A surviving pair must be completely unread. In the other phase it cancels, $\Delta\le8-6=2$, and the total contribution is already at least six. This proves disjointness.
 
-\Section{intersections-3}{3}{The case $k=3,\ Q=16,18$}{The case k=3, Q=16,18}
+\Section{intersections-3}{3}{The case $k=3,\ Q=18$}{The case k=3, Q=18}
 
-By rank and the position count, $\beta=1-2(I-f)\ge0$, so the names read form a basis. There are two or three names outside it, respectively. Fix a name $x$ read from a triangle. Every coincident pair contains an unread name. No pair is completely unread. Indeed, choose the phase where such a pair cancels and delete it immediately. Even if there is another pair and it too cancels, the cost is at most two. If it cancels, fix its member that is read at nonpositive additional cost. We then save at least four units at cost at most two. With no second pair or with a surviving second pair we save two at nonpositive cost. A excludes this even allowing for the exception.
+By rank and the position count, $\beta=1-2(I-f)\ge0$, so the names read form a basis. There are three names outside it. Fix a name $x$ read from a triangle. Every coincident pair contains an unread name. No pair is completely unread. Indeed, choose the phase where such a pair cancels and delete it immediately. Even if there is another pair and it too cancels, the cost is at most two. If it cancels, fix its member that is read at nonpositive additional cost. We then save at least four units at cost at most two. With no second pair or with a surviving second pair we save two at nonpositive cost. A excludes this even allowing for the exception.
 
 If there are three pairs choose a phase where at least two survive. The cost is at most two. If the third cancels, fixing its member that is read gives an additional name and mark, which is impossible. If all survive, the cost is negative. With two pairs of equal products we can also achieve zero cost. This leaves two pairs with different products, each with one member read.
 
-Let the pairs be $y,u$ and $z,v$, where $y,z$ are read. On $s_y=s_z$ the signs $s_u,s_v$ cancel. Delete them again. Together with the merge of $y,z$ this gives cost zero while losing one name. There can be at most one other coincidence or constant projection since at most one unread name remains. A constant projection or additional merge only lowers the cost. If the extra pair cancels, the cost is two, but fixing the pair further removes one more name and a mark. This pair is possible only for $Q=18$, so $S\ge16$ remains. All cases give a contradiction.
+Let the pairs be $y,u$ and $z,v$, where $y,z$ are read. On $s_y=s_z$ the signs $s_u,s_v$ cancel. Delete them again. Together with the merge of $y,z$ this gives cost zero while losing one name. There can be at most one other coincidence or constant projection since at most one unread name remains. A constant projection or additional merge only lowers the cost. If the extra pair cancels, the cost is two, but fixing the pair further removes one more name and a mark. Thus $S\ge16$ remains. All cases give a contradiction.
 
 Thus fixing a member read from a triple gives exactly one pair with one name read. Two such triangles cannot share an unread member by independence of the read basis. A completely unread triple, if present, would use all three unread directions. None can be both the sum of two directions read and the sum of the other two unread directions, as would happen if a triangle with reads passed through it. Indeed, for $q$ with two such pairs, delete the unread pair immediately on the side where it cancels. If the pair read survives, the cost is $4+2-2-6=-2$. If it too cancels, the cost is two and its names and positions give four units. No other collisions are possible for this $q$ since all remaining names are independent members of the read basis and $q$ is already expressed by one basis pair. Thus the triples are again pairwise disjoint.
 \Chapter{three}{10}{Index three}{II}{Base cases and the start of the induction}
@@ -1252,54 +1254,89 @@ At equality $V=Q-6$ with $Q\ge16,\ k=3$ the list is a direct sum of \textbf{thre
 
 By \ChapLink{rank}{8}{read rank}, $Q=2f+6,\ I=G=f\ge5,\ \beta=1$. The names read form a basis. We use the \ChapLink{prices}{3}{ordinary graph} of §4. For $\beta\le3$ the normalized system has no nontrivial components, so we need only expand its equations into XORs. A private primary feeding an AND still does so after this conversion. On the independent bits read there is no period flipping a nonempty proper subset since $k>2$. Indeed, any shift on the read basis determines a unique shift in the original space, and flipping a nonempty proper subset of the basis would flip a nonempty proper subset of the list.
 
-\Section{three-1}{1}{When no name read belongs to a triple}{When no name read belongs to a triple}
+\textbf{A blocking assignment.} There are two inputs $x,y$ such that fixing $x$ at some value $s$ makes the answer independent of $y$. To see this, take a bottom gate. It has a private input since $\beta=1$. An AND gives the required assignment. An XOR on two private inputs would give a period on two bits.
 
-Fixing a name $x$ that is read leaves $m-1$ distinct nonzero directions, rank $f-1$ and potential $Q-4\ge12$. Both acceptance and rejection occur. We can save at most four units of $V$. The exception with $Q'=14$ and rank four is impossible since $Q=18$ here gives $f=6$.
+Suppose then that the bottom gate is an XOR on $u,v$, with $v$ repeated. Use $u\oplus v,v$ as coordinates in place of $u,v$. After removing this gate we have a tree on $f$ inputs. All are essential since a change in one new coordinate flips just one or two old bits. A bottom XOR in this tree would give a period flipping at most three old bits. At a bottom AND use $v$ as the blocking input if it is present. Otherwise choose a blocking input different from $u\oplus v$. Its partner is either an unchanged input or $u\oplus v$. In the latter case the old input $u$ becomes inessential. This proves the claim.
 
-If all bottom gates are XORs, each contains a branching input $z$ by the absence of a period on a pair. Two such gates give a period on a triple since the only repetition belongs to $z$. With one such gate we have a chain. Its first AND adds a primary, possibly repeating $z$. Blocking by this primary loses its name, the AND, at least one following gate, the first XOR and its private primary. The blocked AND cannot itself be the output because the restriction is nonconstant. This exceeds four. Periods also exclude a chain of XORs alone.
+\Section{three-1}{1}{Seven signs in rank five}{Seven signs in rank five}
 
-Thus there is a bottom AND. At least one of its primaries $y$ is private. Blocking by the other $x$ loses two names, the AND itself and at least one reader. If $x$ branched the marks would give one more deletion. Both are private. Blocking by either gives equality with $f-2$ names read in rank $f-1$. These names remain independent since we originally read a basis and imposed one equation on a name now absent. For $f\ge7$ this already contradicts read rank. For $f=5,6$ the section has a period flipping only some signs, and $Q-4=2(f-1)+4$. By the period lemma the constant term on the section is zero and there is a simultaneous flip of all signs. In particular $c\ne0$ and both blocking phases equal $-c$. This argument allowed completely unread triangles.
+On any nonconstant restriction, fixing one or two of the original inputs removes at least one or two gates, respectively, by the \hyperlink{section-prices-3.2}{marking rule}. We use this count throughout.
 
-\Subhead{Six dimensions}
-
-The rank-five section obtained by blocking leaves four bits $w$ read and four unread signs. Four gates are available. Consider the shift in the kernel of the reads. If it flips only some unread signs, take the sum $q$ of the directions of two unread names, one changing and one fixed, as in §2 of the rank proof. We check that argument for $Q'=14$. The direction $q$ itself is absent since it is preserved by the simultaneous flip. The two phase costs are $6\pm2\sigma$, where $3$ divides $\sigma$ by the coefficient in the square of the sum being tested. For nonpositive cost a strictly negative value is impossible, and each canceling pair improves the bound by at least two units. Indeed, after projection the read basis spans the entire space and we can delete a completely unread canceling pair. If one member is read, fixing it further loses a name and a gate. The exception in A cannot accommodate a gain of at least two units since it weakens the requirement by just one. If both costs are six, delete the selected pair on its canceling side and again obtain zero cost. Thus on one side at zero cost no canceling pairs remain and the read basis survives. The simultaneous flip and zero constant also survive. Since after projection $14>2\cdot4+4$, this is the only nonzero period. By the observation about one extra edge in §2 of the rank proof, four gates do not suffice.
-
-If all unread signs change, the sum on the section has the form $A_0(w)+(-1)^\xi B_0(w)$, where $A_0$ is a sum of four independent signs and $B_0$ a sum of four distinct characters with phases. Independence of the answer from $\xi$ gives $A_0B_0=0$ over $\mathbb F_3$. A sum of four signs vanishes modulo three precisely when its integer sum vanishes. Thus the integer-valued function $B_0$ is supported on the six points $A_0=0$, and among them we accept those with $B_0=0$. By simultaneous reversal of all signs at least one opposite pair is accepted. If two such pairs are accepted, the support of $B_0$ has size at most two, which is impossible. Indeed, the square of the maximum absolute value of $B_0$ is at most $16$ while the sum of squares is $64$ by orthogonality. Thus the answer detects a single opposite pair, again requiring five gates by §2 of the \ChapLink{small}{4}{small cases}.
-
-\Subhead{Five dimensions}
-
-Normalize to $c=1$. For each blocking by $x,y$ there is a shift flipping all original signs except the blocking one. Adding these two shifts shows that each additional form uses either both $x,y$ or neither. In the first case the number of other bits in the form is even by either shift, and in the second it is odd. Using just $x,y$ would give a triangle, while a single bit would repeat a primary direction. Denote the other three signs by $a,b,d$. The sum takes the form
+Write $x,y,a,b,d$ for the five independent signs read. The two remaining signs $u,v$ are signed products of them. Each product uses at least two variables and the two supports differ. We will prove that, after relabeling,
 \[
-                  1+x+y+A_0(a,b,d)+xyB_0(a,b,d),
+                 u=\pi xy,\qquad v=\rho ab,\qquad c+\pi+\rho=0
+                 \quad\text{in }\mathbb F_3 .
 \]
-where the letters now denote signs. The expression $A_0$ contains $a+b+d$ and possibly $\pm abd$. The terms of $B_0$ are distinct pairwise products with phases. At $x=-1$ the answer is independent of $y$, giving $A_0(1-B_0)=0$ in $\mathbb F_3$.
 
-If $B_0$ has two terms, then at every assignment where the three signs are not all equal both terms must equal $-1$, which is impossible. A single term cannot be identically one on the mixed triples. There $a+b+d=-abd$, so choosing $A_0=a+b+d-abd$ would give a nonzero value throughout. This leaves $A_0=a+b+d+abd$. The constant triples require $B_0=1$, so the remaining pairwise product has positive sign. Let $B_0=ab$. On blocking the accepting condition is $a=b=-d$. At $x=y=1$ only $a=b=d=-1$ is accepted, since the sum then equals $A_0+ab$ and $A_0$ is nonzero only at the two constant assignments. After the bottom AND we have four gates on its result and the three remaining bits, excluded by the corollary of §1 of the small cases. Having no terms in $B_0$ is impossible because $A_0$ has room for only one additional direction.
+\Subhead{What a blocking assignment implies}
 
-\Section{three-2}{2}{Reducing a triangle}{Reducing a triangle}
+Fix $x=s$ as above. Write the sum as $A+yB$, where $A,B$ depend only on $a,b,d$. The two choices of $y$ give the same answer precisely when $AB=0$ in $\mathbb F_3$. Indeed, if $A,B$ are both nonzero, exactly one choice gives zero.
 
-By §1 and the \ChapLink{intersections}{9}{intersection lemma} there is a triple $x,y,z$ with two names $x,y$ read. Denote the remaining signs by $W$. On $s_x=\pi$ replace $y,z$ by one sign $-s_y$. The potential drops by two, and $V$ by at least two. The index remains three, and the read basis without $x$ gives a basis after projection. For $f\ge6$ this is a smaller equality case and we apply induction. For $f=5$ the two possibilities in §4 of the small cases apply.
+If neither product involves $y$, then $B=1$. But $A=c+s+a+b+d+u+v$ cannot vanish identically. At least one of the three characters $a,b,d$ cannot be canceled by the two products. Here we use independence of the characters over $\mathbb F_3$, which follows from orthogonality since the cube has size eight.
 
-If the decomposition holds on both sections $s_x=\pi$ and $s_y=\pi$, the merged name must be a singleton on both. Indeed, a new triple containing that name would have its other two members in $W$, with their original directions summing to one of the directions of $x,y,z$. This contradicts disjointness. Any original dependence on $x,y,W$ involving $y$ would, after fixing $x$, determine $y$ from $W$. The symmetric argument applies to $x$. Thus the triple is a direct summand. Projection is injective on the span of $W$, and in the projection $W$ forms two groups. Expanding one sign back into the triangle gives the required decomposition of the entire list. Balance is preserved since the list with one sign replacing the triple had constant term $c+\pi$.
+If both products involve $y$, write them as $yP,yR$ on this face. Wherever $A=c+s+a+b+d$ is nonzero, $1+P+R=0$ forces $P=R=1$. Choose $b,d$ to cancel $c+s$. Both values of $a$ now give $A\ne0$, so neither $P$ nor $R$ involves $a$. The same holds for $b$ and $d$. Thus $u$ and $v$ both have support $\{x,y\}$, which is impossible.
 
-This leaves $f=5$ with a dependence of length five, say on the section defined by $x$. Then $W$ consists of four signs whose directions sum to the direction of $y$ or $z$. In the first case the section defined by $y$ leaves a dependence of length four, excluded by §4 of the small cases. In the second case both restrictions give length five. Normalize to $\pi=1$ by reversing all signs together with $c$. The read basis consists of $x,y$ and three outside signs $a,b,d$. The sum is
+We are left with $u=yP$, $v=R$ on the face. Put $h=c+s$. The condition becomes
 \[
-              c+x+y+xy+a+b+d+\sigma xyabd,
-              \qquad c+1=-\sigma
+             P=1\quad\Longrightarrow\quad h+a+b+d+R=0 .
 \]
-in sign notation, where the last equality follows from §4 of the small cases on the section defined by $x$. There are two possibilities.
+If $P$ is constant, $u=\pi xy$ and $v$ omits $y$. Otherwise order $a,b,d$ so that $P$ uses an initial segment.
 
-\begin{center}\small\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}lccc@{}}\toprule
-$(c,\sigma)$ & $x=y=1$ & $x\ne y$ & $x=y=-1$ \\
-\midrule
-$(1,1)$ & $a=b=d=-1$ & reject & the three signs are not all equal \\
-$(0,-1)$ & reject & $a=b=d=1$ & at least two minus signs among $a,b,d$ \\
-\bottomrule\end{tabular}\end{center}
+\Point{\textbullet}If $P$ uses only $a$, set $P=1$ and choose $b,d$ to cancel $h+a$. This would give $R=0$.\par
+\Point{\textbullet}If $P$ uses all three signs, take the constant triple $(t,t,t)$ with $P=1$. Reversing any two signs keeps $P=1$ and changes $a+b+d$. Some two occur in $R$ with the same exponent, so reversing those two keeps $R$ unchanged. This is impossible.\par
+\Point{\textbullet}If $P=ab$, choose $a=b$ and $d$ so that $h-a+d=0$. Again $R=0$. Thus $P=-ab$. At $b=-a$ we need $h+d+R=0$ for both values of $d$. Hence $h=0$ and $R=-d$ there. Since $R$ is a signed product, it is either $-d$ or $abd$ on the whole face.\par
 
-In both cases each bit remains essential after fixing any other bit to either value. For two outside bits this follows from the last column, and for $x,y$ from passing between the middle column and a neighboring one. For fixed $x$ or $y$ there is a nonconstant row on the outside signs. After fixing one outside sign one can obtain acceptance in the last column and rejection in the middle by changing only $x$ or only $y$.
+In the first case $v=\rho xd$ and $u$ omits $d$. Interchanging the products gives the same situation as for constant $P$. We next exclude the second case.
 
-A bottom AND is impossible since one extra read leaves at least one leaf private. Periods exclude two private leaves in a bottom XOR and two distinct bottom XORs sharing the repeated input, as in §1. In a chain, blocking the first AND by the added leaf would erase dependence on the private input of the first XOR. Thus five gates cannot realize this table.
+\Subhead{Two opposite points and a single point}
+
+On $x=s$ the sum is $a+b+d+abd+y(1-ab)$. The answer is yes precisely for $a=b=-d$. On $x=-s$ it remains to test
+\[
+                 s+a+b+d+\delta abd+y(1-\epsilon ab)=0 ,
+\]
+where $\epsilon,\delta\in\{1,-1\}$ record whether $u,v$ change when $x$ changes. For $b=a$ the left side is $s-a+(1+\delta)d+(1-\epsilon)y$. For $b=-a$ it is $s+(1-\delta)d+(1+\epsilon)y$.
+
+If $\delta=1$, set $y=-s$. On $x=-s$ only $a=b=d=-\epsilon s$ is accepted. On $x=s$ we still have the two opposite points $a=b=-d$.
+
+If $\delta=-1$ and $\epsilon=1$, set $a=-s$. For either $y$ we accept $(x,b,d)=(s,-s,s)$. Only for $y=-s$ do we also accept its opposite. If $\delta=\epsilon=-1$, set $d=-s$. Now $(x,a,b)=(s,s,s)$ is accepted for either $y$ and its opposite only for $y=-s$.
+
+In each case fixing one input leaves at most four gates. But on one value of the control bit we have two opposite points and on the other just one point. This contradicts the corollary of \hyperlink{section-small-1.2}{Chapter~4,~§1}.
+
+\Subhead{The two pairs}
+
+We may now take $u=\pi xy$ with $y$ absent from $v$. Setting $x=\pi$ turns $y+u$ into $-y$ modulo three. If $v$ uses all of $a,b,d$, four independent signs and a signed product of three of them remain. They require five gates by \hyperlink{section-small-4.2}{Chapter~4,~§4}. If $v$ uses $x$ and exactly two of $a,b,d$, set $y=\pi$ instead. We get the same contradiction.
+
+Suppose $v=\rho xa$. Set $x=\pi$ and fix $a$. On $-y,b,d$ we have at most three gates, so by \hyperlink{section-small-1.2}{Chapter~4,~§1} the constant
+\[
+                     c+\pi+a(1+\rho\pi)
+\]
+must vanish for either value of $a$. Thus $\rho=-\pi$ and $c=-\pi$. Interchanging $y$ and $a$ gives $c=-\rho$, impossible.
+
+This leaves $v=\rho ab$. Setting $y=\pi$ and $a=\rho$ leaves $-x,-b,d$ and gives $c+\pi+\rho=0$ in the same way. This proves the assertion.
+
+\textbf{How many points are accepted?} Subtract $\pi$ from $x+y+\pi xy$ modulo three. The resulting sign is $-\pi$ if $x=y=\pi$ and $\pi$ otherwise. Do the same for the second pair. These two signs and $d$ must agree. Each pair has one way to give one sign and three ways to give the other. The number of accepting points is therefore $3\cdot3+1\cdot1=10$ if $\pi=\rho$ and $3\cdot1+1\cdot3=6$ otherwise.
+
+\Section{three-2}{2}{From five to six dimensions}{From five to six dimensions}
+
+Assume $f\ge6$. We show that each unread sign is the signed product of two signs read. This is the induction statement we need from §1.
+
+\Subhead{Finding a triangle}
+
+Take a blocking assignment $x=s$ as above. Suppose $x$ belongs to no triangle. Fixing $x$ leaves $m-1$ distinct nonconstant signs, rank $f-1$ and potential $Q-4$. The answer no longer depends on the basis bit $y$. We may set that bit to a constant in the circuit without restricting the domain further. This saves two names and at least two gates. Thus the new price is at most $(Q-4)-6$. For $f\ge7$ this contradicts \ChapLink{rank}{8}{full read rank} at equality, since we read only $f-2$ bits. Here and below A rules out a strict saving.
+
+For $f=6$ we have to justify the same conclusion at potential fourteen. The section has rank five, eight signs, four independent bits $w$ read and four unread signs. By A we have exactly four gates. There is a nonzero period reversing the lost basis bit. By \hyperlink{section-spectrum-2.2}{Chapter~2,~§2} the constant term vanishes and there is also a simultaneous reversal of all signs.
+
+Suppose the first period changes some unread signs and fixes others. Take $q$ to be the sum of the directions of one of each. The simultaneous reversal fixes $q$, so $q$ is absent. The first period changes $q$, so projection modulo $q$ preserves the read basis. As in \hyperlink{section-rank-1.2}{Chapter~8,~§1}, the costs are $6\pm2\sigma$ with $3\mid\sigma$. A negative cost is impossible by A. At zero cost there can be no canceling pair. Deleting a completely unread pair gains six since the read basis survives, and fixing a member that is read saves a name and a gate. Either gain exceeds the one unit allowed by the exception. If both costs are six, delete the selected pair where it cancels to get zero cost again. Thus on one side at zero cost the simultaneous reversal survives and the four reads remain independent. In rank four and potential fourteen this is the only nonzero period by the period lemma. Four gates are impossible by the observation in \hyperlink{section-rank-2.2}{Chapter~8,~§2}.
+
+If all four unread signs change, the sum on the section has the form $A_0(w)+(-1)^\xi B_0(w)$, where $A_0$ is a sum of four independent signs and $B_0$ a sum of four distinct characters with phases. Independence of the answer from $\xi$ gives $A_0B_0=0$ over $\mathbb F_3$. A sum of four signs vanishes modulo three precisely when its integer sum vanishes. Thus the integer-valued function $B_0$ is supported on the six points $A_0=0$, and among them we accept those with $B_0=0$. By simultaneous reversal of all signs at least one opposite pair is accepted. If two such pairs are accepted, the support of $B_0$ has size at most two, which is impossible. Indeed, the square of the maximum absolute value of $B_0$ is at most $16$ while the sum of squares is $64$ by orthogonality. Thus the answer detects a single opposite pair, again requiring five gates by \hyperlink{section-small-2.2}{Chapter~4,~§2}.
+
+\Subhead{Lifting the pairs}
+
+Consequently $x$ belongs to a triangle. By the \ChapLink{intersections}{9}{intersection lemma} the triangle has two read names $x,z$ and one unread name $u$. Its other two signs merge when we set $x$ to the product of the triangle. We lose two units of potential and at least two of price. The section is therefore an equality case of index three with the remaining $f-1$ basis bits read. The same holds with $z$ fixed instead.
+
+Let $v\ne u$ be any unread sign. In the first section it is still unread, so by induction it is the product of two read signs up to phase. Neither can be the merged sign. Otherwise the direction of $v$ plus that of another sign outside the triangle would equal the direction of $z$ or $u$ before projection, contrary to disjointness. Thus the expression for $v$ in the original basis uses two names outside the triangle and possibly $x$, but omits $z$. The other section shows that it omits $x$ as well. This proves the induction statement.
+
+The $m-f=f-3$ unread signs now give disjoint pairs among the $f$ reads. Hence $2(f-3)\le f$. In rank six the three pairs use all six inputs.
 
 \Section{three-3}{3}{Ports}{Ports}
 
