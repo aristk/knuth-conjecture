@@ -76,7 +76,10 @@ def guardFn (c0 γ : Bool) : GateFn := .andLike c0 γ γ
 
 theorem evalGate_guardFn (c0 γ u h : Bool) :
     evalGate (guardFn c0 γ) u h = if u = c0 then γ else h := by
-  cases c0 <;> cases γ <;> cases u <;> cases h <;> rfl
+  by_cases e : u = c0
+  · simp [guardFn,evalGate,e]
+  rw [ite_eq_right e,Bool.eq_not_of_ne e]
+  simp [guardFn,evalGate]
 
 def guarded (c : Circuit) (u : Nat) (c0 γ : Bool) : Circuit :=
   substCircuit u (!c0) c ++

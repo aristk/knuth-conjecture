@@ -182,15 +182,35 @@ Complementing all the bits reverses every sign. For $c=0$ this preserves the ans
 
 \Subhead{Construction}
 
-For the prefix read so far we represent $\sigma=\sum s_i-b$ by two bits $u=[\sigma=0]$ and $v=[\sigma=1]$, with $u=1$ allowing an arbitrary value of $v$. Three gates suffice to process the next bit $y$.
+Use two bits $u,v$ to store a residue $\sigma$ in $\mathbb F_3$. We require
 \[
-        u'=\neg u\land[v=y],\qquad v'=u\oplus y .
+ u=[\sigma=1],\qquad v=1\ \text{if }\sigma=0,\qquad v=0\ \text{if }\sigma=2 .
 \]
-When $\sigma=0$ the new sum is $(-1)^y$. When $\sigma\ne0$ two opposite signs cancel and two equal signs add to their opposite. The last step needs no $v'$. For $b=1$ we start with $(x\land y,[x=y])$, and for $b=2$ with $(\neg(x\lor y),x\oplus y)$. For $b=0$ we start with $([x=y]\land[y=z],x\oplus y\oplus z)$, using $x\oplus y$ twice. In this last case, when $n=3$ we keep only the first component. The two gate counts are $2+3(n-2)-1$ and $4+3(n-3)-1$, respectively. The Lean theorem \texttt{KnuthConjecture.construction} verifies the upper bound.
+When $\sigma=1$ either value of $v$ will do. Three gates process the next bit $y$ by the rule
+\[
+      u'=(v\oplus y)\land\neg u,\qquad v'=\neg(u\oplus y).
+\]
+Indeed, $u'=1$ precisely when $\sigma+y=0$. If $\sigma+y=-1$, then $u=y$, and if $\sigma+y=1$, then $u\ne y$. Thus $(u',v')$ stores $\sigma+y+1$. On the last bit we spend just two gates to compute $u'$, testing $\sigma+y=0$.
+
+For $b\ne0$ start with two bits $x,y$ and store $x+y-b$. The initial pair is $(x\land y,x\oplus y)$ for $b=1$ and $(\neg(x\lor y),x\land y)$ for $b=2$. After $n-3$ steps and the final test we accept exactly when
+\[
+                    \sum x_i-b+(n-3)=0 .
+\]
+This is the desired residue, at a cost of $2+3(n-3)+2=3n-5$ gates.
+
+For $b=0$ store $x+y+z+1$ on the first three bits. Put $p=[x=y]$ and take
+\[
+                   (u,v)=\bigl(p\land[y=z],\,p\oplus z\bigr).
+\]
+The first bit detects weights zero and three. The second is one at weight two and zero at weight one. Reusing $p$ gives four gates. When $n=3$ we need only $u$, which costs three gates. Otherwise the final test is $\sum x_i+1+(n-4)=0$, and the cost is $4+3(n-4)+2=3n-6$. In Lean, \texttt{KnuthUpper.upper\_witness} supplies these circuits for \texttt{KnuthConjecture.construction}.
 
 \Subhead{What remains for the lower bound}
 
-We call addition of bits up to complementation an XOR, and conjunction with possible negations on the inputs and output an AND. These cover every function that depends on both arguments. A truth table with a single one or a single zero is a conjunction up to negations. In a table with two ones, dependence on both arguments requires the ones to lie on a diagonal. A minimum circuit has no degenerate gates.
+We call addition of bits up to complementation an XOR, and conjunction with possible negations on the inputs and output an AND. To see why these suffice, write any binary operation over $\mathbb F_2$ as
+\[
+      f(x,y)=a+bx+cy+dxy .
+\]
+Indeed, $g(t)=g(0)+t(g(0)+g(1))$ for every unary operation, and we may apply this identity to one input at a time. If $d=1$, then $f=(x+c)(y+b)+a+bc$. If $d=0$ and both inputs matter, $b=c=1$. A minimum circuit has no degenerate gates.
 
 The phase of an AND input that makes the output constant is its blocking phase. In the other, enabling phase, the AND passes the second argument through, possibly negated. An XOR does this for either setting of one input. A first AND is any AND with no AND among its ancestors. A bottom gate is a gate fed by two primary inputs. These definitions refer to the wires in the given graph. When blocking makes part of the graph redundant, we count readers before simplification unless otherwise stated.
 
@@ -1516,6 +1536,8 @@ It remains that $Y$ is a primary up to phase. One side of $h$ gives three ones a
 
 In the \ChapLink{all}{1}{main induction} we prove P and R for four and five independent signs. This means that $G=3n-6$ implies $c=0$ and that all such circuits admit an LA labeling. By bound A every circuit under consideration has $I=n$ and minimum cost. We also need the three-independent-bit cases from §1 at the \ChapLink{all}{1}{start of the proof} and §§1–2 of the \ChapLink{small}{4}{small cases}.
 
+Sections~1--2 give a common argument for ordinary circuits. In Lean, \texttt{four\_independent} and \texttt{five\_independent} separate the price bound from the labeling argument. After eliminating the equations, the price bound invokes \texttt{kLower\_four} or \texttt{kLower\_five}. We give one of the four-input arguments at the end of §2. Section~3 explains what to do when equations remain.
+
 \Section{cubes-1}{1}{Primaries feeding ANDs}{Primaries feeding ANDs}
 
 Let $n=4$ or $5$. At smaller lengths starting from three we have the exact formula and an LA labeling of every critical optimum. Consider an ordinary circuit of size $3n-6$ either with $c\ne0$ or critical without an LA labeling. Each primary has at most two reads. Indeed, one of its restrictions can be chosen to leave a noncritical problem, allowing only two deletions by \ChapLink{prices}{3}{mark propagation}.
@@ -1550,6 +1572,20 @@ Thus every XOR with no AND ancestors is a bottom gate. Otherwise a bottom XOR wo
 Take a shift that changes only the mask of $U$ among the basis masks. When $V$ blocks, every AND is preserved in computation order, and so is the answer. Here we use that among all XORs only $U$ changes its linear part and that it is private. Let $B$ be the sum of signs changing under the shift and $C$ the sum of the others together with $c$. Both groups of variables are nonempty since the mask of $U$ is even and changes. At $B\ne0,\ C\ne0$ the answer differs, so $V$ takes one value throughout this set. This is possible only if the input pair of $V$ is exactly one of the two groups of variables. Indeed, if its inputs lie in different groups, flipping all of group $B$ changes $V$. If both lie in a group with a third variable, for either choice of their signs we can obtain a nonzero sum by choosing the third sign.
 
 Thus the pair of $U$ shares exactly one sign with the pair of $V$, since the mask of $U$ changes. The common primary is read nowhere else since both allowed ports are occupied. Fix the two unshared signs of the pairs so that the inputs of the first AND are opposite for both values of the common primary. Its value will have no effect on the answer, yet we can choose the other two free signs to make the sum without this primary, including the constant, nonzero. This contradiction proves the claim for ordinary circuits.
+
+\Subhead{A four-input formula in the Lean proof}
+
+Here is a separate way to exclude the formula case in the four-input lower bound. After complementing all inputs if needed, the noncritical test $F$ accepts weights zero and three. We claim that every formula for $F$ needs at least eight leaves. Since a binary tree with six gates has seven leaves, a six-gate circuit would have to reuse an intermediate result.
+
+Suppose there are at most seven leaves. Each bit is essential, so some bit $x$ occurs just once. Let $w$ be the weight of the other three bits. Then
+\[
+               D_xF=F|_{x=0}\oplus F|_{x=1}=[w\ne1].
+\]
+On the path from $x$ to the root, an XOR leaves the derivative unchanged. An AND multiplies it by the bit that says whether the other input enables the gate. Hence the derivative is the product of these enabling bits.
+
+The support of $D_xF$ projects onto every pair of the other three bits. Indeed, set the third to their disjunction. Every nonconstant factor of the product must therefore use at least three leaves, since it is one throughout the support. Two such factors use up all six leaves outside $x$. If there is only one nonconstant factor, it computes $D_xF$ and needs at least five leaves. Otherwise, compiling the formula with one gate per internal node and complementing its output would test weight one on three bits with at most three gates, contrary to \hyperlink{section-all-1.2}{Chapter~1,~§1}.
+
+Thus at most one leaf belongs to a sibling at an XOR. On the support of $D_xF$ every AND on the path passes its argument, up to phase. There the restriction $F|_{x=0}$ must be constant or a literal. This is impossible. Keep any one of the three bits zero and change the other two from $00$ to $11$. Both points are in the support, yet the answer changes.
 
 \Section{cubes-3}{3}{The possibility of a cycle}{The possibility of a cycle}
 

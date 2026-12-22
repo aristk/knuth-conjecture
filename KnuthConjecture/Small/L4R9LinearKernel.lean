@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Foundations.GateEliminationClassify
 
 set_option autoImplicit false
@@ -44,7 +45,7 @@ def dot : {n : Nat} → BVec n → BVec n → Bool
 
  theorem and_xor_left (a b c : Bool) :
     ((xor a b) && c) = xor (a && c) (b && c) := by
-  cases a <;> cases b <;> cases c <;> rfl
+  exact Bool.and_xor_distrib_right a b c
 
  theorem dot_bxor_left
     {n : Nat} (u v d : BVec n) :
@@ -60,8 +61,7 @@ def dot : {n : Nat} → BVec n → BVec n → Bool
           cases d with
           | cons e d =>
             simp only [bxor, dot, and_xor_left, ih]
-            cases a <;> cases b <;> cases e <;>
-              cases hU : dot u d <;> cases hV : dot v d <;> rfl
+            bool_ring
 
  theorem cons_tail_ne_zero
     {n : Nat} {b : Bool} {v : BVec n}

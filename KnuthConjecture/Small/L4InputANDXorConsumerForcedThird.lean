@@ -93,8 +93,7 @@ theorem runCircuitAux_eq_of_only_reader_blocked_and
             rw [hfn0, hL0, hR0]
             simp only [getWire]
             rw [hxi, hyi]
-            cases a <;> cases b <;> cases cc <;>
-              cases x j <;> cases y j <;> rfl
+            simp [evalGate]
           have htail :
               ∀ q, q < rest.length →
                 refsInpB (rest.getD q GATE_DEFAULT) j = false := by
@@ -261,8 +260,7 @@ theorem runCircuitAux_eq_of_only_reader_blocked_and_left
             rw [hfn0, hL0, hR0]
             simp only [getWire]
             rw [hxj, hyj]
-            cases a <;> cases b <;> cases cc <;>
-              cases x i <;> cases y i <;> rfl
+            simp [evalGate]
           have htail :
               ∀ q, q < rest.length →
                 refsInpB (rest.getD q GATE_DEFAULT) i = false := by

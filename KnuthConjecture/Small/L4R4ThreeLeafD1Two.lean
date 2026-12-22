@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4R4ThreeLeafShape
 import KnuthConjecture.Small.L4R4ThreeLeafXcountExact
 
@@ -1315,8 +1316,7 @@ private theorem selected_root_computed_formula
     rw [computedWireFrom_gate_eval c hcan.1.1 x hchildC, hchildFn,
       hchildL, hchildR]
     simp [computedWireFrom, evalGate, getWire]
-    cases x r <;> cases x i <;> cases x j <;>
-      cases childBias <;> cases rootBias <;> rfl
+    bool_ring
 
 private theorem repeated_tree_input_cut_count_zero
     (c : Circuit) (hcan : Canonical40 c)
@@ -1476,7 +1476,7 @@ private theorem repeated_leaf_case_false
     MOD40FormulaObstructionDraft.M40_deriv_eq_Dmodel rf x0
   have hDtrue : MOD40FormulaObstructionDraft.Dmodel rf x0 = true := by
     simp [MOD40FormulaObstructionDraft.Dmodel,
-      MOD40FormulaObstructionDraft.Dbool, x0]
+      MOD40FormulaObstructionDraft.Dbool, L3StructuralLower.m3, L3StructuralLower.bitN, x0]
   have hneq :
       MOD 3 0 4 (lift4 x0) ≠ MOD 3 0 4 (lift4 x1) := by
     intro heq
@@ -1653,21 +1653,69 @@ def H40 (s a b z : Bool) : Bool :=
 def HD40 (s a b : Bool) : Bool :=
   xor (H40 s a b false) (H40 s a b true)
 
+open KnuthBits (digit digit_le digit_xor perm_four sum_four)
+
+/-- The three leaves on the cut side have total weight of parity s. -/
+private theorem H40_weight (s a b z : Bool) :
+    H40 s a b z = decide ((((digit a + digit b) % 2 + digit s) % 2 +
+        digit a + digit b + digit z) % 3 = 0) := by
+  unfold H40
+  rw [MOD40FormulaObstructionDraft.M40_eq
+    (i:=0) (j:=1) (k:=2) (l:=3) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide), ← digit_xor a b, ← digit_xor]
+  rfl
+
+private theorem digit_true (x : Bool) : x = true ↔ digit x = 1 := by cases x <;> decide
+
+private theorem digit_false (x : Bool) : x = false ↔ digit x = 0 := by cases x <;> decide
+
+-- The weight lies between a+b and a+b+1 and has the parity s.
+private theorem cut_weight (s a b : Bool) :
+    let n := digit a + digit b
+    let w := ((n % 2 + digit s) % 2 + digit a + digit b)
+    n ≤ w ∧ w ≤ n+1 ∧ w%2 = digit s := by
+  have := digit_le s
+  dsimp only
+  constructor
+  · omega
+  constructor
+  · omega
+  rw [Nat.add_assoc, Nat.add_mod, Nat.mod_mod, Nat.mod_add_mod]
+  omega
+
 private theorem HD40_verified (s a b : Bool) :
     HD40 s a b = ((!s) || (a && b)) := by
-  cases s <;> cases a <;> cases b <;>
-    simp [HD40, H40, H40env, MOD40FormulaObstructionDraft.M40,
-      lift4, MOD, popcountBelow, List.countP, List.countP.go,
-      List.range, List.range.loop]
+  have := digit_le s
+  have := digit_le a
+  have := digit_le b
+  have cw := cut_weight s a b
+  dsimp only at cw
+  have diff (u v : Bool) : xor u v = true ↔ ¬ (u = true ↔ v = true) := by
+    cases u <;> simp
+  rw [Bool.eq_iff_iff, HD40, diff, H40_weight, H40_weight, Bool.or_eq_true, Bool.and_eq_true,
+    Bool.not_eq_true', digit_false s, digit_true a, digit_true b]
+  simp only [decide_eq_true_eq, show digit false = 0 from rfl, show digit true = 1 from rfl]
+  generalize ((digit a + digit b) % 2 + digit s) % 2 + digit a + digit b = w at cw ⊢
+  have supp : ¬ (w % 3 = 0 ↔ (w+1) % 3 = 0) ↔ w ≠ 1 := by omega
+  rw [supp]
+  omega
 
-private theorem H40_zero_verified_on_support
-    (s a b : Bool)
-    (hD : HD40 s a b = true) :
+private theorem H40_zero (s a b : Bool) :
     H40 s a b false = if s then a && b else (!a) && (!b) := by
-  cases s <;> cases a <;> cases b <;>
-    simp [HD40_verified, H40, H40env,
-      MOD40FormulaObstructionDraft.M40, lift4, MOD, popcountBelow,
-      List.countP, List.countP.go, List.range, List.range.loop] at hD ⊢
+  have := digit_le a
+  have := digit_le b
+  have := digit_le s
+  have := cut_weight s a b
+  rw [H40_weight, Bool.eq_iff_iff, decide_eq_true_eq, show digit false = 0 from rfl]
+  split
+  next h =>
+    rw [digit_true] at h
+    rw [Bool.and_eq_true, digit_true, digit_true]
+    omega
+  next h =>
+    rw [digit_true] at h
+    rw [Bool.and_eq_true, Bool.not_eq_true', Bool.not_eq_true', digit_false, digit_false]
+    omega
 
 /-- Physical placement of the four distinct circuit inputs. -/
 def physicalHEnv
@@ -1679,8 +1727,6 @@ def physicalHEnv
     else if q = z then vz
     else false
 
-set_option maxHeartbeats 1000000 in
-
 private theorem M40_physicalH_eq_H40
     (t a b z : Fin 4)
     (hta : t ≠ a) (htb : t ≠ b) (htz : t ≠ z)
@@ -1689,18 +1735,11 @@ private theorem M40_physicalH_eq_H40
     MOD40FormulaObstructionDraft.M40
         (physicalHEnv t a b z s va vb vz) =
       H40 s va vb vz := by
-  rcases MOD40FormulaObstructionDraft.fin4_cases t with
-      rfl | rfl | rfl | rfl <;>
-  rcases MOD40FormulaObstructionDraft.fin4_cases a with
-      rfl | rfl | rfl | rfl <;>
-  rcases MOD40FormulaObstructionDraft.fin4_cases b with
-      rfl | rfl | rfl | rfl <;>
-  rcases MOD40FormulaObstructionDraft.fin4_cases z with
-      rfl | rfl | rfl | rfl <;>
-  cases s <;> cases va <;> cases vb <;> cases vz <;>
-    simp_all [physicalHEnv, H40, H40env,
-      MOD40FormulaObstructionDraft.M40, lift4, MOD, popcountBelow,
-      List.countP, List.countP.go, List.range, List.range.loop]
+  rw [MOD40FormulaObstructionDraft.M40_eq hta.symm htb.symm htz.symm hab haz hbz,
+    H40_weight, ← digit_xor va vb, ← digit_xor]
+  simp only [physicalHEnv, ite_true, ite_eq_right hta.symm, ite_eq_right htb.symm,
+    ite_eq_right htz.symm, ite_eq_right hab.symm, ite_eq_right haz.symm, ite_eq_right hbz.symm]
+  rfl
 
 /-- Abstract value environment of the five-leaf residual.  Unlike
     `rootCutEnv`, the normalized root signal `s` is explicit. -/
@@ -1846,16 +1885,7 @@ private theorem fin4_one_of_four_distinct
     (hta : t ≠ a) (htb : t ≠ b) (htz : t ≠ z)
     (hab : a ≠ b) (haz : a ≠ z) (hbz : b ≠ z) :
     q = t ∨ q = a ∨ q = b ∨ q = z := by
-  rcases MOD40FormulaObstructionDraft.fin4_cases t with
-      rfl | rfl | rfl | rfl <;>
-  rcases MOD40FormulaObstructionDraft.fin4_cases a with
-      rfl | rfl | rfl | rfl <;>
-  rcases MOD40FormulaObstructionDraft.fin4_cases b with
-      rfl | rfl | rfl | rfl <;>
-  rcases MOD40FormulaObstructionDraft.fin4_cases z with
-      rfl | rfl | rfl | rfl <;>
-  rcases MOD40FormulaObstructionDraft.fin4_cases q with
-      rfl | rfl | rfl | rfl <;> simp_all
+  omega
 
 attribute [local instance] Classical.propDecidable
 
@@ -2176,13 +2206,13 @@ private theorem five_leaf_H40_impossible
     exact hraw
 
   have hC000 : H40 false false false false = true := by
-    have h := H40_zero_verified_on_support false false false hD000
+    have h := H40_zero false false false
     simpa using h
   have hC001 : H40 false false true false = false := by
-    have h := H40_zero_verified_on_support false false true hD001
+    have h := H40_zero false false true
     simpa using h
   have hC010 : H40 false true false false = false := by
-    have h := H40_zero_verified_on_support false true false hD010
+    have h := H40_zero false true false
     simpa using h
 
   rcases MOD40FormulaObstructionDraft.xorSibs_shape_of_xorSize_le_one P hxor1 with
@@ -2312,15 +2342,9 @@ private theorem cut_leafSize_five_of_profile
     (hz1 : BFormula.leafCount (cutAtRoot root Tfull) (.inp z) = 1) :
     (cutAtRoot root Tfull).leafSize = 5 := by
   have hsum := cutAtRoot_leafSize_eq_root_add_inputs root Tfull
-  have htCases : t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 := by omega
-  have haCases : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by omega
-  have hbCases : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by omega
-  have hzCases : z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3 := by omega
-  rcases htCases with rfl | rfl | rfl | rfl <;>
-  rcases haCases with rfl | rfl | rfl | rfl <;>
-  rcases hbCases with rfl | rfl | rfl | rfl <;>
-  rcases hzCases with rfl | rfl | rfl | rfl <;>
-    simp_all <;> omega
+  have e := sum_four (fun i => BFormula.leafCount (cutAtRoot root Tfull) (.inp i))
+    (perm_four ht ha hb hz hta htb htz hab haz hbz)
+  omega
 
 private theorem rootCutEnv_eq_abstractHEnv
     (c : Circuit) (root t a b z : Nat)
@@ -2347,10 +2371,10 @@ private theorem rootCutEnv_eq_abstractHEnv
         have hat : a ≠ t := fun h => hta h.symm
         have hbt' : b ≠ t := fun h => htb h.symm
         have hba : b ≠ a := fun h => hab h.symm
-        cases s <;> cases va <;> cases vb <;> cases totalBias <;>
-          simp [abstractHEnv, physicalHEnv, lift4,
-            ht, ha, hb, hz, hta, htb, htz, hab, haz, hbz,
-            hat, hbt', hba]
+        simp only [abstractHEnv, physicalHEnv, lift4, dite_eq_left ht,
+          dite_eq_left ha, dite_eq_left hb, Fin.mk.injEq, ite_true, ite_eq_right hat,
+          ite_eq_right hbt', ite_eq_right hba]
+        bool_ring
       · simp [rootCutEnv, abstractHEnv, hqr]
   | inp n =>
       by_cases hn : n < 4
@@ -2788,8 +2812,7 @@ private theorem distinct_leaf_case_false
         intro x
         rw [hrootRaw x]
         dsimp [totalBias]
-        cases x r <;> cases x i <;> cases x j <;>
-          cases childBias <;> cases rootBias <;> rfl
+        bool_ring
       exact five_leaf_bridge_false
         c root r i j z hr hi hj hz
         hri hrj htz' hij
@@ -2836,8 +2859,7 @@ private theorem distinct_leaf_case_false
         intro x
         rw [hrootRaw x]
         dsimp [totalBias]
-        cases x r <;> cases x i <;> cases x j <;>
-          cases childBias <;> cases rootBias <;> rfl
+        bool_ring
       exact five_leaf_bridge_false
         c root i r j z hi hr hj hz
         (by intro h; exact hri h.symm)
@@ -2885,8 +2907,7 @@ private theorem distinct_leaf_case_false
         intro x
         rw [hrootRaw x]
         dsimp [totalBias]
-        cases x r <;> cases x i <;> cases x j <;>
-          cases childBias <;> cases rootBias <;> rfl
+        bool_ring
       exact five_leaf_bridge_false
         c root j r i z hj hr hi hz
         (by intro h; exact hrj h.symm)

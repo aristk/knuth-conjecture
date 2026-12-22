@@ -33,10 +33,9 @@ theorem evalGate_flipGateFn
       !evalGate fn x y := by
   cases fn with
   | xorLike a =>
-      cases a <;> cases x <;> cases y <;> rfl
+      simp [flipGateFn,evalGate]
   | andLike a b c =>
-      cases a <;> cases b <;> cases c <;>
-        cases x <;> cases y <;> rfl
+      simp [flipGateFn,evalGate]
 
 theorem flipLastGate_length
     (c : Circuit) :

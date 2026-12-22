@@ -1,3 +1,4 @@
+import KnuthConjecture.Small.InputWeight
 import KnuthConjecture.Small.KnuthDeltaOne
 import KnuthConjecture.Small.KnuthFiveLower
 import KnuthConjecture.Small.L3ExactLoc2
@@ -38,41 +39,69 @@ def E2 (σ : Nat) (u v : Bool) : Prop :=
 
 theorem mod3_cases (σ : Nat) : σ % 3 = 0 ∨ σ % 3 = 1 ∨ σ % 3 = 2 := by omega
 
-/-- **Step.** -/
-theorem step_E2 (σ : Nat) (u v y : Bool) (h : E2 σ u v) :
-    E2 (σ + bn y + 1) ((xor v y) && !u) (!(xor u y)) := by
-  obtain ⟨hu, h0, h2⟩ := h
-  subst hu
-  rcases mod3_cases σ with hσ | hσ | hσ
-  · rw [h0 hσ]
-    cases y <;> simp [E2, bn, hσ] <;> omega
-  · cases v <;> cases y <;> simp [E2, bn, hσ] <;> omega
-  · rw [h2 hσ]
-    cases y <;> simp [E2, bn, hσ] <;> omega
+private theorem bn_true {x : Bool} : x = true ↔ bn x = 1 := by cases x <;> decide
 
-/-- **Fold.** -/
+private theorem bn_false {x : Bool} : x = false ↔ bn x = 0 := by cases x <;> decide
+
+private theorem bn_xor (a b : Bool) : bn (xor a b) = (bn a + bn b) % 2 := by
+  exact KnuthBits.digit_xor a b
+
+private theorem encoded {σ : Nat} {u v : Bool} : E2 σ u v ↔
+    (bn u = 1 ↔ σ % 3 = 1) ∧ (σ % 3 = 0 → bn v = 1) ∧ (σ % 3 = 2 → bn v = 0) := by
+  unfold E2
+  rw [Bool.eq_iff_iff, decide_eq_true_eq, bn_true, bn_true, bn_false]
+
+private theorem bn_and {x y : Bool} : bn (x && y) = 1 ↔ bn x = 1 ∧ bn y = 1 := by
+  rw [← bn_true, Bool.and_eq_true, bn_true, bn_true]
+
+/-- The two-gate output detects residue zero before the unit shift. -/
 theorem fold_E2 (σ : Nat) (u v y : Bool) (h : E2 σ u v) :
     ((xor v y) && !u) = decide ((σ + bn y) % 3 = 0) := by
-  obtain ⟨hu, h0, h2⟩ := h
-  subst hu
-  rcases mod3_cases σ with hσ | hσ | hσ
-  · rw [h0 hσ]
-    cases y <;> simp [bn, hσ] <;> omega
-  · cases v <;> cases y <;> simp [bn, hσ] <;> omega
-  · rw [h2 hσ]
-    cases y <;> simp [bn, hσ] <;> omega
+  rw [encoded] at h
+  have := bn_le y
+  have := bn_le u
+  rw [Bool.eq_iff_iff, decide_eq_true_eq, bn_true, bn_and, bn_xor, bn_not]
+  omega
+
+/-- The step reuses the output of the fold as the next first bit. -/
+theorem step_E2 (σ : Nat) (u v y : Bool) (h : E2 σ u v) :
+    E2 (σ + bn y + 1) ((xor v y) && !u) (!(xor u y)) := by
+  rw [encoded, ← bn_true, fold_E2 _ _ _ _ h, decide_eq_true_eq, bn_not, bn_xor]
+  rw [encoded] at h
+  have := bn_le u
+  have := bn_le y
+  omega
 
 theorem base_one (a b : Bool) :
     E2 (bn a + bn b + 1) (!(a || b)) (a && b) := by
-  cases a <;> cases b <;> simp [E2, bn]
+  have := bn_le a
+  have := bn_le b
+  rw [encoded, ← bn_true, Bool.not_eq_true', Bool.or_eq_false_iff, bn_false, bn_false]
+  have := @bn_and a b
+  have := bn_le (a && b)
+  omega
 
 theorem base_two (a b : Bool) :
     E2 (bn a + bn b + 2) (a && b) (xor a b) := by
-  cases a <;> cases b <;> simp [E2, bn]
+  have := bn_le a
+  have := bn_le b
+  rw [encoded, bn_and, bn_xor]
+  omega
 
+/-- All three bits agree precisely at weights zero and three.
+The second output records the complement of the parity. -/
 theorem base_three (a b c : Bool) :
     E2 (bn a + bn b + bn c + 1) ((!(xor a b)) && (!(xor b c))) (xor (!(xor a b)) c) := by
-  cases a <;> cases b <;> cases c <;> simp [E2, bn]
+  have := bn_le a
+  have := bn_le b
+  have := bn_le c
+  have agree (x y : Bool) : bn (!(xor x y)) = 1 ↔ bn x = bn y := by
+    have := bn_le x
+    have := bn_le y
+    rw [bn_not, bn_xor]
+    omega
+  rw [encoded, bn_and, agree, agree, Bool.not_xor, bn_not, bn_xor, bn_xor]
+  omega
 
 /-! ## Gates -/
 

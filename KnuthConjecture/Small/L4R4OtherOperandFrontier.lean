@@ -184,16 +184,16 @@ private theorem xorLike_ne_of_left_ne
     (hleft : leftX ≠ leftY) :
     evalGate (.xorLike bias) leftX right ≠
       evalGate (.xorLike bias) leftY right := by
-  cases bias <;> cases leftX <;> cases leftY <;> cases right <;>
-    simp_all [evalGate]
+  simp only [evalGate, Ne, Bool.xor_left_inj]
+  exact hleft
 
 private theorem xorLike_ne_of_right_ne
     (bias left rightX rightY : Bool)
     (hright : rightX ≠ rightY) :
     evalGate (.xorLike bias) left rightX ≠
       evalGate (.xorLike bias) left rightY := by
-  cases bias <;> cases left <;> cases rightX <;> cases rightY <;>
-    simp_all [evalGate]
+  simp only [evalGate, Ne, Bool.xor_left_inj, Bool.xor_right_inj]
+  exact hright
 
 private theorem privateXorPath_wire_flips
     (c : Circuit) (hwf : WF c) (hred : GraphReduced 4 c)
@@ -401,8 +401,7 @@ private theorem blocked_carrier_output_derivative_impossible
       by_cases hyblock : gateValue c y u = block
       · exact hyblock
       · have heq : gateValue c x u = gateValue c y u := by
-          cases hxv : gateValue c x u <;>
-            cases hyv : gateValue c y u <;> cases block <;> simp_all
+          exact (Bool.eq_not_of_ne hxblock).trans (Bool.eq_not_of_ne hyblock).symm
         exact False.elim (hUflip heq)
   let v : Nat → Bool := if gateValue c x u = block then x else y
   have hvblock : gateValue c v u = block := by

@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.R1Star
 
 set_option autoImplicit false
@@ -958,16 +959,8 @@ theorem pairLin_xor_eval
       (xor ay bY)
       (xor (xor u v) bias)
       x y := by
-  cases bias <;>
-    cases ax <;>
-    cases ay <;>
-    cases bx <;>
-    cases bY <;>
-    cases u <;>
-    cases v <;>
-    cases x <;>
-    cases y <;>
-    rfl
+  simp only [evalGate,pairLin]
+  bool_ring
 
 theorem pairAffine_input
     (c : Circuit)
@@ -1327,8 +1320,7 @@ def pair_data
       computes := by
         intro y x z
         rw [V.computes x y z]
-        cases hk : kind z <;> cases x <;> cases y <;>
-          simp [target, sliceF, hk]
+        exact sliceF_swap (kind z) x y
       complete := by
         intro a
         rcases V.complete a with ⟨z, hz⟩

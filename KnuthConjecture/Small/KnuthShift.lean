@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.KnuthCofactorParity
 
 set_option autoImplicit false
@@ -60,8 +61,8 @@ theorem evalGate_shift (fn : GateFn) (u du w dw : Bool)
     evalGate fn (xor u du) (xor w dw) = xor (evalGate fn u w) (fnDelta fn du dw) := by
   cases fn with
   | xorLike a =>
-      simp only [evalGate]
-      cases u <;> cases du <;> cases w <;> cases dw <;> cases a <;> rfl
+      simp only [evalGate,fnDelta]
+      bool_ring
   | andLike a b cc =>
       obtain ⟨h1, h2⟩ := hand a b cc rfl
       subst h1 h2
@@ -260,7 +261,7 @@ theorem dot_xor (L M v : Nat → Bool) :
   | n + 1 => by
       simp only [dot]
       rw [dot_xor L M v n]
-      cases L n <;> cases M n <;> cases v n <;> cases dot n L v <;> cases dot n M v <;> rfl
+      bool_ring
 
 theorem dot_zero_coeff (L v : Nat → Bool) :
     ∀ n, (∀ j, j < n → L j = false) → dot n L v = false

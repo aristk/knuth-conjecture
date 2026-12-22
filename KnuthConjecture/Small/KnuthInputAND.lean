@@ -118,7 +118,11 @@ theorem five_direct_and_structure (r : Nat) (hδ : (5 + r) % 3 ≠ 0)
     apply Classical.byContradiction
     intro hne
     obtain ⟨v, hv⟩ := fixThr_delta_zero 5 r hδ
-    have hvab : v = a ∨ v = b := by cases v <;> cases a <;> cases b <;> simp_all
+    have hvab : v = a ∨ v = b := by
+      by_cases ne : v = a
+      · exact Or.inl ne
+      apply Or.inr
+      exact (Bool.eq_not_of_ne ne).trans (Bool.eq_not_of_ne (Ne.symm hne)).symm
     rcases hvab with hvab | hvab
     · exact ha3 (hvab ▸ hv)
     · exact hb3 (hvab ▸ hv)

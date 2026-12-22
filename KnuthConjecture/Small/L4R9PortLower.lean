@@ -1,3 +1,5 @@
+import KnuthConjecture.Small.InputWeight
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4Canonical
 import KnuthConjecture.Small.L4R9LinearKernel
 import KnuthConjecture.Small.R1BridgeClosed
@@ -534,8 +536,8 @@ theorem runDelta_extend
                 xor (evalGate (GateFn.xorLike bias) lx rx)
                     (evalGate (GateFn.xorLike bias) ly ry) =
                   xor (xor lx ly) (xor rx ry) := by
-              cases bias <;> cases lx <;> cases rx <;> cases ly <;>
-                cases ry <;> rfl
+              simp only [evalGate]
+              bool_ring
             rw [heval, hdl, hdr]
             have hmx : gateMask vm gd =
                 BVec.bxor (getMask vm gd.lhs) (getMask vm gd.rhs) := by
@@ -592,18 +594,14 @@ theorem runDelta_extend
   apply runDelta_extend c hwf d hann x [] c rfl
   exact RunDelta.nil d
 
-/-- Four-input popcount written explicitly; this replaces all finite tactics. -/
+/-- The weight of four independent inputs. -/
 theorem popcountBelow4 (x : Nat → Bool) :
     popcountBelow 4 x =
       (if x 0 then 1 else 0) +
       (if x 1 then 1 else 0) +
       (if x 2 then 1 else 0) +
       (if x 3 then 1 else 0) := by
-  show (List.range 4).countP (fun i => x i) = _
-  rw [show List.range 4 = [0, 1, 2, 3] from rfl]
-  cases h0 : x 0 <;> cases h1 : x 1 <;>
-    cases h2 : x 2 <;> cases h3 : x 3 <;>
-    simp [List.countP, List.countP.go, h0, h1, h2, h3]
+  exact KnuthBits.count_four (i:=0) (j:=1) (k:=2) (l:=3) x (.refl _)
 
 def bits4 (b0 b1 b2 b3 : Bool) : Nat → Bool
   | 0 => b0
@@ -617,72 +615,63 @@ def directionDerivative
     (d : Lin4) (x : Nat → Bool) : Bool :=
   xor (f x) (f (shiftBy x d))
 
-/--
-Every nonzero four-bit direction gives a nonconstant directional derivative of
-MOD_3^{0,4}.  The proof is a structural split on the four coordinates of the
-arbitrary direction; there is no search tactic or truth-table decision.
--/
+private theorem eta4 : ∀ v : Lin4, v = vec4 (bit4 v 0) (bit4 v 1) (bit4 v 2) (bit4 v 3)
+  | .cons _ (.cons _ (.cons _ (.cons _ .nil))) => rfl
+
+/-- A shift that changes one coordinate but fixes another cannot have
+constant derivative. The points 00 and 11 on these coordinates have
+different answers, yet after shifting they differ only by a swap.
+The all-ones shift is separated by weights zero and two. -/
 theorem MOD40_directionDerivative_nonconstant
     (d : Lin4) (hd : d ≠ BVec.zero) :
     ∃ x y : Nat → Bool,
       directionDerivative (MOD 3 0 4) d x ≠
         directionDerivative (MOD 3 0 4) d y := by
-  cases d with
-  | cons b0 d =>
-    cases d with
-    | cons b1 d =>
-      cases d with
-      | cons b2 d =>
-        cases d with
-        | cons b3 d =>
-          cases d
-          cases b0 <;> cases b1 <;> cases b2 <;> cases b3
-          · exact False.elim (hd rfl)
-          · refine ⟨bits4 false false true false,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false false true,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false false true,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false false true,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false false true,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false true false,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false false false,
-              bits4 true false false true, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false false true,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false false true,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false true false,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false false false,
-              bits4 false true false true, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false true true,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false false false,
-              bits4 false false true true, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false false false,
-              bits4 false false true true, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
-          · refine ⟨bits4 false false true true,
-              bits4 false false false false, ?_⟩
-            simp [directionDerivative, shiftBy, bit4, bits4, MOD, popcountBelow4]
+  let z : Nat → Bool := fun _ => false
+  by_cases diff : ∃ i j, i < 4 ∧ j < 4 ∧ bit4 d i ≠ bit4 d j
+  · obtain ⟨i,j,hi,hj,ne⟩ := diff
+    have ij : i ≠ j := by intro e; exact ne (congrArg (bit4 d) e)
+    let w := upd (upd z i true) j true
+    have two : popcountBelow 4 w = 2 := by
+      have a := popcountBelow_upd_lt 4 i hi true z
+      have b := popcountBelow_upd_lt 4 j hj true (upd z i true)
+      have v : upd z i true j = false := by simp [upd,z,Ne.symm ij]
+      have h : popcountBelow 4 z = 0 := rfl
+      rw [h] at a
+      rw [v] at b
+      simp only [show z i = false from rfl, Bool.false_eq_true, ite_false, ite_true] at a b
+      unfold w
+      omega
+    have shift : shiftBy w d = upd (upd (bit4 d) i (bit4 d j)) j (bit4 d i) := by
+      funext k
+      by_cases kj : k = j
+      · simp [w,shiftBy,upd,kj,Bool.eq_not_of_ne ne]
+      by_cases ki : k = i
+      · simp [w,shiftBy,upd,ki,ij,Bool.eq_not_of_ne ne]
+      simp [w,shiftBy,upd,kj,ki,z]
+    have same : MOD 3 0 4 (shiftBy z d) = MOD 3 0 4 (shiftBy w d) := by
+      have e : shiftBy z d = bit4 d := by funext k; simp [shiftBy,z]
+      rw [shift, e, MOD, MOD,
+        popcountBelow_upd_swap 4 i j hi hj ij, upd_self, upd_self]
+    refine ⟨z,w,?_⟩
+    have yes : MOD 3 0 4 z = true := rfl
+    have no : MOD 3 0 4 w = false := by rw [MOD, two]; rfl
+    rw [directionDerivative, directionDerivative, same, yes, no]
+    simp
+  have eq (i : Nat) (hi : i < 4) : bit4 d i = bit4 d 0 := by
+    exact Classical.byContradiction fun h => diff ⟨i,0,hi,by decide,h⟩
+  have full : bit4 d 0 = true := by
+    suffices h : bit4 d 0 ≠ false from by simpa using h
+    intro h
+    apply hd
+    have h1 := (eq 1 (by decide)).trans h
+    have h2 := (eq 2 (by decide)).trans h
+    have h3 := (eq 3 (by decide)).trans h
+    exact (eta4 d).trans (by rw [h,h1,h2,h3]; rfl)
+  have all (i : Nat) (hi : i < 4) := (eq i hi).trans full
+  refine ⟨z,bits4 true true false false,?_⟩
+  simp [directionDerivative, MOD, popcountBelow4, shiftBy, z, bits4,
+    full, all 1 (by decide), all 2 (by decide), all 3 (by decide)]
 
 /-- A circuit computing MOD_3^{0,4} cannot have fewer than four ports. -/
 theorem r9PortLower4_of_computes

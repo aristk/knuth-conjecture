@@ -11,6 +11,6 @@ theorem andLike_swap
     (a b c x y : Bool) :
     evalGate (.andLike a b c) x y =
       evalGate (.andLike b a c) y x := by
-  cases a <;> cases b <;> cases c <;> cases x <;> cases y <;> rfl
+  simp only [evalGate,Bool.and_comm]
 
 end L4R3Algebra

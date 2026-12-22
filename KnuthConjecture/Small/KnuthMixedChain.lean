@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.KnuthMixedBranch
 
 set_option autoImplicit false
@@ -25,12 +26,15 @@ theorem chain_merged_value {D : Circuit} (hwf : WFFrom 0 D) {q p a b c : Nat}
       rw [Bool.xor_comm (w c)]
   refine ⟨xor sq sp, fun w h34 => ?_⟩
   rw [hval w]
-  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
-    rcases hc with rfl | rfl | rfl <;>
-    first
-    | exact absurd rfl hab
-    | exact absurd rfl hac
-    | exact absurd rfl hbc
-    | (rw [h34]; cases w 2 <;> cases w 4 <;> cases sq <;> cases sp <;> rfl)
+  have perm : [a,b,c].Perm [2,3,4] := by
+    apply (List.perm_ext_iff_of_nodup (by simp [hab,hac,hbc]) (by decide)).mpr
+    intro i
+    simp
+    omega
+  have E := perm.foldr_eq' (f := fun i z => xor (w i) z)
+    (fun _ _ _ _ _ => Bool.xor_left_comm ..) false
+  simp only [List.foldr_cons, List.foldr_nil, Bool.xor_false, h34, Bool.xor_self] at E
+  rw [← Bool.xor_false (w 2), ← E]
+  bool_ring
 
 end KnuthMixedChain

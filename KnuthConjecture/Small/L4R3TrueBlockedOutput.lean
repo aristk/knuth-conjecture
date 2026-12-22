@@ -14,7 +14,7 @@ theorem xor_assoc_bool
     (a b c : Bool) :
     xor (xor a b) c =
       xor a (xor b c) := by
-  cases a <;> cases b <;> cases c <;> rfl
+  exact Bool.xor_assoc _ _ _
 
 theorem getD_take_of_lt
     {α : Type}

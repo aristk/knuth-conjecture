@@ -131,11 +131,32 @@ theorem circuitOutput_restrictCircuit4
       i b c
       (fun k => x (dropMap4 i k))
 
-private theorem restrictionBridge_range3 :
-    List.range 3 = [0, 1, 2] := rfl
-
-private theorem restrictionBridge_range4 :
-    List.range 4 = [0, 1, 2, 3] := rfl
+/-- Inserting a fixed bit adds its weight. -/
+private theorem count_insert (x : Nat → Bool) (i : Nat) (b : Bool) {n : Nat} (hi : i ≤ n) :
+    popcountBelow (n+1) (upd (fun k => x (dropMap4 i k)) i b) =
+      popcountBelow n x + (if b then 1 else 0) := by
+  induction n with
+  | zero =>
+    have : i = 0 := by omega
+    subst i
+    rw [popcountBelow_succ]
+    rfl
+  | succ n ih =>
+    rw [popcountBelow_succ]
+    by_cases h : i = n + 1
+    · subst i
+      have at_top : upd (fun k => x (dropMap4 (n+1) k)) (n+1) b (n+1) = b := by simp [upd]
+      rw [at_top, popcountBelow_upd_ge _ _ (by omega)]
+      congr 1
+      unfold popcountBelow
+      apply List.countP_congr
+      intro k hk
+      simp only [List.mem_range] at hk
+      simp [dropMap4,hk]
+    have v : upd (fun k => x (dropMap4 i k)) i b (n+1) = x n := by
+      simp [upd,dropMap4, Ne.symm h, Nat.not_lt_of_ge hi]
+    rw [ih (by omega), v, popcountBelow_succ]
+    omega
 
 theorem MOD3_4_drop_false
     (i : Nat) (hi : i < 4)
@@ -145,16 +166,9 @@ theorem MOD3_4_drop_false
           (fun k => x (dropMap4 i k))
           i false) =
       MOD 3 0 3 x := by
-  have hi' :
-      i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
-  rcases hi' with rfl | rfl | rfl | rfl <;>
-    cases h0 : x 0 <;>
-    cases h1 : x 1 <;>
-    cases h2 : x 2 <;>
-    simp [MOD, popcountBelow, upd, dropMap4,
-      restrictionBridge_range3,
-      restrictionBridge_range4,
-      h0, h1, h2]
+  unfold MOD
+  rw [count_insert _ _ _ (n := 3) (by omega)]
+  simp
 
 theorem MOD3_4_drop_true
     (i : Nat) (hi : i < 4)
@@ -164,16 +178,11 @@ theorem MOD3_4_drop_true
           (fun k => x (dropMap4 i k))
           i true) =
       MOD 3 2 3 x := by
-  have hi' :
-      i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
-  rcases hi' with rfl | rfl | rfl | rfl <;>
-    cases h0 : x 0 <;>
-    cases h1 : x 1 <;>
-    cases h2 : x 2 <;>
-    simp [MOD, popcountBelow, upd, dropMap4,
-      restrictionBridge_range3,
-      restrictionBridge_range4,
-      h0, h1, h2]
+  unfold MOD
+  rw [count_insert _ _ _ (n := 3) (by omega)]
+  apply decide_eq_decide.mpr
+  simp only [ite_true]
+  omega
 
 theorem restrictCircuit4_false_computes_r0
     (c : Circuit)

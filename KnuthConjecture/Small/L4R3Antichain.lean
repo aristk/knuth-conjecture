@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4Canonical
 import KnuthConjecture.Small.L4R3Algebra
 import KnuthConjecture.Small.L4R3ReplaceGateAt
@@ -79,10 +80,23 @@ theorem nestedReplacement_symbolic_correct
         (symbolicWireValue x z gd'.rhs) =
       evalGate (.andLike qa qz qc) x z := by
   subst z
-  cases x <;> cases u <;>
-    cases pa <;> cases pu <;> cases pc <;>
-    cases qa <;> cases qz <;> cases qc <;>
-    rfl
+  -- The replacement depends only on whether the shared literals
+  -- agree and whether the second input is complemented.
+  by_cases same : qa = pa <;> by_cases phase : qz = pc
+  · subst qa; subst qz
+    simp only [nestedReplacement,ite_true,symbolicWireValue,evalGate]
+    bool_ring
+  · subst qa
+    simp only [nestedReplacement,ite_true,ite_eq_right phase,symbolicWireValue,evalGate]
+    rw [Bool.eq_not_of_ne phase]
+    bool_ring
+  · subst qz
+    simp only [nestedReplacement,ite_eq_right same,ite_true,symbolicWireValue,evalGate]
+    rw [Bool.eq_not_of_ne same]
+    bool_ring
+  · simp only [nestedReplacement,ite_eq_right same,ite_eq_right phase,symbolicWireValue,evalGate]
+    rw [Bool.eq_not_of_ne same,Bool.eq_not_of_ne phase]
+    bool_ring
 
 theorem nestedReplacement_computedWire
     (c : Circuit) (x : Nat → Bool)

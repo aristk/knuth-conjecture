@@ -30,8 +30,7 @@ theorem enabling_operand_forces_degenerate
         evalGate (.andLike a b cc) v (!b) =
           xor v (xor a cc) := by
     intro v
-    cases a <;> cases b <;> cases cc <;>
-      cases v <;> rfl
+    simp [evalGate]
 
   unfold DegenAllX
   right
@@ -118,7 +117,7 @@ theorem enabling_left_operand_forces_degenerate
         evalGate (.andLike a b cc) (!a) v =
           xor v (xor b cc) := by
     intro v
-    cases a <;> cases b <;> cases cc <;> cases v <;> rfl
+    simp [evalGate]
 
   unfold DegenAllX
   right

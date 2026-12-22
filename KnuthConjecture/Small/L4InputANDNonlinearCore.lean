@@ -28,15 +28,15 @@ open L4InputANDNonlinearTools
 
 theorem evalGate_andLike_swap (a b d u v : Bool) :
     evalGate (.andLike a b d) u v = evalGate (.andLike b a d) v u := by
-  cases a <;> cases b <;> cases d <;> cases u <;> cases v <;> rfl
+  simp [evalGate,Bool.and_comm]
 
 theorem evalGate_andLike_blocked (a b d v : Bool) :
     evalGate (.andLike a b d) a v = d := by
-  cases a <;> cases b <;> cases d <;> cases v <;> rfl
+  simp [evalGate]
 
 theorem evalGate_andLike_pass (a b d v : Bool) :
     evalGate (.andLike a b d) (!a) v = xor (xor v b) d := by
-  cases a <;> cases b <;> cases d <;> cases v <;> rfl
+  simp [evalGate]
 
 theorem getD_get (c : Circuit) {q : Nat} (hq : q < c.length) :
     c.getD q GATE_DEFAULT = c.get ⟨q, hq⟩ :=

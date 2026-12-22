@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4R4ThreeLeafRoot
 
 set_option autoImplicit false
@@ -20,7 +21,7 @@ theorem xor_assoc4
     (a b c : Bool) :
     xor (xor a b) c =
       xor a (xor b c) := by
-  cases a <;> cases b <;> cases c <;> rfl
+  exact Bool.xor_assoc _ _ _
 
 theorem primaryParityValue_append
     (x : Nat → Bool)
@@ -49,9 +50,7 @@ theorem xor_node_normalize
       xor
         (xor l r)
         (xor (xor bl br) a) := by
-  cases l <;> cases r <;>
-    cases bl <;> cases br <;>
-    cases a <;> rfl
+  bool_ring
 
 /-- Shared gate-unfolding step behind both `PrimaryParityBranch.computes_parity`'s
     node case and `PrimaryParityTree.computes_parity`'s root case: combining two

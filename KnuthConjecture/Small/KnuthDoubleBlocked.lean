@@ -220,7 +220,11 @@ theorem two_and_readers_witness {r m : Nat} {c : Circuit} (hm : 3 ≤ m)
       · obtain ⟨v, hv⟩ := fixThr_delta_zero _ _ hδ
         exact ⟨v, Nat.le_of_eq hv⟩
     obtain ⟨v, hv⟩ := cheap
-    have hvgh : v = vg ∨ v = vh := by cases v <;> cases vg <;> cases vh <;> simp_all
+    have hvgh : v = vg ∨ v = vh := by
+      by_cases ne : v = vg
+      · exact Or.inl ne
+      apply Or.inr
+      exact (Bool.eq_not_of_ne ne).trans (Bool.eq_not_of_ne (Ne.symm he)).symm
     rcases hvgh with rfl | rfl
     · exact blocked_two_readers_witness hm hmin hd g hg ag bg cg v hfg hvg hv
     · exact blocked_two_readers_witness hm hmin hd h hh ah bh ch v hfh hvh hv

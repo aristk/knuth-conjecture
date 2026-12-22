@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.KnuthInputAndBranch
 
 set_option autoImplicit false
@@ -762,8 +763,7 @@ theorem shared_two_false (r : Nat) {C : Circuit} (hmin : LengthMinimalFor (MOD 3
     show evalGate (.andLike p (!(xor p (xor k q))) γ) ((runCircuitAux x [] C).getD L false)
       (x f) = _
     rw [and_shear, hGv x, hRv x]
-    cases (runCircuitAux x [] C).getD L false <;> cases x f <;> cases k <;> cases q <;>
-      cases p <;> rfl
+    bool_ring
   have hlen' : (L4R3ReplaceGateAt.replaceGateAt G G' C).length = C.length :=
     L4R3ReplaceGateAt.replaceGateAt_length C G G'
   have hwf' : WFFrom 0 (L4R3ReplaceGateAt.replaceGateAt G G' C) :=
@@ -874,7 +874,7 @@ theorem pair23_false (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
       fun x => ?_⟩
     rw [hRv x, ← he']
     show _ = xor (x d) (xor sQ sR)
-    cases x c <;> cases x d <;> cases sQ <;> cases sR <;> rfl
+    bool_ring
   have hde : d ≠ e := by
     intro he'
     apply no_DegenAllX_of_lengthMinimal hmin hprof h.hR
@@ -882,7 +882,7 @@ theorem pair23_false (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
       fun x => ?_⟩
     rw [hRv x, ← he']
     show _ = xor (x c) (xor sQ sR)
-    cases x c <;> cases x d <;> cases sQ <;> cases sR <;> rfl
+    bool_ring
   by_cases hout : (a ≠ c ∧ a ≠ d ∧ a ≠ e) ∨ (b ≠ c ∧ b ≠ d ∧ b ≠ e)
   · obtain ⟨ℓ, ℓ', hℓ, hℓ', hℓℓ', hLr, hℓc, hℓd, hℓe⟩ : ∃ ℓ ℓ', ℓ < 5 ∧ ℓ' < 5 ∧ ℓ ≠ ℓ' ∧
         KnuthMixedReaders.ReadsPair (C.getD L GATE_DEFAULT) ℓ' ℓ ∧ ℓ ≠ c ∧ ℓ ≠ d ∧ ℓ ≠ e := by
@@ -914,7 +914,7 @@ theorem pair23_false (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
           rw [hs'] at hread
           exact h.onlyL q hq (refs_of_reads hread)
         · rw [hRv x, hxc, hxd, hxe]
-          cases bb <;> cases sQ <;> cases sR <;> rfl
+          bool_ring
       · exact h2
     obtain ⟨S, hS, hSL, hSr⟩ :=
       KnuthInputAND.other_input_reader (p := L) (by omega : 2 ≤ inpOutDeg C ℓ)
@@ -1003,18 +1003,18 @@ theorem pair23_false (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
       · exact absurd (Or.inl ⟨ha', hb'⟩) hpairs
       · refine ⟨d, fun x => ?_⟩
         rw [hRv x, hLv x, ha', hb']
-        cases x c <;> cases x d <;> cases x e <;> cases sL <;> cases sQ <;> cases sR <;> rfl
+        bool_ring
       · exact absurd (Or.inr ⟨ha', hb'⟩) hpairs
       · exact absurd (ha'.trans hb'.symm) h.hab
       · refine ⟨c, fun x => ?_⟩
         rw [hRv x, hLv x, ha', hb']
-        cases x c <;> cases x d <;> cases x e <;> cases sL <;> cases sQ <;> cases sR <;> rfl
+        bool_ring
       · refine ⟨d, fun x => ?_⟩
         rw [hRv x, hLv x, ha', hb']
-        cases x c <;> cases x d <;> cases x e <;> cases sL <;> cases sQ <;> cases sR <;> rfl
+        bool_ring
       · refine ⟨c, fun x => ?_⟩
         rw [hRv x, hLv x, ha', hb']
-        cases x c <;> cases x d <;> cases x e <;> cases sL <;> cases sQ <;> cases sR <;> rfl
+        bool_ring
       · exact absurd (ha'.trans hb'.symm) h.hab
     exact shared_two_false r hmin h.hG hfG h.opsG hLG hRG hQR hLR hLQ h.onlyR h.onlyQ hRv'
 

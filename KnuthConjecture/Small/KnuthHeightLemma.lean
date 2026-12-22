@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.KnuthCritTransfer
 import KnuthConjecture.Small.KnuthPairRestrict
 import KnuthConjecture.Small.KnuthPlusTwo
@@ -59,12 +60,9 @@ theorem MOD35_true_at (r : Nat) {c d : Nat} (hc : c < 5) (hd : d < 5) (hcd : c �
 
 /-- An AND gate takes both values. -/
 theorem and_attains (a b cc bb : Bool) : ∃ u v, evalGate (.andLike a b cc) u v = bb := by
-  cases a <;> cases b <;> cases cc <;> cases bb <;>
-    first
-      | exact ⟨false, false, rfl⟩
-      | exact ⟨false, true, rfl⟩
-      | exact ⟨true, false, rfl⟩
-      | exact ⟨true, true, rfl⟩
+  refine ⟨xor (xor bb cc) a, !b, ?_⟩
+  simp only [evalGate, Bool.not_xor_self, Bool.and_true]
+  bool_ring
 
 theorem gateOutDeg_of_gates {c d : Circuit} (σ : Nat → Nat) (hlen : d.length = c.length)
     (hget : ∀ p (hp : p < c.length) (hp' : p < d.length),
@@ -192,7 +190,8 @@ theorem replaceGateAt_getD : ∀ (c : Circuit) (k : Nat) (gd' : GateDef) (q : Na
 /-- The AND of `u ⊕ p` and `u ⊕ v ⊕ q` is one AND gate on `u, v`. -/
 theorem and_shear (p q γ u v : Bool) :
     evalGate (.andLike p (!(xor p q)) γ) u v = xor ((xor u p) && (xor (xor u v) q)) γ := by
-  cases p <;> cases q <;> cases γ <;> cases u <;> cases v <;> rfl
+  simp only [evalGate]
+  bool_ring
 
 theorem and_shear' (k1 k2 α β γ u v : Bool) :
     evalGate (.andLike (xor k1 α) (!(xor (xor k1 α) (xor k2 β))) γ) u v =
@@ -315,7 +314,7 @@ theorem intersect_fix_last (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
       simp only [fixInputWire, hz4, ite_false, ite_true, getWire, evalGate, Bool.xor_assoc]
     · rw [hl, hr]
       simp only [fixInputWire, hz4, ite_false, ite_true, getWire, evalGate]
-      cases x z <;> cases β0 <;> cases sQ <;> rfl
+      bool_ring
   have hvR : ∀ x, (runCircuitAux x [] c1).getD R false = xor (xor (x z) (x b)) sR := by
     intro x
     rw [gate_value hwf1 (by rw [hlen1]; exact hR) x, fix4_getD β0 hR]
@@ -328,7 +327,7 @@ theorem intersect_fix_last (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
       simp only [fixInputWire, hz4, hb4, ite_false, getWire, evalGate]
     · rw [hl, hr]
       simp only [fixInputWire, hz4, hb4, ite_false, getWire, evalGate]
-      cases x z <;> cases x b <;> cases sR <;> rfl
+      bool_ring
   -- `H` after the fixation is one AND gate on `x_z, x_b`.
   obtain ⟨φ', hφ'⟩ : ∃ φ' : GateFn, ∀ x,
       evalGate φ' (x z) (x b) =

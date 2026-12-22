@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Charts.AffineChartCase5cInternal
 
 open ValidateWeightedGENormalization
@@ -70,12 +71,29 @@ theorem getWire_keepWire (x : Nat → Bool) (prior : List Bool) (keep : Bool)
     (w : Wire) : getWire x prior (keepWire keep w) = (keep && getWire x prior w) := by
   cases keep <;> rfl
 
-/-- All sixteen tables, checked by evaluation. -/
+private theorem mux (s a b : Bool) : (if s then b else a) = xor a (s && xor a b) := by
+  cases s <;> simp
+
+/-- Two successive choices give the multilinear polynomial of the gate. -/
+theorem tableEval_anf (a b c d x y : Bool) :
+    tableEval a b c d x y =
+      xor a (xor (xor a c && x) (xor (xor a b && y) (xor (xor a b) (xor c d) && x && y))) := by
+  simp only [tableEval,mux]
+  bool_ring
+
+/-- A nonzero mixed coefficient gives an AND with phases. Otherwise
+only the nonzero linear terms are read. -/
 theorem evalGate_tableFn (t00 t01 t10 t11 u v : Bool) :
     evalGate (tableFn t00 t01 t10 t11) (tableUsesLhs t00 t01 t10 t11 && u)
         (tableUsesRhs t00 t01 t10 t11 && v) =
       tableEval t00 t01 t10 t11 u v := by
-  cases t00 <;> cases t01 <;> cases t10 <;> cases t11 <;> cases u <;> cases v <;> rfl
+  rw [tableEval_anf]
+  unfold tableFn tableUsesLhs tableUsesRhs
+  cases h : xor (xor t00 t01) (xor t10 t11)
+  · simp only [Bool.false_eq_true,ite_false,Bool.false_or,evalGate]
+    bool_ring
+  · simp only [ite_true,Bool.true_or,evalGate]
+    bool_ring
 
 theorem runCircuitAux_embed (x : Nat → Bool) :
     ∀ (prior : List Bool) (gs : List B2Gate),

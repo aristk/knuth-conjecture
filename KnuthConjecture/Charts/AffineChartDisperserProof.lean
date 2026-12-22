@@ -49,8 +49,7 @@ theorem spanShift_chartMask_coordinate (F : List Nat)
         unfold chartDirs chartMask at ih'
         rw [hchart.coordinate i hiF j (List.mem_cons_of_mem i hj),
           unitDir_ne i j hii, ih']
-        cases x0 i <;> cases value i <;> cases x0 j <;>
-          cases value j <;> rfl
+        simp
 
 theorem chartPoint_coordinate (F : List Nat)
     (dir : Nat → Nat → Bool) (hchart : DirectionChart F dir)

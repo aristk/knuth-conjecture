@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4InputANDNonlinearCore
 
 set_option autoImplicit false
@@ -120,6 +121,15 @@ theorem frozen_face (x : Nat → Bool) (hx : x K.i = false ∨ x K.j = false) :
   · rw [evalGate_andLike_swap]; exact evalGate_andLike_blocked false false K.cc _
 
 end Frozen
+private theorem reverse_three (a b c : Bool) :
+    (bn (xor a true) + bn (xor b true) + bn (xor c true)) % 3 = 0 ↔
+      (bn a + bn b + bn c) % 3 = 0 := by
+  have pair (v : Bool) : bn (xor v true) + bn v = 1 := by cases v <;> rfl
+  have := pair a
+  have := pair b
+  have := pair c
+  omega
+
 section Points
 variable {i j k l : Nat} (hi : i < 4) (hj : j < 4) (hk : k < 4) (hl : l < 4)
   (hij : i ≠ j) (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k) (hjl : j ≠ l) (hkl : k ≠ l)
@@ -138,7 +148,9 @@ theorem mod_face_period (x : Nat → Bool) (hx : x i = false) :
   unfold MOD
   rw [hpop, hpop]
   simp only [vxor, pt4_i, pt4_j hij, pt4_k hik hjk, pt4_l hil hjl hkl, hx]
-  cases x j <;> cases x k <;> cases x l <;> rfl
+  apply Bool.eq_iff_iff.mpr
+  simp only [decide_eq_true_iff, Bool.xor_false,show bn false = 0 from rfl, Nat.zero_add]
+  exact reverse_three _ _ _
 
 end Points
 
@@ -158,13 +170,16 @@ theorem mod_face_period_j {i j k l : Nat}
   unfold MOD
   rw [hpop, hpop]
   simp only [vxor, pt4_i, pt4_j hij, pt4_k hik hjk, pt4_l hil hjl hkl, hx]
-  cases x i <;> cases x k <;> cases x l <;> rfl
+  apply Bool.eq_iff_iff.mpr
+  simp only [decide_eq_true_iff, Bool.xor_false,show bn false = 0 from rfl, Nat.add_zero]
+  exact reverse_three _ _ _
 
 theorem bool_cancel {a b c d h : Bool} (e : b = xor a (xor c d))
     (u : xor a h = true) (v : xor b h = true) : c = d := by
   subst e
-  revert u v
-  cases a <;> cases c <;> cases d <;> cases h <;> simp
+  have same := Bool.xor_left_inj.mp (v.trans u.symm)
+  have zero : xor c d = false := Bool.xor_right_inj.mp (same.trans (Bool.xor_false a).symm)
+  simpa using zero
 
 section B2
 variable {c : Circuit} (hcan : Canonical40 c) (K : Core c)
@@ -414,7 +429,7 @@ theorem b2_affine_V_impossible (hB2 : K.hc ≠ K.cc)
     intro x
     show circuitOutput (frozen K) _ = xor (circuitOutput (frozen K) _) _
     rw [hF, hF, aff_deriv hℓ, hSD]
-    cases ℓ x <;> cases ℓ D <;> cases ℓ zeroPt <;> cases gateValue (frozen K) x s <;> rfl
+    bool_ring
   have hκ : xor (ℓ D) (ℓ zeroPt) = false := by
     have e := hFD (pt4 K.i K.j k l true false false false)
     have hvx : vxor (pt4 K.i K.j k l true false false false) D = pt4 K.i K.j k l false true false false := by
@@ -453,7 +468,10 @@ theorem b2_affine_V_impossible (hB2 : K.hc ≠ K.cc)
       frozen_Hval hcan K w, hcc, evalGate_andLike_pass] at hHne
     revert hHne
     show K.c2 ≠ xor (xor (VF K w) K.hv) K.c2 → xor (VF K w) K.hv = true
-    cases VF K w <;> cases K.hv <;> cases K.c2 <;> simp
+    intro ne
+    apply Bool.ne_false_iff.mp
+    intro off
+    exact ne (by rw [off,Bool.false_xor])
   have hmod : ∀ bi bj bk bl : Bool, MOD 3 0 4 (pt4 K.i K.j k l bi bj bk bl) =
       decide ((bn bi + bn bj + bn bk + bn bl) % 3 = 0) :=
     mod_pt4 hij hik hil hjk hjl hkl hpop
@@ -669,7 +687,7 @@ theorem b2_V_uses_s_impossible (hB2 : K.hc ≠ K.cc)
     have hS := frozen_flip_below hcan K u hu
       (frozen_reader_eq K hdeg hE hEp hpt hEt) x hsE hsF
     rw [hF, hF, aff_deriv hℓ, hS]
-    cases ℓ x <;> cases ℓ u <;> cases ℓ zeroPt <;> cases gateValue (frozen K) x s <;> rfl
+    bool_ring
   have hEis : K.Ei < s := by
     apply Classical.byContradiction
     intro hnot
@@ -836,7 +854,7 @@ theorem b2_V_uses_s_impossible (hB2 : K.hc ≠ K.cc)
         hℓ hU1 (hPg _) (xor κ1 κ2) (fun x hx => by
           show xor (getWire x _ _) (getWire x _ _) = _
           rw [h1 x hx, h2 x hx]
-          cases gateValue (frozen K) x K.Ej <;> cases κ1 <;> cases κ2 <;> rfl)
+          bool_ring)
         (nonAff_face_i hcan K hki hkj hli hlj hkl hpop)
 
 include hcan in

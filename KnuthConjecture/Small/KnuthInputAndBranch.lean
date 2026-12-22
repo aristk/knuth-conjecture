@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.KnuthHeightLemma
 
 set_option autoImplicit false
@@ -445,8 +446,8 @@ theorem chain_merge_false (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {D : Circuit}
       · exact Or.inl h2)
     have hb' : flipAt 3 y (mergeMap (3 + 1) b) = y b := merged_other y hb3 hb4
     rw [run_mergeLast 3 y D, gate_value hwf hp, hfp]
-    rcases hpq with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1, h2] <;> simp only [getWire] <;>
-      rw [hqv, hi', hj', hb'] <;> cases y 3 <;> cases y b <;> cases sq <;> cases sp <;> rfl
+    rcases hpq with ⟨h1,h2⟩ | ⟨h1,h2⟩ <;> rw [h1,h2] <;> simp only [getWire,evalGate] <;>
+      rw [hqv,hi',hj',hb'] <;> bool_ring
   let p' : GateDef := { fn := .xorLike (xor sq sp), lhs := .inp b, rhs := .const false }
   have hp3 : p < (L4R3ReplaceGateAt.replaceGateAt p p' (mergeLast (3 + 1) D)).length := by
     rw [L4R3ReplaceGateAt.replaceGateAt_length, mergeLast_length]
@@ -540,7 +541,8 @@ theorem pair_merge_false (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {D : Circuit}
     rw [run_mergeLast 3 y D, gate_value hwf hp, hfp, hpl, hpr]
     simp only [getWire]
     rw [hqv, hq'v, hi', hj', ha', hb']
-    cases y 3 <;> cases y a <;> cases y b <;> cases sq <;> cases sq' <;> cases sp <;> rfl
+    simp only [evalGate]
+    bool_ring
   let p' : GateDef := { fn := .xorLike (xor (xor sq sq') sp), lhs := .inp a, rhs := .inp b }
   have hPdead := merged_dead (D := D) p' (fun k h => by cases h) (fun k h => by cases h)
     [q, q'] (fun _ => false) (fun q0 hq0 t ht hr => by
@@ -907,19 +909,19 @@ theorem cut_false (r : Nat) (hδ : (5 + r) % 3 ≠ 0) (hmin : LengthMinimalFor (
       rw [gate_value hwf h.hG v, hfG, h.lhsG, h.rhsG, h1]
       simp only [getWire, evalGate]
       rw [hv]
-      cases v x <;> cases α <;> cases β <;> cases γ <;> rfl
+      simp
     · refine ⟨β, !α, fun v hv => ?_⟩
       rw [h2] at hv
       rw [gate_value hwf h.hG v, hfG, h.lhsG, h.rhsG, h1]
       simp only [getWire, evalGate]
       rw [hv]
-      cases v y <;> cases α <;> cases β <;> cases γ <;> rfl
+      simp
   -- `T` is constant in `x_w`.
   have hTc : ∀ v : Nat → Bool, v w' = nw' → v z = !bw →
       (runCircuitAux v [] C).getD T false = γT := by
     intro v hv hvz
     rw [hTv v, hGv v hv, xor_value hwf hQ hfQ hQr v, hvz, hbGγ, hbQs]
-    cases v w <;> cases bw <;> cases γ <;> cases sQ <;> cases γT <;> rfl
+    bool_ring
   obtain ⟨x0, hx0w', hx0z, hmod⟩ := MOD35_true_at r hw'5 hz hw'z nw' (!bw)
   have hx1 : ∀ t, t ≠ w → x0 t = upd x0 w (!x0 w) t := fun t ht => by simp [upd, ht]
   have hcut := output_eq_of_cut C hwf (fun q => q = G ∨ q = Q) (i := w) (k := T)

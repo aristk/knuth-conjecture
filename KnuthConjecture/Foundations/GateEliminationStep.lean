@@ -10,16 +10,13 @@ theorem evalGate_degenerate_second (g : GateFn) (v : Bool) :
   cases g with
   | xorLike a =>
     refine Or.inr ⟨xor v a, fun x => ?_⟩
-    cases v <;> cases x <;> cases a <;> rfl
+    simp [evalGate,Bool.xor_comm,Bool.xor_left_comm]
   | andLike a b c =>
     by_cases hv : v = b
     · refine Or.inl ⟨c, fun x => ?_⟩
-      rw [hv]
-      cases a <;> cases b <;> cases c <;> cases x <;> rfl
+      simp [hv,evalGate]
     · refine Or.inr ⟨xor a c, fun x => ?_⟩
-      have hvb : v = !b := by cases v <;> cases b <;> simp_all
-      rw [hvb]
-      cases a <;> cases b <;> cases c <;> cases x <;> rfl
+      simp [Bool.eq_not_of_ne hv,evalGate]
 
 /-- `(l.take n).getD k d = l.getD k d` for `k` strictly inside the taken
     prefix. -/

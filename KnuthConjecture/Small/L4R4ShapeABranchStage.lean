@@ -1281,8 +1281,8 @@ theorem canonical40_shapeB_branch_impossible
       p ≠ !bN → N false p = N true p := by
     intro p hp
     simp only [N, hN false p, hN true p]
-    cases aN <;> cases bN <;> cases cN <;> cases p <;>
-      simp [evalGate] at hp ⊢
+    rw [Bool.eq_not_of_ne hp, Bool.not_not]
+    simp [evalGate]
   have h00 : Q sbias (N false (P false)) = true := by
     simpa [L4R4BranchCofactorCore.mod40Reduced,
       L4R4BranchCofactorCore.bitVal] using hcomp false false false

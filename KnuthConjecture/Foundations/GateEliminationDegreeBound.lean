@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Foundations.GateEliminationFunctional
 import KnuthConjecture.Foundations.GateEliminationWeakDegree
 
@@ -117,10 +118,7 @@ theorem foldr_xor_B (terms : List (List Nat)) (y : Nat) (x : Nat → Bool) :
         all_updAt_true_eq_dropVar a y x
       simp only [List.filter_cons, hay, decide_true, ite_true, List.map_cons, List.foldr_cons]
       rw [hfalse, htrue, ← ih]
-      generalize (List.foldr (fun t acc => xor (t.all fun i => updAt x y true i) acc) false rest) = R1
-      generalize (List.foldr (fun t acc => xor (t.all fun i => updAt x y false i) acc) false rest) = R2
-      generalize ((dropVar a y).all fun i => x i) = D
-      cases D <;> cases R1 <;> cases R2 <;> simp
+      simp only [Bool.false_xor,Bool.xor_assoc]
     · have heqtrue : (a.all fun i => updAt x y true i) = a.all fun i => x i :=
         all_eq_updAt_of_not_mem a y true x hay
       have heqfalse : (a.all fun i => updAt x y false i) = a.all fun i => x i :=
@@ -128,10 +126,7 @@ theorem foldr_xor_B (terms : List (List Nat)) (y : Nat) (x : Nat → Bool) :
       have hfilt : (a :: rest).filter (fun t => decide (y ∈ t)) = rest.filter (fun t => decide (y ∈ t)) := by
         simp [hay]
       rw [hfilt, heqtrue, heqfalse, ← ih]
-      generalize (List.foldr (fun t acc => xor (t.all fun i => updAt x y true i) acc) false rest) = R1
-      generalize (List.foldr (fun t acc => xor (t.all fun i => updAt x y false i) acc) false rest) = R2
-      generalize (a.all fun i => x i) = A
-      cases A <;> cases R1 <;> cases R2 <;> simp
+      bool_ring
 
 theorem HasDegLE_restrict_false (P : (Nat → Bool) → Bool) (d : Nat) (hP : HasDegLE P d) (y : Nat) :
     HasDegLE (fun x => P (updAt x y false)) d := by

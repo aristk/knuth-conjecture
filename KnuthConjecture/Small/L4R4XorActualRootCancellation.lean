@@ -1,3 +1,4 @@
+import KnuthConjecture.Small.InputWeight
 import KnuthConjecture.Small.L4R4OtherOperandEnabling
 import KnuthConjecture.Small.L4R4SecondReaderXorFrontier
 
@@ -376,7 +377,7 @@ private theorem xorLike_single_operand_complement
     (bias x y : Bool) :
     evalGate (.xorLike bias) (!x) y =
       !(evalGate (.xorLike bias) x y) := by
-  cases bias <;> cases x <;> cases y <;> rfl
+  simp [evalGate]
 
 private theorem xorLike_two_named_flips
     (bias : Bool) (x y : Nat → Bool) (u w : Nat)
@@ -395,7 +396,7 @@ private theorem xor_head_flip_left (bias a b : Bool) :
 private theorem xor_head_flip_right (bias a b : Bool) :
     evalGate (.xorLike bias) a (!b) =
       !(evalGate (.xorLike bias) a b) := by
-  cases bias <;> cases a <;> cases b <;> rfl
+  simp [evalGate]
 
 /-- Indexed suffix induction. Gate positions, rather than gate values, are
     tracked so equal GateDef records at different positions stay distinct. -/
@@ -2045,15 +2046,15 @@ private theorem circuitOutput_eq_of_three_gate_prefix_mask
 
 private theorem xorLike_comm_at (bias p q : Bool) :
     evalGate (.xorLike bias) p q = evalGate (.xorLike bias) q p := by
-  cases bias <;> cases p <;> cases q <;> rfl
+  simp only [evalGate,Bool.xor_comm p q]
 
 private theorem andLike_blocked_rhs (a b cc t : Bool) :
     evalGate (.andLike a b cc) t b = cc := by
-  cases a <;> cases b <;> cases cc <;> cases t <;> rfl
+  simp [evalGate]
 
 private theorem andLike_blocked_lhs (a b cc t : Bool) :
     evalGate (.andLike a b cc) a t = cc := by
-  cases a <;> cases b <;> cases cc <;> cases t <;> rfl
+  simp [evalGate]
 
 private theorem circuitOutput_eq_of_blocked_gate_two_zero_source
     (first middle third : GateDef) (rest : Circuit)
@@ -3574,35 +3575,7 @@ theorem popcountBelow4_eq_named_cut
     popcountBelow 4 x =
       bitCountCut (x i) + bitCountCut (x j) +
         bitCountCut (x k) + bitCountCut (x l) := by
-  have hcases (z : Nat) (hz : z < 4) :
-      z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3 := by omega
-  have hpop : popcountBelow 4 x =
-      bitCountCut (x 0) + bitCountCut (x 1) +
-        bitCountCut (x 2) + bitCountCut (x 3) := by
-    calc
-      popcountBelow 4 x = popcountBelow 3 x + bitCountCut (x 3) := by
-        simpa [bitCountCut, show 4 = 3 + 1 from rfl] using
-          popcountBelow_succ 3 x
-      _ = popcountBelow 2 x + bitCountCut (x 2) + bitCountCut (x 3) := by
-        rw [show 3 = 2 + 1 from rfl, popcountBelow_succ]
-        simp only [bitCountCut]
-      _ = popcountBelow 1 x + bitCountCut (x 1) +
-            bitCountCut (x 2) + bitCountCut (x 3) := by
-        rw [show 2 = 1 + 1 from rfl, popcountBelow_succ]
-        simp only [bitCountCut]
-      _ = bitCountCut (x 0) + bitCountCut (x 1) +
-            bitCountCut (x 2) + bitCountCut (x 3) := by
-        rw [show 1 = 0 + 1 from rfl, popcountBelow_succ]
-        simp [popcountBelow, bitCountCut]
-  rcases hcases i hi with rfl | rfl | rfl | rfl <;>
-  rcases hcases j hj with rfl | rfl | rfl | rfl <;>
-  rcases hcases k hk with rfl | rfl | rfl | rfl <;>
-  rcases hcases l hl with rfl | rfl | rfl | rfl <;>
-  all_goals
-    first
-    | omega
-    | (simp_all [bitCountCut, Nat.add_assoc, Nat.add_comm,
-          Nat.add_left_comm] <;> omega)
+  exact KnuthBits.count_four x (KnuthBits.perm_four hi hj hk hl hij hik hil hjk hjl hkl)
 
 private def flipCutInput (x : Nat → Bool) (k : Nat) : Nat → Bool :=
   fun i => if i = k then !x i else x i
@@ -3632,8 +3605,12 @@ private theorem MOD40_sensitive_k_flip
     rw [hyu, hyv, hyw, hyk]
     simp [n, bitCountCut]
   have hnle : n ≤ 3 := by
-    dsimp [n, bitCountCut]
-    cases x u <;> cases x v <;> cases x w <;> simp
+    have le (b : Bool) : bitCountCut b ≤ 1 := by cases b <;> decide
+    have := le (x u)
+    have := le (x v)
+    have := le (x w)
+    unfold n
+    omega
   have hnCases : n = 0 ∨ n = 2 ∨ n = 3 := by omega
   change decide (popcountBelow 4 x % 3 = 0) ≠
     decide (popcountBelow 4 (flipCutInput x k) % 3 = 0)

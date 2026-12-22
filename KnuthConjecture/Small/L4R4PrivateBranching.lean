@@ -483,7 +483,7 @@ theorem canonical40_p_ge_three_forces_gate0_mixed_branching_xor
           evalGate (.xorLike s) (x j) (x i) := by
       intro x
       rw [h0sem x]
-      cases x i <;> cases x j <;> cases s <;> rfl
+      simp only [evalGate,Bool.xor_comm (x i) (x j)]
     obtain ⟨u, m, t, bias, hum, hmPos, hmt, ht,
         hshape, hblock, hreadMT, hunique, hu2, hUxor⟩ :=
       gate0_mixed_has_branching_source

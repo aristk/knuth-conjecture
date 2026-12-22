@@ -49,10 +49,7 @@ theorem shapeA_cofactor_contradiction
       simpa only [heq] using h01
     exact hsensitive hflat
   have hoddEq : P false (!s) = P true (!s) := by
-    cases he : enable <;>
-      cases h0 : P false (!s) <;>
-      cases h1 : P true (!s) <;>
-      simp_all
+    exact (Bool.eq_not_of_ne hodd0).trans (Bool.eq_not_of_ne hodd1).symm
   exact (hcolumn s (hp0.trans hp1.symm)) hoddEq
 
 def bitVal (b : Bool) : Nat :=
@@ -90,11 +87,11 @@ theorem shapeA_mod40_impossible
           evalGate (.andLike aP bP cP) true u := by
       simpa only [hP false u, hP true u] using hEq
     simp only [hP false (!u), hP true (!u)]
-    cases aP <;>
-      cases bP <;>
-      cases cP <;>
-      cases u <;>
-      simp [evalGate] at hEq' ⊢
+    by_cases eq : u = bP
+    · subst u
+      simp [evalGate]
+    · rw [Bool.eq_not_of_ne eq] at hEq'
+      simp [evalGate] at hEq'
 
   have hblock :
       ∀ p : Bool,
@@ -102,11 +99,8 @@ theorem shapeA_mod40_impossible
         N false p = N true p := by
     intro p hp
     simp only [hN false p, hN true p]
-    cases aN <;>
-      cases bN <;>
-      cases cN <;>
-      cases p <;>
-      simp [evalGate] at hp ⊢
+    rw [Bool.eq_not_of_ne hp, Bool.not_not]
+    simp [evalGate]
 
   have h00F :
       H (N false (P false s)) = true := by

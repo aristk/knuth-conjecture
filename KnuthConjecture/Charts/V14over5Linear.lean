@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Charts.V11over4Characters
 
 theorem nodup_length_le_gen145 {α : Type} [DecidableEq α] : ∀ (L M : List α), L.Nodup →
@@ -163,7 +164,7 @@ theorem xorM_cancel145 : ∀ (b c d : List Bool), b.length = c.length → c.leng
     have h1' : xs.length = ys.length := by simpa using h1
     have h2' : ys.length = zs.length := by simpa using h2
     rw [xorM_cons145, xorM_cons145, xorM_cons145, xorM_cons145, xorM_cancel145 xs ys zs h1' h2']
-    cases x <;> cases y <;> cases z <;> rfl
+    simp [Bool.xor_comm,Bool.xor_left_comm]
 
 theorem dotB_xorM145 : ∀ (a b y : List Bool), a.length = b.length →
     dotB (xorM145 a b) y = xor (dotB a y) (dotB b y) := by
@@ -185,8 +186,7 @@ theorem dotB_xorM145 : ∀ (a b y : List Bool), a.length = b.length →
       | cons v vs =>
         have ih' := ih bs vs h'
         rw [xorM_cons145]
-        cases v <;> cases x <;> cases x' <;> cases hs : dotB xs vs <;> cases hb : dotB bs vs <;>
-          simp_all [dotB]
+        cases v <;> simp only [dotB,ite_true,Bool.false_eq_true,ite_false,ih'] <;> bool_ring
 
 theorem dotB_comm145 : ∀ (a b : List Bool), a.length = b.length → dotB a b = dotB b a
   | [], [], _ => rfl

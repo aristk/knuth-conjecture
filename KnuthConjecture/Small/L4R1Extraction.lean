@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4R1Paths
 
 set_option autoImplicit false
@@ -63,9 +64,8 @@ theorem evalGate_xor_flip
         (evalGate (.xorLike bias) l0 r0)
         (evalGate (.xorLike bias) l1 r1) =
       xor (xor l0 l1) (xor r0 r1) := by
-  cases bias <;>
-    cases l0 <;> cases l1 <;>
-    cases r0 <;> cases r1 <;> rfl
+  simp only [evalGate]
+  bool_ring
 
 def WireHasConstFlip
     (c : Circuit) (i : Nat) (w : Wire) : Prop :=
@@ -603,10 +603,7 @@ theorem first_nonlinear_bad_witness_of_profile
               (computedWire c x P.carrier)
               (xor a cc)
         rw [hopp x]
-        cases a <;> cases b <;>
-          cases cc <;>
-          cases computedWire c x P.carrier <;>
-          rfl
+        simp [evalGate]
       exact
         (no_DegenAllX_of_lengthMinimal
           hmin profile F.first_lt) hdeg
@@ -629,7 +626,8 @@ theorem first_nonlinear_bad_witness_of_profile
           intro _ v hv
           subst v
           rw [ite_eq_left hleft, hfn]
-          cases a <;> cases b <;> cases cc <;> rfl
+          simp only [evalGate]
+          bool_ring
         blocker_attains := hattain
       }⟩
   · let blocker :=
@@ -699,10 +697,7 @@ theorem first_nonlinear_bad_witness_of_profile
               (computedWire c x P.carrier)
               (xor b cc)
         rw [hopp x]
-        cases a <;> cases b <;>
-          cases cc <;>
-          cases computedWire c x P.carrier <;>
-          rfl
+        simp [evalGate]
       exact
         (no_DegenAllX_of_lengthMinimal
           hmin profile F.first_lt) hdeg
@@ -725,7 +720,8 @@ theorem first_nonlinear_bad_witness_of_profile
           intro _ v hv
           subst v
           rw [ite_eq_right hnotLeft, hfn]
-          cases a <;> cases b <;> cases cc <;> rfl
+          simp only [evalGate]
+          bool_ring
         blocker_attains := hattain
       }⟩
 

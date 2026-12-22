@@ -1,44 +1,10 @@
+import KnuthConjecture.Small.InputWeight
 import KnuthConjecture.Small.KnuthMenu
 
 set_option autoImplicit false
 namespace KnuthMenuLemmas
 open KnuthMenu
 open L4GraphReducedMinimal
-
-theorem popcountBelow_false (m : Nat) : popcountBelow m (fun _ => false) = 0 := by
-  simp [popcountBelow]
-
-/-- Flipping any coordinate below `m` changes `MOD 3 r m` at a suitable point. -/
-theorem MOD3_essential (r m j : Nat) (hm : 2 ≤ m) (hj : j < m) :
-    ∃ x y : Nat → Bool, (∀ k, k ≠ j → x k = y k) ∧ MOD 3 r m x ≠ MOD 3 r m y := by
-  let k : Nat := if j = 0 then 1 else 0
-  have hk : k < m := by simp only [k]; split <;> omega
-  have hkj : k ≠ j := by simp only [k]; split <;> omega
-  let z : Nat → Bool := if r % 3 = 2 then upd (fun _ => false) k true else fun _ => false
-  have hzj : z j = false := by
-    simp only [z]; split <;> simp [upd, Ne.symm hkj]
-  have hPz : popcountBelow m z = if r % 3 = 2 then 1 else 0 := by
-    simp only [z]
-    split
-    · have h := popcountBelow_upd_lt m k hk true (fun _ => false)
-      simp only [popcountBelow_false] at h
-      simpa using h
-    · exact popcountBelow_false m
-  refine ⟨upd z j false, upd z j true, fun t ht => by simp [upd, ht], ?_⟩
-  have hx : popcountBelow m (upd z j false) = popcountBelow m z := by
-    have h := popcountBelow_upd_lt m j hj false z
-    simpa [hzj] using h
-  have hy : popcountBelow m (upd z j true) = popcountBelow m z + 1 := by
-    have h := popcountBelow_upd_lt m j hj true z
-    simpa [hzj] using h
-  unfold MOD
-  rw [hx, hy, hPz]
-  intro h
-  have h' := of_decide_eq_of_decide_eq h
-  split at h' <;> omega
-where
-  of_decide_eq_of_decide_eq {p q : Prop} [Decidable p] [Decidable q]
-      (h : decide p = decide q) : (p ↔ q) := decide_eq_decide.mp h
 
 theorem MOD3_not_const (r m : Nat) (hm : 2 ≤ m) : ∀ b : Bool, ∃ x, MOD 3 r m x ≠ b := by
   intro b

@@ -1,3 +1,4 @@
+import KnuthConjecture.Small.InputWeight
 import KnuthConjecture.Small.L4GraphReducedMinimal
 
 set_option autoImplicit false
@@ -28,38 +29,12 @@ theorem essential_of_update_change
 
 theorem MOD3_4_essential
     (r i : Nat)
-    (hr : r < 3)
+    (_hr : r < 3)
     (hi : i < 4) :
     ∃ x y : Nat → Bool,
       (∀ k, k ≠ i → x k = y k) ∧
       MOD 3 r 4 x ≠ MOD 3 r 4 y := by
-  have hr' : r = 0 ∨ r = 1 ∨ r = 2 := by omega
-  have hi' : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
-  rcases hr' with rfl | rfl | rfl <;> rcases hi' with rfl | rfl | rfl | rfl
-  · exact essential_of_update_change (MOD 3 0 4) 0
-      (bits4 false false false false) true (by decide)
-  · exact essential_of_update_change (MOD 3 0 4) 1
-      (bits4 false false false false) true (by decide)
-  · exact essential_of_update_change (MOD 3 0 4) 2
-      (bits4 false false false false) true (by decide)
-  · exact essential_of_update_change (MOD 3 0 4) 3
-      (bits4 false false false false) true (by decide)
-  · exact essential_of_update_change (MOD 3 1 4) 0
-      (bits4 false true false false) true (by decide)
-  · exact essential_of_update_change (MOD 3 1 4) 1
-      (bits4 true false false false) true (by decide)
-  · exact essential_of_update_change (MOD 3 1 4) 2
-      (bits4 true false false false) true (by decide)
-  · exact essential_of_update_change (MOD 3 1 4) 3
-      (bits4 true false false false) true (by decide)
-  · exact essential_of_update_change (MOD 3 2 4) 0
-      (bits4 false true true false) true (by decide)
-  · exact essential_of_update_change (MOD 3 2 4) 1
-      (bits4 true false true false) true (by decide)
-  · exact essential_of_update_change (MOD 3 2 4) 2
-      (bits4 true true false false) true (by decide)
-  · exact essential_of_update_change (MOD 3 2 4) 3
-      (bits4 true true false false) true (by decide)
+  exact KnuthMenuLemmas.MOD3_essential r 4 i (by omega) hi
 
 theorem not_const_of_essential4
     (f : (Nat → Bool) → Bool)

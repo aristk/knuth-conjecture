@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4R1Complete
 
 set_option autoImplicit false
@@ -56,21 +57,7 @@ theorem evalGate_repolarize4
         (getWire (flip4 x) prior gd.lhs)
         (getWire (flip4 x) prior gd.rhs) := by
   rw [getWire_flip4, getWire_flip4]
-  cases hfn : gd.fn with
-  | xorLike a =>
-      cases hl : wireFlip4 gd.lhs <;>
-      cases hr : wireFlip4 gd.rhs <;>
-      cases hv1 : getWire x prior gd.lhs <;>
-      cases hv2 : getWire x prior gd.rhs <;>
-      simp [repolarize4Fn, hfn, hl, hr,
-        evalGate]
-  | andLike a b c =>
-      cases hl : wireFlip4 gd.lhs <;>
-      cases hr : wireFlip4 gd.rhs <;>
-      cases hv1 : getWire x prior gd.lhs <;>
-      cases hv2 : getWire x prior gd.rhs <;>
-      simp [repolarize4Fn, hfn, hl, hr,
-        evalGate]
+  cases hfn : gd.fn <;> simp only [repolarize4Fn, hfn, evalGate] <;> bool_ring
 
 theorem repolarize4_length
     (c : Circuit) :
@@ -134,12 +121,20 @@ theorem MOD3_4_flip4_zero_one
     (x : Nat → Bool) :
     MOD 3 0 4 (flip4 x) =
       MOD 3 1 4 x := by
-  cases h0 : x 0 <;>
-  cases h1 : x 1 <;>
-  cases h2 : x 2 <;>
-  cases h3 : x 3 <;>
-  simp [MOD, popcountBelow, range4, flip4,
-    h0, h1, h2, h3]
+  have flip (y : Bool) : (if !y then 1 else 0) + (if y then 1 else 0 : Nat) = 1 := by
+    cases y <;> rfl
+  have total : popcountBelow 4 (flip4 x) + popcountBelow 4 x = 4 := by
+    have := flip (x 0)
+    have := flip (x 1)
+    have := flip (x 2)
+    have := flip (x 3)
+    simp only [popcountBelow, range4, List.countP_cons, List.countP_nil, flip4]
+    simp only [show 0 < 4 by decide, show 1 < 4 by decide, show 2 < 4 by decide,
+      show 3 < 4 by decide, ite_true]
+    omega
+  unfold MOD
+  apply decide_eq_decide.mpr
+  omega
 
 theorem MOD3_4_flip4_one_zero
     (x : Nat → Bool) :

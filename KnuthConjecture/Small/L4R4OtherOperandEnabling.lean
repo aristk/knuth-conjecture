@@ -198,12 +198,12 @@ private theorem gateValue_prefix_operand_eq
 theorem andLike_blocked_right
     (a b cc v : Bool) :
     evalGate (.andLike a b cc) v b = cc := by
-  cases a <;> cases b <;> cases cc <;> cases v <;> rfl
+  simp [evalGate]
 
 theorem andLike_blocked_left
     (a b cc v : Bool) :
     evalGate (.andLike a b cc) a v = cc := by
-  cases a <;> cases b <;> cases cc <;> cases v <;> rfl
+  simp [evalGate]
 
 private theorem gateValues_equal_if_unique_reader_gate_value_same
     (c : Circuit) (hwf : WFFrom 0 c)

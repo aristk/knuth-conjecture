@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4R1Extraction
 
 set_option autoImplicit false
@@ -348,9 +349,8 @@ theorem pairAffineWire_gate_dxy_false
     intro x y
     have h := hform x y z
     simpa only [R1Star.computedWire_gate] using h
-  cases ax <;> cases ay <;>
-    cases hoff : off z <;>
-    simp [dxy, dx, hm, pairLin, hoff]
+  simp only [dxy, dx, hm, pairLin]
+  bool_ring
 
 theorem two_private_good_same_branch_impossible
     (c : Circuit) (hwf : WF c)

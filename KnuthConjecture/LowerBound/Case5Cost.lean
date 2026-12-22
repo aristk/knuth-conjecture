@@ -20,15 +20,10 @@ theorem xor11_colEq {σ : State145} {i j p : Nat} (hpl : σ.dir p i ≠ σ.dir p
   · rw [ite_eq_left hq]
     show xor (σ.dir q i) (σ.dir p i) = xor (σ.dir q j) (σ.dir p j)
     have h1 : xor (σ.dir q i) (σ.dir q j) = true := hq
-    revert h1 hpl
-    cases σ.dir q i <;> cases σ.dir q j <;> cases σ.dir p i <;> cases σ.dir p j <;> simp
+    have ne : σ.dir q i ≠ σ.dir q j := fun b => by simp [b] at h1
+    rw [Bool.eq_not_of_ne ne, Bool.eq_not_of_ne hpl, Bool.not_xor, Bool.xor_not, Bool.not_not]
   · rw [ite_eq_right hq]
-    have h1 : xor (σ.dir q i) (σ.dir q j) = false := by
-      cases h : xor (σ.dir q i) (σ.dir q j)
-      · rfl
-      · exact absurd h hq
-    revert h1
-    cases σ.dir q i <;> cases σ.dir q j <;> simp
+    exact bxor_false145 (Bool.eq_false_iff.mpr hq)
 
 /-- The class of `x_i` after the section: it holds exactly the two real forms `i` and `j`, when no
     real form vanishes. -/

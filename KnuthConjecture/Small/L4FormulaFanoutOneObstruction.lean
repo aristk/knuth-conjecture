@@ -7,51 +7,6 @@ open L4ActualGraphCounts
 open L4Canonical
 open L4FormulaUnrollBridge
 
-private theorem fin4_one_forces_two
-    (d : Fin 4 → Nat)
-    (hpos : ∀ i : Fin 4, 0 < d i)
-    (hle : ∀ i : Fin 4, d i ≤ 2)
-    (hsum : d 0 + d 1 + d 2 + d 3 = 7)
-    (i : Fin 4) (hi : d i = 1) (j : Fin 4) (hj : j ≠ i) :
-    d j = 2 := by
-  have hp0 := hpos 0
-  have hp1 := hpos 1
-  have hp2 := hpos 2
-  have hp3 := hpos 3
-  have hl0 := hle 0
-  have hl1 := hle 1
-  have hl2 := hle 2
-  have hl3 := hle 3
-  rcases MOD40FormulaObstructionDraft.fin4_cases i with rfl | rfl | rfl | rfl <;>
-    rcases MOD40FormulaObstructionDraft.fin4_cases j with rfl | rfl | rfl | rfl <;>
-    first
-      | omega
-      | exact absurd rfl hj
-
-private theorem fin4_degree_profile
-    (d : Fin 4 → Nat)
-    (hpos : ∀ i : Fin 4, 0 < d i)
-    (hle : ∀ i : Fin 4, d i ≤ 2)
-    (hsum : d 0 + d 1 + d 2 + d 3 = 7) :
-    ∃ i : Fin 4,
-      d i = 1 ∧
-      ∀ j : Fin 4, j ≠ i → d j = 2 := by
-  have hp0 := hpos 0
-  have hp1 := hpos 1
-  have hp2 := hpos 2
-  have hp3 := hpos 3
-  have hl0 := hle 0
-  have hl1 := hle 1
-  have hl2 := hle 2
-  have hl3 := hle 3
-  have hone :
-      d 0 = 1 ∨ d 1 = 1 ∨ d 2 = 1 ∨ d 3 = 1 := by omega
-  rcases hone with h | h | h | h
-  · exact ⟨0, h, fin4_one_forces_two d hpos hle hsum 0 h⟩
-  · exact ⟨1, h, fin4_one_forces_two d hpos hle hsum 1 h⟩
-  · exact ⟨2, h, fin4_one_forces_two d hpos hle hsum 2 h⟩
-  · exact ⟨3, h, fin4_one_forces_two d hpos hle hsum 3 h⟩
-
 private theorem canonical40_input_degree_sum_eq_seven
     (c : Circuit)
     (hcan : L4Canonical.Canonical40 c)
@@ -97,28 +52,6 @@ private theorem canonical40_input_degree_sum_eq_seven
   simp only [List.sum_append, List.sum_cons, List.sum_nil] at hsum12
   omega
 
-private theorem canonical40_input_degree_profile
-    (c : Circuit)
-    (hcan : L4Canonical.Canonical40 c)
-    (hred : GraphReduced 4 c)
-    (hgate :
-      ∀ k, k + 1 < c.length → gateOutDeg c k = 1) :
-    ∃ i : Fin 4,
-      inpOutDeg c i.1 = 1 ∧
-      ∀ j : Fin 4, j ≠ i → inpOutDeg c j.1 = 2 := by
-  let d : Fin 4 → Nat := fun i => inpOutDeg c i.1
-  have hpos : ∀ i : Fin 4, 0 < d i := by
-    intro i
-    exact hred.inputs_live i.1 i.isLt
-  have hle : ∀ i : Fin 4, d i ≤ 2 := by
-    intro i
-    exact L4SixGateActualSlack.canonical40_inputOutDeg_le_two
-      c hcan i.isLt
-  have hsum : d 0 + d 1 + d 2 + d 3 = 7 := by
-    dsimp [d]
-    exact canonical40_input_degree_sum_eq_seven c hcan hred hgate
-  exact fin4_degree_profile d hpos hle hsum
-
 /-- Every canonical six-gate MOD-3 circuit has a branching internal XOR. -/
 theorem canonical40_has_branching_xor
     (c : Circuit)
@@ -158,16 +91,10 @@ theorem canonical40_has_branching_xor
   obtain ⟨F, hFsem, hFleaf⟩ :=
     L4FormulaUnrollBridge.formula_of_six_gate_fanout_one
       c hwf hred hlen hgate
-  obtain ⟨i, hi, hothers⟩ :=
-    canonical40_input_degree_profile c hcan hred hgate
-  have hone : BFormula.leafCount F i = 1 := by
-    rw [hFleaf i]
-    exact hi
-  have htwo :
-      ∀ j : Fin 4, j ≠ i → BFormula.leafCount F j = 2 := by
-    intro j hj
-    rw [hFleaf j]
-    exact hothers j hj
+  have size : F.leafSize = 7 := by
+    rw [MOD40FormulaObstructionDraft.leafSize_eq_four_counts]
+    simp only [hFleaf]
+    exact canonical40_input_degree_sum_eq_seven c hcan hred hgate
   have hsem :
       ∀ x : Fin 4 → Bool,
         BFormula.eval F x = MOD 3 0 4 (lift4 x) := by
@@ -176,6 +103,6 @@ theorem canonical40_has_branching_xor
       BFormula.eval F x = circuitOutput c (lift4 x) := hFsem x
       _ = MOD 3 0 4 (lift4 x) := hcan.1.2.1 (lift4 x)
   exact MOD40FormulaObstructionDraft.MOD40_seven_leaf_formula_impossible
-    F i hone htwo hsem
+    F (Nat.le_of_eq size) hsem
 
 end L4FormulaFanoutOneObstruction

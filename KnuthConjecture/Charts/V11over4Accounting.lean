@@ -72,20 +72,13 @@ theorem coset_unique_a1 (F : List Nat) (dir : Nat → Nat → Bool) (hchart : Di
     have h4 := hagree j hj
     rw [e1 j, e2 j] at h4
     rw [e3 j]
-    revert h4
-    generalize spanShift (chartDirs F dir) m1 j = a
-    generalize spanShift (chartDirs F dir) m2 j = c
-    generalize x0 j = e
-    cases a <;> cases c <;> cases e <;> decide
+    rw [Bool.xor_right_inj.mp h4,Bool.xor_self]
   funext k
   have hk : spanShift (chartDirs F dir) m k = false := congrFun hz k
   rw [e3 k] at hk
   rw [e1 k, e2 k]
-  revert hk
-  generalize spanShift (chartDirs F dir) m1 k = a
-  generalize spanShift (chartDirs F dir) m2 k = c
-  generalize x0 k = e
-  cases a <;> cases c <;> cases e <;> decide
+  apply Bool.xor_right_inj.mpr
+  rw [← Bool.xor_left_inj (z := spanShift (chartDirs F dir) m2 k), hk, Bool.xor_self]
 
 theorem pivotCoset_supset {ell : (Nat → Bool) → Bool} (hlin : BoolLinearForm ell)
     (F : List Nat) (dir : Nat → Nat → Bool) (hchart : DirectionChart F dir) (p : Nat)

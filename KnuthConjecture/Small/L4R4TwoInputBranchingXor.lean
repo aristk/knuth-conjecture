@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4OutputBypassLong
 
 set_option autoImplicit false
@@ -210,13 +211,7 @@ def negFnZero (su sv : Bool) : GateFn → GateFn
 theorem evalGate_negFnZero (su sv : Bool) (fn : GateFn) (u v : Bool) :
     evalGate (negFnZero su sv fn) u v =
       evalGate fn (xor u su) (xor v sv) := by
-  cases fn with
-  | xorLike a =>
-      simp only [negFnZero, evalGate]
-      cases a <;> cases su <;> cases sv <;> simp
-  | andLike a b cc =>
-      simp only [negFnZero, evalGate]
-      cases a <;> cases b <;> cases su <;> cases sv <;> simp
+  cases fn <;> simp only [negFnZero, evalGate] <;> bool_ring
 
 def negGateZero (gd : GateDef) : GateDef :=
   { gd with fn := negFnZero (zeroBit gd.lhs) (zeroBit gd.rhs) gd.fn }

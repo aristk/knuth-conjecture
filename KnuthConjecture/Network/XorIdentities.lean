@@ -27,6 +27,11 @@ theorem xor_balance (s t a b : Bool) : xor a b = xor s t ↔ xor s a = xor t b :
 theorem xor_cancel_phase (s u v : Bool) : xor (xor s u) (xor s v) = xor u v := by
   rw [xor_exchange,Bool.xor_self,Bool.false_xor]
 
+/-- Deleting the row carrying x leaves the parity y. -/
+theorem xor_residual {x y z : Bool} (h : xor (xor x y) z = x) : z = y := by
+  apply (Bool.xor_right_inj (x := xor x y)).mp
+  rw [h,Bool.xor_assoc,Bool.xor_self,Bool.xor_false]
+
 theorem xor_cancel_mid (a b c : Bool) : xor (xor a b) (xor b c) = xor a c := by
   rw [Bool.xor_comm a b,xor_cancel_phase]
 

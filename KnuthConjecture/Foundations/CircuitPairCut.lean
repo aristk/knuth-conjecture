@@ -144,14 +144,8 @@ theorem pair_cut_three_cofactors_false
   rcases hsep12 with ⟨c12, h12⟩
   rcases hsep13 with ⟨c13, h13⟩
   rcases hsep23 with ⟨c23, h23⟩
-  cases hb1 : (runCircuitAux (asg3 i j k a1 b1 false) [] c).getD 0 false <;>
-    cases hb2 : (runCircuitAux (asg3 i j k a2 b2 false) [] c).getD 0 false <;>
-      cases hb3 : (runCircuitAux (asg3 i j k a3 b3 false) [] c).getD 0 false
-  · exact h12 (key a1 b1 a2 b2 (by rw [hb1, hb2]) c12)
-  · exact h12 (key a1 b1 a2 b2 (by rw [hb1, hb2]) c12)
-  · exact h13 (key a1 b1 a3 b3 (by rw [hb1, hb3]) c13)
-  · exact h23 (key a2 b2 a3 b3 (by rw [hb2, hb3]) c23)
-  · exact h23 (key a2 b2 a3 b3 (by rw [hb2, hb3]) c23)
-  · exact h13 (key a1 b1 a3 b3 (by rw [hb1, hb3]) c13)
-  · exact h12 (key a1 b1 a2 b2 (by rw [hb1, hb2]) c12)
-  · exact h12 (key a1 b1 a2 b2 (by rw [hb1, hb2]) c12)
+  let val a b := (runCircuitAux (asg3 i j k a b false) [] c).getD 0 false
+  have ne12 : val a1 b1 ≠ val a2 b2 := fun e => h12 (key _ _ _ _ e c12)
+  have ne13 : val a1 b1 ≠ val a3 b3 := fun e => h13 (key _ _ _ _ e c13)
+  have same := (Bool.eq_not_of_ne ne12.symm).trans (Bool.eq_not_of_ne ne13.symm).symm
+  exact h23 (key _ _ _ _ same c23)

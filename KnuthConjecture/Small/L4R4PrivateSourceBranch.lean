@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4R4DeletePrivateWave
 import KnuthConjecture.Small.L4R4PrivateSourceDead
 import KnuthConjecture.Small.L4R4TwoLeafPrivateSourceWaveFrontier
@@ -46,10 +47,10 @@ private theorem xor_const_input_shape_degenAllX
     rcases hshape with ⟨hl, hr⟩ | ⟨hr, hl⟩
     · rw [hfn, hl, hr]
       simp only [evalGate, getWire]
-      cases fixed <;> cases bias <;> cases hv : x v <;> rfl
+      bool_ring
     · rw [hfn, hl, hr]
       simp only [evalGate, getWire]
-      cases fixed <;> cases bias <;> cases hv : x v <;> rfl
+      bool_ring
 
 theorem and_second_reader_private_source_branch_impossible
     (c : Circuit) (hcan : Canonical40 c)

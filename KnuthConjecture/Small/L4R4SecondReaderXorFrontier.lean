@@ -460,7 +460,7 @@ private theorem getWire_xorTripleFlip_eq_of_no_raw
 
 theorem xorLike_both_operands_complement (a x y : Bool) :
     evalGate (.xorLike a) (!x) (!y) = evalGate (.xorLike a) x y := by
-  cases a <;> cases x <;> cases y <;> rfl
+  simp [evalGate]
 
 private theorem xorLike_two_named_flips
     (bias : Bool) (x y : Nat → Bool) (u w : Nat)

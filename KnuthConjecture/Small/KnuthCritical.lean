@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.KnuthCriticalShift
 import KnuthConjecture.Small.KnuthHeight
 import KnuthConjecture.Small.KnuthOutputGuard
@@ -507,7 +508,7 @@ theorem MOD342_flat {p q : Nat} (hp : p < 4) (hq : q < 4) (a b : Nat) (h : Bool 
   generalize upd (fun _ => false) l true a = la at e2 e3
   generalize upd (fun _ => false) l true b = lb at e2 e3
   have hx : xor (xor ka la) (xor kb lb) = xor (xor ka kb) (xor la lb) := by
-    cases ka <;> cases kb <;> cases la <;> cases lb <;> rfl
+    bool_ring
   rw [hx] at e3
   generalize xor ka kb = t1 at e1 e3
   generalize xor la lb = t2 at e2 e3
@@ -560,8 +561,8 @@ theorem MOD342_shared_parity {p q : Nat} (hp : p < 4) (hq : q < 4) (hpq : p ≠ 
       apply MOD342_flat hp hq a1 b1 (fun t => H (G1 α2 (xor t s1)) c2)
       intro x hxp hxq
       rw [hF x, hxp, hxq, Bool.xor_false, Bool.false_xor, hG2]
-    · have e1 : xor true s = α1 := by revert h1; cases s <;> cases α1 <;> decide
-      have e12 : α1 = α2 := by revert h1 h2; cases s <;> cases α1 <;> cases α2 <;> decide
+    · have e1 : xor true s = α1 := (Bool.true_xor s).trans (Bool.eq_not_of_ne h1).symm
+      have e12 : α1 = α2 := (Bool.eq_not_of_ne h1).trans (Bool.eq_not_of_ne h2).symm
       apply MOD342_parity_const hp hq hpq true (H c1 c2)
       intro x hx
       rw [hF x, hx, e1, hG1, e12, hG2]

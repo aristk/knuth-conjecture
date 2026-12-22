@@ -65,9 +65,7 @@ private theorem xor_right_cancel
       evalGate (.xorLike bias) first x =
       evalGate (.xorLike bias) first y) :
     x = y := by
-  cases bias <;> cases first <;>
-    cases x <;> cases y <;>
-    simp_all [evalGate]
+  exact Bool.xor_right_inj.mp (Bool.xor_left_inj.mp h)
 
 /-- Three `MOD(3,0,3)` cofactors cannot factor through arbitrary `U(j,r)`,
     `N(k)` and one final xorLike/andLike gate. -/
@@ -98,8 +96,7 @@ theorem separated_source_cofactor_impossible
         rw [heq]
         exact and_blocked_first a b cc n0 n1
       have hu : u00 = u11 := by
-        cases a <;> cases u00 <;> cases u11 <;>
-          simp_all
+        exact (Bool.eq_not_of_ne hu00).trans (Bool.eq_not_of_ne hu11).symm
       have hcontr : (true : Bool) = false := by
         calc
           true = evalGate (.andLike a b cc) u00 n0 := h00.symm

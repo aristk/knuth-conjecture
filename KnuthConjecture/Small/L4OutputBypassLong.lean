@@ -93,7 +93,7 @@ theorem xor_xor_assoc
     (a b d : Bool) :
     xor (xor a b) d =
       xor a (xor b d) := by
-  cases a <;> cases b <;> cases d <;> rfl
+  exact Bool.xor_assoc _ _ _
 
 /--
 If the surviving gate `k` was itself `DegenAllX`, then it remains

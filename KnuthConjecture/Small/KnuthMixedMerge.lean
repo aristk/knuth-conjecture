@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.KnuthMixedChain
 
 set_option autoImplicit false
@@ -75,7 +76,7 @@ theorem seven_three_two_last {r : Nat} {C : Circuit}
   obtain ⟨bh, hch⟩ := and_blocking hmin.wf hh hhA hhr
   have hgb : bg ≠ b := fun he => cheap_not_const hmin hlen hdeg b hb hg (he ▸ hcg)
   have hhb : bh ≠ b := fun he => cheap_not_const hmin hlen hdeg b hb hh (he ▸ hch)
-  have he : bg = bh := by cases b <;> cases bg <;> cases bh <;> simp_all
+  have he : bg = bh := (Bool.eq_not_of_ne hgb).trans (Bool.eq_not_of_ne hhb).symm
   subst bh
   obtain ⟨S, hnd, hSl, hS⟩ := KnuthPlusTwo.readers_plus_two (by omega) hmin bg
     hg hh hgh hgr hhr hcg hch
@@ -532,7 +533,7 @@ theorem xor_first_false (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
       fun x => ?_⟩
     rw [hGv x, he]
     show _ = xor (x b) (xor sq sG)
-    cases x a <;> cases x b <;> cases sq <;> cases sG <;> rfl
+    bool_ring
   have hcb : c ≠ b := by
     intro he
     apply no_DegenAllX_of_lengthMinimal hmin hprof hG
@@ -540,7 +541,7 @@ theorem xor_first_false (r : Nat) (hδ : (5 + r) % 3 ≠ 0) {C : Circuit}
       fun x => ?_⟩
     rw [hGv x, he]
     show _ = xor (x a) (xor sq sG)
-    cases x a <;> cases x b <;> cases sq <;> cases sG <;> rfl
+    bool_ring
   have go : ∀ u1 u2, u1 < 5 → u2 < 5 → u1 ≠ u2 → u1 ≠ v → u2 ≠ v →
       (∀ σ : Nat → Nat, σ u1 = 3 → σ u2 = 4 → σ v = 2 →
         (σ a = 2 ∨ σ a = 3 ∨ σ a = 4) ∧ (σ b = 2 ∨ σ b = 3 ∨ σ b = 4) ∧

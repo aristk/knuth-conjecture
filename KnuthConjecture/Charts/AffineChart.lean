@@ -278,8 +278,7 @@ theorem pivotCoset_subset (ell : (Nat → Bool) → Bool)
   rw [hy, hbase, holdMask]
   funext k
   unfold xorDir
-  cases x0 k <;> cases delta k <;>
-    cases spanShift (chartDirs (F.erase p) (pivotDirection ell dir p)) mask k <;> rfl
+  rw [Bool.xor_assoc]
 
 /-- Correctness on the old chart restricts to the pivoted chart. -/
 theorem CorrectOnCoset.pivot (sign : Nat → Bool) (r : Nat) (S : List Nat)

@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4R4ConeANDResidualClosed
 
 set_option autoImplicit false
@@ -39,8 +40,7 @@ theorem aff_xor {g h : (Nat → Bool) → Bool} (hg : Aff g) (hh : Aff h) :
   intro u v w
   simp only
   rw [hg, hh]
-  cases g u <;> cases g v <;> cases g w <;> cases h u <;> cases h v <;>
-    cases h w <;> rfl
+  bool_ring
 
 theorem aff_xor_const {g : (Nat → Bool) → Bool} (hg : Aff g) (b : Bool) :
     Aff (fun x => xor (g x) b) :=
@@ -58,7 +58,7 @@ theorem aff_deriv {g : (Nat → Bool) → Bool} (hg : Aff g) (v d : Nat → Bool
   have h := hg v d zeroPt
   rw [vxor_zero] at h
   rw [h]
-  cases g v <;> cases g d <;> cases g zeroPt <;> rfl
+  bool_ring
 
 /-- Three points of `P` whose sum is in `P` and on which `g` has a nonzero
 second difference. -/
@@ -73,19 +73,21 @@ theorem not_nonAffOn_of_affine_on
     ¬ NonAffOn P g := by
   rintro ⟨v0, v1, v2, h0, h1, h2, h3, hsum⟩
   rw [h v0 h0, h v1 h1, h v2 h2, h _ h3, hℓ v0 v1 v2] at hsum
-  revert hsum
-  cases ℓ v0 <;> cases ℓ v1 <;> cases ℓ v2 <;> cases κ <;> simp
+  apply Bool.false_ne_true
+  exact Eq.trans (by bool_ring) hsum
 
 /-- The value of an `andLike` gate whose left input is the constant `κ`. -/
 theorem evalGate_andLike_left_const (a b cc κ u : Bool) :
     evalGate (.andLike a b cc) κ u =
       if xor κ a then xor (xor u b) cc else cc := by
-  cases κ <;> cases a <;> cases b <;> cases cc <;> cases u <;> rfl
+  simp only [evalGate]
+  cases xor κ a <;> simp
 
 theorem evalGate_andLike_right_const (a b cc κ u : Bool) :
     evalGate (.andLike a b cc) u κ =
       if xor κ b then xor (xor u a) cc else cc := by
-  cases κ <;> cases a <;> cases b <;> cases cc <;> cases u <;> rfl
+  simp only [evalGate]
+  cases xor κ b <;> simp
 
 /-- `g = ℓ ⊕ AND(U₁, U₂)` with `U₁` constant on `P` is affine on `P`. -/
 theorem not_nonAffOn_left_const
@@ -100,7 +102,7 @@ theorem not_nonAffOn_left_const
       intro v hv
       rw [hg v hv, hκ v hv, evalGate_andLike_left_const, hk]
       simp only [ite_true]
-      cases ℓ v <;> cases U2 v <;> cases b <;> cases cc <;> rfl
+      bool_ring
   | false =>
       apply not_nonAffOn_of_affine_on hℓ cc
       intro v hv
@@ -119,7 +121,7 @@ theorem not_nonAffOn_right_const
       intro v hv
       rw [hg v hv, hκ v hv, evalGate_andLike_right_const, hk]
       simp only [ite_true]
-      cases ℓ v <;> cases U1 v <;> cases a <;> cases cc <;> rfl
+      bool_ring
   | false =>
       apply not_nonAffOn_of_affine_on hℓ cc
       intro v hv
@@ -136,24 +138,23 @@ theorem not_nonAffOn_sum_const
     ¬ NonAffOn P g := by
   have hU2 : ∀ v, P v → U2 v = xor (U1 v) κ := by
     intro v hv
-    have h := hκ v hv
-    revert h
-    cases U1 v <;> cases U2 v <;> cases κ <;> simp
+    rw [← hκ v hv]
+    bool_ring
   cases hk : xor (xor κ a) b with
   | false =>
       apply not_nonAffOn_of_affine_on (aff_xor hℓ h1) (xor a cc)
       intro v hv
       rw [hg v hv, hU2 v hv]
-      revert hk
-      cases ℓ v <;> cases U1 v <;> cases κ <;> cases a <;> cases b <;>
-        cases cc <;> simp [evalGate]
+      have eq : xor (xor (U1 v) κ) b = xor (xor (U1 v) a) (xor (xor κ a) b) := by bool_ring
+      rw [evalGate,eq,hk,Bool.xor_false,Bool.and_self]
+      bool_ring
   | true =>
       apply not_nonAffOn_of_affine_on hℓ cc
       intro v hv
       rw [hg v hv, hU2 v hv]
-      revert hk
-      cases ℓ v <;> cases U1 v <;> cases κ <;> cases a <;> cases b <;>
-        cases cc <;> simp [evalGate]
+      have eq : xor (xor (U1 v) κ) b = xor (xor (U1 v) a) (xor (xor κ a) b) := by bool_ring
+      rw [evalGate,eq,hk,Bool.xor_true]
+      simp
 
 /-- **Limit degree with one product.**  If `g = ℓ ⊕ AND(U₁, U₂)` on `P`
 with `ℓ, U₁, U₂` affine, the shift by `d` preserves `P` and `g` on `P`, and
@@ -182,12 +183,9 @@ theorem one_product_period
     intro v hv
     have e := hper v hv
     rw [hg _ (hP v hv), hg v hv, hdl, hd1, hd2] at e
-    revert e
-    cases ℓ v <;> cases ℓ d <;> cases ℓ zeroPt <;>
-      cases evalGate (.andLike a b cc)
-        (xor (U1 v) (xor (U1 d) (U1 zeroPt)))
-        (xor (U2 v) (xor (U2 d) (U2 zeroPt))) <;>
-      cases evalGate (.andLike a b cc) (U1 v) (U2 v) <;> simp
+    rw [Bool.xor_assoc,Bool.xor_right_inj] at e
+    rw [← e]
+    bool_ring
   cases hδ1 : xor (U1 d) (U1 zeroPt) <;> cases hδ2 : xor (U2 d) (U2 zeroPt)
   · -- both derivatives vanish
     refine ⟨fun v => ?_, fun v => ?_⟩
@@ -200,9 +198,9 @@ theorem one_product_period
     intro v hv
     have e := hkey v hv
     rw [hδ1, hδ2] at e
-    revert e
-    cases U1 v <;> cases U2 v <;> cases a <;> cases b <;> cases cc <;>
-      cases ℓ d <;> cases ℓ zeroPt <;> simp [evalGate]
+    rw [← e]
+    simp only [evalGate]
+    bool_ring
   · -- `δ₁ = 1`, `δ₂ = 0`: `U₂` is constant on `P`
     exfalso
     refine absurd hnon
@@ -210,9 +208,9 @@ theorem one_product_period
     intro v hv
     have e := hkey v hv
     rw [hδ1, hδ2] at e
-    revert e
-    cases U1 v <;> cases U2 v <;> cases a <;> cases b <;> cases cc <;>
-      cases ℓ d <;> cases ℓ zeroPt <;> simp [evalGate]
+    rw [← e]
+    simp only [evalGate]
+    bool_ring
   · -- both derivatives are one: `U₁ ⊕ U₂` is constant on `P`
     exfalso
     refine absurd hnon (not_nonAffOn_sum_const hℓ h1 hg
@@ -220,9 +218,9 @@ theorem one_product_period
     intro v hv
     have e := hkey v hv
     rw [hδ1, hδ2] at e
-    revert e
-    cases U1 v <;> cases U2 v <;> cases a <;> cases b <;> cases cc <;>
-      cases ℓ d <;> cases ℓ zeroPt <;> simp [evalGate]
+    rw [← e]
+    simp only [evalGate]
+    bool_ring
 
 /-- The value of a wire read at position `q`, decomposed along gate `s`. -/
 def AffAlong (c : Circuit) (s : Nat) (h : (Nat → Bool) → Bool) (below : Bool) :
@@ -245,8 +243,7 @@ theorem affAlong_xor {c : Circuit} {s : Nat} {h1 h2 : (Nat → Bool) → Bool}
   · intro x
     simp only
     rw [he1 x, he2 x]
-    cases ℓ1 x <;> cases ℓ2 x <;> cases a <;> cases l1 <;> cases l2 <;>
-      cases gateValue c x s <;> rfl
+    bool_ring
 
 theorem affAlong_const (c : Circuit) (s : Nat) (b below : Bool) :
     AffAlong c s (fun _ => b) below :=

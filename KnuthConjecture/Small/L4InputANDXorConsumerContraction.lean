@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4InputANDXorConsumerForcedThird
 
 set_option autoImplicit false
@@ -18,8 +19,8 @@ theorem xor_inputAnd_left_absorb
     evalGate (.andLike a (!b) (xor (xor cc a) aq)) xi xj =
       evalGate (.xorLike aq)
         (evalGate (.andLike a b cc) xi xj) xi := by
-  cases xi <;> cases xj <;> cases a <;> cases b <;>
-    cases cc <;> cases aq <;> rfl
+  simp only [evalGate]
+  bool_ring
 
 /-- Same identity with the XOR operands reversed. -/
 theorem xor_inputAnd_left_absorb_rev
@@ -27,8 +28,8 @@ theorem xor_inputAnd_left_absorb_rev
     evalGate (.andLike a (!b) (xor (xor cc a) aq)) xi xj =
       evalGate (.xorLike aq) xi
         (evalGate (.andLike a b cc) xi xj) := by
-  cases xi <;> cases xj <;> cases a <;> cases b <;>
-    cases cc <;> cases aq <;> rfl
+  simp only [evalGate]
+  bool_ring
 
 /-- `AND(x_i,x_j) XOR x_j` flips the FIRST literal polarity. -/
 theorem xor_inputAnd_right_absorb
@@ -36,8 +37,8 @@ theorem xor_inputAnd_right_absorb
     evalGate (.andLike (!a) b (xor (xor cc b) aq)) xi xj =
       evalGate (.xorLike aq)
         (evalGate (.andLike a b cc) xi xj) xj := by
-  cases xi <;> cases xj <;> cases a <;> cases b <;>
-    cases cc <;> cases aq <;> rfl
+  simp only [evalGate]
+  bool_ring
 
 /-- Same identity with the XOR operands reversed. -/
 theorem xor_inputAnd_right_absorb_rev
@@ -45,8 +46,8 @@ theorem xor_inputAnd_right_absorb_rev
     evalGate (.andLike (!a) b (xor (xor cc b) aq)) xi xj =
       evalGate (.xorLike aq) xj
         (evalGate (.andLike a b cc) xi xj) := by
-  cases xi <;> cases xj <;> cases a <;> cases b <;>
-    cases cc <;> cases aq <;> rfl
+  simp only [evalGate]
+  bool_ring
 
 /-- Outside the replaced position, `replaceGateAt` leaves `getD` unchanged. -/
 theorem getD_replaceGateAt_of_ne

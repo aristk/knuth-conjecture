@@ -9,9 +9,7 @@ def biasFn (t : Bool) : GateFn → GateFn
 
 theorem evalGate_biasFn (t : Bool) (g : GateFn) (u y : Bool) :
     evalGate (biasFn t g) u y = xor (evalGate g u y) t := by
-  cases g with
-  | xorLike a => cases a <;> cases t <;> cases u <;> cases y <;> rfl
-  | andLike a b c => cases a <;> cases b <;> cases c <;> cases t <;> cases u <;> cases y <;> rfl
+  cases g <;> simp only [biasFn, evalGate, Bool.xor_assoc]
 
 /-- The gate `G` with its output XOR-ed by `t`; same wires, same weight. -/
 def biasGate (t : Bool) (G : GateDef) : GateDef :=

@@ -10,16 +10,13 @@ theorem evalGate_degenerate (g : GateFn) (v : Bool) :
   cases g with
   | xorLike a =>
     refine Or.inr ⟨xor v a, fun y => ?_⟩
-    cases v <;> cases y <;> cases a <;> rfl
+    simp [evalGate,Bool.xor_comm,Bool.xor_left_comm]
   | andLike a b c =>
     by_cases hv : v = a
     · refine Or.inl ⟨c, fun y => ?_⟩
-      rw [hv]
-      cases a <;> cases b <;> cases c <;> cases y <;> rfl
+      simp [hv,evalGate]
     · refine Or.inr ⟨xor b c, fun y => ?_⟩
-      have hva : v = !a := by cases v <;> cases a <;> simp_all
-      rw [hva]
-      cases a <;> cases b <;> cases c <;> cases y <;> rfl
+      simp [Bool.eq_not_of_ne hv,evalGate]
 
 /-- Absorb "this wire's true value is `xor raw s`" into a `GateFn`'s
     bias for its FIRST argument: `evalGate (absorbXorFirst s g) raw y =
@@ -41,11 +38,11 @@ def absorbXorSecond (s : Bool) : GateFn → GateFn
 
 theorem evalGate_absorbXorFirst (s raw y : Bool) (g : GateFn) :
     evalGate (absorbXorFirst s g) raw y = evalGate g (xor raw s) y := by
-  cases g <;> simp [absorbXorFirst, evalGate] <;> cases s <;> cases raw <;> simp [Bool.xor_comm]
+  cases g <;> simp [absorbXorFirst,evalGate,Bool.xor_comm,Bool.xor_left_comm]
 
 theorem evalGate_absorbXorSecond (s raw y : Bool) (g : GateFn) :
     evalGate (absorbXorSecond s g) y raw = evalGate g y (xor raw s) := by
-  cases g <;> simp [absorbXorSecond, evalGate] <;> cases s <;> cases y <;> simp [Bool.xor_comm]
+  cases g <;> simp [absorbXorSecond,evalGate,Bool.xor_comm,Bool.xor_left_comm]
 
 /-- Rewire wire references: any `Wire.gate p` becomes `z`; everything
     else is untouched. -/

@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4Structural
 
 set_option autoImplicit false
@@ -10,13 +11,12 @@ inductive SliceKind
   deriving DecidableEq, Repr
 
 def sliceF : SliceKind → Bool → Bool → Bool
-  | .left, false, false => true
-  | .left, _, _ => false
-  | .middle, false, false => false
-  | .middle, true, true => false
-  | .middle, _, _ => true
-  | .right, true, true => true
-  | .right, _, _ => false
+  | .left, x, y => !x && !y
+  | .middle, x, y => xor x y
+  | .right, x, y => x && y
+
+theorem sliceF_swap (k : SliceKind) (x y : Bool) : sliceF k x y = sliceF k y x := by
+  cases k <;> simp only [sliceF, Bool.and_comm, Bool.xor_comm]
 
 def target {Z : Type} (kind : Z → SliceKind) (x y : Bool) (z : Z) : Bool :=
   sliceF (kind z) x y
@@ -158,29 +158,35 @@ theorem pair_affine_gate_dxy_constant
     (hm : PairAffineGateForm m) :
     ∃ c : Bool, ∀ z, dxy m z = c := by
   rcases hm with ⟨h, ax, ay, bx, by_, u₀, v₀, hm⟩
-  let c : Bool :=
-    if det2 ax ay bx by_ then tableParity h else false
-  refine ⟨c, ?_⟩
-  intro z
-  cases ax <;>
-    cases ay <;>
-    cases bx <;>
-    cases by_ <;>
-    cases hu : u₀ z <;>
-    cases hv : v₀ z <;>
-    simp [dxy, dx, hm, pairLin, det2, tableParity, c, hu, hv,
-      Bool.xor_left_comm, Bool.xor_comm]
+  obtain ⟨c,a,b,d,form⟩ := KnuthBits.anf h
+  -- Only the mixed term survives two differences. Its coefficient is
+  -- multiplied by the determinant of the two input directions.
+  refine ⟨d && det2 ax ay bx by_,fun z => ?_⟩
+  have step (u v) :
+      xor (h u v) (h (xor u ax) (xor v bx)) =
+        xor (xor (a && ax) (xor (b && bx) (d && ax && bx)))
+          (d && xor (u && bx) (v && ax)) := by
+    simp only [form]
+    bool_ring
+  have move (p q r t) : pairLin p q r true t = xor (pairLin p q r false t) p := by
+    simp only [pairLin]
+    bool_ring
+  unfold dxy dx
+  simp only [hm,move,step]
+  simp only [pairLin,det2]
+  bool_ring
 
 theorem bool_map_xor_preserved
     (H : Bool → Bool)
     (hne : H false ≠ H true)
     (a b : Bool) :
     xor (H a) (H b) = xor a b := by
-  cases h0 : H false <;>
-    cases h1 : H true <;>
-    cases a <;>
-    cases b <;>
-    simp_all
+  have e (x : Bool) : H x = xor x (H false) := by
+    cases x
+    · exact (Bool.false_xor _).symm
+    · rw [Bool.true_xor, Bool.eq_not_of_ne hne.symm]
+  rw [e a, e b]
+  bool_ring
 
 theorem dominator_preserves_dxy
     {Z : Type}

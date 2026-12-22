@@ -14,7 +14,7 @@ theorem parityOver_xor (I : List Nat) (x y : Nat → Bool) :
     show xor (xor (x a) (y a)) (parityOver rest (fun k => xor (x k) (y k)))
       = xor (xor (x a) (parityOver rest x)) (xor (y a) (parityOver rest y))
     rw [ih]
-    cases x a <;> cases y a <;> cases parityOver rest x <;> cases parityOver rest y <;> rfl
+    simp only [Bool.xor_assoc,Bool.xor_left_comm]
 
 theorem parityOver_zero : ∀ (I : List Nat), parityOver I (fun _ => false) = false
   | [] => rfl

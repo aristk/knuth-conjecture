@@ -46,13 +46,13 @@ theorem fixInput_get_of_lt
 private theorem evalGate_andLike_self_left
     (a b cc y : Bool) :
     evalGate (.andLike a b cc) a y = cc := by
-  cases a <;> cases b <;> cases cc <;> cases y <;> rfl
+  simp [evalGate]
 
 /-- Mirror of `evalGate_andLike_self_left` for the right operand. -/
 private theorem evalGate_andLike_self_right
     (a b cc x : Bool) :
     evalGate (.andLike a b cc) x b = cc := by
-  cases a <;> cases b <;> cases cc <;> cases x <;> rfl
+  simp [evalGate]
 
 theorem blockedDirectAnd_constant_after_fix
     (c : Circuit)

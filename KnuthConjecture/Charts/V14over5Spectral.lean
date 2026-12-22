@@ -22,7 +22,7 @@ theorem dotB_append145 : ∀ (β α z u : List Bool), β.length = z.length →
       have r : dotB (b :: bs) (true :: zs) = xor b (dotB bs zs) := rfl
       show dotB (b :: (bs ++ α)) (true :: (zs ++ u)) = xor (dotB (b :: bs) (true :: zs)) (dotB α u)
       rw [l, r, ih]
-      cases b <;> cases dotB bs zs <;> cases dotB α u <;> rfl
+      rw [Bool.xor_assoc]
 
 theorem chiZ_append145 (β α z u : List Bool) (h : β.length = z.length) :
     chiZ (β ++ α) (z ++ u) = chiZ β z * chiZ α u := by

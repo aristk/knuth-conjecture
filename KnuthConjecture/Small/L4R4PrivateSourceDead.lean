@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4R3CascadeLength
 
 set_option autoImplicit false
@@ -22,9 +23,8 @@ theorem xor_into_and_left
           (xor (!a) (xor s b))
           cc)
         x y := by
-  cases x <;> cases y <;>
-    cases s <;> cases a <;> cases b <;>
-    rfl
+  simp only [evalGate]
+  bool_ring
 
 theorem xor_into_and_right
     (x y s a b cc : Bool) :
@@ -37,9 +37,8 @@ theorem xor_into_and_right
           (xor (!b) (xor s a))
           cc)
         x y := by
-  cases x <;> cases y <;>
-    cases s <;> cases a <;> cases b <;>
-    rfl
+  simp only [evalGate]
+  bool_ring
 
 theorem replaceGateAt_getD_self
     (c : Circuit)

@@ -54,7 +54,7 @@ theorem and_distrib_foldr_xor (a : Bool) (terms : List (List Nat)) (P : List Nat
   | cons h rest ih =>
     simp only [List.foldr_cons]
     rw [← ih]
-    cases a <;> cases P h <;> cases rest.foldr (fun t acc => xor (P t) acc) false <;> simp
+    exact Bool.and_xor_distrib_left _ _ _
 
 theorem foldr_xor_nested (tf tg : List (List Nat)) (x : Nat → Bool) :
     (tg.foldr (fun tgi acc => xor

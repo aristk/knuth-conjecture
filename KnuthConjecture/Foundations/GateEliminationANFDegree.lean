@@ -89,11 +89,7 @@ theorem topCoeff_xor (f g : (Nat → Bool) → Bool) :
         (xor (topCoeff (fun x => g (updAt x n true)) n) (topCoeff (fun x => g (updAt x n false)) n))
     rw [ih (fun x => f (updAt x n true)) (fun x => g (updAt x n true)),
         ih (fun x => f (updAt x n false)) (fun x => g (updAt x n false))]
-    generalize topCoeff (fun x => f (updAt x n true)) n = A
-    generalize topCoeff (fun x => f (updAt x n false)) n = B
-    generalize topCoeff (fun x => g (updAt x n true)) n = C
-    generalize topCoeff (fun x => g (updAt x n false)) n = D
-    cases A <;> cases B <;> cases C <;> cases D <;> rfl
+    simp only [Bool.xor_assoc,Bool.xor_left_comm,Bool.xor_comm]
 
 /-- `topCoeff` distributes over a `foldr`-xor of terms -- lets us
     connect `topCoeff` of a `HasDegLE` witness to the per-term

@@ -1,3 +1,4 @@
+import KnuthConjecture.Foundations.BooleanRing
 import KnuthConjecture.Small.L4R4ZeroCompanionPrivateANDProgress36
 import KnuthConjecture.Small.L4R4ZeroCompanionRootSourceProgress31
 
@@ -688,14 +689,14 @@ theorem zero_companion_private_q_three_impossible
       change evalGate (.xorLike qb) (x F.v) (gateValue c x 2) =
         B.blockValue
       rw [hxv, hgateTwo z]
-      cases hb : B.blockValue <;> cases ht : t <;> cases hqb : qb <;>
-        simp [evalGate, z, hb, ht, hqb]
+      simp only [evalGate, z]
+      bool_ring
     · rw [hl, hr, hgTwo]
       change evalGate (.xorLike qb) (gateValue c x 2) (x F.v) =
         B.blockValue
       rw [hxv, hgateTwo z]
-      cases hb : B.blockValue <;> cases ht : t <;> cases hqb : qb <;>
-        simp [evalGate, z, hb, ht, hqb]
+      simp only [evalGate, z]
+      bool_ring
   have hnotBlock :=
     zero_companion_bad_blocker_avoids_nonone c hcan F B x hxk hnotOne
   apply hnotBlock

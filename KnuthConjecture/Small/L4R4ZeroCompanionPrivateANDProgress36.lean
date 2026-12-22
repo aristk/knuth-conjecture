@@ -21,8 +21,11 @@ private theorem private_triple_flip_weight_two
   have hw : (privateANDTripleFlip x F.u F.v F.w) F.w = !x F.w := by
     simp [privateANDTripleFlip]
   rw [hu, hv, hw]
-  cases hxu : x F.u <;> cases hxv : x F.v <;> cases hxw : x F.w <;>
-    simp [bitCountCut, hxu, hxv, hxw] at hweight ⊢
+  have flip (b : Bool) : bitCountCut (!b) + bitCountCut b = 1 := by cases b <;> rfl
+  have := flip (x F.u)
+  have := flip (x F.v)
+  have := flip (x F.w)
+  omega
 
 /-- If a saved bad-witness blocker is a gate before q, the triple-flip
 invariant preserves its attained value on a forbidden weight-two cofactor. -/
