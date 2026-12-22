@@ -25,25 +25,6 @@ structure TwoReaders (n : Net) (q : Nat) (g T : Box) : Prop where
   next : T.reads q
   ne : g ≠ T
 
-theorem Net.two_uses (hg : g ∈ n.G) (gq : g.reads q) (ht : T ∈ n.G) (tq : T.reads q)
-    (ne : g ≠ T) (hu : q ∈ n.U) (hd : n.d q ≤ 2) :
-    q ∉ n.R.flatten ∧ q ≠ n.o ∧ ∀ l ∈ n.G, l.reads q → l = g ∨ l = T := by
-  let G := (n.G.erase g).erase T
-  have he : n.G.Perm (g :: T :: G) := (List.perm_cons_erase hg).trans
-    ((List.perm_cons_erase ((List.mem_erase_of_ne ne.symm).mpr ht)).cons _)
-  rw [n.degree hu,(refs_perm he _).count_eq,refs,refs,List.count_cons,List.count_cons,
-    List.count_cons,List.count_cons] at hd
-  have zero : q ∉ n.R.flatten ∧ q ∉ refs G n.o := by
-    apply And.intro <;> apply List.count_eq_zero.mp <;>
-      rcases gq with h1 | h1 <;> rcases tq with h2 | h2 <;>
-        simp only [← h1,← h2,beq_self_eq_true,if_true] at hd <;> omega
-  refine ⟨zero.1,fun e => zero.2 (e ▸ answer_ref _ _),?_⟩
-  intro l hl hq
-  rcases List.mem_cons.mp (he.mem_iff.mp hl) with eq | hl
-  · exact .inl eq
-  exact .inr ((List.mem_cons.mp hl).resolve_right (fun e => zero.2
-    (hq.mem (box_refs e n.o).1 (box_refs e n.o).2)))
-
 namespace TwoReaders
 
 variable (d : TwoReaders n q g T)

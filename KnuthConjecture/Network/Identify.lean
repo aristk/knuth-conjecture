@@ -1,4 +1,4 @@
-import KnuthConjecture.Network.RepeatedAnd
+import KnuthConjecture.Network.SharedInput
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import KnuthConjecture.Network.MixedTable
+import KnuthConjecture.Network.ComparatorErase
+import KnuthConjecture.Network.SmallSums
+import KnuthConjecture.Network.MixedTranslate
+import KnuthConjecture.Network.LowerNetwork
 
 set_option autoImplicit false
 
@@ -11,7 +14,7 @@ open KnuthMatrix KnuthChart
 variable {σ τ ρ : State145} {n m : Net} {a : Nat → Nat} {q i j p k : Nat}
     {l t : Sig} {b d : Bool} {g : Box} {I J R : Rows} {r : Row}
 
-open TableSearch
+open Restriction
 
 variable {U W B T L : List Nat} {v u w : Bits} {c : Bool} {f : Nat → Nat}
 
@@ -32,7 +35,8 @@ theorem mixed_direction (ho : Oriented τ b c) (hl : BoolLinearForm l)
     rw [show l x = xor (l τ.x0) (xor (parityOver L τ.x0) (parityOver L x)) from
       by rw [← e]; simp]
     have rule : ∀ a b c d u v : Bool,
-        xor a (xor b d) = xor u (xor (xor v (xor c d)) (xor v (xor u (xor a (xor b c))))) := by decide
+        xor a (xor b d) = xor u (xor (xor v (xor c d)) (xor v (xor u (xor a (xor b c))))) := by
+      intros; simp [Bool.xor_left_comm,Bool.xor_comm]
     exact rule _ _ _ _ _ _
   have sum (R : List Nat) : (R.map (fun j => signZ (oriented τ b x j))).sum =
       if b then -(R.map (term τ x)).sum else (R.map (term τ x)).sum := by
@@ -48,36 +52,6 @@ theorem mixed_direction (ho : Oriented τ b c) (hl : BoolLinearForm l)
   rw [mixed,decide_eq_true_eq,sum,eq]
   unfold Oriented at ho
   cases b <;> cases c <;> cases xor (l x) d <;> simp [signZ] at ho ⊢ <;> omega
-
-theorem mixed_table (ho : Oriented τ b c) (hl : BoolLinearForm l)
-    (hs : ∀ z, Shift τ z → l z = parityOver L z) (sub : L ⊆ τ.Re)
-    (hp : T.Perm (τ.Re.map f))
-    (hr : ∀ i, i < 2048 → ∃ x, τ.Dom x ∧ ∀ j ∈ τ.Re, oriented τ b x j = (f j).testBit i) :
-    ∃ d, ∃ e : Samples τ.Dom (mixed τ l d) (goal c (codeXor (L.map f)::T)),
-      ∀ j ∈ τ.Re, Shows e (coord j) (f j) := by
-  obtain ⟨d,hd⟩ := mixed_direction ho hl hs
-  have hh (i : Nat) : ∃ x, τ.Dom x ∧
-      (i < 2048 → ∀ j ∈ τ.Re, oriented τ b x j = (f j).testBit i) := by
-    by_cases h : i < 2048
-    · obtain ⟨x,hx,he⟩ := hr i h
-      exact ⟨x,hx,fun _ => he⟩
-    exact ⟨_,base τ,fun he => (h he).elim⟩
-  let row i := Classical.choose (hh i)
-  have he (i) := (Classical.choose_spec (hh i)).1
-  have hv (i) (hi : i < 2048) := (Classical.choose_spec (hh i)).2 hi
-  refine ⟨d,samples c _ row he (fun i hi => ?_), fun j hj => ⟨xor (τ.sign j) b, ?_⟩⟩
-  · rw [hd _ (he i),total,List.map_cons,List.sum_cons,codeXor_bit,sum_map_perm_int145 _ hp,
-      List.map_map,List.map_congr_left (show ∀ j ∈ τ.Re,
-        signZ (oriented τ b (row i) j) = signZ ((f j).testBit i) from
-        fun j hj => congrArg signZ (hv i hi j hj)),
-      par_congr (fun t ht => hv i hi t (sub ht))]
-    rw [Int.add_assoc,Int.add_comm (signZ _)]
-    rfl
-  intro i hi
-  change row i j = _
-  rw [← hv i hi j hj]
-  change row i j = xor _ (oriented τ b (row i) j)
-  simp [oriented,signBit,xorDir]
 
 namespace ReducedThree
 variable (h : ReducedThree σ τ n a q l p i j k U W)
@@ -113,51 +87,85 @@ theorem basis :
     exact he _ ht
   obtain ⟨L,_,hs,ex⟩ := free.linear h.nd span h.linear
   exact ⟨_,hp,rel.perm hp,free,L,fun _ e => hs _ e,ex⟩
+
+theorem normalize {u : Nat} (hp : τ.Re.Perm (u::U.map a)) :
+    ∃ b, Oriented τ b true ∧ parityOver (u::U.map a) (oriented τ b τ.x0) = false := by
+  obtain ⟨ex,lu,lg⟩ := h.exception
+  obtain ⟨_,m,run,hx,fee,reads⟩ := h.remove_three
+  have fit : Fit τ m := by
+    refine ⟨inst11_of_inst37 h.clean,run,?_⟩
+    intro w hw
+    rw [hx] at hw
+    have mem : a w ∈ τ.Re := h.terms.symm ▸ (h.read w hw).1
+    exact atom_iff.mpr (.inr ⟨_,h.clean.normal.realSub _ mem,reads w hw⟩)
+  have rel : Relates τ τ.Re := ⟨h.clean.normal.Renodup,fun _ e => e,ex.relation⟩
+  have eq := fit.five_bias h.clean ex.rank ex.length rel
+    (by unfold Net.price;rw [hx];omega)
+  let b := parityOver τ.Re (signBit τ τ.x0)
+  refine ⟨b,?_,?_⟩
+  · change bias τ % 3 = signZ b % 3 at eq
+    unfold Oriented
+    cases hb : b <;> rw [hb] at eq <;> simp [signZ] at eq ⊢ <;> omega
+  rw [← par_perm hp]
+  unfold oriented
+  rw [parityOver_xor τ.Re (fun _ => b)]
+  have odd (R : List Nat) (len : R.length = 5) : parityOver R (fun _ => b) = b := by
+    match R,len with
+    | [_,_,_,_,_], _ => cases b <;> rfl
+  rw [odd _ ex.length]
+  exact Bool.xor_self _
+
 theorem impossible : False := by
-  obtain ⟨_,lu,lg⟩ := h.exception
-  obtain ⟨z,hp,rel,free,L,sub,hs⟩ := h.basis
-  obtain ⟨b,c,ho⟩ := orientation τ
-  let r := parityOver (z::U.map a) (oriented τ b τ.x0)
-  let T := neg r (codeXor Five.four) :: Five.four
-  obtain ⟨f,hf⟩ := Six.label_list rel.nd
-    (V := T) (by rw [List.length_cons,List.length_map,lu]; rfl)
-  have he : T.Perm (τ.Re.map f) := hf ▸ (hp.map f).symm
-  obtain ⟨fz,fe⟩ := List.cons.inj hf
-  have all (i) (hi : i < 2048) : ∃ x, τ.Dom x ∧
-      ∀ j ∈ τ.Re, oriented τ b x j = (f j).testBit i := by
-    obtain ⟨x,hx,eq⟩ := free.oriented b (fun j => (f j).testBit i)
-    refine ⟨_,hx,fun j hj => ?_⟩
-    rcases List.mem_cons.mp (hp.mem_iff.mp hj) with rfl | hm
-    · rw [rel.value b hx,fz,neg_bit _ _ _ hi,← fe,codeXor_bit,par_congr eq]
-    exact eq j hm
-  have mem (u) (hu : u ∈ U.map a) : f u ∈ Five.four :=
-    fe ▸ List.mem_map_of_mem hu
-  have real : U.map a ⊆ τ.Re := fun _ e => hp.mem_iff.mpr (List.mem_cons_of_mem _ e)
-  have show_inputs {s : Sig} {t : Nat} (e : Samples τ.Dom s t)
-      (hs : ∀ j ∈ τ.Re, Shows e (coord j) (f j)) :
-      ∀ i ∈ U, ∃ t ∈ Five.four, Shows e (coord (a i)) t := by
-    intro i hi
-    have hm : a i ∈ U.map a := List.mem_map_of_mem hi
-    exact ⟨_,mem _ hm,hs _ (real hm)⟩
-  apply Bool.false_ne_true
-  refine (Five.incompatible r c).symm.trans ?_
-  apply Bool.and_eq_true_iff.mpr
-  constructor
-  · obtain ⟨e,he⟩ := ho.table (inst11_of_inst37 h.clean) f he all
-    apply Five.passes e lu (by decide : 3 ≤ 4) (show_inputs _ he)
-    intro _
-    have ht := h.remove_three.2
-    rw [lg] at ht
-    exact ht
-  obtain ⟨d,e,ev⟩ := mixed_table ho h.linear hs (List.Subset.trans sub real) he all
-  apply List.any_eq_true.mpr
-  refine ⟨_,sums.code (U := L) (fun u e => mem u (sub e)),?_⟩
-  apply Five.passes e lu (by decide : 4 ≤ 4) (show_inputs _ ev)
-  intro varies
-  obtain ⟨_,m,hr,hx,fee,reads⟩ := h.fixed false d varies
+  obtain ⟨ex,lu,lg⟩ := h.exception
+  obtain ⟨z,hp,rel,_,L,sub,hs⟩ := h.basis
+  obtain ⟨b,ho,par⟩ := h.normalize hp
+  obtain ⟨d,hd⟩ := mixed_direction ho h.linear hs
+  obtain ⟨r,hr,hz,realize⟩ := dependent (L := quad) h.clean hp rel
+    (by rw [List.length_map,lu,ex.rank]) ⟨[],by simp⟩ (by rw [List.length_map,lu];rfl) b
+  rw [par,List.length_map,lu] at hz
+  have order : (τ.Re.map r).Perm (signedFive false) := by
+    have := hp.map r
+    rw [List.map_cons,hr,hz] at this
+    exact this
+  have sub' : L.map r ⊆ quad := by rw [← hr];exact List.map_subset _ sub
+  obtain ⟨t,shift,c,ans⟩ := middle.translate sub'
+  let row x := Classical.choose (realize (t x))
+  have valid (x) : τ.Dom (row x) := (Classical.choose_spec (realize (t x))).1
+  have eq (x) (i) (hi : i ∈ τ.Re) : oriented τ b (row x) i = r i (t x) :=
+    (Classical.choose_spec (realize (t x))).2 i hi
+  have real (i) (hi : i ∈ U.map a) : i ∈ τ.Re :=
+    hp.mem_iff.mpr (List.mem_cons_of_mem _ hi)
+  let v : Values := fun w i => w (a i)
+  have model : Model τ.Dom (mixed τ l d) v U middle quad := by
+    refine ⟨row,valid,r ∘ a,by rw [← List.map_map,hr],?_,c,?_⟩
+    · intro i hi
+      have hm : a i ∈ U.map a := List.mem_map_of_mem hi
+      obtain ⟨p,hp⟩ := shift (r (a i)) (hr ▸ List.mem_map_of_mem hm)
+      refine ⟨xor (xor b (τ.sign (a i))) p,fun x => ?_⟩
+      have same := (eq x _ (real _ hm)).trans (hp x)
+      change row x (a i) = xor _ (r (a i) x)
+      rw [Bool.xor_assoc _ p,← same]
+      simp [oriented,signBit,xorDir,Bool.xor_left_comm]
+    intro x
+    rw [← ans,← middle.extra sub']
+    apply Bool.eq_iff_iff.mpr
+    rw [hd _ (valid x),sumTest,decide_eq_true_iff,List.map_cons,List.sum_cons,
+      product_map,← sum_map_perm_int145 _ order,List.map_map]
+    rw [List.map_congr_left (fun i hi => congrArg signZ (eq x i hi)),
+      par_congr (fun i hi => eq x i (real i (sub hi)))]
+    simp only [Function.comp_def,Bool.false_xor,↓reduceIte]
+    omega
+  have nc := model.varies middle.lower.changes
+  obtain ⟨_,m,run,hx,fee,reads⟩ := h.fixed false d nc
+  have essential : Essential middle quad := essential_of_pairs (by decide)
+    (fun _ _ _ p => (middle.exposed _ _ _ p).essential)
+  have low := middle.lower.network essential (by omega) (by omega) h.base_lin.inputs model run
+    (fun i hi => ⟨i,hx ▸ hi,reads i (hx ▸ hi)⟩)
   have := List.count_pos_iff.mpr h.used.1
   have := List.count_pos_iff.mpr h.used.2
-  exact ⟨m,hr,hx,by omega,reads⟩
+  unfold Net.price at low
+  rw [hx] at low
+  omega
 
 #print axioms impossible
 

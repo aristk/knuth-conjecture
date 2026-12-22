@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.ParallelPrice
 import KnuthConjecture.Network.SmallSums
 
 set_option autoImplicit false

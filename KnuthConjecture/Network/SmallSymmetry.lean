@@ -32,18 +32,9 @@ include h
 theorem four_inputs (hd : σ.Fp.length = 4) (hm : σ.Re.length = 4) (hb : Balanced σ) :
     Symmetry σ n a := by
   have hp : phi11 σ = 16 := by rw [phi11,h.inst.noAux,hd,hm]; decide
-  obtain ⟨m,he,hy,hand,_⟩ := h.expose_small (by
-    have := h.span.length; have := h.price; unfold Net.price at *; unfold Net.surplus; omega)
-  apply Symmetry.transfer _ h.fit.run he.fit.run h.reads he.reads hand
-  apply Classical.byContradiction
-  intro hn
-  obtain ⟨act,_,hg⟩ := he.ordinary hy
-  obtain ⟨e,f,hf,hl,err⟩ := he.independent_table hn hb (hm.trans hd.symm) (.refl _)
-    (L := Variation.four) (by rw [hm]; rfl) (by simp [Variation.four])
-  have := he.price
-  have := he.span.length
-  unfold Net.price at *
-  exact Bool.false_ne_true (all_four.symm.trans (Variation.plain act hf (by omega) (by rw [hl]) err))
+  have la := h.opt.cube_labels h.inst h.reads (hm.trans hd.symm) hb
+    (by omega) (by omega) (by have := h.price; omega)
+  exact la.symmetry h.inst h.reads hb (by omega)
 
 private theorem frame (hd : σ.Fp.length = 5) (hm : σ.Re.length = 6)
     (hb : Balanced σ) (hs : Solo σ i z) :

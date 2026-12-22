@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.SignedInputs
 import KnuthConjecture.Network.SignBasis
 import KnuthConjecture.Network.SixTable
 
@@ -115,19 +116,8 @@ theorem arrange (hi : Inst37 σ) (hd : σ.Fp.length = 5) (hm : σ.Re.length = 6)
 #print axioms arrange
 
 theorem label_list {U V : List Nat} (hn : U.Nodup) (hl : U.length = V.length) :
-    ∃ f : Nat → Nat, U.map f = V := by
-  induction U generalizing V with
-  | nil => exact ⟨id, by simpa using (List.eq_nil_of_length_eq_zero hl.symm).symm⟩
-  | cons i U ih =>
-    cases V with
-    | nil => simp at hl
-    | cons j V =>
-      obtain ⟨hi, hn⟩ := List.nodup_cons.mp hn
-      obtain ⟨f, hf⟩ := ih hn (by simpa using hl)
-      let g u := if u = i then j else f u
-      have eq : U.map g = U.map f := List.map_congr_left (fun u hu => if_neg
-        (fun e : u = i => hi (e ▸ hu)))
-      exact ⟨g, by rw [List.map_cons, eq, hf]; simp [g]⟩
+    ∃ f : Nat → Nat, U.map f = V :=
+  Restriction.index_list hn hl
 
 theorem table (hi : Inst37 σ) (hd : σ.Fp.length = 5) (hm : σ.Re.length = 6)
     (hp : σ.Re.Perm (q :: i :: j :: R)) (hr : Relates σ (q :: ([i, j].take k ++ R.take d)))

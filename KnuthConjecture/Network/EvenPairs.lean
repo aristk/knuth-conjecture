@@ -17,8 +17,11 @@ private theorem private_test (s t l r a b u v : Bool) (hs : s = true ∨ t = tru
     (test : ∀ d, Distinguishes true
       (onCube (firstCode s t l r) d true) (onCube (secondCode a b u v) d true)) :
     s = true ∧ t = true ∧ a = true ∧ b = true := by
-  revert s t l r a b u v
-  decide +kernel
+  obtain ⟨eq, eq'⟩ := paired_changes (test false) (test true)
+  subst t b
+  have one := hs.elim id id
+  have two := ht.elim id id
+  exact ⟨one, one, two, two⟩
 
 namespace TwinPivot
 variable {f : Wiring} {g A B : Box} {u w : Nat}

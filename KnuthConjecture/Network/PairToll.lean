@@ -119,7 +119,7 @@ theorem out (h : Passage σ τ n m) (hx : τ.Dom x) (hy : τ.Dom y)
   exact h.eq.opt.run.result.agree hx hy eq
 
 theorem switch (h : Passage σ τ n m) (hg : Group τ m.X h.d m.G m.o u i j)
-    (ht : Mobile σ h.l v r s) (ha : Apart u i j v r s)
+    (ht : Mobile σ h.l v r s) (ha : KnuthChart.Apart u i j v r s)
     (hp : p ∈ m.X) (hq : q ∈ m.X) (hpi : h.d p = i) (hqj : h.d q = j)
     (hu : u ∉ n.X.map h.a) : p ∈ h.P ∨ q ∈ h.L := by
   have g := h.face.mobile hg.direct
@@ -192,7 +192,7 @@ theorem switch (h : Passage σ τ n m) (hg : Group τ m.X h.d m.G m.o u i j)
 
 
 theorem group (h : Passage σ τ n m) (hg : Group τ m.X h.d m.G m.o u i j)
-    (ht : Mobile σ h.l v r s) (ha : Apart u i j v r s) :
+    (ht : Mobile σ h.l v r s) (ha : KnuthChart.Apart u i j v r s) :
     ∃ W : List Nat, W.Nodup ∧ (∀ p ∈ W, h.a p ∈ [u,i,j]) ∧
       2 ≤ (W.map (fun p => h.K.count p)).sum := by
   by_cases hu : u ∈ n.X.map h.a
@@ -209,7 +209,7 @@ theorem group (h : Passage σ τ n m) (hg : Group τ m.X h.d m.G m.o u i j)
     by simpa using hk⟩
 
 theorem four (h : Passage σ τ n m) (hg : Group τ m.X h.d m.G m.o u i j)
-    (ht : Group τ m.X h.d m.G m.o v r s) (ha : Apart u i j v r s) :
+    (ht : Group τ m.X h.d m.G m.o v r s) (ha : KnuthChart.Apart u i j v r s) :
     4 + m.G.length + m.X.length ≤ n.G.length + h.X.length := by
   obtain ⟨W,hw,sw,cw⟩ := h.group hg (h.face.mobile ht.direct) ha
   obtain ⟨V,hv,sv,cv⟩ := h.group ht (h.face.mobile hg.direct) ha.symm

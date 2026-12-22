@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.RepeatedAnd
 import KnuthConjecture.Network.Identify
 
 set_option autoImplicit false

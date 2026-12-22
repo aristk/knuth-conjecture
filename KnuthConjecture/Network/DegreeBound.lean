@@ -1,6 +1,6 @@
 import KnuthConjecture.Network.SelectorPorts
-import KnuthConjecture.Network.CubeSigns
-import KnuthConjecture.Network.CubeVariation
+import KnuthConjecture.Network.FiveEnd
+import KnuthConjecture.Network.SmallSymmetry
 
 set_option autoImplicit false
 
@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 namespace KnuthNet
 
-open KnuthMatrix KnuthChart TableSearch TableSearch.Variation KnuthEquality
+open KnuthMatrix KnuthChart KnuthEquality
 
 variable {σ ρ : State145} {n : Net} {a : Nat → Nat} {q k : Nat}
 
@@ -20,18 +20,16 @@ theorem Equality.five_inputs (h : Equality σ n a) (ip : Below Sharp σ)
   apply Classical.byContradiction
   intro hn
   rcases hy with hy | ⟨hr,hl⟩
-  · exact Bool.false_ne_true (Variation.critical.symm.trans (he.cube_searched ip hd hm hb hy hn))
+  · exact hn (he.five_ordinary ip hd hm hb hy)
   have hp := he.price
   rw [phi11,h.inst.noAux,hd,hm] at hp
   have := he.span.length
-  have := he.external_rank hn
+  have := he.external_gates hn hb (by omega) (by omega)
+  have := he.read_count
   have := he.fit.run.gates
   have := length_wide he.fit.run.wide
   unfold Net.price at hp
-  by_cases hc : m.G.length ≤ 4
-  · exact Bool.false_ne_true (four_touched.symm.trans (he.external_test hn hd hm hb hc (by omega)))
-  exact Bool.false_ne_true (three_touched.symm.trans
-    (he.external_test hn hd hm hb (by omega) (by omega)))
+  exact he.opt.no_three_positions he.inst hd hm he.reads (by omega) (by omega) (by omega) (by omega)
 
 theorem Selector.impossible (h : Selector σ ρ n a q k) : False := by
   obtain ⟨m,t,f,p⟩ := h.project

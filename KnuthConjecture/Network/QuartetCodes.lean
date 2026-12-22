@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.TripleSum
 import KnuthConjecture.Network.VisibleSelector
 
 set_option autoImplicit false
@@ -13,27 +14,9 @@ variable {σ τ ρ η : State145} {n m k : Net} {a : Nat → Nat} {q p i j u x y
 
 abbrev CodeBit := Bool → Bool → Bool → Bool
 
-def fourth (d i j q : Bool) : Bool := xor d (xor i (xor j q))
-
-def fourSum (d i j q : Bool) : Int :=
-  signZ (fourth d i j q) + (signZ i + (signZ j + signZ q))
-
 def Distinguishes (d : Bool) (F G : CodeBit) : Prop :=
   ∀ i j q x y z, F i j q = F x y z → G i j q = G x y z →
     fourSum d i j q = fourSum d x y z
-
-theorem fourth.neg (a b c d : Bool) (eq : xor b c = xor a (!d)) : a = fourth true b c d := by
-  decide +revert
-
-theorem fourSum.major (a b c : Bool) :
-    fourSum true a b c = 2 * signZ (KnuthChart.major a b c) := by decide +revert
-
-theorem fourSum.flip (p d i j q : Bool) : fourSum d (xor p i) (xor p j) (xor p q) =
-    signZ p * fourSum d i j q := by decide +revert
-
-theorem fourSum.mod_eq (d a b c x y z : Bool)
-    (e : fourSum d a b c % 3 = fourSum d x y z % 3) : fourSum d a b c = fourSum d x y z := by
-  decide +revert
 
 theorem separate_residues (s t c m : Int)
     (hc : m % 3 ≠ (s + t - c) % 3) (he : (s + (c + m)) % 3 = 0 ↔ (t + (c + m)) % 3 = 0) :

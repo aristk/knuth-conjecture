@@ -1,4 +1,5 @@
 import KnuthConjecture.Network.TwoCorrections
+import KnuthConjecture.Network.SymbolicCodes
 
 set_option autoImplicit false
 
@@ -26,18 +27,26 @@ def firstCode (s t l r : Bool) : SignalCode :=
 def secondCode (s t l r : Bool) : SignalCode :=
   fun d _ i j _ => xor l (xor (d && s) i) && xor r (xor (d && t) j)
 
-private theorem pair_test (s t l r a b u v w : Bool) (hs : s ≠ t) (ha : a ≠ b)
+/-- Both phases have to agree within each of the two pairs. -/
+theorem paired_changes {s t l r a b u v w : Bool}
     (open' : Distinguishes true
       (onCube (firstCode s t l r) false true) (onCube (secondCode a b u v) false true))
     (shut : Distinguishes w
-      (onCube (firstCode s t l r) true w) (onCube (secondCode a b u v) true w)) : False := by
-  revert s t l r a b u v w
-  decide +kernel
+      (onCube (firstCode s t l r) true w) (onCube (secondCode a b u v) true w)) :
+    s = t ∧ a = b := by
+  have one : l = r ∧ u = v := by
+    apply Distinguishes.paired (d := true)
+    simpa [Distinguishes, onCube, firstCode, secondCode] using open'
+  have two : xor l s = xor r t ∧ xor u a = xor v b := by
+    apply Distinguishes.paired (d := w)
+    simpa only [Distinguishes, onCube, firstCode, secondCode, Bool.true_and, Bool.xor_assoc] using shut
+  rw [one.1, one.2] at two
+  exact ⟨Bool.xor_right_inj.mp two.1, Bool.xor_right_inj.mp two.2⟩
 
 theorem TestsBoth.no_pairs {s t l r a b u v : Bool} (h : TestsBoth (firstCode s t l r) (secondCode a b u v))
-    (hs : s ≠ t) (ha : a ≠ b) : False := by
+    (hs : s ≠ t) : False := by
   obtain ⟨hl,w,hr⟩ := h
-  exact pair_test _ _ _ _ _ _ _ _ _ hs ha hl hr
+  exact hs (paired_changes hl hr).1
 
 
 namespace PairTrace
@@ -63,7 +72,7 @@ theorem no_four (pack : Packed n) (hs : PrivateFour τ k a x y z' u A B) : False
   simp at nd
   obtain ⟨s,t,l,r',se,te,ha⟩ := h.pair_bits pack hs.gate hs.conj hs.mem₁ hs.mem₂
     nd.1.1 hs.gq hs.gr
-  obtain ⟨w,d,l',r'',we,de,hb⟩ := h.pair_bits pack hs.other hs.second hs.mem₃ hs.mem₄
+  obtain ⟨w,d,l',r'',_,_,hb⟩ := h.pair_bits pack hs.other hs.second hs.mem₃ hs.mem₄
     nd.2.2 hs.ti hs.tj
   have ne : a i ∉ [a y,a z',a u,a x] := by
     simp [h.not_merged_name pack hs.mem₁ ⟨_,hs.gate,hs.conj,hs.gq⟩,
@@ -74,9 +83,8 @@ theorem no_four (pack : Packed n) (hs : PrivateFour τ k a x y z' u A B) : False
     h.tests hs.group ne (hs.outputs h.eq) ha hb
   have h1 := h.pair_corrected pack hs.gate hs.conj hs.mem₁ hs.mem₂ nd.1.1 hs.gq hs.gr
   have h2 := h.pair_corrected pack hs.other hs.second hs.mem₃ hs.mem₄ nd.2.2 hs.ti hs.tj
-  refine trial.no_pairs ?_ ?_
-  · rcases h2 with he | he <;> exact h.distinct_bits se te nd.1.1 h1 he (by grind) (by grind)
-  rcases h1 with he | he <;> exact h.distinct_bits we de nd.2.2 h2 he (by grind) (by grind)
+  apply trial.no_pairs
+  rcases h2 with he | he <;> exact h.distinct_bits se te nd.1.1 h1 he (by grind) (by grind)
 
 end PairTrace
 

@@ -12,21 +12,6 @@ variable {U : List Nat} {G : Program} {o q i j u p : Nat} {g r : Box}
   {D : Domain} {A : Sig → Prop} {s : Sig} {n m k : Net}
   {σ τ : State145} {a : Nat → Nat} {b : Bool}
 
-theorem Chain.retarget (h : Chain U G o) (hg : g ∈ G) (hr : r.dst = g.dst)
-    (ha : r.a ∈ U ∨ g.reads r.a) (hb : r.b ∈ U ∨ g.reads r.b) :
-    ∃ H J, G.Perm (g :: J) ∧ H.Perm (r :: J) ∧ Chain U H o := by
-  induction G generalizing U with
-  | nil => contradiction
-  | cons t G ih =>
-    rcases List.mem_cons.mp hg with rfl | hg
-    · refine ⟨r::G,G,.refl _,.refl _,⟨?_,?_,by rw [hr]; exact h.2.2.1,by rw [hr]; exact h.2.2.2⟩⟩
-      · exact ha.elim id fun e => e.mem h.1 h.2.1
-      exact hb.elim id fun e => e.mem h.1 h.2.1
-    obtain ⟨H,J,ep,eq,hc⟩ := ih h.2.2.2 hg (ha.imp_left (List.mem_cons_of_mem _))
-      (hb.imp_left (List.mem_cons_of_mem _))
-    exact ⟨t::H,t::J,(ep.cons _).trans (.swap _ _ _),(eq.cons _).trans (.swap _ _ _),
-      h.1,h.2.1,h.2.2.1,hc⟩
-
 theorem MainCase.another (h : MainCase σ n a) (hu : ¬Balanced σ)
     (run : Runs σ.Dom (target σ) k) (hx : k.X = n.X)
     (hv : ∀ i ∈ n.X, k.port i = n.port i) (hp : k.price = n.price) :

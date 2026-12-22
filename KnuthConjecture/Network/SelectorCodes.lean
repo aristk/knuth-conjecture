@@ -1,4 +1,5 @@
 import KnuthConjecture.Network.ComparisonCodes
+import KnuthConjecture.Network.SymbolicCodes
 
 set_option autoImplicit false
 
@@ -38,16 +39,36 @@ theorem selector_open (a b c d : Bool)
       (fun i _ q => xor a q && xor b (xor q i))
       (fun i j q => xor c j && xor d (xor q i))) :
     a = c ∧ b = true ∧ d = false := by
-  revert a b c d
-  decide +kernel
+  refine ⟨?_, ?_, ?_⟩
+  · apply Classical.byContradiction
+    intro ne
+    exact h.left (j := c) (q := a) (bne_iff_ne.mpr (Ne.symm ne)) (by simp) (by simp)
+  · rw [← Bool.not_eq_false]
+    intro off
+    exact h.diagonal c (by simp [off]) (by simp)
+  rw [← Bool.not_eq_true]
+  intro off
+  exact h.middle (i := false) (q := true) rfl rfl (by simp [off])
 
 private theorem selector_shut (a stop l shut r e s : Bool)
     (h : Distinguishes s
       (onCube (selectorJ a true stop l) true s)
       (onCube (selectorK a false shut r e) true s)) :
     stop = false ∧ l = false := by
-  revert a stop l shut r e s
-  decide +kernel
+  -- At j = e ⊕ a the second signal vanishes for all i and q.
+  have off (i q) : onCube (selectorK a false shut r e) true s i (xor e a) q = false := by
+    simp [onCube, selectorK]
+  refine ⟨?_, ?_⟩
+  · rw [← Bool.not_eq_true]
+    intro block
+    have eq : xor (xor e a) (xor (xor e a) s) = s := by
+      rw [← Bool.xor_assoc, Bool.xor_self, Bool.false_xor]
+    exact h.left eq (by simp [onCube, selectorJ, controlBit, block])
+      ((off _ _).trans (off _ _).symm)
+  rw [← Bool.not_eq_true]
+  intro change
+  exact h.diagonal (xor e a) (by simp [onCube, selectorJ, controlBit, change])
+    ((off _ _).trans (off _ _).symm)
 
 theorem TestsBoth.selector {a b c d stop l shut r e : Bool}
     (h : TestsBoth (selectorJ a b stop l) (selectorK c d shut r e)) :

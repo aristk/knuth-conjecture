@@ -30,15 +30,7 @@ theorem flip_answer (hb : Balanced σ) (hv : σ.Dom v) (hy : σ.Dom y)
     have := (h.reads.delta hz hv _ hl).trans (hf _ (h.read_real (List.mem_map_of_mem hl)))
     exact Bool.xor_right_inj.mp (this.trans (hi l hl).symm)
   subst y
-  have h₀ : Oriented σ true false := by
-    simp only [Oriented, if_true,Bool.false_eq_true,if_false]
-    have hb0 : bias σ % 3 = 0 := hb.1
-    omega
-  have h₁ : Oriented σ false false := hb.1
-  rw [Bool.eq_iff_iff,h₀.target h.fit.inst,h₁.target h.fit.inst]
-  rw [List.map_congr_left (show ∀ j ∈ σ.Re, signZ (oriented σ true v j) =
-    signZ (oriented σ false (xorDir v z) j) from fun j hj => by
-      simp [oriented,signBit,xorDir,hf _ hj])]
+  exact flip_target h.fit.inst hb _ hf
 
 theorem labelled (hb : Balanced σ) (hv : σ.Dom v) (hy : σ.Dom y)
     (hi : ∀ i ∈ n.X, xor (n.v v i) (n.v y i) = true)

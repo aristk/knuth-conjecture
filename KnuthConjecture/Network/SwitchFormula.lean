@@ -1,4 +1,5 @@
 import KnuthConjecture.Network.SwitchMixer
+import KnuthConjecture.Network.SymbolicCodes
 
 set_option autoImplicit false
 
@@ -19,8 +20,10 @@ def commonJ (α stop side d : Bool) : Bool → CodeBit :=
 def commonK (α stop side d v z : Bool) : Bool → CodeBit :=
   fun E x a b => xor v b && xor z (xor (through α stop side E x) (xor d a))
 
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 4096 in
+private theorem through_linear (α x E : Bool) :
+    through α false true E x = xor E (xor α x) := by
+  cases E <;> simp [through, controlBit]
+
 theorem switch_truth (α stop side d v z r s h e kind : Bool)
     (side_xor : stop = false → side = true)
     (change : v = true → stop = false)
@@ -29,8 +32,69 @@ theorem switch_truth (α stop side d v z r s h e kind : Bool)
       (inCube (commonK α stop side d v z) r s h e)) :
     (kind = true → d = v ∧ (v = true → r = false)) ∧
     (kind = false → d = true ∧ z = true ∧ r = false ∧ s = h) := by
-  revert α stop side d v z r s h e kind
-  decide +kernel
+  let A (x a b : Bool) := through α stop side (cubic r s h e x a b) x
+  change Distinguishes kind (fun x a b => A x a b && xor d a)
+    (fun x a b => xor v b && xor z (xor (A x a b) (xor d a))) at test
+  -- With both gates blocked x is invisible. Opening the first
+  -- one instead forces x to pass through the common signal.
+  have off : xor d v ≠ kind := fun eq => test.left eq (by simp) (by simp)
+  have visible : A false (!d) v ≠ A true (!d) v := by
+    intro eq
+    exact test.left (j := !d) (q := v) (by
+      rw [Bool.not_xor]
+      exact (Bool.eq_not_of_ne (Ne.symm off)).symm) (by simp [eq]) (by simp)
+  have no_x (hs : stop = false) : r = false := by
+    rw [← Bool.not_eq_true]
+    intro hx
+    apply visible
+    simp [A, hs, side_xor hs, through_linear, cubic, hx]
+  constructor
+  · intro odd
+    exact ⟨Classical.byContradiction fun ne => off ((bne_iff_ne.mpr ne).trans odd.symm),
+      fun hv => no_x (change hv)⟩
+  intro even
+  subst kind
+  have dv : d = !v := Bool.eq_not_of_ne (fun eq => off (by simp [eq]))
+  subst d
+  -- The two extreme sums need separate codes. At the all-v input
+  -- the second gate is blocked, at the opposite input the first is.
+  have one : A v v v = true := by
+    rw [← Bool.not_eq_false]
+    intro bad
+    have sum := test v v v v (!v) v (by simp [bad]) (by simp)
+    cases v <;> simp [fourSum, fourth, signZ] at sum
+  have two : xor z (A (!v) (!v) (!v)) = true := by
+    rw [← Bool.not_eq_false]
+    intro bad
+    have sum := test (!v) (!v) (!v) (!v) (!v) v (by simp) (by simp [bad])
+    cases v <;> simp [fourSum, fourth, signZ] at sum
+  have phase : z = true := by
+    rw [← Bool.not_eq_false]
+    intro hz
+    -- For z=0 a mixed quartet must repeat an extreme code.
+    have rev : A (!v) (!v) (!v) = true := by simpa [hz] using two
+    cases bit : A (!v) v (!v)
+    · have sum := test (!v) v (!v) (!v) (!v) (!v) (by simp [bit]) (by simp [bit, rev, hz])
+      cases v <;> simp [fourSum, fourth, signZ] at sum
+    have sum := test (!v) v (!v) v v v (by simp [bit, one]) (by simp [bit, hz])
+    cases v <;> simp [fourSum, fourth, signZ] at sum
+  obtain ⟨hv, hs⟩ := split phase
+  have hr := no_x hs
+  refine ⟨by simp [hv], phase, hr, ?_⟩
+  subst v z
+  have rev : A true true true = false := by simpa using two
+  have same : A false true true = true := by
+    rw [← Bool.not_eq_false]
+    intro bad
+    have sum := test false true true true true true (by simp) (by simp [bad, rev])
+    change (0 : Int) = -4 at sum
+    omega
+  have eq := one.trans same.symm
+  simp [A, hs, side_xor hs, through_linear, cubic] at eq
+  apply bxor_false145
+  refine Bool.xor_left_inj.mp (show xor (xor s h) α = xor false α from ?_)
+  rw [Bool.xor_assoc, Bool.false_xor]
+  exact eq.symm
 
 theorem bad_residue (α s : Bool) (k : Int)
     (bad : readsResidue k false (inCube (commonJ α false true true) false s s α)

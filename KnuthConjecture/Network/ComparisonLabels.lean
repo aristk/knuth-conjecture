@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.ComparisonInputs
 import KnuthConjecture.Network.OneDefect
 
 set_option autoImplicit false
@@ -15,19 +16,6 @@ open KnuthEquality RowPair
 variable {k z : Net} {f : Wiring} {u x y : Nat} {W : List Nat}
 
 variable {v w δ : Bits} {T : Box}
-
-theorem Box.valid_of_diff {D : Domain} {l : Values} (h : g.ok D l) (hv : D v) (hw : D w)
-    (hc : g.conj = true → l v g.a = l w g.a ∧ l v g.b = l w g.b) :
-    g.valid (xorDir (l v) (l w)) := by
-  unfold Box.ok Op at h
-  split at h
-  · rename_i he
-    obtain ⟨ha,hb⟩ := hc he
-    obtain ⟨_,_,eq⟩ := h
-    have same : l v g.dst = l w g.dst := eq.agree hv hw (by simp [wire,ha,hb])
-    simp [Box.valid,xorDir,same,ha,hb]
-  rename_i he
-  exact ⟨(h.diff hv hw).trans (xor_exchange _ _ _ _),fun e => (he e).elim⟩
 
 namespace PairTrace
 variable (h : PairTrace σ τ n a q i j r p b m k z f)

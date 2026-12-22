@@ -42,30 +42,11 @@ theorem once (hi : i ∈ n.X) (hd : Direct σ u (a i) (a j)) (hu : u ∉ n.X.map
   obtain ⟨τ,hs⟩ := hd.slice h.inst (by omega) hw (triple σ u (a i) (a j))
   have ht := hs.price
   have hr := hs.rank
-  have run := (h.opt.run.restrict hs.view.sub).target
-    (Same.of_eq (fun _ hx => hs.answer h.inst hd.rel hw hx))
-  have fixed : Fixed τ.Dom (n.port i) := by
-    apply ((h.reads i hi).2.restrict hs.view.sub).fixed
-    refine ⟨xor (σ.sign (a i)) (triple σ u (a i) (a j)),fun v hv => ?_⟩
-    rw [← ((hs.dom _).mp hv).2]
-    simp [coord,signBit,xorDir]
-  obtain ⟨m,f,proj⟩ := run.trace_inputs h.basic.live (nonconstant hs.clean (by omega))
-    (M := [i]) (by simp [hi]) (by simp) (by simpa) (fun _ hm => (single_width h.basic i _ hm).1)
-  have read : Reads τ m a := by
-    intro l hl
-    rw [proj.inputs] at hl
-    obtain ⟨hl,ne⟩ := mem_omit.mp hl
-    have hh := hw.mem_iff.mp (real_of_mem h.inst (h.reads _ hl).1)
-    have he : a l ≠ a i := fun e => ne (List.mem_singleton.mpr (h.reads.injective h.opt h.varies hl hi e))
-    refine ⟨hs.clean.normal.realSub _ ?_,?_⟩
-    · rw [hs.real]
-      exact (List.mem_cons.mp ((List.mem_cons.mp hh).resolve_left (fun e => hu
-        (List.mem_map.mpr ⟨_,hl,e⟩)))).resolve_left he
-    rw [Net.port,proj.val]
-    exact (h.reads _ hl).2.restrict hs.view.sub
+  obtain ⟨m, f, proj, read⟩ :=
+    trace_triangle h.inst (by omega) h.opt h.basic h.reads hi hd hu hw hs
+  have fit := read.fit (inst11_of_inst37 hs.clean) proj.run
   have price := proj.price
   simp at price
-  have fit := read.fit (inst11_of_inst37 hs.clean) proj.run
   have := h.price
   have : 0 < n.d i := List.count_pos_iff.mpr (h.basic.used _ hi)
   have := (h.below.lower τ hs.clean (by omega) m fit).resolve_right fun he => by

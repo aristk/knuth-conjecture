@@ -11,63 +11,81 @@ namespace KnuthNet
 
 open KnuthMatrix KnuthChart TableSearch KnuthEquality KnuthMenu
 
-variable {σ : State145} {n : Net} {p d : Nat}
+variable {σ : State145} {n : Net} {a : Nat → Nat}
 
-private theorem cube_test (hi : Inst37 σ) (hm : σ.Re.length = 5)
+/-- A primary outside the linear system is a leaf of the formula. Its
+    derivative has no period moving another sign. -/
+private theorem not_formula (hi : Inst37 σ) (hm : σ.Re.length = 5)
     (hu : ¬Balanced σ) (ho : Opt σ.Dom (target σ) (Input σ) n)
-    (he : n.X.length = 5) {a : Nat → Nat} (ha : Reads σ n a)
-    (hs : Spans σ n a) (hd : σ.Fp.length = 5) (hg : n.G.length ≤ d)
-    (hcost : (places n.X n.R).length ≤ p) : TableSearch.cube p d = true := by
+    (he : n.X.length = 5) (ha : Reads σ n a)
+    (hd : σ.Fp.length = 5) (hg : n.G.length ≤ 4)
+    (hcost : (places n.X n.R).length ≤ 4) : False := by
   have nc := nonconstant hi (show 0 < phi11 σ by rw [phi11, hi.noAux, hd, hm]; decide)
-  have hn := ha.nd ho nc
-  have sub (j) (hj : j ∈ n.X.map a) : j ∈ σ.Re := by
-    obtain ⟨i, hi', rfl⟩ := List.mem_map.mp hj
-    exact real_of_mem hi (ha _ hi').1
-  have hp := perm_of_nodup_subset145 _ _ hn sub (by simp [he, hm])
-  have free : FreeOn σ (n.X.map a) := freeOn_of_ann
-    (by simpa only [List.map_map, Function.comp_def, Spans] using hs) (by simp [he, hd])
+  have full := cube_free hi (hm.trans hd.symm)
   obtain ⟨b, c, hc⟩ := orientation σ
   have hcrit : c = true := by
     cases c
-    · obtain ⟨x, hx, hx'⟩ := free (fun _ => false)
-      obtain ⟨y, hy, hy'⟩ := free (fun _ => true)
+    · obtain ⟨x, hx, hx'⟩ := full (fun _ => false)
+      obtain ⟨y, hy, hy'⟩ := full (fun _ => true)
       apply (hu (balanced_of_shift (inst11_of_inst37 hi) hc.zero (difference_direction hx hy) ?_)).elim
-      exact fun i hi' => by simp [xorDir, hx' _ (hp.mem_iff.mpr hi'), hy' _ (hp.mem_iff.mpr hi')]
+      exact fun i hi' => by simp [xorDir, hx' _ hi', hy' _ hi']
     rfl
   subst c
-  let X := [0,1,2,3,4].map column
-  let P := n.R.flatten.contains
-  let U := n.X.filter P
-  let W := n.X.filter (fun i => !P i)
-  have hU : (U ++ W).Perm n.X := List.filter_append_perm P n.X
-  have hl : U.length ≤ p := by
-    refine Nat.le_trans (nodup_length_le145 _ _ (ho.run.lin.inputs.filter P) ?_) hcost
-    intro i hi'
-    have hh := List.mem_filter.mp hi'
-    exact places.mem.mpr ⟨List.contains_iff_mem.mp hh.2, hh.1⟩
-  have perm := (hU.map a).trans hp
-  obtain ⟨f, hf⟩ := Six.label_list (perm.nodup_iff.mpr hi.normal.Renodup)
-    (V := X) (by rw [perm.length_eq, hm]; rfl)
-  have hx : X.Perm (σ.Re.map f) := hf ▸ perm.map f
-  obtain ⟨e, he'⟩ := hc.table (inst11_of_inst37 hi) f hx (by
-    intro i _
-    obtain ⟨x, hx, ha⟩ := free.oriented b (fun j => (f j).testBit i)
-    exact ⟨_, hx, fun j hj => ha j (hp.mem_iff.mpr hj)⟩)
-  have hw : Displays e n.v n.X (f ∘ a) := fun j hj =>
-    (he' _ (real_of_mem hi (ha j hj).1)).same (ha j hj).2
-  apply pool ho nc hg
-  apply hw.linear ho.run
-  · intro j hj
-    exact hx.mem_iff.mpr (List.mem_map.mpr ⟨_, real_of_mem hi (ha j hj).1, rfl⟩)
+  obtain ⟨q, hq, out⟩ : ∃ q ∈ n.X, q ∉ n.R.flatten := by
+    apply Classical.byContradiction
+    intro none
+    have le := nodup_length_le145 n.X (places n.X n.R) ho.run.lin.inputs (fun i hi' =>
+      places.mem.mpr ⟨Classical.byContradiction fun ht => none ⟨i, hi', ht⟩, hi'⟩)
+    omega
+  obtain ⟨x, hx, ex⟩ := full (fun _ => false)
+  obtain ⟨y, hy, ey⟩ := full (fun j => decide (j = a q))
+  let z := xorDir x y
+  have real := real_of_mem hi (ha q hq).1
+  have solo : Solo σ (a q) z := by
+    refine ⟨real, difference_direction hx hy, ?_, ?_⟩
+    · simp [z, xorDir, ex _ real, ey _ real]
+    intro i hi' ne
+    simp [z, xorDir, ex _ hi', ey _ hi', ne]
+  obtain ⟨U, act, subU⟩ := active_part ho nc
+  obtain ⟨dim, shifts⟩ := act.basis hi (fun hb => (hu hb).elim) (by omega) (fun i hi' => ho.affine _ (subU i hi'))
+  have len := act.length
+  have leaf : q ∈ U := by
+    have useP : q ∈ n.P := (List.mem_append.mp (ho.used q hq)).resolve_left out
+    have ref := (mem_ports.mp useP).1
+    exact (List.mem_append.mp (act.chain.cover _ ref)).resolve_right
+      (ho.run.chain.sep (List.mem_append_left _ hq))
+  have still : Formula.Apart σ n.v U q z := by
+    intro j hj ne u hu'
+    have hv := dom_translate hu' solo.shift
+    have inputs (t) (ht : t ∈ n.X) (nt : t ≠ q) :
+        n.v u t = n.v (xorDir u z) t := by
+      exact bxor_false145 ((ha.delta solo.shift hu' _ ht).trans (solo.rest _
+        (real_of_mem hi (ha t ht).1) (fun eq => nt (ha.injective ho nc ht hq eq))))
+    exact (show xor (n.v u j) (n.v (xorDir u z) j) = false by
+      rw [ho.run.other_wires hq out hu' hv inputs j (subU _ hj) ne, Bool.xor_self])
+  let W := fun w : Bits => w (a q) = false ∧ w ≠ (fun _ => false)
+  have other (i) (hi' : i ∈ U) (ne : i ≠ q) :
+      ∃ w, W w ∧ Shift σ w ∧ Formula.Apart σ n.v U i w := by
+    obtain ⟨w, hw, move⟩ := shifts (by omega) (fun j => decide (j = i))
+    have fix : w (a q) = false :=
+      (ha.delta hw hx _ hq).symm.trans ((move q leaf _ hx).trans (decide_eq_false (Ne.symm ne)))
+    refine ⟨w, ⟨fix, ?_⟩, hw, ?_⟩
+    · intro hz
+      have := move i hi' _ hx
+      have e : xorDir x w = x := by funext j; simp [xorDir, hz]
+      simp [e] at this
+    intro j hj nj t ht
+    exact (move j hj t ht).trans (decide_eq_false nj)
+  rcases Formula.leaf act (by omega) solo.shift leaf (ha q hq).2 still other with hun | ⟨w, hw, sh, per⟩
+  · exact solo.not_unate hi hm full hc hun
+  apply hw.2
+  apply sh.zero_of_real hi
   intro j hj
-  obtain ⟨hr, hj⟩ := places.mem.mp hj
-  have ht : j ∈ U := List.mem_filter.mpr ⟨hj, List.contains_iff_mem.mpr hr⟩
-  change f (a j) ∈ X.take p
-  rw [← hf, List.map_append, List.map_append, List.take_append, List.take_of_length_le
-    (by simpa using hl : ((U.map a).map f).length ≤ p)]
-  exact List.mem_append_left _ (List.mem_map.mpr ⟨_, List.mem_map.mpr ⟨_, ht, rfl⟩, rfl⟩)
+  by_cases eq : j = a q
+  · exact eq.symm ▸ hw.1
+  exact solo.rigid_derivative hi hm full hc per j hj eq
 
-#print axioms cube_test
+#print axioms not_formula
 
 theorem five_independent (hi : Inst37 σ) (hf : σ.Fp.length = 5) (hm : σ.Re.length = 5) :
     Sharp σ := by
@@ -112,10 +130,8 @@ theorem five_independent (hi : Inst37 σ) (hf : σ.Fp.length = 5) (hm : σ.Re.le
   have := hop.run.gates
   have := length_wide hop.run.wide
   by_cases hc : n.G.length ≤ 4
-  · exact Bool.false_ne_true (cube_four.symm.trans (cube_test hi hm hu hop len ha hs hf hc
-      (by omega)))
-  exact Bool.false_ne_true (cube_three.symm.trans (cube_test hi hm hu hop len ha hs hf
-    (by omega) (by omega)))
+  · exact not_formula hi hm hu hop len ha hf hc (by omega)
+  exact hop.no_three_positions hi hf hm ha len (by omega) (by omega) (by omega)
 
 #print axioms five_independent
 

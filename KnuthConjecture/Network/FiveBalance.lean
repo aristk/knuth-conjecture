@@ -1,4 +1,5 @@
-import KnuthConjecture.Network.DirectBalance
+import KnuthConjecture.Network.TriangleCost
+import KnuthConjecture.Network.FiveReads
 import KnuthConjecture.Network.FiveTable
 
 set_option autoImplicit false
@@ -38,7 +39,7 @@ end KnuthChart
 
 namespace KnuthNet
 
-open KnuthChart KnuthMatrix KnuthEquality TableSearch
+open KnuthChart KnuthMatrix KnuthEquality
 
 variable {σ : State145} {n : Net} {a : Nat → Nat} {B L : List Nat} {u : Nat}
 
@@ -51,41 +52,23 @@ theorem split_subset (hb : B.Nodup) (hl : L.Nodup) (hs : L ⊆ B) :
         List.contains_iff_mem.mp (List.mem_filter.mp hi).2))
   exact ⟨_,(List.filter_append_perm L.contains B).symm.trans (he.symm.append_right _)⟩
 
-theorem five_check (hi : Inst37 σ) (hd : σ.Fp.length = 4) (hm : σ.Re.length = 5)
+theorem five_relation (hi : Inst37 σ) (hd : σ.Fp.length = 4) (hm : σ.Re.length = 5)
     (ho : Opt σ.Dom (target σ) (Input σ) n) (hb : Basic n) (ha : Reads σ n a)
     (hp : σ.Re.Perm (u :: n.X.map a)) (hr : Relates σ (u :: L))
-    (hv : n.price ≤ 8) {b c : Bool} (hc : Oriented σ b c) :
-    Five.search L.length (parityOver (u :: L) (oriented σ b σ.x0)) c = true := by
+    (hv : n.price ≤ 8) {b c : Bool} (hc : Oriented σ b c)
+    (hl : L.length = 3 ∨ L.length = 4) :
+    L.length = 4 ∧ parityOver (u :: L) (oriented σ b σ.x0) = false ∧ c = true := by
   have nc := nonconstant hi (show 0 < phi11 σ by rw [phi11,hi.noAux,hd,hm]; decide)
   obtain ⟨R,he⟩ := split_subset (ha.nd ho nc) (List.nodup_cons.mp hr.nd).2
     (fun _ => hr.sub hp _)
-  have perm := hp.trans (he.cons u)
   have len := hp.length_eq
-  rw [List.length_cons,List.length_map] at len
-  let p := parityOver (u :: L) (oriented σ b σ.x0)
-  let t := neg p (codeXor (Five.four.take L.length))
-  obtain ⟨f,hf⟩ := Six.label_list (perm.nodup_iff.mp hi.normal.Renodup)
-    (V := t :: Five.four) (by rw [← perm.length_eq,hm]; rfl)
-  have hw : (t :: Five.four).Perm (σ.Re.map f) := hf ▸ (perm.map f).symm
-  obtain ⟨hu,hl⟩ := List.cons.inj hf
-  have hL : L.map f = Five.four.take L.length := by
-    rw [← hl,← List.map_take,List.take_left]
-  obtain ⟨e,he'⟩ := hc.table (inst11_of_inst37 hi) f hw (by
-    intro k hk
-    obtain ⟨x,hx,eq⟩ := (hr.basis hi hp (by rw [List.length_map]; omega)).oriented b
-      (fun r => (f r).testBit k)
-    refine ⟨x,hx,fun j hj => ?_⟩
-    rcases List.mem_cons.mp (hp.mem_iff.mp hj) with rfl | hj
-    · rw [hr.value b hx,hu,show t = neg p _ from rfl,neg_bit _ _ _ hk,← hL,codeXor_bit]
-      exact congrArg (xor p) (par_congr (fun t ht => eq t (hr.sub hp t ht)))
-    exact eq j hj)
+  rw [List.length_cons, List.length_map] at len
   have hg : n.gates ≤ 4 := by unfold Net.price at hv; omega
-  obtain ⟨g,G,w,o,h,hlen,hw'⟩ := ho.active hb nc (by unfold Net.surplus; omega) (by omega)
-  have disp : Displays e w n.X (f ∘ a) := by
-    intro i hi'
-    rw [hw' _ hi']
-    exact (he' _ (real_of_mem hi (ha _ hi').1)).same (ha _ hi').2
-  exact adequate e 4 h disp (by omega) (by rw [← List.map_map,← hl]; exact (he.map _).symm)
+  obtain ⟨g,G,w,o,act,hlen,hw⟩ := ho.active hb nc (by unfold Net.surplus; omega) (by omega)
+  apply Restriction.four_cost hi hc act _ hp he hr hd hm hl (by omega)
+  intro i hi'
+  rw [hw _ hi']
+  exact ⟨real_of_mem hi (ha _ hi').1, (ha _ hi').2⟩
 
 private theorem pair_list (L : List Nat) (hl : L.length = 2) : ∃ i j, L = [i,j] := by
   match L,hl with
@@ -138,20 +121,12 @@ theorem five_witness {n : Net} {a : Nat → Nat} (hi : Inst37 σ) (hd : σ.Fp.le
   rw [List.length_cons] at small big
   have ne : L.length ≠ 4 := fun h => hn (hr.perm (perm_of_nodup_subset145 _ _ hr.nd hr.real (by
     rw [List.length_cons]; omega)))
-  obtain ⟨b,c,hc⟩ := orientation σ
-  have ok := five_check hi hd hm ho hb ha hp hr (by omega) hc
   by_cases two : L.length = 2
-  · obtain ⟨i,j,rfl⟩ : ∃ i j, L = [i,j] := by
-      exact pair_list L two
-    obtain ⟨ep,ec⟩ := Five.pair _ _ ok
-    refine ⟨?_,hs,u,i,j,hr,hp⟩
-    apply hr.aligned_one hi (by omega) (by omega)
-    rw [triple_phase] at ep
-    subst c
-    cases b <;> cases e : triple σ u i j <;> simp [e,signZ,Oriented] at ep hc ⊢ <;> omega
-  have three : L.length = 3 := by omega
-  rw [three] at ok
-  exact (Five.no_triple _ _ ok).elim
+  · obtain ⟨i,j,rfl⟩ := pair_list L two
+    exact ⟨hr.aligned_one hi (by omega) (by omega) (triangle_bias hi hd hm ho hb ha hv hp hr),
+      hs, u, i, j, hr, hp⟩
+  obtain ⟨b,c,hc⟩ := orientation σ
+  exact (ne (five_relation hi hd hm ho hb ha hp hr hv hc (by omega)).1).elim
 
 theorem triangle_fourteen (hi : Inst37 σ) (hd : σ.Fp.length = 4) (hm : σ.Re.length = 5)
     (hn : ¬Relates σ σ.Re) (hv : ¬Strict σ) :

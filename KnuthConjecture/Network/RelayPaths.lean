@@ -1,4 +1,5 @@
 import KnuthConjecture.Network.SwitchCore
+import KnuthConjecture.Network.SymbolicCodes
 
 set_option autoImplicit false
 
@@ -161,7 +162,7 @@ theorem affine_control (off : e₁ ∉ n.U) (hc : c ∈ k.U) :
 
 end SwitchLines
 
-/-! ## Finite obstructions for a selector with a blocked or adjusted input -/
+/-! ## Obstructions for a selector with a blocked or adjusted input -/
 
 def through (α stop side : Bool) (E X : Bool) : Bool :=
   controlBit stop side E (xor α X)
@@ -172,12 +173,35 @@ def correctedJ (α stop side : Bool) : Bool → CodeBit :=
 def correctedK (α stop side : Bool) : Bool → CodeBit :=
   fun E x a b => b && through α stop side E (xor x a)
 
-set_option maxHeartbeats 0 in
 theorem no_corrected (d α stop side r s h e : Bool) :
     ¬Distinguishes d (inCube (correctedJ α stop side) r s h e)
       (inCube (correctedK α stop side) r s h e) := by
-  revert d α stop side r s h e
-  decide +kernel
+  -- At x=1, b=0 both gates are blocked. The quartet must be even.
+  intro test
+  have even : d = false := by
+    rw [← Bool.not_eq_true]
+    intro odd
+    exact test.middle (i := true) (q := false) odd.symm
+      (by simp [inCube, correctedJ]) (by simp [inCube, correctedK])
+  subst d
+  let T (x a b : Bool) := through α stop side (cubic r s h e x a b) (xor x a)
+  change Distinguishes false (fun x a b => !x && !T x a b) (fun x a b => b && T x a b) at test
+  -- The two extreme sums need codes 10 and 01, since 00 is already
+  -- used by a mixed quartet. But a mixed quartet with x=0, b=1 must
+  -- also receive one of these two codes.
+  have lo : T false false false = false := by
+    rw [← Bool.not_eq_true]
+    intro block
+    exact test.left (j := false) (q := false) rfl (by simp [block]) rfl
+  have hi : T true true true = true := by
+    rw [← Bool.not_eq_false]
+    intro block
+    exact test.right (i := true) (j := true) rfl rfl (by simp [block])
+  cases edge : T false true true
+  · have sum := test false false false false true true (by simp [lo, edge]) (by simp [edge])
+    change (4 : Int) = 0 at sum
+    omega
+  exact test.left (j := true) (q := true) rfl (by simp [edge]) (by simp [hi, edge])
 
 theorem Distinguishes.zero_slice {F G : CodeBit} (hf : Distinguishes δ F G)
     (hg : ∀ i j, G i j false = false) :

@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.ThreeInputs
 import KnuthConjecture.Network.IndependentFour
 
 set_option autoImplicit false
@@ -9,8 +10,6 @@ open KnuthMatrix KnuthNet KnuthEquality
 
 variable {σ τ ρ η : State145} {n m k : Net} {a : Nat → Nat} {q p i j u x y r : Nat}
   {g t A B : Box} {f : Wiring} {b d : Bool} {v z : Bits} {W : List Nat}
-
-def major (x y z : Bool) : Bool := (x && y) || (x && z) || (y && z)
 
 theorem major.not_all (x y z : Bool) : major (!x) (!y) (!z) = !(major x y z) := by
   decide +revert

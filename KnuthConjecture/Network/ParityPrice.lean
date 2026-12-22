@@ -1,3 +1,5 @@
+import KnuthConjecture.Network.OddFive
+import KnuthConjecture.Network.OddSigns
 import KnuthConjecture.Network.PaidIsolated
 
 set_option autoImplicit false
@@ -9,49 +11,9 @@ coordinates are available to the circuit. -/
 
 namespace KnuthNet.Five
 
-open KnuthMatrix KnuthChart TableSearch KnuthEquality
-
-def oddList := neg true (codeXor four) :: four
-
-set_option maxHeartbeats 6000000 in
-theorem odd_check (c : Bool) :
-    possible (goal c oddList) 5 four = false ∧ possible (goal c oddList) 4 oddList = false := by
-  cases c <;> decide +kernel
+open KnuthMatrix KnuthChart KnuthEquality Restriction
 
 variable {σ τ : State145} {m : Net} {l : Sig} {b c : Bool} {u p : Nat} {T : List Nat}
-
-theorem odd_table (hi : Inst37 σ) (ho : Oriented σ b c) (hf : FreeOn σ σ.Re)
-    (hp : σ.Re.Perm (u :: T)) (hm : σ.Re.length = 5)
-    (hd : ∀ x, σ.Dom x → parityOver σ.Re (oriented σ b x) = true → τ.Dom x) :
-    ∃ (e : Samples τ.Dom (target σ) (goal c oddList)) (f : Nat → Nat),
-      (u :: T).map f = oddList ∧ T.map f = four ∧ ∀ j ∈ σ.Re, Shows e (coord j) (f j) := by
-  obtain ⟨f,hv⟩ := Six.label_list (hp.nodup_iff.mp hi.normal.Renodup)
-    (V := oddList) (by rw [← hp.length_eq,hm];rfl)
-  have he : oddList.Perm (σ.Re.map f) := hv ▸ (hp.map f).symm
-  obtain ⟨hu,ht⟩ := List.cons.inj hv
-  have hh (i : Nat) : ∃ x, τ.Dom x ∧
-      (i < 2048 → ∀ j ∈ σ.Re, oriented σ b x j = (f j).testBit i) := by
-    let k := if i < 2048 then i else 0
-    obtain ⟨x,hx,eq⟩ := hf.oriented b (fun j => (f j).testBit k)
-    refine ⟨x,hd _ hx ?_,by intro h; simpa [k,h] using eq⟩
-    rw [par_congr eq,par_perm hp]
-    change xor ((f u).testBit k) (parityOver T _) = true
-    rw [hu,neg_bit _ _ _ (by unfold k;split <;> omega),← ht,codeXor_bit]
-    simp
-  let row i := Classical.choose (hh i)
-  have valid (i) := (Classical.choose_spec (hh i)).1
-  have val (i) (h : i < 2048) := (Classical.choose_spec (hh i)).2 h
-  refine ⟨samples c oddList row valid (fun i hl => ?_), f,hv,ht,fun j hj => ⟨xor (σ.sign j) b, ?_⟩⟩
-  · rw [ho.target (inst11_of_inst37 hi),total,sum_map_perm_int145 _ he,List.map_map,
-      List.map_congr_left (show ∀ j ∈ σ.Re,
-        signZ (oriented σ b (row i) j) = signZ ((f j).testBit i) from
-        fun j hj => congrArg signZ (val i hl j hj))]
-    rfl
-  · intro i hl
-    change row i j = _
-    rw [← val i hl j hj]
-    change row i j = xor _ (oriented σ b (row i) j)
-    simp [oriented,signBit,xorDir]
 
 theorem odd_price (hi : Inst37 σ) (ho : Oriented σ b c) (hf : FreeOn σ σ.Re)
     (hm : σ.Re.length = 5)
@@ -88,23 +50,38 @@ theorem odd_price (hi : Inst37 σ) (ho : Oriented σ b c) (hf : FreeOn σ σ.Re)
       have := List.eq_nil_of_length_eq_zero (show W.length = 0 by omega)
       subst W
       exact ⟨_,_,hw.trans List.perm_append_comm,.inl rfl⟩
-  obtain ⟨e,f,hv',ht',he'⟩ := odd_table hi ho hf hp hm hd
+  have free : FreeOn σ (u :: T) := by
+    intro w
+    obtain ⟨x,hx,eq⟩ := hf w
+    exact ⟨x,hx,fun _ e => eq _ (hp.mem_iff.mpr e)⟩
+  have len := hp.length_eq
+  rw [List.length_cons] at len
+  obtain ⟨l,lab,real⟩ := odd_basis (inst11_of_inst37 hi) hp free (by omega) b
+  have pm : (signedFive true).Perm (σ.Re.map l) := lab ▸ (hp.map l).symm
   have lo : n.price ≤ 9 := by omega
   unfold Net.price at lo
-  obtain ⟨g,G,v,o,act,len,eq⟩ := opt.toOpt.active hb nc (by unfold Net.surplus;omega) (by omega)
-  have act' : Active τ.Dom (target σ) n.X (g :: G) v o :=
-    {act with result := (sub_target (inst11_of_inst37 hi) hs).symm.trans act.result}
-  have disp : Displays e v n.X (f ∘ a) := by
-    intro j hj
-    rw [eq j hj]
-    exact (he' _ (hx (ha j hj).1)).same (ha _ hj).2
+  obtain ⟨g,G,v,o,act,size,eq⟩ := opt.toOpt.active hb nc (by unfold Net.surplus;omega) (by omega)
+  let D := sectionOdd σ b
+  have incl (x) (hx : D x) : τ.Dom x := hd _ hx.1 hx.2
+  have read (i) (hi : i ∈ n.X) : a i ∈ σ.Re ∧ Same D (wire v i) (coord (a i)) := by
+    rw [eq _ hi]
+    exact ⟨hx (ha _ hi).1,(ha _ hi).2.restrict incl⟩
+  have sound := act.sound.restrict incl
+  have ans := ((sub_target (inst11_of_inst37 hi) hs).symm.trans act.result).restrict incl
+  have cost {L : List (Quad → Bool)} {d : Nat} (perm : L.Perm ((n.X.map a).map l))
+      (low : Restriction.Lower (five 4 true c) L d) : d ≤ n.gates := by
+    obtain ⟨model⟩ := signed (inst11_of_inst37 hi) ho l pm perm read real
+    rw [as_five] at model
+    have := low.cost act.chain sound ans act.nd model
+    omega
   rcases he with he | he
-  · exact Bool.false_ne_true ((odd_check c).1.symm.trans
-      (adequate e 5 act' disp (by omega) (by rw [← List.map_map,he,ht'])))
-  have he' := congrArg List.length he
-  rw [List.length_map,← hp.length_eq,hm] at he'
-  exact Bool.false_ne_true ((odd_check c).2.symm.trans
-    (adequate e 4 act' disp (by omega) (by rw [← List.map_map,he,hv'])))
+  · have tail : T.map l = quad := (List.cons.inj lab).2
+    have := cost (by rw [he,tail]) (odd_four c)
+    omega
+  have := cost (by rw [he,lab]) (odd_five c)
+  have := congrArg List.length he
+  rw [List.length_map,← hp.length_eq,hm] at this
+  omega
 
 theorem parity_bound (hi : Inst37 σ) (hm : σ.Re.length = 5)
     (ht : σ.Fp.length = 5) (hl : BoolLinearForm l) (hp : p ∈ σ.Fp)
@@ -132,7 +109,5 @@ theorem parity_bound (hi : Inst37 σ) (hm : σ.Re.length = 5)
     exact real_of_mem hi ((mem_nz145 _ i).mp hz.1).1
 
 #print axioms parity_bound
-
-
 
 end KnuthNet.Five

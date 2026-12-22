@@ -1,4 +1,6 @@
-import KnuthConjecture.Network.CubeSchedule
+import KnuthConjecture.Network.CubeLabels
+import KnuthConjecture.Network.EarlyXor
+import KnuthConjecture.Network.VariationRules
 import KnuthConjecture.Network.SoloAnd
 
 set_option autoImplicit false
@@ -31,6 +33,7 @@ theorem all_signs (hd : σ.Re.length = σ.Fp.length) : (n.X.map a).Perm σ.Re :=
   exact perm_of_nodup_subset145 _ _ (h.reads.nd h.opt nc) h.read_subset
     (by rw [List.length_map,hd]; exact h.span.length)
 
+set_option exponentiation.threshold 2048 in
 theorem failed (hn : ¬Symmetry σ n a) (he : ∀ i ∈ σ.Re, Shows e (coord i) (f i))
     (hf : L.Perm (σ.Re.map f)) (hc : column 0 ∈ L) : Failed e n.v n.G := by
   obtain ⟨i,hi,eq⟩ := List.mem_map.mp (hf.mem_iff.mp hc)
@@ -44,9 +47,12 @@ theorem failed (hn : ¬Symmetry σ n a) (he : ∀ i ∈ σ.Re, Shows e (coord i)
     have hu := congrFun hz i
     change xor (coord i (e.row 0)) (coord i (e.row 31)) = false at hu
     rw [hd _ (by decide),hd _ (by decide),eq] at hu
-    have diff : ∀ c : Bool, xor (xor c ((column 0).testBit 0)) (xor c ((column 0).testBit 31)) ≠
-        false := by decide +kernel
-    exact diff d hu
+    -- The common phase cancels. Column zero changes on complementary rows.
+    rw [xor_exchange, Bool.xor_self, Bool.false_xor] at hu
+    have left : (column 0).testBit 0 = false := by rfl
+    have right : (column 0).testBit 31 = true := by rfl
+    rw [left, right, Bool.false_xor] at hu
+    contradiction
   apply Classical.byContradiction
   intro no
   apply hn
@@ -72,22 +78,8 @@ theorem ordinary (empty : n.Y = []) :
 theorem expose_small (hp : n.surplus ≤ 3) :
     ∃ m, Equality σ m a ∧ m.Y = [] ∧ SameAnd n m ∧ (AndPorts n → AndPorts m) := by
   have nc := nonconstant h.inst (by have := h.large; omega)
-  obtain ⟨m,run,hx,hy,hr,hp,hv,hd,ha⟩ := h.fit.run.expose_and h.basic.normal
-    (h.opt.no_pair nc h.basic.normal) (by
-      have := h.fit.run.beta h.basic; unfold Net.surplus at hp; omega)
-  have ho : Opt σ.Dom (target σ) (Input σ) m := by
-    refine ⟨run,⟨?_⟩,fun t ht hs => Nat.le_trans (Nat.le_of_eq hp) (h.opt.low t ht hs)⟩
-    intro i hi
-    rw [hx] at hi
-    change ∃ t, Input σ t ∧ Same σ.Dom (m.port i) t
-    rw [hv i hi]
-    exact h.opt.src.input i hi
-  have basic : Basic m := ⟨⟨by simp [hr],run.wide,ho.paid,by simp [hy]⟩,ho.used,ho.live⟩
-  refine ⟨m,⟨h.inst,h.large,by rw [hp,h.price],ho,basic,?_,h.lowerIH,h.rankIH⟩,hy,ha,?_⟩
-  · intro i hi
-    rw [hx] at hi
-    rw [hv i hi]
-    exact h.reads _ hi
+  obtain ⟨m,ho,basic,read,hp,hy,ha,hx,hd⟩ := h.opt.expose_small h.basic h.reads nc hp
+  refine ⟨m,⟨h.inst,h.large,by rw [hp,h.price],ho,basic,read,h.lowerIH,h.rankIH⟩,hy,ha,?_⟩
   intro hs g hg hc i hi hgi
   obtain ⟨d,only⟩ := hs _ ((ha.mem hc).mp hg) hc i (hx ▸ hi) hgi
   exact ⟨(hd _ (hx ▸ hi)).trans d,fun _ e => only _ (hx ▸ e)⟩
@@ -103,26 +95,8 @@ theorem peel_small :
   rw [hv i hi]
   exact h.reads _ hi
 
-theorem independent_table (hn : ¬Symmetry σ n a) (hb : Balanced σ)
-    (hd : σ.Re.length = σ.Fp.length) (hu : U.Perm n.X)
-    (hl : L.length = σ.Re.length) (hc : column 0 ∈ L) :
-    ∃ (e : Samples σ.Dom (target σ) (goal false L)), ∃ f, Displays e n.v n.X f ∧
-      U.map f = L ∧ Failed e n.v n.G := by
-  have hp := (hu.map a).trans (h.all_signs hd)
-  obtain ⟨f,hf⟩ := Six.label_list (hp.nodup_iff.mpr h.inst.normal.Renodup)
-    (hp.length_eq.trans hl.symm)
-  have eq : L.Perm (σ.Re.map f) := hf ▸ hp.map f
-  have nc : Oriented σ false false := hb.1
-  have free := h.free (by have := h.read_count; have := h.span.length; omega)
-  obtain ⟨e,he⟩ := nc.table h.fit.inst f eq (by
-    intro k _
-    obtain ⟨x,hx,hx'⟩ := free.oriented false (fun j => (f j).testBit k)
-    exact ⟨x,hx,fun i hi => hx' _ ((h.all_signs hd).mem_iff.mpr hi)⟩)
-  refine ⟨e,f ∘ a,fun i hi => ?_,by rw [← List.map_map,hf],h.failed hn he eq hc⟩
-  exact (he _ (real_of_mem h.inst (h.reads _ hi).1)).same (h.reads i hi).2
-
 end Equality
 
-#print axioms Equality.independent_table
+#print axioms Equality.peel_small
 
 end KnuthNet

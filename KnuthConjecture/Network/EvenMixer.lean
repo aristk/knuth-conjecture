@@ -1,4 +1,5 @@
 import KnuthConjecture.Network.ShiftedPair
+import KnuthConjecture.Network.SymbolicCodes
 
 set_option autoImplicit false
 
@@ -15,8 +16,16 @@ variable {σ τ ρ : State145} {a : Nat → Nat} {n m k : Net} {v : Values} {x y
 private theorem mixed_test (a b s l r d : Bool)
     (test : ∀ t, Distinguishes true (onCube (comparisonAnd a b) t true)
       (onCube (selectorK l r false s d) t true)) : s = false := by
-  revert a b s l r d
-  decide +kernel
+  -- On i ≠ q the second signal must transmit j in both phases.
+  have off : r = false := by
+    rw [← Bool.not_eq_true]
+    intro block
+    exact (test false).middle (i := false) (q := true) rfl rfl
+      (by simp [onCube, selectorK, controlBit, block])
+  rw [← Bool.not_eq_true]
+  intro flip
+  exact (test true).middle (i := false) (q := true) rfl rfl
+    (by simp [onCube, selectorK, controlBit, flip, off])
 
 namespace TwinPivot
 variable {f : Wiring} {g A B : Box} {u w : Nat}

@@ -1,3 +1,4 @@
+import KnuthConjecture.Network.DegreeBound
 import KnuthConjecture.Network.SharedInput
 
 set_option autoImplicit false

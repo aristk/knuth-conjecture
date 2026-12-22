@@ -1,4 +1,5 @@
-import KnuthConjecture.Network.DegreeBound
+import KnuthConjecture.Network.InputContact
+import KnuthConjecture.Network.EarlyXor
 
 set_option autoImplicit false
 
