@@ -21,7 +21,9 @@ A gate can use any truth table on two bits. Source wires can be constants, input
 
 For $n\ge3$ put $\delta=[n+r\equiv0\pmod3]$. The construction uses $3n-5-\delta$ gates. The exact degree over $\mathbb F_2$ is $n-\delta$. This constrains the number of nonlinear gates, leaving the total count to be proved separately.
 
-For three inputs [kLower_three](../KnuthConjecture/Small/KnuthMenu.lean) gives the two lower bounds directly. For $n\ge4$ [lower_of_main](../KnuthConjecture/MainTheorem.lean) uses [cube_inst, cube_phi and cube_reads](../KnuthConjecture/Small/KnuthEquality.lean). A circuit of $G$ gates gives an independent list of potential $4n$. The optimized network from [best_chart](../KnuthConjecture/Network/Transfer.lean) has price at most $G+n$. Estimate A gives $4n-6\le G+n$, since the exceptional list has potential 14. If $n+r\not\equiv 0\pmod3$, the list is noncritical by `cube_balance` and triangle-free by `cube_triangleFree`. Then `MainStep.network` gives $4n-5\le G+n$.
+For three inputs [L3StructuralLower](../KnuthConjecture/Small/L3StructuralLower.lean) checks two properties for every residue. Fixing one input leaves both others essential, and a single bit cannot distinguish the three possible requirements that a pair imposes on the last bit. [ThreeGateCount](../KnuthConjecture/Small/ThreeGateCount.lean) shows that three gates for such a function must include at least two XORs. The noncritical test also needs two ANDs by its degree.
+
+For $n\ge4$ [lower_of_main](../KnuthConjecture/MainTheorem.lean) uses [cube_inst, cube_phi and cube_reads](../KnuthConjecture/Small/KnuthEquality.lean). A circuit of $G$ gates gives an independent list of potential $4n$. The optimized network from [best_chart](../KnuthConjecture/Network/Transfer.lean) has price at most $G+n$. Estimate A gives $4n-6\le G+n$, since the exceptional list has potential 14. If $n+r\not\equiv 0\pmod3$, the list is noncritical by `cube_balance` and triangle-free by `cube_triangleFree`. Then `MainStep.network` gives $4n-5\le G+n$.
 
 [KnuthTiny.absorb](../KnuthConjecture/Small/KnuthTiny.lean) absorbs the free output phase without increasing the gate count. Together with `construction` and the three short lengths this proves `conjecture`. The two formulations in [Induction](../KnuthConjecture/Induction.lean) via a first counterexample or a size-$3n-6$ circuit for $n\ge7$ remain available independently.
 
@@ -52,6 +54,8 @@ For a triangle with two read signs, fixing either one to the transmitting phase 
 ### Small cases
 
 The structural arguments below replace all circuit and sign searches in the [earlier inventory](https://github.com/aristk/knuth-conjecture/blob/9968672b7047d1eadd6d8c39cc307ebfc6d0e6dd/paper/README.md#finite-checks-in-lean).
+
+The four-input argument needs the number of XORs in a three-gate test for equality. [ThreeFaces](../KnuthConjecture/Small/ThreeFaces.lean) derives the same two properties from the three mixed coefficients and the absence of a cubic term. [smallSpectrum30](../KnuthConjecture/Small/L4SmallSpectrum30TriangleBridges.lean) obtains exactly two XORs, since an all-XOR circuit would be affine.
 
 A live program and the bound on its input count are defined in [Active](../KnuthConjecture/Network/Active.lean). [XorIdentities](../KnuthConjecture/Network/XorIdentities.lean) gives phase cancellation and transport, [TripleSum](../KnuthConjecture/Network/TripleSum.lean) expresses the signed sum of a quadruple by agreement or majority, and [PairAt](../KnuthConjecture/Network/PairAt.lean) proves the change of coefficients modulo three.
 
