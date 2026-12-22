@@ -47,7 +47,7 @@ For a triangle with two read signs, fixing either one to the transmitting phase 
 
 [Restrictions](../KnuthConjecture/Network/Restrictions.lean) transports small lower bounds to restrictions and changes of variables. [FirstPair](../KnuthConjecture/Network/FirstPair.lean) rules out a private pair when its use would have to distinguish three different rows. [OddFour](../KnuthConjecture/Network/OddFour.lean) and [OddFive](../KnuthConjecture/Network/OddFive.lean) use this argument on the odd parity section. [MixedTranslate](../KnuthConjecture/Network/MixedTranslate.lean) absorbs an extra parity into input and output phases.
 
-The kernel still checks finite calculations for [six signs](../KnuthConjecture/Network/SixChecks.lean), [seven signs](../KnuthConjecture/Network/SevenTable.lean), the [pairs at index three](../KnuthConjecture/Network/ThreeTable.lean) and the [parity supplied at index four](../KnuthConjecture/Network/HeavyTable.lean). [Variation](../KnuthConjecture/Network/Variation.lean) tests whether an AND operand can differ between two rows.
+The [inventory of finite checks](../paper/README.md#finite-checks-in-lean) links each calculation to the chapter and the Lean result that uses it.
 
 [BlockingSign](../KnuthConjecture/Network/BlockingSign.lean) proves uniqueness of an AND reading a given primary. For a repeated primary, [RepeatedCut](../KnuthConjecture/Network/RepeatedCut.lean) excludes a triangle on the blocking side. For a pair of private primaries on the same AND, [PrivatePairCut](../KnuthConjecture/Network/PrivatePairCut.lean) gives the corresponding restriction.
 

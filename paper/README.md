@@ -14,7 +14,7 @@ The last two chapters exclude the critical and noncritical cases of `MainCase`. 
 
 ## Chapter guide
 
-The links identify the formal results used for each chapter. Some chapters prove stronger auxiliary statements or give a second proof. For instance, Chapters 11–12 analyze small circuits by hand. For the six-sign bound in Chapter 16, [TableSearch](../KnuthConjecture/Network/TableSearch.lean) proves that a circuit under the stated budget would pass a finite test, and the Lean kernel checks the negative result. The separate wire experiment in Chapter 1, §8 is only illustrative.
+The links identify the formal results used for each chapter. The [inventory of finite checks](#finite-checks-in-lean) records which parts of the argument Lean handles by calculation. The separate wire experiment in Chapter 1, §8 is only illustrative.
 
 | Chapter | Argument and scope of the formal result | Lean modules |
 | --- | --- | --- |
@@ -27,15 +27,15 @@ The links identify the formal results used for each chapter. Some chapters prove
 | 7 | B from A. The formal price already counts a read of the extra affine bit, leaving a surcharge of two. | [Paid](../KnuthConjecture/Network/Paid.lean), [PaidBound](../KnuthConjecture/Network/PaidBound.lean) |
 | 8 | Rank from A. The inputs separate any two admissible assignments. | [FullRank](../KnuthConjecture/Network/FullRank.lean) |
 | 9 | Which triangles can share a sign | [TriangleRead](../KnuthConjecture/Network/TriangleRead.lean), [SharedThird](../KnuthConjecture/Network/SharedThird.lean) |
-| 10 | Index three. The formal proof checks the possible pairs of reads in the remaining small programs. | [ThreeGroups](../KnuthConjecture/Network/ThreeGroups.lean), [ThreeTable](../KnuthConjecture/Network/ThreeTable.lean), [ThreePorts](../KnuthConjecture/Network/ThreePorts.lean) |
+| 10 | Index three. The group structure determines the pairs of private reads. | [ThreeGroups](../KnuthConjecture/Network/ThreeGroups.lean), [ThreePorts](../KnuthConjecture/Network/ThreePorts.lean) |
 | 11 | Majority. Lean tests the signals that can leave the fragment. The full classification of four-gate majority circuits is auxiliary to the paper. | [MajorityTest](../KnuthConjecture/Network/MajorityTest.lean), [SplitMajority](../KnuthConjecture/Network/SplitMajority.lean) |
-| 12 | Five signs with a relation. Restriction proves the two parity bounds. The sharper price for weight one still uses a finite check. | [OddFour](../KnuthConjecture/Network/OddFour.lean), [OddFive](../KnuthConjecture/Network/OddFive.lean), [FiveOddPrice](../KnuthConjecture/Network/FiveOddPrice.lean), [ParityPrice](../KnuthConjecture/Network/ParityPrice.lean) |
+| 12 | Five signs with a relation. The price depends on whether four or five names are available. | [OddFour](../KnuthConjecture/Network/OddFour.lean), [OddFive](../KnuthConjecture/Network/OddFive.lean), [FiveOddPrice](../KnuthConjecture/Network/FiveOddPrice.lean), [ParityPrice](../KnuthConjecture/Network/ParityPrice.lean) |
 | 13 | Independent signs. The cyclic case uses a leaf of a formula. The critical case counts ANDs and studies the first one. | [CycleTable](../KnuthConjecture/Network/CycleTable.lean), [CubeLabels](../KnuthConjecture/Network/CubeLabels.lean), [CubeParity](../KnuthConjecture/Network/CubeParity.lean), [FiveEnd](../KnuthConjecture/Network/FiveEnd.lean) |
 | 14 | Eliminating a free input and separating a negative quadruple | [FreePrimary](../KnuthConjecture/Network/FreePrimary.lean), [NegativeSection](../KnuthConjecture/Network/NegativeSection.lean), [QuartetRest](../KnuthConjecture/Network/QuartetRest.lean) |
-| 15 | Lifting triangle ports. Two restrictions recover a common shift. At $Q=20$ the remaining parity cases use a finite test. | [DirectLift](../KnuthConjecture/Network/DirectLift.lean), [HiddenPorts](../KnuthConjecture/Network/HiddenPorts.lean), [SharedShift](../KnuthConjecture/Network/SharedShift.lean), [HeavyTable](../KnuthConjecture/Network/HeavyTable.lean) |
-| 16 | Six signs in rank five. Lean orders the factors of the dependent sign and checks the remaining budgets. | [SixReduction](../KnuthConjecture/Network/SixReduction.lean), [SixChecks](../KnuthConjecture/Network/SixChecks.lean), [SixSigns](../KnuthConjecture/Network/SixSigns.lean), [SixComplement](../KnuthConjecture/Network/SixComplement.lean) |
+| 15 | Lifting triangle ports. Two restrictions recover a common shift. | [DirectLift](../KnuthConjecture/Network/DirectLift.lean), [HiddenPorts](../KnuthConjecture/Network/HiddenPorts.lean), [SharedShift](../KnuthConjecture/Network/SharedShift.lean), [IndexFourPorts](../KnuthConjecture/Network/IndexFourPorts.lean) |
+| 16 | Six signs in rank five. The unique relation determines the price bounds and the critical cases. | [SixReduction](../KnuthConjecture/Network/SixReduction.lean), [SixSigns](../KnuthConjecture/Network/SixSigns.lean) |
 | 17 | Tight primary restrictions and the alternative between LA and a four-sign fragment | [PrimarySaving](../KnuthConjecture/Network/PrimarySaving.lean), [LabelsAll](../KnuthConjecture/Network/LabelsAll.lean), [Fragment](../KnuthConjecture/Network/Fragment.lean) |
-| 18 | Index four. The proof uses sign moments for the strict inequality and a separate argument for complement labels. | [IndexFour](../KnuthConjecture/Network/IndexFour.lean), [Moments](../KnuthConjecture/Network/Moments.lean), [FourthSharp](../KnuthConjecture/Network/FourthSharp.lean), [EightComplement](../KnuthConjecture/Network/EightComplement.lean) |
+| 18 | Index four. The proof uses sign moments for the strict inequality and a separate argument for complement labels. | [IndexFour](../KnuthConjecture/Network/IndexFour.lean), [Moments](../KnuthConjecture/Network/Moments.lean), [FourthSharp](../KnuthConjecture/Network/FourthSharp.lean), [LabelsAll](../KnuthConjecture/Network/LabelsAll.lean) |
 | 19 | A branching sum of two primaries | [ComparisonBalance](../KnuthConjecture/Network/ComparisonBalance.lean), [NoSums](../KnuthConjecture/Network/NoSums.lean) |
 | 20 | The price and signs on parallel sections | [ParallelPrice](../KnuthConjecture/Network/ParallelPrice.lean), [ParallelShift](../KnuthConjecture/Network/ParallelShift.lean) |
 | 21 | Matching three projected signs and lifting their two independent changes | [MatchedLift](../KnuthConjecture/Network/MatchedLift.lean), [LiftConflict](../KnuthConjecture/Network/LiftConflict.lean) |
@@ -46,12 +46,34 @@ The links identify the formal results used for each chapter. Some chapters prove
 | 26 | Lifting or excluding a triangle after blocking | [BlockedTriple](../KnuthConjecture/Network/BlockedTriple.lean), [ExactStop](../KnuthConjecture/Network/ExactStop.lean) |
 | 27 | Blocking a sum of three primaries | [TrioCompare](../KnuthConjecture/Network/TrioCompare.lean), [TrioEnd](../KnuthConjecture/Network/TrioEnd.lean) |
 | 28 | A branching auxiliary at the first AND | [Branch](../KnuthConjecture/Network/Branch.lean) |
-| 29 | A private comparison. The exceptional five-sign price is checked on both input sets. | [ClosePair](../KnuthConjecture/Network/ClosePair.lean), [PairDisjoint](../KnuthConjecture/Network/PairDisjoint.lean), [FiveOddPrice](../KnuthConjecture/Network/FiveOddPrice.lean), [RareEnd](../KnuthConjecture/Network/RareEnd.lean) |
+| 29 | A private comparison. The five-sign price forces one leaf to have no outside occurrence. | [ClosePair](../KnuthConjecture/Network/ClosePair.lean), [PairDisjoint](../KnuthConjecture/Network/PairDisjoint.lean), [FiveOddPrice](../KnuthConjecture/Network/FiveOddPrice.lean), [RareEnd](../KnuthConjecture/Network/RareEnd.lean) |
 | 30 | Cyclic support rows of an AND input | [CycleEdges](../KnuthConjecture/Network/CycleEdges.lean), [CycleFinish](../KnuthConjecture/Network/CycleFinish.lean), [CycleCases](../KnuthConjecture/Network/CycleCases.lean) |
 | 31 | Maximizing the number of primary inputs and classifying the first AND | [MaxInputs](../KnuthConjecture/Network/MaxInputs.lean), [EarlyXor](../KnuthConjecture/Network/EarlyXor.lean), [FirstCase](../KnuthConjecture/Network/FirstCase.lean) |
 | 32 | An even blocking restriction. The formal proof excludes the possible fragments before lifting LA. | [SwitchFinish](../KnuthConjecture/Network/SwitchFinish.lean) |
 | 33 | Comparing the two labelings rules out the critical case. | [DoubleDefect](../KnuthConjecture/Network/DoubleDefect.lean), [DualBypass](../KnuthConjecture/Network/DualBypass.lean) |
 | 34 | Two primaries at the first AND. Replace five signs by one bit and finish the induction. | [PairWords](../KnuthConjecture/Network/PairWords.lean), [FiveSample](../KnuthConjecture/Network/FiveSample.lean), [PairEnd](../KnuthConjecture/Network/PairEnd.lean), [MainInduction](../KnuthConjecture/Network/MainInduction.lean), [Transfer](../KnuthConjecture/Network/Transfer.lean) |
+
+## Finite checks in Lean
+
+The proofs of `knuth` and `conjecture` both depend on 18 declarations in 11 modules that use `decide +kernel`. The table lists every such module once. The chapter numbers locate the corresponding arguments in the paper. Some checks concern only the encoding of a pair of rows.
+
+| Chapters | Module and declarations | What the kernel checks | Where the result is used |
+| --- | --- | --- | --- |
+| 9–10, 18 | [SevenTable](../KnuthConjecture/Network/SevenTable.lean)<br>`checked`, `few`, `rows` | Classify seven signs of rank five, realize the five input bits, and bound the number of accepting rows by ten. | [SevenSigns](../KnuthConjecture/Network/SevenSigns.lean)<br>`Seven.classify` |
+| 10 | [ThreeTable](../KnuthConjecture/Network/ThreeTable.lean)<br>`five_checked`, `six_checked` | At index three, locate the common gate of each pair and check balance in rank six. | [ThreePorts](../KnuthConjecture/Network/ThreePorts.lean)<br>`Reading.five_match`, `Reading.six_match` |
+| 12, 29 | [FiveOddTable](../KnuthConjecture/Network/FiveOddTable.lean)<br>`missing`, `full` | Exclude six gates on four available names and five gates on all five for the zero-sum test with a prescribed product. | [FiveOddPrice](../KnuthConjecture/Network/FiveOddPrice.lean)<br>`five_zero_price` |
+| 15 | [HeavyTable](../KnuthConjecture/Network/HeavyTable.lean)<br>`large`, `smaller`, `small` | Bound the cost on five independent signs when a parity of three or five of them is also available. | [IndexFourPorts](../KnuthConjecture/Network/IndexFourPorts.lean)<br>`ReadTriangle.twenty` |
+| 16 | [SixChecks](../KnuthConjecture/Network/SixChecks.lean)<br>`checked` | Bound the price for six signs of rank five, with the strict bound in the noncritical triangle-free case. | [SixSigns](../KnuthConjecture/Network/SixSigns.lean)<br>`six_signs` |
+| 16–17 | [SixVariation](../KnuthConjecture/Network/SixVariation.lean)<br>`checked_change` | Exclude a change at an AND input under complementation when all six signs are in one relation. | [SixComplement](../KnuthConjecture/Network/SixComplement.lean)<br>`Equality.six_complement` |
+| 16–17 | [SixComplement](../KnuthConjecture/Network/SixComplement.lean)<br>`Equality.six_complement` | Check that every displayed input changes between rows 0 and 31 for the six-sign test. | [LabelsAll](../KnuthConjecture/Network/LabelsAll.lean)<br>`Equality.obstructed` |
+| 16–18 | [SmallVariation](../KnuthConjecture/Network/SmallVariation.lean)<br>`trio`, `trio_all` | Exclude a change at an AND input for a quadruple and two free signs, with either five or six names read. | [SmallSymmetry](../KnuthConjecture/Network/SmallSymmetry.lean)<br>`Equality.six_inputs` |
+| 17–18 | [EightAnti](../KnuthConjecture/Network/EightAnti.lean)<br>`canonical` | Show that a shift reversing the answer forces two disjoint negative quadruples of signs. | [EightComplement](../KnuthConjecture/Network/EightComplement.lean)<br>`Fourth.complement` |
+| 17–18 | [EightCheck](../KnuthConjecture/Network/EightCheck.lean)<br>`excluded` | Exclude a change at an AND input for the two negative quadruples. | [EightComplement](../KnuthConjecture/Network/EightComplement.lean)<br>`Fourth.complement` |
+| 17–18 | [EightComplement](../KnuthConjecture/Network/EightComplement.lean)<br>`Fourth.complement` | Check that all six input columns change between rows 0 and 31 in the eight-sign test. | [LabelsAll](../KnuthConjecture/Network/LabelsAll.lean)<br>`Equality.obstructed` |
+
+The complement checks feed the labeling argument in [LabelsAll](../KnuthConjecture/Network/LabelsAll.lean). The cases with a relation on all six signs and with eight signs use `Equality.obstructed`. The case with two free signs enters `Equality.labels_all` through `Equality.six_inputs`.
+
+To compare this list with the current sources, run `git grep -l -F 'decide +kernel' -- KnuthConjecture` from the repository root.
 
 ## Rebuilding the PDF
 
