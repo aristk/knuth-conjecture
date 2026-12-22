@@ -1,6 +1,5 @@
 import KnuthConjecture.Network.TriangleCost
 import KnuthConjecture.Network.FiveReads
-import KnuthConjecture.Network.FiveTable
 
 set_option autoImplicit false
 

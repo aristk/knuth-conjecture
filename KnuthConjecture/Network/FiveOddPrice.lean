@@ -1,5 +1,5 @@
 import KnuthConjecture.Network.RarePair
-import KnuthConjecture.Network.FiveOddTable
+import KnuthConjecture.Network.OddSeven
 
 set_option autoImplicit false
 
@@ -12,14 +12,15 @@ open KnuthMatrix KnuthChart KnuthEquality
 variable {σ τ : State145} {a : Nat → Nat} {n : Net} {r : Row} {q i j p : Nat} {b : Bool} {g : Box}
     {e : Nat} {W : List Nat} {s₁ : Row}
 
-open TableSearch
-
-private theorem five_zero_search (h : Fit σ n) (hi : Inst37 σ) (hd : σ.Fp.length = 4)
-    (hm : σ.Re.length = 5) (hr : Relates σ σ.Re) (hc : bias σ % 3 = 0)
-    (hv : n.price ≤ 10) :
-    ∃ p, let z := neg p (codeXor Five.four)
-         let t := goal false (z :: Five.four)
-         possible t 6 Five.four = true ∨ possible t 5 (z :: Five.four) = true := by
+open Restriction in
+/-- Orient the five signs so their bits have odd parity. With one
+    sign omitted the circuit needs seven gates on the four free bits.
+    With all signs it needs six gates, and pays for one more read. -/
+theorem five_zero_price (h : Fit σ n) (hi : Inst37 σ) (hd : σ.Fp.length = 4)
+    (hm : σ.Re.length = 5) (hr : Relates σ σ.Re) (hc : bias σ % 3 = 0) : 11 ≤ n.price := by
+  apply Nat.le_of_not_gt
+  intro small
+  have hv : n.price ≤ 10 := by omega
   have hp : phi11 σ = 14 := by rw [phi11,hi.noAux,hd,hm];rfl
   have nc := nonconstant hi (by omega)
   obtain ⟨m,ho,hb,le⟩ := h.best nc
@@ -45,47 +46,42 @@ private theorem five_zero_search (h : Fit σ n) (hi : Inst37 σ) (hd : σ.Fp.len
     exact ⟨u,_,perm.trans List.perm_append_comm,.inl rfl⟩
   have len := perm.length_eq
   rw [List.length_cons] at len
-  let p := parityOver (u::W) (oriented σ false σ.x0)
-  let z := neg p (codeXor Five.four)
-  obtain ⟨f,hf⟩ := Six.label_list (perm.nodup_iff.mp hi.normal.Renodup)
-    (V := z :: Five.four) (by rw [← perm.length_eq,hm];rfl)
-  have hw : (z :: Five.four).Perm (σ.Re.map f) := hf ▸ (perm.map f).symm
-  obtain ⟨hu,hl⟩ := List.cons.inj hf
-  have orient : Oriented σ false false := hc
-  have rel := hr.perm perm
-  obtain ⟨sample,shown⟩ := orient.table h.inst f hw (by
-    intro k hk
-    obtain ⟨x,hx,eq⟩ := (rel.basis hi perm (by omega)).oriented false
-      (fun r => (f r).testBit k)
-    refine ⟨x,hx,fun j hj => ?_⟩
-    rcases List.mem_cons.mp (perm.mem_iff.mp hj) with rfl | hj
-    · rw [rel.value false hx,hu,show z = neg p _ from rfl,neg_bit _ _ _ hk,← hl,codeXor_bit]
-      exact congrArg (xor p) (par_congr eq)
-    exact eq j hj)
-  obtain ⟨g,G,w,o,active,hlen,hw'⟩ := ho.toOpt.active hb nc (by unfold Net.surplus;unfold Net.price at *;omega) ht
-  have disp : Displays sample w m.X (f ∘ a) := by
-    intro i hi'
-    rw [hw' _ hi']
-    exact (shown _ (real_of_mem hi (ha _ hi').1)).same (ha _ hi').2
-  refine ⟨p,?_⟩
-  rcases cases with eq | eq
-  · have := congrArg List.length eq
-    rw [List.length_map] at this
-    exact .inl (adequate sample 6 active disp (by unfold Net.price at *;omega)
-      (by rw [← List.map_map,eq,hl]))
-  have := eq.length_eq
-  rw [List.length_cons,List.length_map] at this
-  exact .inr (adequate sample 5 active disp (by unfold Net.price at *;omega)
-    (by rw [← List.map_map];exact (hf ▸ (eq.map f).symm)))
-
-theorem five_zero_price (h : Fit σ n) (hi : Inst37 σ) (hd : σ.Fp.length = 4)
-    (hm : σ.Re.length = 5) (hr : Relates σ σ.Re) (hc : bias σ % 3 = 0) : 11 ≤ n.price := by
-  apply Nat.le_of_not_gt
-  intro low
-  obtain ⟨p,hp⟩ := five_zero_search h hi hd hm hr hc (by omega)
-  rcases hp with hp | hp
-  · exact Bool.false_ne_true ((Five.missing p).symm.trans hp)
-  exact Bool.false_ne_true ((Five.full p).symm.trans hp)
+  let b := !(parityOver (u :: W) (signBit σ σ.x0))
+  have orient : Oriented σ b false := by cases b <;> simp [Oriented] <;> omega
+  have par : parityOver (u :: W) (oriented σ b σ.x0) = true := by
+    unfold oriented
+    rw [parityOver_xor (u :: W) (fun _ => b)]
+    have e : parityOver (u :: W) (fun _ => b) = b := by
+      cases b
+      · rw [parityOver_filter145,List.filter_eq_nil_iff.mpr (fun _ _ => by decide)];rfl
+      rw [parityOver_filter145,List.filter_eq_self.mpr (fun _ _ => rfl),← perm.length_eq,hm]
+      rfl
+    rw [e]
+    simp [b]
+  obtain ⟨l,hl,hu,real⟩ := dependent (L := quad) hi perm (hr.perm perm)
+    (by omega) ⟨[],by simp⟩ (by change _ = 4;omega) b
+  rw [par,show W.length = 4 by omega,show quad.take 4 = quad from rfl] at hu
+  have lab : (u :: W).map l = signedFive true := by rw [List.map_cons,hl,hu];rfl
+  have pm : (signedFive true).Perm (σ.Re.map l) := lab ▸ (perm.map l).symm
+  obtain ⟨g,G,v,o,act,size,eq⟩ := ho.toOpt.active hb nc
+    (by unfold Net.surplus; unfold Net.price at *;omega) ht
+  have read (i) (hi' : i ∈ m.X) : a i ∈ σ.Re ∧ Same σ.Dom (wire v i) (coord (a i)) := by
+    rw [eq _ hi']
+    exact ⟨real_of_mem hi (ha _ hi').1,(ha _ hi').2⟩
+  have cost {L : List (Quad → Bool)} {d : Nat} (perm : L.Perm ((m.X.map a).map l))
+      (low : Restriction.Lower Odd.one L d) : d ≤ m.gates := by
+    obtain ⟨model⟩ := signed h.inst orient l pm perm read real
+    rw [as_five] at model
+    have := low.cost act.chain act.sound act.result act.nd model
+    omega
+  unfold Net.price at le hv
+  rcases cases with missing|full
+  · have := cost (by rw [missing,hl]) Odd.seven
+    omega
+  have := cost (by rw [← lab];exact (full.map l).symm) Odd.six
+  have := full.length_eq
+  rw [List.length_map,← perm.length_eq,hm] at this
+  omega
 
 #print axioms five_zero_price
 
