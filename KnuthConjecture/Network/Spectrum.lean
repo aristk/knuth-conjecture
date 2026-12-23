@@ -28,29 +28,9 @@ theorem full_rank {n : Nat} {c : List Bool → Int} (h : Full n c) : rank37 n c 
 
 #print axioms full_rank
 
-/-- Multiply the sum by the sign of a fresh coordinate. -/
-private def signed (c : List Bool → Int) : List Bool → Int
-  | true :: w => c w
-  | _ => 0
-
-private theorem signed_zero (n : Nat) (c : List Bool → Int) (b : Bool) (y : List Bool) :
-    spec145 (n + 1) (signed c) (b :: y) % 3 = 0 ↔ spec145 n c y % 3 = 0 := by
-  have he : spec145 (n + 1) (signed c) (b :: y) = signZ b * spec145 n c y := by
-    rw [spec_split145]
-    simp only [signed, Int.zero_add, spec145, Int.mul_assoc]
-    exact sum_map_mul_left_int _ _ (fun w => c w * chiZ w y)
-  rw [he]
-  cases b <;> simp [signZ] <;> omega
-
-#print axioms signed_zero
-
 private theorem signed_nc (n : Nat) (c : List Bool → Int) :
     nc145 (n + 1) (signed c) ≤ nc145 n c + 1 := by
-  have he : supp145 (n + 1) (signed c) = supp145 n c := by
-    simp [supp145, allMasks, List.countP_map, Function.comp_def, signed]
-    apply congrArg (fun p => (allMasks n).countP p)
-    funext w
-    exact decide_not
+  have he := signed_supp n c
   rw [supp_nc145, supp_nc145] at he
   simp [zerosM_succ145, signed] at he
   split at he <;> omega
@@ -90,15 +70,7 @@ theorem never_critical {n : Nat} {c : List Bool → Int} (h : Full n c)
     (hN : Never3_145 n c) (hQ : 6 < Q37 n c) : Critical n c := by
   apply Classical.byContradiction
   intro hnc
-  have hN' : Never3_145 (n + 1) (signed c) := by
-    intro u hu
-    rw [mem_allMasks_iff145] at hu
-    cases u with
-    | nil => simp at hu
-    | cons b y =>
-      rw [Ne, signed_zero]
-      exact hN y (mem_allMasks_iff145.mpr (by simpa using hu))
-  have hQ' := nz_spec37 _ _ hN'
+  have hQ' := nz_spec37 _ _ (signed_never hN)
   rw [Q37, full_rank (signed_full h hnc)] at hQ'
   rw [Q37, full_rank h] at hQ
   have hm := signed_nc n c

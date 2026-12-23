@@ -458,51 +458,28 @@ In the proof of R we must account for every way of feeding two different signals
 Before applying the structural restrictions of §1 we obtain 72\,824 descriptions with repetitions. Afterwards 90 remain, all for the switch. The program checks distinguishability for all affine tables $E$ on three bits, comparing phases in pairs with the same linear part. For a negative product it checks whether replacement codes are available. For a positive product it checks the conditions on $E$ and the detection of the extreme points. The experiment tests local consequences on abstract wirings. The proof itself justifies the restrictions on the circuit and counts the deletions.
 \Chapter{spectrum}{2}{Sign sums, acceptance and periods}{I}{The proof and its ingredients}
 
-In our \ChapLink{all}{1}{basic notation}, the character of a direction $\lambda$ is the function $\chi_\lambda(z)=(-1)^{\lambda(z)}$. We may work over either $\mathbb F_3$ or $\mathbb Q$. Distinct characters are linearly independent over each field. Indeed, summing over the entire space gives zero for the product of two distinct characters and $2^f\ne0$ for the square of a character. We now derive the spectral bounds we need.
+In our \ChapLink{all}{1}{notation}, $\chi_\lambda(z)=(-1)^{\lambda(z)}$. Distinct characters are linearly independent over both $\mathbb F_3$ and $\mathbb Q$. Indeed, the sum of $\chi_\lambda\chi_\mu$ over the whole space is zero for $\lambda\ne\mu$ and $2^f\ne0$ for $\lambda=\mu$.
 
 \Section{spectrum-1}{1}{When does an accepting assignment exist?}{When does an accepting assignment exist?}
 
-For a nonempty set of directions $X$, possibly containing zero, write $L_X$ for the span of all sums of two of its elements. Its dimension is the affine dimension of $X$.
+For a nonempty support $X$ let $L_X$ be the span of all pairwise sums of its directions. Its dimension is the affine dimension of $X$. A nonzero constant contributes the direction zero.
 
-\textbf{Lemma.} If a sign sum with support $X$ over $\mathbb F_3$ never vanishes, then
+\textbf{Lemma.} If a sign sum over $\mathbb F_3$ with support $X$ never vanishes, then $|X|\ge3\dim L_X-2$.
+
+\textbf{Proof.} First we prove $N\ge3d-5$ for a sum $S$ of $N$ signs with distinct directions of rank $d$, assuming $S$ never vanishes. Comparing constant terms in $S^2=1$ gives $N\equiv1\pmod3$.
+
+A translation can flip one sign alone precisely when its direction lies outside the span of the others. Then the others must sum to zero everywhere, since one choice of the free sign cancels any nonzero sum. For $N>1$ this contradicts independence of characters, so $d<N$. Together with $d\le1$ for $N=1$ this settles $N\le4$.
+
+For $N>4$ fix the product of two signs with directions $\lambda,\mu$. On either half we take directions modulo $\langle\lambda+\mu\rangle$. The pairs that merge are disjoint. Each has equal signs on one half and opposite signs on the other. Choose the half with $p$ equal pairs and $q$ opposite pairs, $p\ge q$.
+
+Replace each equal pair by one negated sign ($2=-1$) and erase opposite pairs. We lose $p+2q$ terms and at most $1+q$ dimensions, one for the equation and at most one per erased pair. The sum still has distinct directions and no zero, so $p+2q\equiv0\pmod3$. If $p>q$, then $p\ge q+3$ and we lose at least $3(1+q)$ terms.
+
+If $p=q\ge1$, erasing the first opposite pair costs no dimension. Otherwise a translation within this half would flip that pair alone. On the other half it would flip just the sign replacing that pair, impossible since at least two signs remain there. A single survivor would require $p=q=1$ and no unpaired signs, giving $N=4$. Thus we lose $3q$ terms and at most $q$ dimensions.
+
+In either case we lose at least three terms per dimension, proving the rank bound by induction on $N$. Now multiply the original sum by $(-1)^w$ for a fresh bit $w$. The new directions $(\lambda,1)$ have rank $\dim L_X+1$ since their pairwise sums span $L_X\times\{0\}$. Hence
 \[
-                    |X|\ge3\dim L_X-2 .
+                 |X|\ge3(\dim L_X+1)-5=3\dim L_X-2 .
 \]
-Here a nonzero constant counts as one term of direction zero.
-
-\textbf{Proof.} Squaring the sum gives the constant one. Each term contributes one to the constant coefficient of the square and no cross term contributes to it. Hence $|X|\equiv1\pmod3$. This also holds for the support on either half of a hyperplane cut.
-
-Induct on $t=\dim L_X$. For $t=0$ there is nothing to prove. Multiplying by a character translates the support and preserves nonvanishing. Translate a point of $X$ to zero and choose $q\ne0$ in the translated support. The support now spans a space of dimension $t$.
-
-\Subhead{Two projections}
-
-On the two halves $\chi_q=\pm1$ the directions are taken modulo $\langle q\rangle$. Write $u,v$ for the coefficients of two directions differing by $q$, taking a missing coefficient to be zero. The new coefficients are $u+v$ and $u-v$. A singleton survives on both halves. If both coefficients are nonzero, they are equal or opposite, so the pair survives on just one half.
-
-Denote the two new supports by $Y,Z$, choosing $Y$ to contain zero. This fixes the order since $0,q$ form a pair. Write
-\[
-       s=|Y\cap Z|,\qquad a=|Y\setminus Z|,\qquad b=|Z\setminus Y|.
-\]
-Counting the original terms and applying the congruence to each half gives
-\[
-       |X|=s+2a+2b,\qquad a\ge1,\qquad a\equiv b\pmod3.
-\]
-Let $U=\langle Y\rangle$, $r=\dim U$ and $h=t-1-r$. Since $0\in Y$, induction gives $s+a\ge3r-2$. The union $Y\cup Z$ spans the quotient of dimension $t-1$. Thus the $b$ points added to $Y$ supply $h$ further dimensions.
-
-\Subhead{Directions outside $U$}
-
-Put $\ell=|Z\setminus U|$. We have $h\le\ell\le b$. We also need $\ell\ge2h-2$. To see this, set the $r$ coordinates corresponding to a basis of $U$ to zero on the second half. The $\ell$ directions outside $U$ project to nonzero directions spanning $h$ dimensions. Equal directions may now cancel. Suppose $p$ distinct nonzero directions of rank $d$ survive after collection. At least $h-d$ further directions have disappeared, each accounting for at least two of the original terms. Thus
-\[
-             \ell\ge p+2(h-d).
-\]
-For $d\le2$, $p\ge d\ge2d-2$. For $d\ge3$, induction gives $p\ge3d-5\ge2d-2$ when the constant term vanishes, since the nonzero directions have affine dimension at least $d-1$. If there is a constant term, induction even gives $p+1\ge3d-2$. In all cases $\ell\ge2h-2$.
-
-We have $|X|\ge3r-2+a+2b$, so it suffices to prove $a+2b\ge3h+3$. The left side is a multiple of three. For $h\ge4$ it is at least $1+2(2h-2)>3h$. For $0\le h\le3$, the conditions $a\ge1$, $b\ge\max(h,2h-2)$ and $a\equiv b\pmod3$ leave only the following possibilities with $a+2b\le3h$.
-
-\Point{1.}$(h,a,b)=(1,1,1)$. A single sign on the second half varies independently of all the others. Their sum must vanish identically, since otherwise one choice of the sign makes the total zero. Independence of characters gives $s=0$. Hence $Y=\{0\}$, $t=2$ and $|X|=4$.
-
-\Point{2.}$(h,a,b)=(2,2,2)$. The two terms outside $U$ vary independently. Whatever the other terms sum to, choose the first sign so that the partial sum is nonzero. The second sign can cancel it. This contradicts nonvanishing.
-
-\Point{3.}$(h,a,b)=(3,1,4)$. Since $Y\setminus Z=\{0\}$, the support $Z$ spans all $r+3$ dimensions. Its affine dimension is at least $r+2$. Induction gives $s+4\ge3(r+2)-2$, so $|X|=s+10\ge3t-2$. This proves the lemma.
 
 \textbf{Corollary.} If $H=c+\sum_{i\in T}s_i$ has no zeros, then $Q\le10$, and for $c\ne0$ we even have $Q\le6$. Indeed, when $c\ne0$ we get $m+1\ge3f-2$. When $c=0$ we have $\dim L_T\ge f-1$ and $m\ge3f-5$. At $Q=10$ with no accepting point we must have $c=0,\ \dim L_T=f-1$. A shift flipping all signs then exists, since it need only annihilate all directions in $L_T$ and flip one direction in $T$.
 
@@ -538,13 +515,13 @@ since $f\le f_A+f_B$ and $m=m_A+m_B$. Thus when $Q\ge22$ and $k\ge3$ any nonzero
 
 \Section{spectrum-3}{3}{Affine answers}{Affine answers}
 
-If a nonconstant answer is affine, then $Q\le8$. If it is a literal of a primary input, then $Q\le4$.
+Let $F(z)=[H(z)=0]$ be nonconstant and affine. For a fresh bit $w$ put
+\[
+              H'(z,w)=H(z)+(-1)^w-(-1)^{w+F(z)} .
+\]
+This equals $H\ne0$ if $F=0$ and $2(-1)^w\ne0$ if $F=1$. Both new directions involve $w$ and they differ since $F$ is nonconstant. By §1, $6(f+1)-2(m+2)=Q+2\le10$, so $Q\le8$.
 
-Suppose all assignments with $q=0$ are accepted and all those with $q=1$ are rejected, where $q$ is an affine bit. On the first half $H$ vanishes identically. Thus all terms with directions different from that of $q$ split into pairs whose directions sum to $q$ and whose signs are opposite on this half.
-
-If the direction of $q$ belongs to $T$, then $c\ne0$. For $f=1$ the required bound is immediate. Otherwise replace the term of direction $q$ by its value at $q=1$. The second half is unchanged, and the sum on the first half is now a nonzero constant. The rank is unchanged because at least one pair remains. The new constant term is nonzero, so §1 gives $Q+2\le6$.
-
-If the direction of $q$ is absent from $T$, then $c=0$. On the second half there remain $m/2$ distinct terms of rank $f-1$ with nonzero coefficients. Hence $6(f-1)-m\le10$ and $Q\le32-6f$. For $f\ge4$ this suffices. For $f\le3$ we have $m\ge2(f-1)$, giving $Q\le2f+4$. This leaves only $f=3,m=4$, but then the second half has two independent signs whose sum has a zero.
+If $F$ is a literal of primary $i$, averaging $H$ on the accepting half gives $c+s_i=0$ since every other sign is balanced there. Thus $H'$ has the same nonzero constant term $c$ as $H$. The sharper bound of §1 gives $Q+2\le6$, hence $Q\le4$.
 
 \Section{spectrum-4}{4}{Two useful sensitivity tests}{Two useful sensitivity tests}
 

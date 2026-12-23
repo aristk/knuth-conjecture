@@ -579,18 +579,6 @@ theorem length_ge_of_ann0_145 (n : Nat) (B : List (List Bool)) (hB : ∀ b ∈ B
   rw [List.length_map, length_allMasks145, length_allMasks145] at h
   exact (Nat.pow_le_pow_iff_right (by decide)).mp h
 
-theorem comb_perm145 (n : Nat) (B : List (List Bool)) (hB : ∀ b ∈ B, b.length = n)
-    (hI : Indep145 n B) (hlen : B.length = n) :
-    ((allMasks n).map (comb145 n B)).Perm (allMasks n) := by
-  have hI' : ∀ a ∈ allMasks n, ∀ b ∈ allMasks n, comb145 n B a = comb145 n B b → a = b := by
-    intro a ha b hb h
-    rw [← hlen] at ha hb
-    exact comb_inj145 n B hB hI ha hb h
-  refine perm_of_nodup_subset145 _ _ (nodup_map_on_gen145 _ _ (nodup_allMasks145 _) hI')
-    (fun a ha => ?_) (by simp)
-  obtain ⟨x, _, rfl⟩ := List.mem_map.mp ha
-  exact mem_allMasks_iff145.mpr (length_comb145 n B hB x)
-
 theorem phi_perm145 (n : Nat) (B : List (List Bool)) (hB : ∀ b ∈ B, b.length = n)
     (hA : Ann0_145 n B) (hlen : B.length = n) :
     ((allMasks n).map (fun y => B.map (fun b => dotB b y))).Perm (allMasks n) := by

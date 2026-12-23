@@ -2,77 +2,9 @@ import KnuthConjecture.Charts.V3n7Range
 
 set_option autoImplicit false
 
-/-- The terms of the spectrum fixed by translation by `v`: `λ(v) = 0`, the constant included. -/
-def fixPart37 (v : List Bool) (c : List Bool → Int) : List Bool → Int :=
-  fun w => if dotB w v = false then c w else 0
-
-/-- The terms whose sign is changed by translation by `v`: `λ(v) = 1`. -/
-def flipPart37 (v : List Bool) (c : List Bool → Int) : List Bool → Int :=
-  fun w => if dotB w v = true then c w else 0
-
 /-- `v` is a period of `C = [H = 0]`: translation by `v` keeps the zero set of `H` mod `3`. -/
 def IsPeriod37 (n : Nat) (c : List Bool → Int) (v : List Bool) : Prop :=
   ∀ y ∈ allMasks n, (spec145 n c (xorM145 y v) % 3 = 0 ↔ spec145 n c y % 3 = 0)
-
-theorem sum_map_sub37 {α : Type} (L : List α) (f g : α → Int) :
-    (L.map (fun x => f x - g x)).sum = (L.map f).sum - (L.map g).sum := by
-  induction L with
-  | nil => simp
-  | cons a L ih =>
-    simp only [List.map_cons, List.sum_cons, ih]
-    omega
-
-theorem spec_sub37 (n : Nat) (f g : List Bool → Int) (y : List Bool) :
-    spec145 n (fun w => f w - g w) y = spec145 n f y - spec145 n g y := by
-  unfold spec145
-  rw [← sum_map_sub37]
-  congr 1
-  apply List.map_congr_left
-  intro w _
-  rw [Int.sub_mul]
-
-theorem chiZ_xorM37 (w y v : List Bool) (hy : y.length = v.length) (hw : w.length = y.length) :
-    chiZ w (xorM145 y v) = chiZ w y * chiZ w v := by
-  unfold chiZ
-  rw [dotB_xorM_right145 w y v hy hw, signZ_xor]
-
-theorem fix_add_flip37 (v : List Bool) (c : List Bool → Int) (w : List Bool) :
-    c w = fixPart37 v c w + flipPart37 v c w := by
-  unfold fixPart37 flipPart37
-  cases h : dotB w v <;> simp
-
-/-- `H(y) = A(y) + B(y)`. -/
-theorem spec_fix_add_flip37 (n : Nat) (v : List Bool) (c : List Bool → Int) (y : List Bool) :
-    spec145 n c y = spec145 n (fixPart37 v c) y + spec145 n (flipPart37 v c) y := by
-  rw [← spec_add37]
-  unfold spec145
-  congr 1
-  apply List.map_congr_left
-  intro w _
-  show c w * chiZ w y = (fixPart37 v c w + flipPart37 v c w) * chiZ w y
-  rw [← fix_add_flip37 v c w]
-
-/-- `H(y + v) = A(y) - B(y)`. -/
-theorem spec_translate37 (n : Nat) (c : List Bool → Int) (v : List Bool) (hv : v ∈ allMasks n)
-    (y : List Bool) (hy : y ∈ allMasks n) :
-    spec145 n c (xorM145 y v) = spec145 n (fixPart37 v c) y - spec145 n (flipPart37 v c) y := by
-  have hvl : v.length = n := mem_allMasks_iff145.mp hv
-  have hyl : y.length = n := mem_allMasks_iff145.mp hy
-  rw [← spec_sub37]
-  unfold spec145
-  congr 1
-  apply List.map_congr_left
-  intro w hw
-  have hwl : w.length = n := mem_allMasks_iff145.mp hw
-  rw [chiZ_xorM37 w y v (by rw [hyl, hvl]) (by rw [hwl, hyl])]
-  unfold fixPart37 flipPart37
-  by_cases hd : dotB w v = true
-  · have h1 : chiZ w v = -1 := by unfold chiZ; rw [hd]; rfl
-    simp [hd, h1]
-    rw [Int.mul_neg, Int.neg_mul]
-  · have hd' : dotB w v = false := by simpa using hd
-    have h1 : chiZ w v = 1 := by unfold chiZ; rw [hd']; rfl
-    simp [hd', h1]
 
 theorem mul_emod_zero37 (a b : Int) (h : a * b % 3 = 0) (hb : b % 3 ≠ 0) : a % 3 = 0 := by
   obtain ⟨s,e⟩ := signed_match145 b 1 hb (by decide)

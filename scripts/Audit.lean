@@ -59,6 +59,31 @@ example {σ : State145} (h : Inst37 σ) :
       (Balanced σ → LA n ∨ ∃ X A B, Fragment σ n a X A B) :=
   manuscript h
 
+-- Chapter 2, §1. With any a in the support as origin, the translated directions span L_X.
+open SignPairs in
+example {n : Nat} {c : List Bool → Int} (hN : Never3_145 n c)
+    {a : List Bool} (ha : a ∈ support n c) :
+    3 * rank37 n (shift145 a c) ≤ supp145 n c + 2 := by
+  refine affine_dimension_bound hN _ (greedy_freqs_length37 n (shift145 a c))
+    (greedy_freqs_indep37 n _) ?_
+  intro b hb
+  obtain ⟨hl, _, hc⟩ := (mem_freqs37 n _ b).mp (greedy_freqs_mem37 n _ b hb)
+  have he := hl.trans (row_length ha).symm
+  have hm := mem_allMasks_iff145.mpr ((length_xorM145 he).trans hl)
+  exact ⟨xorM145 b a, mem_support.mpr ⟨hm, hc⟩, a, ha, xor_xor145 b a he⟩
+
+-- Chapter 2, §3. These bounds on Q also hold with redundant coordinates.
+example (n : Nat) (c : List Bool → Int) (q : List Bool) (hq : q.length = n)
+    (hq0 : q ≠ zerosM145 n) (b : Bool)
+    (hacc : ∀ y ∈ allMasks n, spec145 n c y % 3 = 0 ↔ xor b (dotB q y) = true) :
+    Q37 n c ≤ 8 ∧ (c (zerosM145 n) % 3 ≠ 0 → Q37 n c ≤ 4) := by
+  have h := affine_ext_bound n c _ (greedy_freqs_length37 n c)
+    (greedy_freqs_indep37 n c)
+    (fun u hu => ((mem_freqs37 n c u).mp (greedy_freqs_mem37 n c u hu)).2.2)
+    q hq b (fun e => hq0 e.1) hacc
+  unfold Q37 rank37
+  split at h <;> omega
+
 example (n r : Nat) : 3 * n ≤ complexity n r + 11 ∧ complexity n r ≤ predicted n r :=
   bounds n r
 

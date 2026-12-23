@@ -55,9 +55,15 @@ For a triangle with two read signs, fixing either one to the transmitting phase 
 
 ### Why the sign sum has a zero
 
-Chapter 2, §1 uses the two projections from [V14over5Step](../KnuthConjecture/Charts/V14over5Step.lean). The term at zero survives on the first half. The counts `nS145`, `nA145` and `nC145` record directions common to the two supports, present only in the first, and present only in the second. In the paper these are $s,a,b$. The identity in `supp_two_cpm145` gives $|X|=s+2a+2b$. The bound for $h$ further dimensions is [hidden_bound145](../KnuthConjecture/Charts/V14over5Hidden.lean). Lean uses the affine restriction bound there. The text derives the same inequality by collecting coincident directions and applying induction.
+Chapter 2, §1 proves that a sum of $N$ signs with distinct directions of rank $d$ can avoid zero only if $N\ge 3d-5$. In [V14over5Pairs](../KnuthConjecture/Charts/V14over5Pairs.lean), `no_single_flip` rules out a translation flipping just one sign when $N>1$. The lemma `split_pairs` fixes the product of two signs and chooses the half with $p$ equal pairs and $q$ opposite pairs, where $p\ge q$. The sum loses $p+2q$ terms on this half.
 
-The three possibilities in [core_arith145](../KnuthConjecture/Charts/V14over5Spectral.lean) are the last three paragraphs of the proof. In particular, `signed_pair145` chooses the first sign to leave a nonzero residue and the second to cancel it. This excludes the case of two independent directions outside the first span. [Spectrum](../KnuthConjecture/Network/Spectrum.lean) uses the bound to obtain the potential and period conclusions.
+In [V14over5Step](../KnuthConjecture/Charts/V14over5Step.lean), `rank_bound` inducts on $N$. Lean keeps the original cube and records a list $D$ of extra directions completing the support to full rank. For $N>4$, the equation and the $q$ erased pairs add at most $1+q$ directions to $D$. If $p>q$, the congruence $N\equiv1\pmod3$ before and after the restriction gives $p\ge q+3$. If $p=q$, `erased_rows` uses `no_single_flip` on the other half to omit the first erased pair. In both cases each added direction costs at least three terms.
+
+Multiplying by the sign of a fresh bit gives `affine_dimension_bound`, namely $|X|\ge 3\dim L_X-2$ for the support $X$. Lean states the bound for any independent list of pairwise sums from $X$. The corollaries `tg145` and `tc145` give $Q\le10$ in general and $Q\le6$ when the constant term is nonzero. [Spectrum](../KnuthConjecture/Network/Spectrum.lean) derives the conclusions about shifts.
+
+In §3, [AffineExtension](../KnuthConjecture/Charts/AffineExtension.lean) adds $(-1)^w-(-1)^{w+F}$ to $H$ for an affine answer $F=[H=0]$. The new sum never vanishes and keeps the old constant term. For a nonconstant answer, [aff_half37](../KnuthConjecture/Charts/V3n7Q12.lean) gives $Q\le8$. For a primary literal, averaging on the accepting half shows that the constant is nonzero, so [literal_bound](../KnuthConjecture/Network/Literal.lean) gives $Q\le4$.
+
+The [audit](../scripts/Audit.lean) checks both numerical statements directly. It computes $\dim L_X$ as the rank after translating any chosen member of $X$ to zero and states the two bounds for affine answers in terms of `Q37`.
 
 ### Small cases
 

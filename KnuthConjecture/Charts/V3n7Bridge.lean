@@ -270,21 +270,6 @@ theorem ann0_forms37 (Fp Re : List Nat) (dir : Nat → Nat → Bool) (hch : Dire
     rw [spanShift_chart37]
     exact hort _ (List.mem_map.mpr ⟨i, hi, rfl⟩))
 
-/-- A family with no nonzero orthogonal vector contains `n` independent members. -/
-theorem basis_of_ann0_37 (n : Nat) (V : List (List Bool)) (hV : ∀ v ∈ V, v.length = n)
-    (hA : Ann0_145 n V) :
-    ∃ B : List (List Bool), (∀ b ∈ B, b ∈ V) ∧ (∀ b ∈ B, b.length = n) ∧ Indep145 n B ∧
-      B.length = n := by
-  obtain ⟨C, _, _, _, _, hI, hrows, hspan⟩ := exists_basis145 n V hV
-  obtain ⟨E0, hE0, hE0s⟩ := greedy_eq145 n V []
-  have hann := ann0_of_span145 n (greedy145 n [] V) V hrows hA hspan
-  refine ⟨greedy145 n [] V, ?_, hrows, hI, ?_⟩
-  · intro b hb
-    rw [hE0, List.append_nil] at hb
-    exact hE0s b hb
-  · exact Nat.le_antisymm (length_le_of_indep145 n _ hrows hI)
-      (length_ge_of_ann0_145 n _ hrows hann)
-
 theorem filter_single37 (p : Nat → Bool) : ∀ (Re : List Nat) (i : Nat), Re.Nodup → i ∈ Re →
     p i = true → (∀ j ∈ Re, j ≠ i → p j = false) → Re.filter p = [i] := by
   intro Re
