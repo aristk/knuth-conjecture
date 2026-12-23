@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite this software when using its Lean proofs."
+message: "Please cite the accompanying preprint when using these Lean proofs."
 type: software
 title: "Knuth's conjecture for MOD 3 in Lean"
 authors:
@@ -16,8 +16,28 @@ version: "0.1.0"
 license: Apache-2.0
 abstract: "A Lean 4 proof of Knuth's conjecture for MOD 3. For every input length and residue, the formalization gives an exact lower bound on the number of binary gates and a circuit attaining it."
 keywords:
-  - Lean 4
+  - Circuit complexity
   - Boolean circuits
-  - circuit complexity
+  - Circuit lower bounds
   - MOD 3
-  - formal verification
+  - Knuth's conjecture
+  - Gate elimination
+  - Lean 4
+  - Formal verification
+preferred-citation:
+  type: unpublished
+  status: preprint
+  title: "Knuth's conjecture on the gate complexity of MOD 3"
+  authors:
+    - family-names: Kojevnikov
+      given-names: Arist
+    - family-names: Chukhin
+      given-names: Nikolai
+    - family-names: Kulikov
+      given-names: Alexander S.
+    - family-names: Golovnev
+      given-names: Alexander
+  publisher:
+    name: Zenodo
+  doi: "10.5281/zenodo.25577356"
+  url: "https://doi.org/10.5281/zenodo.25577356"

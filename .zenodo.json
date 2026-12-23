@@ -1,6 +1,7 @@
 {
-  "title": "Knuth's conjecture for MOD 3 in Lean",
-  "upload_type": "software",
+  "title": "Knuth's conjecture on the gate complexity of MOD 3",
+  "upload_type": "publication",
+  "publication_type": "preprint",
   "creators": [
     {
       "name": "Kojevnikov, Arist"
@@ -15,13 +16,24 @@
       "name": "Golovnev, Alexander"
     }
   ],
-  "description": "A Lean 4 proof of Knuth's conjecture for MOD 3. For every input length and residue, the formalization gives an exact lower bound on the number of binary gates and a circuit attaining it.",
+  "description": "<p>We prove Donald Knuth’s conjecture on the exact gate complexity of MOD 3 over the full binary basis. For every n ≥ 3 and every residue r modulo 3, the minimum number of gates needed to decide whether an n-bit input has Hamming weight congruent to r modulo 3 is 3n − 6 if n + r is divisible by 3, and 3n − 5 otherwise. Each gate may compute any Boolean function of two inputs. Constants, fan-out, and output complementation are free.</p><p>The lower bound follows by induction on the dimension of affine subspaces, using a classification of equality cases. We give matching circuit constructions for every input length and residue. The deposit includes the manuscript, a complete formalization in Lean 4, and instructions for independently checking the proofs.</p>",
   "license": "Apache-2.0",
   "keywords": [
-    "Lean 4",
+    "Circuit complexity",
     "Boolean circuits",
-    "circuit complexity",
+    "Circuit lower bounds",
     "MOD 3",
-    "formal verification"
+    "Knuth's conjecture",
+    "Gate elimination",
+    "Lean 4",
+    "Formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/aristk/knuth-conjecture",
+      "scheme": "url",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
   ]
 }

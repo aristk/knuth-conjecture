@@ -100,4 +100,6 @@ The earlier formulation `remaining_iff` equates the two fields of `Remaining` wi
 
 ## Citation and release
 
+Arist Kojevnikov, Nikolai Chukhin, Alexander S. Kulikov, and Alexander Golovnev. *Knuth's conjecture on the gate complexity of MOD 3*. Preprint, Zenodo. [doi:10.5281/zenodo.25577356](https://doi.org/10.5281/zenodo.25577356).
+
 See [CITATION.cff](CITATION.cff), [Zenodo metadata](.zenodo.json), the [release checklist](docs/release.md) and [LICENSE](LICENSE).

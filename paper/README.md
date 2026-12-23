@@ -1,6 +1,6 @@
 # Knuth's conjecture on the gate complexity of MOD 3
 
-[Read the manuscript](knuth_all.pdf) or [open the self-contained TeX source](knuth_all.tex).
+Read the [preprint on Zenodo](https://doi.org/10.5281/zenodo.25577356), open the [PDF on GitHub](https://github.com/aristk/knuth-conjecture/blob/main/paper/knuth_all.pdf) or use the [self-contained TeX source](knuth_all.tex). The Zenodo record includes the PDF and the corresponding Lean sources as separate files.
 
 [KnuthConjecture.knuth](../KnuthConjecture/MainTheorem.lean) proves the formula for every $n\ge3$ and every residue. In the same file, `conjecture` gives a lower bound against all legal circuits and a matching circuit at every length. The minima for $n=0,1,2$ are $0,0,1$ with a free output phase.
 
